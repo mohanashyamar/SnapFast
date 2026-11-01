@@ -38,7 +38,10 @@ object FastingEngine {
     }
 
     /** Target hours for a manual fast (5:2 has no daily fast, so 16h is used). */
-    fun manualTargetHours(s: Settings) = fastHours(s).takeIf { it > 0 } ?: 16
+    fun manualTargetHours(s: Settings) = programTarget(s) ?: fastHours(s).takeIf { it > 0 } ?: 16
+    /** Today's target from an active guided program, if any. */
+    fun programTarget(s: Settings, today: LocalDate = LocalDate.now()): Int? = Programs.byId(s.programId)?.let { p ->
+        Programs.dayOf(p, s.programStart, today.toEpochDay())?.takeIf { it <= p.days }?.let { p.targetFor(it) } }
 
     fun status(s: Settings, now: LocalDateTime = LocalDateTime.now()): FastingStatus {
         val p = Protocol.of(s.protocolId)

@@ -44,6 +44,8 @@ data class WeightEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val t
 
 @Dao
 interface BodyDao {
+    @Query("SELECT * FROM water") suspend fun allWater(): List<WaterEntity>
+    @Query("SELECT * FROM weights") suspend fun allWeights(): List<WeightEntity>
     @Query("SELECT * FROM water WHERE timestamp >= :from ORDER BY timestamp DESC") fun waterSince(from: Long): Flow<List<WaterEntity>>
     @Insert suspend fun insertWater(w: WaterEntity): Long
     @Delete suspend fun deleteWater(w: WaterEntity)
@@ -57,6 +59,9 @@ interface BodyDao {
 
 @Dao
 interface MealDao {
+    @Query("SELECT * FROM meals ORDER BY timestamp") suspend fun all(): List<MealEntity>
+    @Query("SELECT COUNT(*) FROM meals") fun count(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM meals WHERE timestamp = :t AND name = :n") suspend fun countAt(t: Long, n: String): Int
     @Query("SELECT * FROM meals WHERE timestamp >= :from ORDER BY timestamp DESC")
     fun mealsSince(from: Long): Flow<List<MealEntity>>
     @Insert suspend fun insert(meal: MealEntity): Long
@@ -66,6 +71,8 @@ interface MealDao {
 
 @Dao
 interface FastDao {
+    @Query("SELECT * FROM fasts ORDER BY startMs") suspend fun all(): List<FastEntity>
+    @Query("SELECT COUNT(*) FROM fasts WHERE startMs = :t") suspend fun countAt(t: Long): Int
     @Query("SELECT * FROM fasts ORDER BY startMs DESC LIMIT 100") fun recent(): Flow<List<FastEntity>>
     @Insert suspend fun insert(f: FastEntity): Long
     @Delete suspend fun delete(f: FastEntity)
@@ -132,6 +139,9 @@ data class Settings(
     val cycleLength: Int = 28,
     val pregnantOrBf: Boolean = false,        // turns fasting targets off
     val geminiKey: String = "",               // user-supplied, stored only on this device
+    val programId: String = "",               // guided program, "" = none
+    val programStart: Long = 0L,              // epoch day the program started
+    val programsDone: Int = 0,
 )
 
 class SettingsStore(ctx: Context) {
@@ -169,6 +179,7 @@ class SettingsStore(ctx: Context) {
         cycleOn = sp.getBoolean("cycleOn", false), lastPeriodDay = sp.getLong("lastPeriod", 0L),
         cycleLength = sp.getInt("cycleLen", 28), pregnantOrBf = sp.getBoolean("pregBf", false),
         geminiKey = sp.getString("geminiKey", "")!!,
+        programId = sp.getString("program", "")!!, programStart = sp.getLong("programStart", 0L), programsDone = sp.getInt("programsDone", 0),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -188,10 +199,23 @@ class SettingsStore(ctx: Context) {
             .putBoolean("ongoing", s.ongoingNotification).putBoolean("health", s.healthSync)
             .putString("ramadan", s.ramadanMode).putString("city", s.cityId).putBoolean("cycleOn", s.cycleOn)
             .putLong("lastPeriod", s.lastPeriodDay).putInt("cycleLen", s.cycleLength).putBoolean("pregBf", s.pregnantOrBf)
-            .putString("geminiKey", s.geminiKey)
+            .putString("geminiKey", s.geminiKey).putString("program", s.programId).putLong("programStart", s.programStart).putInt("programsDone", s.programsDone)
             .apply()
         _state.value = s
     }
+
+    /** Backup: raw values of the non-secret keys. */
+    fun exportPrefs(): Map<String, Any?> = sp.all.filterKeys { it in Backup.PREF_KEYS }
+    fun importPrefs(m: Map<String, Any?>) {
+        val e = sp.edit()
+        m.filterKeys { it in Backup.PREF_KEYS }.forEach { (k, v) -> when (v) {
+            is Boolean -> e.putBoolean(k, v); is String -> e.putString(k, v)
+            is Number -> if (k in FLOAT_KEYS) e.putFloat(k, v.toFloat()) else if (k in LONG_KEYS) e.putLong(k, v.toLong()) else e.putInt(k, v.toInt())
+        } }
+        e.apply(); _state.value = load()
+    }
+    private val LONG_KEYS = setOf("lastPeriod", "programStart")
+    private val FLOAT_KEYS = setOf("wKg", "hCm")
 
     fun scansToday(): Int =
         if (sp.getString("scanDay", "") == LocalDate.now().toString()) sp.getInt("scanCount", 0) else 0

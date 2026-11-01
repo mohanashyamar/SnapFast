@@ -107,3 +107,10 @@ Generate a key with `keytool -genkey -v -keystore release.jks -keyalg RSA -keysi
 
 ## v0.6 — SnapFast originals and polish
 Ramadan mode, "does this break my fast?", the "fits my fast" coach, break-fast ideas, shared platters, cycle-aware fasting and optional Gemini vision. Details: docs/RAMADAN.md, docs/GEMINI.md, docs/FONTS.md. Screenshots: docs/screenshots/v0.6-*.
+
+## v0.7 — programs, stages, meal plans, backup, social, Wear
+- Journey screen (Today → "Plans, lessons & badges", or Progress): guided 7/14/30-day programs with daily lessons, fasting stages with sources, Premium meal plans, achievements, share card and invite link. See docs/PROGRAMS_STAGES.md and docs/SOCIAL_BACKEND.md.
+- Settings → Backup & export: encrypted backup/restore and CSV export (docs/BACKUP.md).
+- `:wear` module: tile and complication (docs/WEAR.md). Build with `./gradlew :wear:assembleRelease`.
+- Known limitation: Android 14 can crash in framework code (`ConfigurationController.updateLocaleListFromAppContext`, before `Application.onCreate`) if the app is launched within about a second of install/update (seen 1 in 8 with `adb install` + immediate `am start`; 0 in 8 with a 5 s gap). It does not involve app code; a normal relaunch works.
+- Group challenges are not built (need a backend). Wear Data Layer sync was not tested end-to-end (no paired phone+watch emulators); the tile was tested on a Wear OS 4 emulator with injected state.

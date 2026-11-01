@@ -82,10 +82,11 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
         }
     }) { pad ->
         NavHost(nav, startDestination = "today", modifier = Modifier.padding(pad)) {
-            composable("today") { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall) }
+            composable("today") { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall, onJourney = { nav.navigate("journey") }) }
             composable("snap") { SnapScreen(vm, openPaywall) }
             composable("timer") { TimerScreen(vm, openPaywall) }
-            composable("progress") { ProgressScreen(vm, openPaywall) }
+            composable("progress") { ProgressScreen(vm, openPaywall) { nav.navigate("journey") } }
+            composable("journey") { JourneyScreen(vm, openPaywall) }
             composable("settings") { SettingsScreen(vm, openPaywall) { editingProfile = true } }
         }
     }

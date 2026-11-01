@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">SnapFast</string>
+    <string name="tile_label">SnapFast timer</string>
+    <string name="comp_label">Fasting progress</string>
+    <string name="fasting">Fasting</string>
+    <string name="eating">Eating window</string>
+    <string name="no_data">Open SnapFast on your phone</string>
+    <string name="left">%1$s left</string>
+    <string name="done">Target reached</string>
+</resources>

@@ -89,10 +89,7 @@ fun HealthCard(vm: MainViewModel) {
     SectionCard("Health Connect") {
         if (!available) { Text(stringResource(R.string.hc_unavailable)); return@SectionCard }
         Text(stringResource(R.string.hc_desc), style = MaterialTheme.typography.bodySmall)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.hc_sync), Modifier.weight(1f))
-            Switch(s.healthSync, { on -> if (on) launcher.launch(vm.health.permissions) else vm.updateSettings { it.copy(healthSync = false) } })
-        }
+        SwitchRow(stringResource(R.string.hc_sync), s.healthSync) { on -> if (on) launcher.launch(vm.health.permissions) else vm.updateSettings { it.copy(healthSync = false) } }
         if (s.healthSync) {
             steps?.let { Text(stringResource(R.string.steps_today, it)) }
             OutlinedButton(onClick = { vm.syncHealth() }) { Icon(Icons.Filled.Sync, null); Text(stringResource(R.string.sync_now)) }

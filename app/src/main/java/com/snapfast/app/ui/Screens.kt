@@ -100,7 +100,7 @@ private fun MacroBar(label: String, value: Float, target: Int, unit: String) {
 }
 
 @Composable
-fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit) {
+fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val meals by vm.meals.collectAsStateWithLifecycle()
     val water by vm.water.collectAsStateWithLifecycle()
@@ -118,6 +118,7 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit) 
             Text(Protocol.of(s.protocolId).label, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
         }
         if (coach.isNotEmpty()) item { CoachCard(coach) { vm.dismissCoach() } }
+        item { TodayProgramTile(vm, onJourney) }
         if (s.pregnantOrBf) item { PregnancyNotice() }
         if (ramadan && !s.pregnantOrBf) item { RamadanHero(vm, s.cityId, now) }
         // Hero bento tile: the animated fasting ring.
@@ -289,13 +290,14 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             if (st.windowStart != null && st.windowEnd != null) Text(stringResource(R.string.scheduled_window, st.windowStart.format(hm), st.windowEnd.format(hm)))
             PillButton(stringResource(R.string.s_start_fast_now), { vm.startFast() }, icon = { Icon(Icons.Filled.PlayArrow, null) })
         }
+        StagesCard(s.activeFastStart)
         FastHistory(vm)
         Text(stringResource(R.string.s_protocol), style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
         Protocol.entries.forEach { p ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = s.protocolId == p.id, onClick = {
+            Row(Modifier.fillMaxWidth().selectable(s.protocolId == p.id, role = androidx.compose.ui.semantics.Role.RadioButton) {
                     if (p.premium && !s.premium) openPaywall() else vm.updateSettings { it.copy(protocolId = p.id) }
-                })
+                }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = s.protocolId == p.id, onClick = null)
                 Text(p.label + if (p.premium && !s.premium) "  · " + stringResource(R.string.s_premium) else "")
                 if (p.premium && !s.premium) Icon(Icons.Filled.Lock, null, Modifier.padding(start = 4.dp).size(16.dp))
             }
@@ -355,7 +357,7 @@ internal fun LineChart(series: List<Pair<List<Float>, Color>>, modifier: Modifie
 }
 
 @Composable
-fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit) {
+fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val meals by vm.meals.collectAsStateWithLifecycle()
     val week = remember(meals) { vm.dailyTotals(7) }
@@ -368,6 +370,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         }
         if (!com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, FastingEngine.streak(s, meals))) }
         InsightsCard(vm, s.premium, openPaywall)
+        OutlinedButton(onClick = onJourney, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.journey_open)) }
         WaterCard(vm)
         if (!com.snapfast.app.ui.theme.LocalGentle.current) WeightCard(vm)
         HealthCard(vm)
@@ -426,12 +429,9 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.s_edit_profile_recalculate_targets)) }
         }
         SectionCard(stringResource(R.string.s_reminders)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.s_notify_when_window_opens_closes), Modifier.weight(1f))
-                Switch(s.remindersOn, { on ->
-                    if (on && Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else vm.updateSettings { it.copy(remindersOn = on) }
-                })
+            SwitchRow(stringResource(R.string.s_notify_when_window_opens_closes), s.remindersOn) { on ->
+                if (on && Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else vm.updateSettings { it.copy(remindersOn = on) }
             }
         }
         SectionCard(stringResource(R.string.s_appearance)) {
@@ -442,6 +442,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
             LanguagePicker()
         }
+        BackupSettings(vm)
         SectionCard(stringResource(R.string.th_title)) {
             val look by vm.appearance.state.collectAsStateWithLifecycle()
             val dark = when (s.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
@@ -449,12 +450,9 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             GentleSwitch(look.gentle) { vm.appearance.setGentle(it) }
         }
         SectionCard(stringResource(R.string.s_timer_notification)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.s_show_ongoing_countdown_notification), Modifier.weight(1f))
-                Switch(s.ongoingNotification, { on ->
-                    if (on && Build.VERSION.SDK_INT >= 33) ongoingPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else vm.updateSettings { it.copy(ongoingNotification = on) }
-                })
+            SwitchRow(stringResource(R.string.s_show_ongoing_countdown_notification), s.ongoingNotification) { on ->
+                if (on && Build.VERSION.SDK_INT >= 33) ongoingPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                else vm.updateSettings { it.copy(ongoingNotification = on) }
             }
             Text(stringResource(R.string.s_add_the_snapfast_widget_from_your_home_s), style = MaterialTheme.typography.bodySmall)
         }
@@ -462,8 +460,9 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             listOf("on_device" to stringResource(R.string.an_on_device),
                 "gemini" to stringResource(R.string.an_gemini),
                 "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(s.analyzer == id, { vm.updateSettings { it.copy(analyzer = id) } }); Text(label)
+                Row(Modifier.fillMaxWidth().selectable(s.analyzer == id, role = androidx.compose.ui.semantics.Role.RadioButton) { vm.updateSettings { it.copy(analyzer = id) } }
+                    .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(s.analyzer == id, onClick = null); Spacer(Modifier.width(8.dp)); Text(label)
                 }
             }
             if (s.analyzer == "gemini") {

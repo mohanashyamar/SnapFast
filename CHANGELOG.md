@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 — 2026-11-01 (programs, stages, meal plans, backup, social, Wear)
+- **Settings toggles fixed**: the whole row (label included) now toggles reminders, ongoing notification, Health Connect, cycle-aware fasting and pregnant/breastfeeding. Protocol and analyzer radio rows are selectable as a whole too.
+- **Guided programs**: 7-day starter, 14-day steady 16:8, 30-day reset, each with a daily fast target that overrides the protocol while running, a progress strip and 14 offline daily lessons; a lesson tile on Today.
+- **Fasting stages** card (Timer + Journey) with "You are about here", a careful general-information disclaimer and 4 cited sources (docs/PROGRAMS_STAGES.md).
+- **Meal plans (Premium)**: a day of dishes from the user's cuisine, timed to the eating window (1–3 meals) and portioned to kcal/protein targets; shuffle and one-tap log.
+- **Achievements**: 11 badges (first fast, 16 h, 18 h, 3/7/30-day streaks, 10 fasts, 10/50 meals, water goal, program finished).
+- **Share & invite**: share card image (streak/fasts) via the share sheet; invite link with a code (Play install referrer). Private groups/challenges need a backend — design in docs/SOCIAL_BACKEND.md, not built.
+- **Backup & export**: AES-256-GCM encrypted backup (PBKDF2-SHA256, 210k iterations) with de-duplicating restore; CSV export (meals + fasts zip). Gemini key, Premium flag and photos excluded (docs/BACKUP.md).
+- **Wear OS** module: fasting tile and complication (ranged value + short text), state synced from the phone over the Data Layer (docs/WEAR.md).
+- **Dish names**: 2,848 machine-translated names added (Argos Translate) so most dishes now show in ja, zh, ru, hi, fr, de, pt, in, ar, tr, es; list in docs/data/dish_names_machine_translated.tsv (needs native review). Tamil has no MT model: still 30/396 native names, English otherwise.
+- 116 new strings in 13 locales: machine-translated with hand fixes; Tamil written by hand. All need native review.
+- First-launch crash investigated: framework NPE (`ConfigurationController.updateLocaleListFromAppContext`) when the app is launched within ~1 s of install; reproduced 1/8 that way, 0/8 when launched 5 s after install. Happens before any app code runs; see README Known limitations.
+- 7 new unit tests (5 app + 2 wear; 37 total).
+
 ## 0.6.0 — 2026-11-01 (SnapFast originals + UI polish)
 - **Ramadan mode** (Auto / On / Off): suhoor-end and iftar times computed on device for 23 cities (sun-angle method per region, Umm al-Qura for the Gulf), live iftar/suhoor countdown ring, Ramadan foods first in iftar ideas. Auto uses the Umm al-Qura Hijri calendar.
 - **"Does this break my fast?"** quick check: 24 common items with breaks / minimal / doesn't break; Ramadan rule (anything taken by mouth breaks the fast; medication → ask a scholar and doctor).

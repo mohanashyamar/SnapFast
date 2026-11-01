@@ -332,9 +332,7 @@ internal fun RamadanSettings(vm: MainViewModel, s: com.snapfast.app.data.Setting
 @Composable
 internal fun CycleSettings(vm: MainViewModel, s: com.snapfast.app.data.Settings) {
     SectionCard(stringResource(R.string.cy_title)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.cy_toggle), Modifier.weight(1f)); Switch(s.cycleOn, { on -> vm.updateSettings { it.copy(cycleOn = on) } })
-        }
+        SwitchRow(stringResource(R.string.cy_toggle), s.cycleOn) { on -> vm.updateSettings { it.copy(cycleOn = on) } }
         if (s.cycleOn) {
             val dayOf = if (s.lastPeriodDay > 0) (LocalDate.now().toEpochDay() - s.lastPeriodDay).toInt() + 1 else 0
             Text(if (dayOf > 0) stringResource(R.string.cy_day, dayOf) else stringResource(R.string.cy_unknown))
@@ -344,9 +342,7 @@ internal fun CycleSettings(vm: MainViewModel, s: com.snapfast.app.data.Settings)
             Text(stringResource(R.string.cy_length, s.cycleLength))
             Slider(s.cycleLength.toFloat(), { v -> vm.updateSettings { it.copy(cycleLength = v.toInt()) } }, valueRange = 21f..40f, steps = 18)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.preg_toggle), Modifier.weight(1f)); Switch(s.pregnantOrBf, { on -> vm.updateSettings { it.copy(pregnantOrBf = on, activeFastStart = if (on) 0L else it.activeFastStart) } })
-        }
+        SwitchRow(stringResource(R.string.preg_toggle), s.pregnantOrBf) { on -> vm.updateSettings { it.copy(pregnantOrBf = on, activeFastStart = if (on) 0L else it.activeFastStart) } }
         Text(stringResource(R.string.cy_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

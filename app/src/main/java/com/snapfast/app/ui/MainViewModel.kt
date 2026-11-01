@@ -258,6 +258,73 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         _message.value = L10n.f(R.string.msg_demo, "Demo data loaded")
     }
 
+    // ---- v0.7: programs, meal plans, achievements, backup ----
+    val mealCount: StateFlow<Int> = app.db.mealDao().count().stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    fun startProgram(id: String) = updateSettings { it.copy(programId = id, programStart = LocalDate.now().toEpochDay()) }
+    fun quitProgram() = updateSettings { it.copy(programId = "", programStart = 0L) }
+    private fun epochDay(ms: Long) = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+    fun programDone(): Set<Int> {
+        val s = settings.value; val p = com.snapfast.app.domain.Programs.byId(s.programId) ?: return emptySet()
+        return com.snapfast.app.domain.Programs.completedDays(p, s.programStart, fasts.value.map { epochDay(it.endMs) to it.hours })
+    }
+    /** Closes a program whose last day has passed; counts it as finished if at least half the days were met. */
+    fun closeFinishedProgram() {
+        val s = settings.value; val p = com.snapfast.app.domain.Programs.byId(s.programId) ?: return
+        val day = com.snapfast.app.domain.Programs.dayOf(p, s.programStart, LocalDate.now().toEpochDay()) ?: return
+        if (day > p.days) { val ok = programDone().size * 2 >= p.days
+            updateSettings { it.copy(programId = "", programStart = 0L, programsDone = it.programsDone + if (ok) 1 else 0) } }
+    }
+    fun mealPlan(seed: Int): List<com.snapfast.app.domain.PlannedMeal> {
+        val s = settings.value; val cuisine = app.effectiveCuisine(app.appearance.state.value.cuisine)
+        val pool = com.snapfast.app.domain.CuisineDb.dishes.filter { cuisine == null || it.cuisine == cuisine }
+        val st = FastingEngine.status(s)
+        val windowH = (24 - FastingEngine.fastHours(s)).coerceIn(1, 16)
+        return com.snapfast.app.domain.MealPlanner.plan(pool, st.calorieTarget, s.proteinTarget, s.eatingStartMinute, windowH, seed)
+    }
+    fun logPlanned(m: com.snapfast.app.domain.PlannedMeal) = showFood(m.dish.toFood().let { f ->
+        f.copy(grams = (f.grams * m.portion).toInt(), kcal = m.kcal, p = f.p * m.portion, c = f.c * m.portion, f = f.f * m.portion) })
+    fun achievements(): List<com.snapfast.app.domain.BadgeState> {
+        val s = settings.value
+        val fastDays = fasts.value.filter { it.hours >= 12f }.map { epochDay(it.endMs) }
+        val waterDays = water.value.groupBy { epochDay(it.timestamp) }.count { (_, l) -> l.sumOf { it.ml } >= s.waterTargetMl }
+        return com.snapfast.app.domain.Achievements.compute(com.snapfast.app.domain.ActivityStats(
+            fasts.value.map { it.hours }, com.snapfast.app.domain.Achievements.bestStreak(fastDays), mealCount.value, waterDays, s.programsDone))
+    }
+    private suspend fun backupJson(): String = com.snapfast.app.data.Backup.toJson(com.snapfast.app.data.BackupData(
+        app.db.mealDao().all(), app.db.fastDao().all(), app.db.bodyDao().allWater(), app.db.bodyDao().allWeights(), app.settings.exportPrefs()))
+    fun writeBackup(uri: Uri, pw: CharArray) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val bytes = com.snapfast.app.data.Backup.encrypt(backupJson(), pw); java.util.Arrays.fill(pw, ' ')
+            app.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
+        }.onSuccess { _message.value = L10n.f(R.string.bk_ok, "Backup saved") }
+            .onFailure { _message.value = it.message ?: it.javaClass.simpleName }
+    }
+    fun restoreBackup(uri: Uri, pw: CharArray) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            val bytes = app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            val json = if (com.snapfast.app.data.Backup.isEncrypted(bytes)) com.snapfast.app.data.Backup.decrypt(bytes, pw) else String(bytes)
+            java.util.Arrays.fill(pw, ' ')
+            val d = com.snapfast.app.data.Backup.fromJson(json)
+            var m = 0; var f = 0
+            d.meals.forEach { if (app.db.mealDao().countAt(it.timestamp, it.name) == 0) { app.db.mealDao().insert(it); m++ } }
+            d.fasts.forEach { if (app.db.fastDao().countAt(it.startMs) == 0) { app.db.fastDao().insert(it); f++ } }
+            val haveW = app.db.bodyDao().allWater().map { it.timestamp to it.ml }.toSet()
+            d.water.forEach { if ((it.timestamp to it.ml) !in haveW) app.db.bodyDao().insertWater(it) }
+            d.weights.forEach { if (app.db.bodyDao().weightCountAt(it.timestamp) == 0) app.db.bodyDao().insertWeight(it) }
+            app.settings.importPrefs(d.prefs)
+            m to f
+        }.onSuccess { (m, f) -> _message.value = L10n.f(R.string.bk_restored, "Restored %1\$d meals and %2\$d fasts", m, f) }
+            .onFailure { _message.value = L10n.f(R.string.bk_failed, "Could not open the backup: wrong password or damaged file") }
+    }
+    fun writeCsvZip(uri: Uri) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            app.contentResolver.openOutputStream(uri, "wt")!!.use { os -> java.util.zip.ZipOutputStream(os).use { z ->
+                z.putNextEntry(java.util.zip.ZipEntry("meals.csv")); z.write(com.snapfast.app.data.Backup.mealsCsv(app.db.mealDao().all()).toByteArray()); z.closeEntry()
+                z.putNextEntry(java.util.zip.ZipEntry("fasts.csv")); z.write(com.snapfast.app.data.Backup.fastsCsv(app.db.fastDao().all()).toByteArray()); z.closeEntry()
+            } }
+        }.onSuccess { _message.value = L10n.f(R.string.bk_csv_ok, "CSV exported") }.onFailure { _message.value = it.message ?: it.javaClass.simpleName }
+    }
+
     fun discardScan() { _scan.value.photoPath?.let { File(it).delete() }; _scan.value = ScanState() }
 
     fun deleteMeal(m: MealEntity) = viewModelScope.launch { m.photoPath?.let { File(it).delete() }; app.db.mealDao().delete(m) }
@@ -269,6 +336,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun updateSettings(f: (Settings) -> Settings) {
         app.settings.update(f); Reminders.scheduleNext(app); OngoingTimer.refresh(app)
         viewModelScope.launch { runCatching { FastingWidget().updateAll(app) } }
+        com.snapfast.app.wear.WearSync.push(app, settings.value)
     }
 
     fun streak() = FastingEngine.streak(settings.value, meals.value)

@@ -1,0 +1,2849 @@
+dish	lang	name (machine-translated, Argos, needs review)
+gulf:dates	de	Daten (Medjool)
+gulf:dates	es	Fechas (Medjool)
+gulf:dates	pt	Datas (Medjool)
+gulf:dates	tr	Tarihler (Medjool)
+gulf:dates	in	Tanggal (Medjool)
+gulf:dates	hi	तारीख (Medjool)
+gulf:dates	ja	日付(メドジョル)
+gulf:dates	ru	Даты (Меджул)
+gulf:dates	zh	日期( 梅卓尔)
+gulf:dates3	de	Daten, 3 Stück (iftar)
+gulf:dates3	es	Fechas, 3 piezas (iftar)
+gulf:dates3	fr	Dates, 3 pièces (iftar)
+gulf:dates3	pt	Datas, 3 peças (iftar)
+gulf:dates3	tr	Tarihler, 3 parça (iftar)
+gulf:dates3	in	Tanggal, 3 potong (iftar)
+gulf:dates3	hi	तारीख, 3 टुकड़े (iftar)
+gulf:dates3	ja	日付、3枚(イフタール)
+gulf:dates3	ru	Даты, 3 штуки (ифтар)
+gulf:dates3	zh	日期, 3件( 叶子)
+gulf:harees	de	Hasen (Weizen und Hühnerbrei)
+gulf:harees	es	Harees (calor &amp; avena de pollo)
+gulf:harees	fr	Harées (blé et porc-rousse de poulet)
+gulf:harees	pt	Harees (trigo e mingau de frango)
+gulf:harees	tr	Harees (w hot & chicken porridge)
+gulf:harees	in	Harees (gandum & bubur ayam)
+gulf:harees	hi	हरे (गेहूं और चिकन दलिया)
+gulf:harees	ja	ハーレー(小麦・鶏粥)
+gulf:harees	ru	Зайцы (пшеница и куриная каша)
+gulf:harees	zh	哈雷斯(小麦和鸡粥)
+gulf:thareed	de	Thareed (Brot in Fleischeintopf)
+gulf:thareed	es	Resistente (pan en guiso de carne)
+gulf:thareed	fr	Tarée (pain dans du ragoût de viande)
+gulf:thareed	pt	Depenado (pão em guisado de carne)
+gulf:thareed	tr	Thareed ( et stew’de hazır)
+gulf:thareed	in	Thareed (roti dalam daging rebus)
+gulf:thareed	hi	थायरेड (मांस स्टू में रोटी)
+gulf:thareed	ja	悲しい(肉シチューのパン)
+gulf:thareed	ru	Thareed (хлеб в мясном туше)
+gulf:thareed	zh	Thareed(肉炖面包)
+gulf:luqaimat	de	Luqaimat (süße Knödel)
+gulf:luqaimat	fr	Luqaimat (poubelles sucrées)
+gulf:luqaimat	pt	Luqaimat (doces)
+gulf:luqaimat	tr	Luqaimat (sahkahalar)
+gulf:luqaimat	in	Luqameat (pangsit manis)
+gulf:luqaimat	hi	Luqaimat (स्वीट डंपलिंग)
+gulf:luqaimat	ja	Luqaimat (甘い餃子)
+gulf:luqaimat	ru	Лукаймат (сладкие пельмени)
+gulf:luqaimat	zh	Luqaimat(甜饺子)
+gulf:kabsa	fr	Kabsa de poulet
+gulf:kabsa	pt	Galinha kabsa
+gulf:kabsa	tr	Tavuk
+gulf:kabsa	hi	चिकन कबाब
+gulf:kabsa	ja	チキンカブサ
+gulf:kabsa	ru	Куриная кабса
+gulf:kabsa	zh	鸡肉卡布萨
+gulf:machboos	de	Machboos (gepickter Reis mit Lamm)
+gulf:machboos	es	Machboos ( arroz picado con cordero)
+gulf:machboos	fr	Machboos (riz épicé avec agneau)
+gulf:machboos	pt	Machboos (arroz picado com cordeiro)
+gulf:machboos	tr	Machboos (Petrolle pirinç)
+gulf:machboos	in	Machboos (berbumbu nasi dengan domba)
+gulf:machboos	hi	Machboos (लम्ब के साथ मसालेदार चावल)
+gulf:machboos	ja	Machboos(ラムとスパイスライス)
+gulf:machboos	ru	Machboos (рис с ягненком)
+gulf:machboos	zh	Machboos(加羊肉的辣米)
+gulf:mandi	de	Lamb Mandi
+gulf:mandi	fr	Mandi d'agneau
+gulf:mandi	pt	Mandi de cordeiro
+gulf:mandi	hi	मेमने मंडी
+gulf:mandi	ja	ラムマンディ
+gulf:mandi	ru	Ягненок манди
+gulf:mandi	zh	兰姆曼迪
+gulf:hummus	ja	ハムナス
+gulf:hummus	ru	Гуммус
+gulf:hummus	zh	洪谟
+gulf:falafel	de	Falafel (4 Stück)
+gulf:falafel	es	Falafel (4 piezas)
+gulf:falafel	fr	Falafel (4 pièces)
+gulf:falafel	pt	Falafel (4 peças)
+gulf:falafel	tr	Falafel (4 parça)
+gulf:falafel	in	Falafel (4 buah)
+gulf:falafel	hi	Falafel (4 टुकड़े)
+gulf:falafel	ja	ファラフェル (4ピース)
+gulf:falafel	ru	Фалафель (4 штуки)
+gulf:falafel	zh	Falafel( 4件)
+gulf:falafelsw	de	Falafel-Sandwich
+gulf:falafelsw	fr	sandwich Falafel
+gulf:falafelsw	pt	Sanduíche Falafel
+gulf:falafelsw	tr	Falafel sandviç
+gulf:falafelsw	hi	Falafel सैंडविच
+gulf:falafelsw	ja	ファラフェルサンドイッチ
+gulf:falafelsw	ru	Сэндвич с фалафелем
+gulf:falafelsw	zh	法拉菲尔三明治
+gulf:shawarma	de	Hähnchen-Shawarma-Wrap
+gulf:shawarma	es	Envoltorio de chawarma de pollo
+gulf:shawarma	fr	Feuille de chawarma de poulet
+gulf:shawarma	tr	Tavuk kızartması
+gulf:shawarma	hi	चिकन शावर्मा रैप
+gulf:shawarma	ja	チキンシャワルマラップ
+gulf:shawarma	ru	Курица шаурма обернуть
+gulf:shawarma	zh	鸡肉沙瓦
+gulf:gyro	de	Fleisch Shawarma/Gyro Sandwich
+gulf:gyro	es	Shawarma de carne / sándwich de giro
+gulf:gyro	fr	Shawarma à la viande / sandwich au gyro
+gulf:gyro	pt	Sawarma de carne / sanduíche de giro
+gulf:gyro	tr	Et shawarma / gyro sandviç
+gulf:gyro	in	Sandwich shawarma / gyro
+gulf:gyro	hi	मांस shawarma / gyro सैंडविच
+gulf:gyro	ja	ミート・シャワルマ/ジャイロ・サンドイッチ
+gulf:gyro	ru	Мясо шаурма / гиро сэндвич
+gulf:gyro	zh	肉沙瓦玛/陀螺三明治
+gulf:tabbouleh	in	Tabouleh
+gulf:tabbouleh	ja	タブブール
+gulf:tabbouleh	ru	Таббуле
+gulf:tabbouleh	zh	标签
+gulf:grape	de	gefüllte Weinblätter (warak enab)
+gulf:grape	es	Hojas de vid sofocadas (warak enab)
+gulf:grape	fr	Feuilles de vigne farcies (enab chaud)
+gulf:grape	pt	Folhas de videira recheadas
+gulf:grape	tr	Doğulmuş asma yaprakları (warak enab)
+gulf:grape	ja	ブドウの葉(樹皮の葉)
+gulf:grape	ru	Листья виноградной лозы (warak enab)
+gulf:grape	zh	藤叶
+gulf:foul	de	Foul-Medamen
+gulf:foul	fr	Médames de folie
+gulf:foul	pt	Medames de falta
+gulf:foul	in	Nama medali foul
+gulf:foul	hi	Foul medams
+gulf:foul	ja	ファル・メダム
+gulf:foul	ru	Гнусные дамы
+gulf:foul	zh	恶梦
+gulf:lentilsoup	de	Linsensuppe (Shorbat-Adas)
+gulf:lentilsoup	es	Sopa de lentejas (shorbat adas)
+gulf:lentilsoup	fr	Soupe de lentilles (shorbat adas)
+gulf:lentilsoup	pt	Sopa de lentilha (shorbat adas)
+gulf:lentilsoup	tr	Lentil çorba (shorbat adas)
+gulf:lentilsoup	in	Sup Lentil (shorbat adas)
+gulf:lentilsoup	hi	Lentil सूप (shorbat adas)
+gulf:lentilsoup	ja	レンティルスープ(ソバット・アダス)
+gulf:lentilsoup	ru	Суп из чечевицы (shorbat adas)
+gulf:lentilsoup	zh	连翘汤(shortbat adas)
+gulf:basbousa	hi	बासबुसा
+gulf:basbousa	ja	バスボサ
+gulf:basbousa	ru	Басбуса
+gulf:basbousa	zh	巴斯布萨
+gulf:baklava	hi	बक्लावा
+gulf:baklava	ja	バクラヴァ
+gulf:baklava	ru	Баклава
+gulf:baklava	zh	巴克拉瓦
+gulf:pita	de	Arabisches Brot (khubz)
+gulf:pita	es	Pan árabe (khubz)
+gulf:pita	fr	Pain arabe (khubz)
+gulf:pita	pt	Pão árabe (khubz)
+gulf:pita	tr	Arapça ekmek (khubz)
+gulf:pita	in	Roti Arab (khubz)
+gulf:pita	hi	अरबी रोटी (Khubz)
+gulf:pita	ja	アラビアのパン (khubz)
+gulf:pita	ru	Арабский хлеб (хубз)
+gulf:pita	zh	阿拉伯面包(khubz)
+gulf:labneh	de	Labneh mit Olivenöl
+gulf:labneh	es	Labneh con aceite de oliva
+gulf:labneh	fr	Labneh à l'huile d'olive
+gulf:labneh	pt	Labneh com azeite de oliva
+gulf:labneh	tr	Labneh zeytinyağıyla
+gulf:labneh	in	Labneh dengan minyak zaitun
+gulf:labneh	hi	जैतून का तेल के साथ Labneh
+gulf:labneh	ja	オリーブオイルのラベニア
+gulf:labneh	ru	Лабнех с оливковым маслом
+gulf:labneh	zh	拉布尼加橄榄油
+gulf:kofta	fr	Kofta Kebab
+gulf:kofta	ja	コフタ・ケバブ
+gulf:kofta	ru	Кофта Кебаб
+gulf:kofta	zh	科夫塔凯巴b
+gulf:kebab	de	Lammkebab (gegrillt)
+gulf:kebab	fr	Kébab d'agneau (grillé)
+gulf:kebab	pt	Kebab de cordeiro
+gulf:kebab	in	Domba kebab (panggang)
+gulf:kebab	hi	मेमने कबाब (grilled)
+gulf:kebab	ja	ラムケバブ(グリル)
+gulf:kebab	ru	Lamb kebab (гриль)
+gulf:kebab	zh	羊肉(灰)
+gulf:grilledchicken	de	Gegrilltes Hähnchen (shish tawook)
+gulf:grilledchicken	es	Pollo a la parrilla (chewook)
+gulf:grilledchicken	fr	Poulet grillé (taupe shish)
+gulf:grilledchicken	pt	Frango grelhado
+gulf:grilledchicken	tr	Tavuk (shish tawook)
+gulf:grilledchicken	in	Ayam panggang (shish tahook)
+gulf:grilledchicken	hi	ग्रिल्ड चिकन
+gulf:grilledchicken	ja	焼き鳥(焼きたて)
+gulf:grilledchicken	ru	Жареная курица (shish tawook)
+gulf:grilledchicken	zh	烤鸡(英语:shish tawook)
+gulf:rice	de	Weißer Reis
+gulf:rice	es	arroz blanco
+gulf:rice	fr	Riz blanc
+gulf:rice	pt	Arroz branco
+gulf:rice	tr	Beyaz pirinç
+gulf:rice	in	Beras putih
+gulf:rice	hi	व्हाइट चावल
+gulf:rice	ja	白米
+gulf:rice	ru	Белый рис
+gulf:rice	zh	白米饭
+gulf:laban	de	Laban (Buttermilch)
+gulf:laban	fr	Laban (lait de boucherie)
+gulf:laban	pt	Laban (leite manteiga)
+gulf:laban	in	Laban (susu mentega)
+gulf:laban	hi	लैबन (buttermilk)
+gulf:laban	ja	ラバン(buttermilk)
+gulf:laban	ru	Лабан (молоко)
+gulf:laban	zh	拉班语( uttermirk)
+gulf:arabiccoffee	de	Arabischer Kaffee (Gahwa)
+gulf:arabiccoffee	es	Café árabe (gahwa)
+gulf:arabiccoffee	fr	Café arabe (gahwa)
+gulf:arabiccoffee	pt	Café árabe (gahwa)
+gulf:arabiccoffee	tr	Arapça kahve (gahwa)
+gulf:arabiccoffee	in	Kopi Arab (gahwa)
+gulf:arabiccoffee	hi	अरबी कॉफी (गावा)
+gulf:arabiccoffee	ja	アラビックコーヒー(gahwa)
+gulf:arabiccoffee	ru	Арабский кофе (гахва)
+gulf:arabiccoffee	zh	阿拉伯咖啡(加华)
+gulf:karak	de	Karak Chai
+gulf:karak	fr	Karak Chai
+gulf:karak	ja	カラクチャイ
+gulf:karak	ru	Карак Чай
+gulf:karak	zh	卡拉克・柴
+gulf:fattoush	de	Fattoushalat
+gulf:fattoush	es	Ensalada Fattoush
+gulf:fattoush	fr	Salade de gras
+gulf:fattoush	pt	Salada Fattoush
+gulf:fattoush	tr	Fattoush salatası
+gulf:fattoush	in	Salad Fatoush
+gulf:fattoush	hi	Fattoush सलाद
+gulf:fattoush	ja	脂肪のサラダ
+gulf:fattoush	ru	Салат из жирной муки
+gulf:fattoush	zh	肥猪沙拉
+gulf:qatayef	fr	C'est-à-dire
+gulf:qatayef	ja	カタイフ
+gulf:qatayef	ru	Катаиф
+gulf:qatayef	zh	卡塔耶夫
+gulf:samboosa	de	Samboosa (Fleisch)
+gulf:samboosa	es	Samboosa (carne)
+gulf:samboosa	fr	Samboosa (viande)
+gulf:samboosa	pt	Samboosa (carne)
+gulf:samboosa	in	Samboosa (daging)
+gulf:samboosa	ja	Samboosa(ミート)
+gulf:samboosa	ru	Самбуса (мясо)
+gulf:samboosa	zh	桑博萨(肉类)
+gulf:mutabbal	fr	Mutabal (baba ghanoush)
+gulf:mutabbal	pt	Mutabal (baba ganoush)
+gulf:mutabbal	in	Mutabal (baba ghanoush)
+gulf:mutabbal	ja	Mutabbal (baba ghanoush) (ババ・ファヌス)
+gulf:mutabbal	ru	Мутаббал (baba ghanoush)
+gulf:mutabbal	zh	穆塔巴尔(巴巴语)
+us:burger	ar	برجر الجبن
+us:burger	ja	チーズバーガー
+us:burger	ru	Чизбургер
+us:burger	zh	芝士汉堡
+us:hotdog	ar	الكلب الساخن على الكعكة
+us:hotdog	de	Hot Dog auf Brötchen
+us:hotdog	es	Perro caliente en bun
+us:hotdog	fr	Hot dog sur le pain
+us:hotdog	pt	Cachorro quente no pão
+us:hotdog	hi	बन पर हॉट डॉग
+us:hotdog	ja	パンにホットドッグ
+us:hotdog	ru	Горячая собака на булке
+us:hotdog	zh	热狗在面包上
+us:pizza	ar	بيتزا بيباروني (قطعة واحدة)
+us:pizza	de	Pepperoni Pizza (1 Stück)
+us:pizza	es	Pizza Pepperoni (1 rebanada)
+us:pizza	fr	Pizzeria de Pepperoni (1 tranche)
+us:pizza	pt	Pizza de pepperoni (1 fatia)
+us:pizza	tr	Pepperoni pizza (1 dilim)
+us:pizza	hi	Pepperoni पिज्जा (1 टुकड़ा)
+us:pizza	ja	ペパロニピザ(1枚)
+us:pizza	ru	Пицца Пепперони (1 кусочек)
+us:pizza	zh	披萨饼(1片)
+us:mac	ar	الماك والجبن
+us:mac	de	Mac und Käse
+us:mac	es	Mac y queso
+us:mac	fr	Mac et fromage
+us:mac	pt	Macarrão com queijo
+us:mac	tr	Mac ve peynir
+us:mac	in	Mac dan keju
+us:mac	hi	मैक और पनीर
+us:mac	ja	Macとチーズ
+us:mac	ru	Мак и сыр
+us:mac	zh	麦克和奶酪
+us:bbqribs	ar	أضلاع لحم الخنزير
+us:bbqribs	de	BBQ Schweinerippen
+us:bbqribs	es	Costillas de cerdo BBQ
+us:bbqribs	fr	Côtes de porc BBQ
+us:bbqribs	pt	BBQ costelas de porco
+us:bbqribs	tr	Barbekü domuzları
+us:bbqribs	in	iga babi BBQ
+us:bbqribs	hi	बीबीक्यू पोर्क पसलियों
+us:bbqribs	ja	バーベキュー豚リブ
+us:bbqribs	ru	Свиные ребра BBQ
+us:bbqribs	zh	BBQ 猪排
+us:friedchicken	ar	الدجاج المقلي (الوحش)
+us:friedchicken	de	Gebratenes Hähnchen (Brust)
+us:friedchicken	es	Pollo frito (cresto)
+us:friedchicken	fr	Poulet frit (bras)
+us:friedchicken	pt	Frango frito (peito)
+us:friedchicken	tr	Fried Chicken (breast)
+us:friedchicken	in	Ayam goreng (payudara)
+us:friedchicken	hi	फ्राइड चिकन (ब्रेस्ट)
+us:friedchicken	ja	フライドチキン(トースト)
+us:friedchicken	ru	Жареная курица (грудь)
+us:friedchicken	zh	炸鸡(乳头)
+us:wings	ar	أجنحة بافالو (6)
+us:wings	de	Büffelflügel (6)
+us:wings	es	Alas de Búfalo (6)
+us:wings	fr	Ailes de Buffalo (6)
+us:wings	pt	Asas de búfalo (6)
+us:wings	tr	Buffalo kanatları (6)
+us:wings	in	Buffalo sayap (6)
+us:wings	hi	Buffalo पंख (6)
+us:wings	ja	バッファローウィング (6)
+us:wings	ru	Крылья Буффало (6)
+us:wings	zh	水牛翅膀(6)
+us:fries	ar	البطاطا المقلية الفرنسية (متوسطة)
+us:fries	de	Pommes frites (mittel)
+us:fries	es	Fritas francesas (media)
+us:fries	fr	frites (moyen)
+us:fries	pt	Batatas fritas (média)
+us:fries	tr	Fransız kızartmalar (medium)
+us:fries	in	Kentang goreng (sedang)
+us:fries	hi	फ्रेंच फ्राइज़ (मध्यम)
+us:fries	ja	フレンチフライ(中)
+us:fries	ru	картофель фри (средний)
+us:fries	zh	炸薯条(中型)
+us:pancakes	ar	الفطائر )٣( مع شراب
+us:pancakes	de	Pfannkuchen (3) mit Sirup
+us:pancakes	es	Pancakes (3) con jarabe
+us:pancakes	fr	Pancakes (3) avec sirop
+us:pancakes	pt	Panquecas (3) com xarope
+us:pancakes	tr	Pancakes (3) ile
+us:pancakes	in	Pancakes (3) dengan sirup
+us:pancakes	hi	पैनकेक (3) सिरप के साथ
+us:pancakes	ja	パンケーキ (3) シロップ付き
+us:pancakes	ru	Блинчики (3) с сиропом
+us:pancakes	zh	煎饼(3)加糖浆
+us:waffle	de	Waffel
+us:waffle	fr	Gaufre
+us:waffle	hi	वफ़ल
+us:waffle	ja	ワッフル
+us:waffle	ru	вафля
+us:waffle	zh	华布
+us:bagel	ar	بغل مع الجبنة
+us:bagel	de	Bagel mit Frischkäse
+us:bagel	es	Bagel con queso crema
+us:bagel	fr	Bagel au fromage à la crème
+us:bagel	pt	Bagel com creme de queijo
+us:bagel	tr	Krem peynirli Bagel
+us:bagel	in	Bagel dengan krim keju
+us:bagel	hi	क्रीम पनीर के साथ Bagel
+us:bagel	ja	クリームチーズとベーグル
+us:bagel	ru	Багель со сливочным сыром
+us:bagel	zh	带奶油奶酪的百吉饼
+us:clam	de	Clam-Chower
+us:clam	fr	Broyeur de clam
+us:clam	pt	Macarrão
+us:clam	in	Chowder kerang
+us:clam	hi	क्लैम चॉवर
+us:clam	ja	クラムコーダー
+us:clam	ru	Порошок с молотком
+us:clam	zh	杂耍
+us:chili	pt	Chili com carne
+us:chili	ja	チリコンカーネ
+us:chili	zh	奇利康康纳
+us:cobb	ar	سلطة كوب
+us:cobb	de	Kobbensalat
+us:cobb	es	Ensalada Cobb
+us:cobb	fr	Salade de coco
+us:cobb	pt	Salada Cobb
+us:cobb	tr	Cobb salatası
+us:cobb	hi	कोब सलाद
+us:cobb	ja	コブサラダ
+us:cobb	ru	Салат из капусты
+us:cobb	zh	科布沙拉
+us:caesar	ar	سلطة القيصر
+us:caesar	de	Huhn Caesar Salat
+us:caesar	es	ensalada de pollo César
+us:caesar	fr	Salade de poulet César
+us:caesar	pt	Salada de frango César
+us:caesar	tr	Chicken Caesar salatası
+us:caesar	in	Ayam Caesar salad
+us:caesar	hi	चिकन पनीर सलाद
+us:caesar	ja	チキンシーザーサラダ
+us:caesar	ru	Куриный салат Цезарь
+us:caesar	zh	鸡肉凯撒沙拉
+us:pbj	ar	شطيرة زبدة الفول السوداني
+us:pbj	de	Erdnussbutter und Gelee Sandwich
+us:pbj	es	Sándwich de mantequilla de maní
+us:pbj	fr	Beurre d'arachide et sandwich à la gelée
+us:pbj	pt	Manteiga de amendoim e sanduíche de geléia
+us:pbj	tr	Peanut tereyağı ve jly sandviç
+us:pbj	in	Selai kacang & jelly sandwich
+us:pbj	hi	मूंगफली का मक्खन और जेली सैंडविच
+us:pbj	ja	ピーナッツバター&ゼリーサンド
+us:pbj	ru	Арахисовое масло и желе бутерброд
+us:pbj	zh	花生酱和果冻三明治
+us:grilledcheese	ar	شطيرة الجبن المشوي
+us:grilledcheese	de	Gegrilltes Käsesandwich
+us:grilledcheese	es	sandwich de queso a la plancha
+us:grilledcheese	fr	sandwich au fromage grillé
+us:grilledcheese	pt	Sanduíche de queijo grelhado
+us:grilledcheese	tr	Peynirli Peynirli Kek
+us:grilledcheese	in	Sandwich keju panggang
+us:grilledcheese	hi	ग्रिल्ड पनीर सैंडविच
+us:grilledcheese	ja	グリルチーズサンドイッチ
+us:grilledcheese	ru	Сэндвич с сыром на гриле
+us:grilledcheese	zh	烧奶酪三明治
+us:blt	ar	شطيرة BLT
+us:blt	de	BLT Sandwich
+us:blt	es	Sándwich BLT
+us:blt	fr	sandwich BLT
+us:blt	pt	Sanduíche BLT
+us:blt	tr	BLT sandviç
+us:blt	hi	BLT सैंडविच
+us:blt	ja	BLTサンドイッチ
+us:blt	ru	Сэндвич BLT
+us:blt	zh	BLT 三明治( BLT 三明治)
+us:turkeysw	ar	ساندويتش تركيا
+us:turkeysw	de	Türkei-Sandwich
+us:turkeysw	es	Sandwich de pavo
+us:turkeysw	fr	sandwich à la dinde
+us:turkeysw	pt	Sanduíche de peru
+us:turkeysw	tr	Türkiye sandviç
+us:turkeysw	in	Sandwich kalkun
+us:turkeysw	hi	तुर्की सैंडविच
+us:turkeysw	ja	トルコサンドイッチ
+us:turkeysw	ru	Сэндвич с индейкой
+us:turkeysw	zh	土耳其三明治
+us:burrito	ar	لحم البقر
+us:burrito	de	Bohnen- und Rindfleischburrito
+us:burrito	es	Burrito de carne de vaca
+us:burrito	fr	Haricot et burrito de boeuf
+us:burrito	pt	Feijão e burrito de carne
+us:burrito	tr	Bean & sığır burrito
+us:burrito	hi	बीन और गोमांस burrito
+us:burrito	ja	ビーンズ&ビーフバリート
+us:burrito	ru	Бин и говядина буррито
+us:burrito	zh	豆类和牛肉卷
+us:meatloaf	fr	Pain de viande
+us:meatloaf	pt	Bolo de carne
+us:meatloaf	tr	Etloaf
+us:meatloaf	in	Roti daging
+us:meatloaf	hi	मीठी
+us:meatloaf	ja	ミートローフ
+us:meatloaf	ru	мясорубка
+us:meatloaf	zh	肉饼
+us:mashed	ar	البطاطا المهروسة
+us:mashed	de	Kartoffelbrei
+us:mashed	es	Mashed potatos
+us:mashed	fr	Pommes de terre purées
+us:mashed	pt	Purê de batatas
+us:mashed	tr	Mashed patates
+us:mashed	in	Kentang tumbuk
+us:mashed	hi	Mashed आलू
+us:mashed	ja	マッシュポテト
+us:mashed	ru	картофельное пюре
+us:mashed	zh	马铃薯泥
+us:cornbread	ar	خبز الذرة
+us:cornbread	fr	Pain de maïs
+us:cornbread	pt	Pão de milho
+us:cornbread	in	Roti jagung
+us:cornbread	hi	कॉर्नब्रेड
+us:cornbread	ja	コーンブレッド
+us:cornbread	ru	Кукурузный хлеб
+us:cornbread	zh	玉米饼
+us:applepie	ar	فطيرة تفاح )قطعة واحدة(
+us:applepie	de	Apfelkuchen (1 Stück)
+us:applepie	es	Pastel de manzana (1 rebanada)
+us:applepie	fr	Tarte aux pommes (1 tranche)
+us:applepie	pt	Torta de maçã (1 fatia)
+us:applepie	tr	Apple pasta (1 dilim)
+us:applepie	in	Pai apel (1 slice)
+us:applepie	hi	सेब पाई (1 टुकड़ा)
+us:applepie	ja	アップルパイ(1枚)
+us:applepie	ru	Яблочный пирог (1 ломтик)
+us:applepie	zh	苹果馅饼(1片)
+us:cheesecake	ar	كعكة الجبن
+us:cheesecake	de	Käsekuchen
+us:cheesecake	es	Queso
+us:cheesecake	fr	Cake au fromage
+us:cheesecake	hi	पनीर
+us:cheesecake	ja	チーズケーキ
+us:cheesecake	ru	Чизкейк
+us:cheesecake	zh	芝士饼
+us:brownie	fr	Autres
+us:brownie	hi	ब्राउनी
+us:brownie	ja	ブラウニー
+us:brownie	ru	Брауни
+us:brownie	zh	布朗尼
+us:donut	ar	دونات غلازد
+us:donut	de	Glasierter Donut
+us:donut	es	Castaño acristalado
+us:donut	fr	Donuts glacés
+us:donut	pt	Rosquinha vitrificada
+us:donut	tr	camlı kek
+us:donut	in	Donat yang dibumbui
+us:donut	hi	घुटा हुआ अखरोट
+us:donut	ja	艶をかけられたドーナツ
+us:donut	ru	Глазный пончик
+us:donut	zh	冰冻甜甜圈
+us:oatmeal	de	Haferflocken
+us:oatmeal	es	Avena
+us:oatmeal	fr	Farine d'avoine
+us:oatmeal	pt	Aveia
+us:oatmeal	tr	Ey
+us:oatmeal	ja	オートミール
+us:oatmeal	ru	овсянка
+us:oatmeal	zh	燕麦
+us:scrambled	ar	بيض مخفوق (2)
+us:scrambled	de	Abgestrichene Eier (2)
+us:scrambled	es	Huevos revueltos (2)
+us:scrambled	fr	Oeufs brouillés (2)
+us:scrambled	pt	Ovos mexidos (2)
+us:scrambled	tr	Skrambled Yumurtaları (2)
+us:scrambled	in	Telur gulung (2)
+us:scrambled	hi	स्क्रैम्बल्ड अंडे (2)
+us:scrambled	ja	スクランブルエッグ (2)
+us:scrambled	ru	Скремблированные яйца (2)
+us:scrambled	zh	炒鸡蛋(2)
+us:smoothie	ar	ناعم
+us:smoothie	de	Fruchtsmoothie
+us:smoothie	es	Fluido de frutas
+us:smoothie	fr	Smoothie de fruits
+us:smoothie	pt	Smoothie de frutas
+us:smoothie	tr	Meyve
+us:smoothie	in	Buah smoothie
+us:smoothie	hi	फल चिकनी
+us:smoothie	ja	フルーツスムージー
+us:smoothie	ru	Фруктовый смузи
+us:smoothie	zh	水果卷饼
+us:bowl	ar	وعاء الكوك
+us:bowl	de	Poke Bowl
+us:bowl	es	Bola de pastel
+us:bowl	fr	Poke bol
+us:bowl	pt	Poke Bowl
+us:bowl	in	Mangkuk Poke
+us:bowl	hi	पोक कटोरा
+us:bowl	ja	ポケモンボウル
+us:bowl	ru	чаша для поке
+us:bowl	zh	泡汤碗
+us:steak	ar	شرائح لحم السيرلوين
+us:steak	de	Sirloinsteak
+us:steak	es	Steak Sirloin
+us:steak	fr	Steak longe
+us:steak	pt	Bife de lombo
+us:steak	tr	Sirloin Steak
+us:steak	hi	सिरोइन स्टेक
+us:steak	ja	サーロインステーキ
+us:steak	ru	Бифштекс Sirloin
+us:steak	zh	西龙牛排
+uk:fishchips	ar	الأسماك والرقائق
+uk:fishchips	de	Fisch und Chips
+uk:fishchips	es	Pescado y patatas fritas
+uk:fishchips	fr	Poissons et copeaux
+uk:fishchips	pt	Peixe e batatas fritas
+uk:fishchips	tr	Balık ve cips
+uk:fishchips	in	Ikan dan keripik
+uk:fishchips	hi	मछली और चिप्स
+uk:fishchips	ja	魚とチップ
+uk:fishchips	ru	Рыба и чипсы
+uk:fishchips	zh	鱼和薯片
+uk:fishbattered	ar	جوز الهند
+uk:fishbattered	de	Kabeljau, angeschlagen
+uk:fishbattered	es	Cod batter
+uk:fishbattered	fr	Cabillaud battu
+uk:fishbattered	pt	Bacalhau batido
+uk:fishbattered	in	Ikan cod yang babak belur
+uk:fishbattered	ja	バッターコッド
+uk:fishbattered	ru	Треска с батареей
+uk:fishbattered	zh	鳕鱼
+uk:chips	ar	رقائق متجر تشيب
+uk:chips	de	Chipshopchips
+uk:chips	fr	Vente de puces
+uk:chips	pt	Batatas fritas
+uk:chips	tr	Chip store cips
+uk:chips	in	Chip chip toko
+uk:chips	hi	चिप शॉप चिप्स
+uk:chips	ja	チップショップチップ
+uk:chips	ru	Чип-магазин чипсов
+uk:chips	zh	芯片店芯片
+uk:shepherd	ar	فطيرة شيبرد
+uk:shepherd	de	Hirtenkuchen
+uk:shepherd	es	Pastel de Shepherd
+uk:shepherd	fr	La tarte du berger
+uk:shepherd	pt	Torta de pastor
+uk:shepherd	tr	Shepherd's pasta
+uk:shepherd	in	Kue Shepherd
+uk:shepherd	hi	शेफर्ड की पाई
+uk:shepherd	ja	シェパードのパイ
+uk:shepherd	ru	Пирог пастуха
+uk:shepherd	zh	牧羊人馅饼
+uk:cottage	de	Cottage Piece
+uk:cottage	es	Pastel de escenario
+uk:cottage	fr	Tarte de chalet
+uk:cottage	pt	Torta de casinha
+uk:cottage	tr	Cottage pasta
+uk:cottage	hi	Cottage पाई
+uk:cottage	ja	コテージパイ
+uk:cottage	ru	Коттеджный пирог
+uk:cottage	zh	馅饼
+uk:cornish	ar	معجنات كورنيش
+uk:cornish	de	Cornish Paste
+uk:cornish	es	Pastelería de cornish
+uk:cornish	fr	Pâtisserie cornique
+uk:cornish	pt	Pimenta de milho
+uk:cornish	hi	कॉर्निश पेस्टी
+uk:cornish	ja	コーニッシュパスタ
+uk:cornish	ru	Кукурузная паста
+uk:cornish	zh	玉米糕点
+uk:sausageroll	ar	دوار السجق
+uk:sausageroll	de	Wurstrolle
+uk:sausageroll	es	Rollo de salchicha
+uk:sausageroll	fr	Rouleaux de saucisses
+uk:sausageroll	pt	Rolinho de salsicha
+uk:sausageroll	in	Sosis roll
+uk:sausageroll	hi	सॉसेज रोल
+uk:sausageroll	ja	ソーセージロール
+uk:sausageroll	ru	Колбасный рулет
+uk:sausageroll	zh	香肠卷
+uk:beansontoast	ar	الفاصوليا على الخبز المحمص
+uk:beansontoast	de	Bohnen auf Toast
+uk:beansontoast	es	frijoles en tostadas
+uk:beansontoast	fr	Haricots sur toast
+uk:beansontoast	pt	Feijões em torradas
+uk:beansontoast	tr	Beans on tost
+uk:beansontoast	in	Kacang pada roti panggang
+uk:beansontoast	hi	टोस्ट पर बीन्स
+uk:beansontoast	ja	トーストの豆
+uk:beansontoast	ru	Фасоль на тосте
+uk:beansontoast	zh	豆子烧烤
+uk:fullenglish	ar	الفطور الإنكليزي الكامل
+uk:fullenglish	de	Englisches Frühstück
+uk:fullenglish	es	Desayuno inglés completo
+uk:fullenglish	fr	Petit déjeuner anglais complet
+uk:fullenglish	pt	Café da manhã inglês completo
+uk:fullenglish	tr	Full English kahvaltı
+uk:fullenglish	in	Sarapan Inggris penuh
+uk:fullenglish	hi	पूर्ण अंग्रेजी नाश्ता
+uk:fullenglish	ja	完全な英語の朝食
+uk:fullenglish	ru	Английский завтрак
+uk:fullenglish	zh	完整的英语早餐
+uk:tikka	ar	دجاج تيكا ماسالا
+uk:tikka	es	Pollo tikka masala
+uk:tikka	fr	Poulet tikka masala
+uk:tikka	pt	Frango tikka masala
+uk:tikka	tr	Tavuk tikka
+uk:tikka	hi	चिकन टिक्का मसाला
+uk:tikka	ja	チキンティッカマサラ
+uk:tikka	ru	Курица тикка масала
+uk:tikka	zh	鸡肉ti
+uk:roastbeef	ar	عشاء لحم البقر المشوي
+uk:roastbeef	de	Abendessen mit gebratenem Rindfleisch
+uk:roastbeef	es	Cena de carne asada
+uk:roastbeef	fr	Dîner de bœuf rôti
+uk:roastbeef	pt	Jantar de carne assada
+uk:roastbeef	tr	Roast sığır akşam yemeği akşam yemeği
+uk:roastbeef	in	Makan malam daging sapi panggang
+uk:roastbeef	hi	भुना हुआ बीफ़ डिनर
+uk:roastbeef	ja	ローストビーフディナー
+uk:roastbeef	ru	Жареный говяжий ужин
+uk:roastbeef	zh	烤牛肉晚饭
+uk:yorkshire	ar	حلوى يوركشاير
+uk:yorkshire	de	Yorkshire-Pudding
+uk:yorkshire	fr	Poudre du Yorkshire
+uk:yorkshire	pt	Pudim de Yorkshire
+uk:yorkshire	in	Pudding Yorkshire
+uk:yorkshire	hi	यॉर्कशायर पुडिंग
+uk:yorkshire	ja	ヨークシャープリン
+uk:yorkshire	ru	Йоркширский пудинг
+uk:yorkshire	zh	约克郡布丁
+uk:scone	ar	سقف مع كريم المربى
+uk:scone	de	Scone mit Jam & Creme
+uk:scone	es	Scone con jamón &amp; crema
+uk:scone	fr	Scone avec de la confiture et de la crème
+uk:scone	pt	Scone com geleia e creme
+uk:scone	tr	Reçe & krem ile bir tane
+uk:scone	in	Scone dengan selai & krim
+uk:scone	hi	जैम और क्रीम के साथ स्कोन
+uk:scone	ja	ジャムとクリームのスコーン
+uk:scone	ru	Сконе с джемом и кремом
+uk:scone	zh	带果酱和奶油的松饼
+uk:crumpet	ar	"كرومبيت"
+uk:crumpet	de	Krumpete, geröstet
+uk:crumpet	es	Crumpet, tostada
+uk:crumpet	fr	Croupe grillée
+uk:crumpet	pt	Crumpet, torrado
+uk:crumpet	tr	Crumpet, tosted
+uk:crumpet	in	Crumpet, panggang
+uk:crumpet	ja	カルペット, トースト
+uk:crumpet	ru	Крампет, поджаренный
+uk:crumpet	zh	饼干,烤焦了
+uk:porridge	ar	برج مع الحليب
+uk:porridge	de	Brei mit Milch
+uk:porridge	es	Porridge con leche
+uk:porridge	fr	Porridge avec lait
+uk:porridge	pt	mingau com leite
+uk:porridge	tr	Süt ile Porridge
+uk:porridge	in	Porridge dengan susu
+uk:porridge	hi	दूध के साथ दलिया
+uk:porridge	ja	ミルクと粥
+uk:porridge	ru	Каша с молоком
+uk:porridge	zh	带牛奶的粥
+uk:toadhole	ar	مخبأ في الحفرة
+uk:toadhole	de	Kröte im Loch
+uk:toadhole	es	Toad en el agujero
+uk:toadhole	fr	Crapaud dans le trou
+uk:toadhole	pt	Sapo no buraco
+uk:toadhole	tr	Deliğe
+uk:toadhole	ja	穴のトード
+uk:toadhole	ru	Жаба в яме
+uk:toadhole	zh	蛤蟆在洞里
+uk:bangers	ar	المحاربون والمارش
+uk:bangers	de	Bangers und Maische
+uk:bangers	fr	Bangers et mash
+uk:bangers	pt	Bangers e purê
+uk:bangers	tr	Bangers ve mash
+uk:bangers	hi	बैंगर और मैश
+uk:bangers	ja	バンガーズとマッシュ
+uk:bangers	ru	Бангеры и пюре
+uk:bangers	zh	炸弹和泥浆
+uk:ploughman	ar	غداء بلومان
+uk:ploughman	de	Ploughmans Mittagessen
+uk:ploughman	es	El almuerzo de Ploughman
+uk:ploughman	fr	Déjeuner de Ploughman
+uk:ploughman	pt	Almoço de Ploughman
+uk:ploughman	tr	Ploughman'ın öğle yemeği
+uk:ploughman	in	Makan siang Ploughman
+uk:ploughman	hi	Ploughman दोपहर का भोजन
+uk:ploughman	ja	プルマンのランチ
+uk:ploughman	ru	Обед Плугмана
+uk:ploughman	zh	普劳曼的午餐
+uk:trifle	de	Kleinigkeit
+uk:trifle	in	Mudah
+uk:trifle	hi	त्रिफल
+uk:trifle	ja	トライフル
+uk:trifle	ru	мелочь
+uk:trifle	zh	尝试
+uk:sticky	ar	بودنغ
+uk:sticky	de	Klebriger Toffeepudding
+uk:sticky	es	Pegamento pegajoso
+uk:sticky	fr	Poudre de caramel collant
+uk:sticky	pt	Pudim de caramelo pegajoso
+uk:sticky	in	Stik toffee puding
+uk:sticky	hi	स्टिकी टॉफी पुडिंग
+uk:sticky	ja	スティッキー・トフィー・プリン
+uk:sticky	ru	Липкий пудинг из лука
+uk:sticky	zh	黏糊糊的豆腐布丁
+uk:crumble	ar	التفاح
+uk:crumble	de	Apfel bröckelt
+uk:crumble	es	Desmoronada
+uk:crumble	fr	Crumble des pommes
+uk:crumble	pt	A maçã está desmoronando
+uk:crumble	tr	Apple kırıldı
+uk:crumble	in	Apel hancur
+uk:crumble	hi	सेब का टुकड़ा
+uk:crumble	ja	アップルクランブル
+uk:crumble	ru	Apple рушится
+uk:crumble	zh	苹果崩溃
+uk:jacket	ar	البطاطس مع الجبن
+uk:jacket	de	Jackenkartoffel mit Käse
+uk:jacket	es	patata con queso
+uk:jacket	fr	Veste de pomme de terre au fromage
+uk:jacket	pt	Batata de casaco com queijo
+uk:jacket	tr	Peynirli ceket patates
+uk:jacket	in	Kentang jaket dengan keju
+uk:jacket	hi	पनीर के साथ जैकेट आलू
+uk:jacket	ja	チーズとジャケットポテト
+uk:jacket	ru	Жакетный картофель с сыром
+uk:jacket	zh	夹心土豆加奶酪
+uk:soup	ar	حساء الطماطم
+uk:soup	de	Tomatensuppe
+uk:soup	es	Sopa de tomate
+uk:soup	fr	Soupe de tomates
+uk:soup	pt	Sopa de tomate
+uk:soup	tr	Domates çorbası
+uk:soup	in	Sup tomat
+uk:soup	hi	टमाटर का सूप
+uk:soup	ja	トマトスープ
+uk:soup	ru	томатный суп
+uk:soup	zh	番茄汤
+uk:pieandmash	ar	فطيرة اللحم
+uk:pieandmash	de	Steak Piece
+uk:pieandmash	es	Pastel de carne
+uk:pieandmash	fr	Pâte de steak
+uk:pieandmash	pt	Torta de carne
+uk:pieandmash	tr	Steak pasta
+uk:pieandmash	in	Pai Steak
+uk:pieandmash	hi	स्टेक पाई
+uk:pieandmash	ja	ステーキパイ
+uk:pieandmash	ru	Стейк пирог
+uk:pieandmash	zh	牛排馅饼
+uk:kedgeree	in	Kedgeet
+uk:kedgeree	hi	केजरी
+uk:kedgeree	ja	ケッジリー
+uk:kedgeree	ru	Кедгери
+uk:kedgeree	zh	凯奇瑞
+uk:eggsandwich	ar	شطيرة البيض
+uk:eggsandwich	de	Ei Mayo Sandwich
+uk:eggsandwich	es	Sandwich de mayonesa de huevo
+uk:eggsandwich	fr	Sandwich aux œufs mayo
+uk:eggsandwich	pt	Sanduíche de maionese de ovo
+uk:eggsandwich	tr	Egg mayo sandviç
+uk:eggsandwich	in	Telur sandwich mayo
+uk:eggsandwich	hi	अंडा मेयो सैंडविच
+uk:eggsandwich	ja	卵マヨサンドイッチ
+uk:eggsandwich	ru	Сэндвич с яйцом майо
+uk:eggsandwich	zh	蛋蛋酱三明治
+uk:tea	ar	الشاي مع الحليب
+uk:tea	de	Tee mit Milch
+uk:tea	es	Té con leche
+uk:tea	fr	Thé au lait
+uk:tea	pt	Chá com leite
+uk:tea	tr	Süt ile çay
+uk:tea	in	Teh dengan susu
+uk:tea	hi	दूध के साथ चाय
+uk:tea	ja	ミルクティー
+uk:tea	ru	Чай с молоком
+uk:tea	zh	茶与牛奶
+uk:lasagne	pt	Lasanha
+uk:lasagne	tr	Lasag
+uk:lasagne	in	Lasagna
+uk:lasagne	ja	ログイン
+uk:lasagne	ru	Лазанья
+uk:lasagne	zh	拉萨格尼
+uk:curryrice	ar	كورما الدجاج
+uk:curryrice	de	Hühnerkorma
+uk:curryrice	es	Pollo korma
+uk:curryrice	fr	Korma de poulet
+uk:curryrice	pt	Frango korma
+uk:curryrice	tr	Tavuk Korma
+uk:curryrice	in	Ayam korma
+uk:curryrice	hi	चिकन कोरम
+uk:curryrice	ja	チキンコルマ
+uk:curryrice	ru	Куриная корма
+uk:curryrice	zh	鸡肉鸡肉
+uk:doner	ar	Doner kebab in holeta
+uk:doner	es	Doner kebab en pitta
+uk:doner	fr	Donner du kébab dans le pitta
+uk:doner	pt	Doner kebab em pita
+uk:doner	hi	पीटा में डोनर कबाब
+uk:doner	ja	ドナー kebab に ピットタ
+uk:doner	ru	Донер Кебаб в Питте
+uk:doner	zh	皮塔的多纳卡巴
+de:bratwurst	ja	ブラトウルスト
+de:bratwurst	ru	Братвёрст
+de:bratwurst	zh	布拉特维尔斯特
+de:currywurst	ar	كوري فورست
+de:currywurst	ja	カレーバースト
+de:currywurst	ru	карривурст
+de:currywurst	zh	咖喱鱼
+de:schnitzel	ar	وينر شنيتزل )بورك(
+de:schnitzel	fr	Schnitzel Wiener (pork)
+de:schnitzel	pt	Wiener schnitzel (porco)
+de:schnitzel	in	Wiener schnitzel (daging babi)
+de:schnitzel	ja	ウィナー・シュニツェル(ポーク)
+de:schnitzel	ru	Винер шницель (свинина)
+de:schnitzel	zh	(猪)
+de:sauerbraten	ja	サウエルブレイテン
+de:sauerbraten	ru	Зауэрбратен
+de:sauerbraten	zh	绍尔布拉滕
+de:sauerkraut	fr	Saucisse
+de:sauerkraut	ja	サウエルクルト
+de:sauerkraut	ru	квашеная капуста
+de:sauerkraut	zh	酱油
+de:kartoffelsalat	ar	سلطة البطاطس
+de:kartoffelsalat	es	Ensalada de patatas
+de:kartoffelsalat	fr	Salade de pommes de terre
+de:kartoffelsalat	pt	Salada de batata
+de:kartoffelsalat	tr	Potato salatası
+de:kartoffelsalat	in	Salad kentang
+de:kartoffelsalat	hi	आलू सलाद
+de:kartoffelsalat	ja	ポテトサラダ
+de:kartoffelsalat	ru	Картофельный салат
+de:kartoffelsalat	zh	马铃薯沙拉
+de:spaetzle	ar	Spätzle with wound (Käsespätzle)
+de:spaetzle	es	Spätzle con queso (Käsespätzle)
+de:spaetzle	fr	Spätzle au fromage (Käsespätzle)
+de:spaetzle	pt	Spätzle com queijo
+de:spaetzle	tr	Peynirli Spätzle (Käspätzle)
+de:spaetzle	in	Spätzle dengan keju (Kamespätzle)
+de:spaetzle	hi	पनीर के साथ Spätzle (Käsespätzle)
+de:spaetzle	ja	チーズとスパイスル (Käsespätzle)
+de:spaetzle	ru	Spätzle с сыром (Käsespätzle)
+de:spaetzle	zh	带奶酪的Spätzle (Käsesspätzle) (法语)
+de:knodel	ar	نفايات البطاطا (كنويل)
+de:knodel	es	dumplings de patatas (Knödel)
+de:knodel	fr	Décharges de pommes de terre (Knödel)
+de:knodel	pt	Bolinhos de batata (Knodel)
+de:knodel	tr	Potatombarlings (Knödel)
+de:knodel	in	Kue kentang (Knödel)
+de:knodel	hi	आलू डंपलिंग (Knödel)
+de:knodel	ja	ポテト餃子(Knödel)
+de:knodel	ru	Картофельные пельмени (Knödel)
+de:knodel	zh	土豆饺子(Knödel)
+de:pretzel	ar	مبتدئ (بريزل)
+de:pretzel	es	Pretzel suave (Brezel)
+de:pretzel	fr	Bretzel doux (Brezel)
+de:pretzel	pt	Pretzel macio (Brezel)
+de:pretzel	tr	Yumuşak pretzel (Brezel)
+de:pretzel	in	Pretzel lembut (Brezel)
+de:pretzel	hi	शीतल Pretzel (Brezel)
+de:pretzel	ja	ソフトプレッツェル(ブレゼル)
+de:pretzel	ru	Мягкий крендель (Brezel)
+de:pretzel	zh	软脆饼( Brezel)
+de:brotchen	es	Rollo de pan (Brötchen)
+de:brotchen	fr	Rouleaux de pain (Brötchen)
+de:brotchen	pt	Pão (Brötchen)
+de:brotchen	in	Roti gulung (Brotchen)
+de:brotchen	hi	ब्रेड रोल (ब्रॉटचेन)
+de:brotchen	ja	パンロール(Brötchen)
+de:brotchen	ru	Хлебный рулет (Brötchen)
+de:brotchen	zh	面包卷( Brötchen)
+de:vollkorn	ar	خبز كلغرين
+de:vollkorn	es	Pan de centeno entero
+de:vollkorn	fr	Pain de seigle à grains entiers
+de:vollkorn	pt	Pão de centeio integral
+de:vollkorn	tr	Wholegrain rye ekmek
+de:vollkorn	in	Roti gandum
+de:vollkorn	hi	पूरे अनाज राई रोटी
+de:vollkorn	ja	全粒ライ麦パン
+de:vollkorn	ru	цельнозерновой ржаной хлеб
+de:vollkorn	zh	黑麦面包
+de:leberkase	es	Leberkäse en un rollo
+de:leberkase	fr	Leberkäse dans un rouleau
+de:leberkase	pt	Leberkäse em um rolo
+de:leberkase	in	Leberkäse dalam roll
+de:leberkase	hi	एक रोल में Leberkäse
+de:leberkase	ja	ロールのLeberkäse
+de:leberkase	ru	Леберказе в рулоне
+de:leberkase	zh	勒伯凯斯一卷
+de:gulasch	hi	गोउलाश
+de:gulasch	ja	ログイン
+de:gulasch	ru	Гулаш
+de:gulasch	zh	古拉什语Name
+de:eintopf	ar	خوخ لينتيل
+de:eintopf	es	Estofado de lentejas
+de:eintopf	fr	Ragoût de lentilles
+de:eintopf	pt	Ensopado de lentilhas
+de:eintopf	in	Lentil rebus
+de:eintopf	ja	レンティルシチュー
+de:eintopf	ru	чечевичное рагу
+de:eintopf	zh	蓝天炖肉
+de:rouladen	ar	لفائف اللحم (المولود)
+de:rouladen	es	Rollos de carne (Rouladen)
+de:rouladen	fr	Roulade de boeuf
+de:rouladen	pt	Rolinhos de carne (Rouladen)
+de:rouladen	in	Daging gulung (Rouladen)
+de:rouladen	hi	बीफ रोल (Rouladen)
+de:rouladen	ja	ビーフロール(ローラデン)
+de:rouladen	ru	Говяжие рулеты (Rouladen)
+de:rouladen	zh	牛肉卷(鲁拉登)
+de:kohlroulade	ar	لفائف المقصورة
+de:kohlroulade	es	Rollos de repollo hinchados
+de:kohlroulade	fr	Roulettes de chou farcies
+de:kohlroulade	pt	Rolinhos de repolho recheados
+de:kohlroulade	tr	Dolmalı cabbage rolls
+de:kohlroulade	in	Stuffed kubis gulungan
+de:kohlroulade	hi	भरवां गोभी रोल
+de:kohlroulade	ja	詰められたキャベツ ロール
+de:kohlroulade	ru	Пышные капустные рулеты
+de:kohlroulade	zh	小白菜的卷轴
+de:flammkuchen	ja	メニュー
+de:flammkuchen	ru	Фламмкухен
+de:flammkuchen	zh	火焰库
+de:apfelstrudel	ar	صخرة تفاح
+de:apfelstrudel	fr	Strudel de pomme
+de:apfelstrudel	pt	Strudel de maçã
+de:apfelstrudel	hi	सेब strudel
+de:apfelstrudel	ja	アップルのstrudel
+de:apfelstrudel	zh	苹果树
+de:blackforest	ar	كعكة الغابات السوداء
+de:blackforest	es	Pastel de bosque negro
+de:blackforest	fr	Gâteau de la Forêt Noire
+de:blackforest	pt	Bolo da Floresta Negra
+de:blackforest	tr	Kara Orman pastası
+de:blackforest	in	Kue Black Forest
+de:blackforest	hi	काली मिर्च
+de:blackforest	ja	ブラックフォレストケーキ
+de:blackforest	ru	Черный лесной пирог
+de:blackforest	zh	黑森林蛋糕
+de:kasekuchen	ar	شيزكيك (كاسيكوشن)
+de:kasekuchen	fr	Cake au fromage (Käsekuchen)
+de:kasekuchen	hi	पनीर (Käsekuchen)
+de:kasekuchen	ja	チーズケーキ (Käsekuchen)
+de:kasekuchen	ru	Чизкейк (Käsekuchen)
+de:kasekuchen	zh	奶酪蛋糕(Käsekuchen)
+de:muesli	es	Muesli con yogur
+de:muesli	fr	Muesli avec yaourt
+de:muesli	pt	Muesli com iogurte
+de:muesli	tr	Muesli ile yoğurt
+de:muesli	in	Muesli dengan yogurt
+de:muesli	hi	Muesli साथ दही
+de:muesli	ja	Muesliとヨーグルト
+de:muesli	ru	Мюсли с йогуртом
+de:muesli	zh	穆斯利加酸奶
+de:quark	ar	كوارك مع الفاكهة
+de:quark	es	Quark con fruta
+de:quark	fr	Quark avec des fruits
+de:quark	pt	Quark com frutas
+de:quark	tr	meyve ile
+de:quark	in	Quark dengan buah
+de:quark	hi	फल के साथ क्लार्क
+de:quark	ja	フルーツと樽
+de:quark	ru	Кварк с фруктами
+de:quark	zh	以果实夸克
+de:doner	fr	Döner Kebab
+de:doner	tr	Tamamlanan kebab
+de:doner	in	Doner kebab
+de:doner	ja	ドナー・ケバブ
+de:doner	ru	Дёнер кебаб
+de:doner	zh	德纳·凯巴布
+de:fischbrotchen	es	Rollo de pescado (Fischbrötchen)
+de:fischbrotchen	fr	Rouleau de poisson (Fischbrötchen)
+de:fischbrotchen	pt	Rolinho de peixe (Fischbrötchen)
+de:fischbrotchen	in	Ikan gulung (Fischbrötchen)
+de:fischbrotchen	hi	मछली रोल (Fischbrötchen)
+de:fischbrotchen	ja	魚ロール(Fischbrötchen)
+de:fischbrotchen	ru	Рыбный рулон (Fischbrötchen)
+de:fischbrotchen	zh	鱼卷(Fischbrötchen)
+de:spargel	ar	"الباراغو الأبيض مع "هولياندايس
+de:spargel	es	Espárragos blancos con hollaise
+de:spargel	fr	Asperges blanches avec hollandaise
+de:spargel	pt	Aspargos brancos com hollandaise
+de:spargel	in	Asparagus putih dengan hollandaise
+de:spargel	hi	सफेद asparagus
+de:spargel	ja	白のアスパラガスとホランダイズ
+de:spargel	ru	Белая спаржа с голландезой
+de:spargel	zh	白色的gu和胡萝卜
+de:maultaschen	ja	モーツァルト
+de:maultaschen	ru	Муташен
+de:maultaschen	zh	玛尔塔申
+de:pfannkuchen	ar	بانكيك (بنكشن)
+de:pfannkuchen	fr	Crêpe (Pfannkuchen)
+de:pfannkuchen	pt	Panqueca (Pfannkuchen)
+de:pfannkuchen	hi	पैनकेक (Pfannkuchen)
+de:pfannkuchen	ja	パンケーキ(パンクチェン)
+de:pfannkuchen	ru	Блин (Pfannkuchen)
+de:pfannkuchen	zh	煎饼
+de:bienenstich	ar	كعكة الخريجين (Zwetschgenkuchen)
+de:bienenstich	fr	Gâteau de prune (Zwetschgenkuchen)
+de:bienenstich	pt	Bolo de ameixa (Zwetschgenkuchen)
+de:bienenstich	tr	Tesis pastası (Zwetschgenkuchen)
+de:bienenstich	hi	बेर केक (Zwetschgenkuchen)
+de:bienenstich	ja	プラムケーキ(Zwetschgenkuchen)
+de:bienenstich	ru	Сливовый торт (Zwetschgenkuchen)
+de:bienenstich	zh	梅花蛋糕(英语:Zwetschgenkuchen)
+de:weisswurst	fr	Bénéfices
+de:weisswurst	in	Weiffywurst
+de:weisswurst	ja	ウィスバースト
+de:weisswurst	ru	Вейсвурст
+de:weisswurst	zh	韦斯韦斯特
+de:reibekuchen	ar	فطائر البطاطا (ريبيكوشن)
+de:reibekuchen	es	Panqueques de patatas (Reibekuchen)
+de:reibekuchen	fr	Crêpes de pommes de terre (Reibekuchen)
+de:reibekuchen	pt	Panquecas de batata (Reibekuchen)
+de:reibekuchen	in	Kentang pancake (Reibkuchen)
+de:reibekuchen	hi	आलू पैनकेक (रीबेकुचेन)
+de:reibekuchen	ja	ポテトパンケーキ(Reibekuchen)
+de:reibekuchen	ru	Картофельные блинчики (Reibekuchen)
+de:reibekuchen	zh	土豆煎饼(Reibekuchen)
+fr:croissant	fr	croissant
+fr:croissant	hi	क्रोइसैन
+fr:croissant	ja	クロワッサン
+fr:croissant	ru	Круассан
+fr:croissant	zh	克罗桑
+fr:painchoc	es	Dolor au chocolat
+fr:painchoc	fr	Douleur au chocolat
+fr:painchoc	pt	Dor ao chocolate
+fr:painchoc	tr	Ağrı au chocolat
+fr:painchoc	in	Nyeri au cockcat
+fr:painchoc	hi	दर्द Au chocolat
+fr:painchoc	ja	痛み au chocolat
+fr:painchoc	ru	Боль в шоколаде
+fr:painchoc	zh	胆汁痛
+fr:baguette	ar	باغيت (1/4)
+fr:baguette	in	Baguette (1 / 4)
+fr:baguette	hi	बैगूट (1/4)
+fr:baguette	ja	バゲット (1/4)
+fr:baguette	ru	Багетт (1/4)
+fr:baguette	zh	巴古埃特(1/4)
+fr:quiche	de	Quiche Lothringen
+fr:quiche	ja	Quiche Lorraine, オーストラリア
+fr:quiche	ru	Куиче Лоррейн
+fr:quiche	zh	基切·罗琳
+fr:croque	ar	رأس كروك
+fr:croque	ja	クロケ・モンシール
+fr:croque	ru	Крок месье
+fr:croque	zh	克罗克先生
+fr:ratatouille	ja	ラタトゥイユ
+fr:ratatouille	ru	Рататуй
+fr:ratatouille	zh	拉图瓦
+fr:boeuf	de	Rinderbourguignon
+fr:boeuf	in	Beef Bourguignon
+fr:boeuf	hi	बीफ bourguignon
+fr:boeuf	ja	ビーフブールギニョン
+fr:boeuf	ru	Говяжий бургиньон
+fr:boeuf	zh	牛肉波吉尼翁
+fr:coqauvin	ja	コク au vin
+fr:coqauvin	zh	阴茎
+fr:onion	ar	حساء البصل الفرنسي
+fr:onion	de	Französische Zwiebelsuppe
+fr:onion	es	Sopa de cebolla francesa
+fr:onion	pt	Sopa de cebola francesa
+fr:onion	tr	Fransız soğan çorbası
+fr:onion	in	Sup bawang Perancis
+fr:onion	hi	फ्रेंच प्याज सूप
+fr:onion	ja	フレンチオニオンスープ
+fr:onion	ru	Французский луковый суп
+fr:onion	zh	法式洋葱汤
+fr:nicoise	de	Salate niçoise
+fr:nicoise	pt	Salada Niçoise
+fr:nicoise	ja	サラダ ナイシャイズ
+fr:nicoise	ru	Саладе Нисуазе
+fr:nicoise	zh	萨拉德·尼索瓦斯
+fr:crepe	de	Crêpe (süß)
+fr:crepe	es	Crêpe (sueño)
+fr:crepe	pt	Crêpe (doce)
+fr:crepe	in	Creme (manis)
+fr:crepe	hi	क्रेप (मीठा)
+fr:crepe	ja	クレープ(甘い)
+fr:crepe	ru	Крепе (сладкий)
+fr:crepe	zh	Crêpe(甜点)
+fr:galette	hi	Galette Complète
+fr:galette	ja	ガレットコンペ
+fr:galette	ru	Комплект Galette
+fr:galette	zh	加莱特连线
+fr:steakfrites	ar	بطاطس اللحم
+fr:steakfrites	de	Steak-Fritten
+fr:steakfrites	es	Fritas de carne
+fr:steakfrites	pt	Fritas de carne
+fr:steakfrites	in	Roti goreng Steak
+fr:steakfrites	hi	स्टेक फ्राइट
+fr:steakfrites	ja	ステーキフライツ
+fr:steakfrites	ru	стейк-фри
+fr:steakfrites	zh	牛排雀头
+fr:moules	ar	طقوس الوحدات
+fr:moules	de	Maules-Früchte
+fr:moules	fr	Morceaux
+fr:moules	ja	モーレフリット
+fr:moules	ru	Мулы-фриты
+fr:moules	zh	穆尔斯-弗雷特人
+fr:cassoulet	ja	カソーレット
+fr:cassoulet	ru	Кассулет
+fr:cassoulet	zh	卡苏莱特
+fr:gratin	in	Bersyukur daupertof
+fr:gratin	ja	グラタン・ダウフィノワ
+fr:gratin	ru	Гретин Дофино
+fr:gratin	zh	格拉廷·达乌菲诺瓦
+fr:brie	ar	رشوة مع الخبز
+fr:brie	de	Brie mit Brot
+fr:brie	es	Novia con pan
+fr:brie	pt	Brie com pão
+fr:brie	tr	Bir ekmekle Brie
+fr:brie	in	Brie dengan roti
+fr:brie	hi	रोटी के साथ ब्री
+fr:brie	ja	パンとブリ
+fr:brie	ru	Бри с хлебом
+fr:brie	zh	带面包的布里
+fr:omelette	ar	أومليت تشيز
+fr:omelette	de	Käsemelett
+fr:omelette	es	Tortilla de queso
+fr:omelette	pt	Omelete de queijo
+fr:omelette	tr	Peynir omelette
+fr:omelette	in	Omelette keju
+fr:omelette	hi	पनीर आमलेट
+fr:omelette	ja	チーズオムレツ
+fr:omelette	ru	Сырный омлет
+fr:omelette	zh	奶酪煎饼
+fr:tarte	de	Fruchtfarbe
+fr:tarte	es	Tarta de frutas
+fr:tarte	pt	Torta de frutas
+fr:tarte	tr	Meyve tartısı
+fr:tarte	in	tart buah
+fr:tarte	hi	फ्रूट टार्ट
+fr:tarte	ja	フルーツタルト
+fr:tarte	ru	Фруктовый пирог
+fr:tarte	zh	水果馅饼
+fr:eclair	hi	Eclair
+fr:eclair	ja	ログイン
+fr:eclair	ru	Эклэр
+fr:eclair	zh	埃米尔
+fr:macaron	de	Makarone (2)
+fr:macaron	pt	Macarrões (2)
+fr:macaron	tr	(2)
+fr:macaron	ja	マカロン (2)
+fr:macaron	ru	Макароны (2)
+fr:macaron	zh	马加龙(2)
+fr:cremebrulee	tr	Crème brûle
+fr:cremebrulee	in	Crème brulée
+fr:cremebrulee	hi	Crème brélée
+fr:cremebrulee	ja	クレイム・ブレレ
+fr:cremebrulee	ru	Крем брюле
+fr:cremebrulee	zh	克鲁姆·布鲁莱
+fr:mousse	ar	موسى الشوكولاتة
+fr:mousse	de	Schokoladenmuschel
+fr:mousse	es	Mousse de chocolate
+fr:mousse	pt	Mousse de chocolate
+fr:mousse	tr	Çikolata mousse
+fr:mousse	hi	चॉकलेट मूस
+fr:mousse	ja	チョコレートムース
+fr:mousse	ru	Шоколадный мусс
+fr:mousse	zh	巧克力浆
+fr:yaourt	ar	الزبادي مع الفاكهة
+fr:yaourt	de	Joghurt mit Früchten
+fr:yaourt	es	Yogur con fruta
+fr:yaourt	pt	Iogurte com frutas
+fr:yaourt	tr	Yogurt meyve ile
+fr:yaourt	in	Yogurt dengan buah
+fr:yaourt	hi	फल के साथ दही
+fr:yaourt	ja	ヨーグルトとフルーツ
+fr:yaourt	ru	Йогурт с фруктами
+fr:yaourt	zh	带水果的酸奶
+fr:salmon	ar	سلمون مع الخضروات
+fr:salmon	de	Lachs mit Gemüse
+fr:salmon	es	Salmón con verduras
+fr:salmon	pt	Salmão com vegetais
+fr:salmon	tr	Sebze ile Salmon
+fr:salmon	in	Salmon dengan sayuran
+fr:salmon	hi	सब्जियों के साथ सामन
+fr:salmon	ja	野菜のサーモン
+fr:salmon	ru	Лосось с овощами
+fr:salmon	zh	沙门加蔬菜
+fr:confit	de	Entenarmatur
+fr:confit	es	Confíe de pato
+fr:confit	pt	Pato confit
+fr:confit	in	Confit bebek
+fr:confit	ja	ダックコンフィット
+fr:confit	ru	Утиный конфет
+fr:confit	zh	鸭子装配
+fr:tartine	ar	تارتين مع زبدة المربى
+fr:tartine	de	Tartin mit Butter und Marmelade
+fr:tartine	es	Tartina con mantequilla &amp; mermelada
+fr:tartine	pt	Tartine com manteiga e geléia
+fr:tartine	tr	Tartine with tereyağı & jam
+fr:tartine	in	Tartine dengan mentega & selai
+fr:tartine	hi	मक्खन और जाम के साथ Tartine
+fr:tartine	ja	バターとジャムのターチン
+fr:tartine	ru	Тартин с маслом и вареньем
+fr:tartine	zh	配黄油和果酱的塔汀
+fr:soupe	ar	الحساء النباتي
+fr:soupe	de	Gemüsesuppe
+fr:soupe	es	Sopa vegetal
+fr:soupe	pt	Sopa vegetal
+fr:soupe	tr	Sebze çorbası
+fr:soupe	in	Sup sayuran
+fr:soupe	hi	सब्जी सूप
+fr:soupe	ja	野菜スープ
+fr:soupe	ru	Овощной суп
+fr:soupe	zh	蔬菜汤
+fr:madeleine	ar	مادلين (2)
+fr:madeleine	de	Madeleinen (2)
+fr:madeleine	es	Madeleinas (2)
+fr:madeleine	hi	मेडलीन (2)
+fr:madeleine	ja	マドリリン (2)
+fr:madeleine	ru	Мадлен (2)
+fr:madeleine	zh	玛德琳(2)
+fr:cafe	ja	カフェ au ライト
+fr:cafe	ru	Кафе au lait
+fr:cafe	zh	咖啡馆
+es:paella	de	Paella (Meeresfrüchte)
+es:paella	fr	Paella (fruits de mer)
+es:paella	pt	Paella (alimentos marinhos)
+es:paella	tr	Paella (bargı)
+es:paella	in	Paella (makanan laut)
+es:paella	hi	पेला (समुद्री भोजन)
+es:paella	ja	パエリア(シーフード)
+es:paella	ru	Паэлья (морепродукты)
+es:paella	zh	Paella(海产食品)
+es:paellanfs	de	Paella (gemischt)
+es:paellanfs	fr	Paella (mélange)
+es:paellanfs	pt	Paella (misto)
+es:paellanfs	in	Paella (campuran)
+es:paellanfs	hi	पेला (मिश्रित)
+es:paellanfs	ja	パエリア(ミックス)
+es:paellanfs	ru	Паэлья (смешанная)
+es:paellanfs	zh	Paella( 混合的) Name
+es:tortilla	ar	أومليت الإسبانية (تورتيلا)
+es:tortilla	de	Spanisches Omelett (Tortilla)
+es:tortilla	fr	Omelette espagnole (tortilla)
+es:tortilla	pt	Omelete espanhola (tortilha)
+es:tortilla	tr	İspanyol omelette (tortilla)
+es:tortilla	in	Omelette Spanyol (tortilla)
+es:tortilla	hi	स्पेनिश आमलेट (टोर्टिला)
+es:tortilla	ja	スペインのオムレツ(トルティーヤ)
+es:tortilla	ru	Испанский омлет (tortilla)
+es:tortilla	zh	西班牙调味料( tortilla)
+es:gazpacho	hi	गज़पाचो
+es:gazpacho	ja	ガズパチョ
+es:gazpacho	ru	Газпачо
+es:gazpacho	zh	加兹帕乔
+es:jamon	ar	لحم إيبيري (جامون)
+es:jamon	de	Iberischer Schinken (Jamón)
+es:jamon	fr	Jambon ibérique (jamón)
+es:jamon	pt	Presunto ibérico (jamón)
+es:jamon	hi	इबेरियन हैम (jamón)
+es:jamon	ja	イベリアハム (jamón)
+es:jamon	ru	Иберийская ветчина (джамон)
+es:jamon	zh	伊比利亚火腿(jamón)
+es:patatas	in	bravas pata
+es:patatas	ja	パターズブラバ
+es:patatas	ru	Пататас Бравас
+es:patatas	zh	帕塔塔斯万岁
+es:croquetas	ar	كروكيتاس (4)
+es:croquetas	ja	クロケタス (4)
+es:croquetas	ru	Крокетас (4)
+es:croquetas	zh	克罗克塔斯(4)
+es:chorizo	hi	कोरिज़ो
+es:chorizo	ja	チョリゾ
+es:chorizo	ru	Хоризо
+es:chorizo	zh	乔里索
+es:albondigas	ar	كرات اللحم في الصلصة
+es:albondigas	de	Fleischballons in Sauce
+es:albondigas	fr	Boules de viande en sauce
+es:albondigas	pt	Almôndegas no molho
+es:albondigas	tr	Etballs in so
+es:albondigas	in	Bakso dalam saus
+es:albondigas	hi	सॉस में मीटबॉल
+es:albondigas	ja	ソースのミートボール
+es:albondigas	ru	Мясные шарики в соусе
+es:albondigas	zh	酱油肉丸
+es:gambas	ar	جرافة الجاذبية
+es:gambas	de	Knoblauchgarnelen
+es:gambas	fr	Crevettes ail
+es:gambas	pt	Camarão de alho
+es:gambas	tr	p prawns
+es:gambas	in	Udang bawang putih
+es:gambas	hi	लहसुन झींगा
+es:gambas	ja	ニンニクのエビ
+es:gambas	ru	чесночные креветки
+es:gambas	zh	大蒜虾
+es:pulpo	de	Kraken (Pulpo a la gallega)
+es:pulpo	tr	Octopus (pulpo a la galega)
+es:pulpo	hi	ऑक्टोपस (Pulpo a la gallega)
+es:pulpo	ja	オクトパス(Pulpo a la Gallega)
+es:pulpo	ru	Осьминог (pulpo a la gallega)
+es:pulpo	zh	八角星(脉冲a greega)
+es:calamares	ar	عيارات حرارية
+es:calamares	de	Gebratene Calamari
+es:calamares	fr	Calamari frit
+es:calamares	pt	Calamari frito
+es:calamares	tr	Bölüm
+es:calamares	in	Calamari goreng
+es:calamares	hi	फ्राइड कैलामरी
+es:calamares	ja	フライドカリ
+es:calamares	ru	Жареный каламари
+es:calamares	zh	烧焦的卡拉马里
+es:fabada	ja	ファバダ・アストリアナ
+es:fabada	zh	法巴达阿图里亚纳
+es:lentejas	ar	خوخ لينتيل
+es:lentejas	de	Linseneintopf
+es:lentejas	fr	Ragoût de lentilles
+es:lentejas	pt	Ensopado de lentilhas
+es:lentejas	in	Lentil rebus
+es:lentejas	ja	レンティルシチュー
+es:lentejas	ru	чечевичное рагу
+es:lentejas	zh	蓝天炖肉
+es:cocido	ar	خيوط الدجاج
+es:cocido	de	Kichererbseneintopf (Cocido)
+es:cocido	fr	Pois chiches (cocido)
+es:cocido	pt	Guisado de grão de bico
+es:cocido	tr	Stokpea stew (cocido)
+es:cocido	in	Chickpea rebusan (cocido)
+es:cocido	hi	चिक्पा स्टू (cocido)
+es:cocido	ja	Chickpea stew (コシド)
+es:cocido	ru	Тушеное мясо цыпленка (cocido)
+es:cocido	zh	鸡肉炖(cocido)
+es:pantomate	ar	بان كون
+es:pantomate	es	Pan contmate
+es:pantomate	fr	Pan contomate
+es:pantomate	ja	パンコントメイト
+es:pantomate	ru	Пан Конте
+es:pantomate	zh	潘康同业
+es:bocadillo	ja	ボカディロ・デ・ジャモン
+es:bocadillo	ru	Бокадильо де Хамон
+es:bocadillo	zh	波卡迪略·德贾蒙
+es:churros	ar	شوراس (4) بالشوكولاتة
+es:churros	de	Churros (4) mit Schokolade
+es:churros	fr	Churros (4) avec chocolat
+es:churros	pt	Churros (4) com chocolate
+es:churros	tr	Churros (4) çikolata ile
+es:churros	in	Churros (4) dengan coklat
+es:churros	hi	Churros (4) चॉकलेट के साथ
+es:churros	ja	チョコ付きチュロス (4)
+es:churros	ru	Чуррос (4) с шоколадом
+es:churros	zh	带巧克力的Churros(4)
+es:flan	de	Flache
+es:flan	hi	फ्लान
+es:flan	ja	フラン
+es:flan	ru	Флан
+es:flan	zh	弗朗语Name
+es:crema	fr	Créma catalana
+es:crema	ja	クレマカタラナ
+es:crema	ru	Кремовая каталана
+es:crema	zh	克雷马卡塔拉纳
+es:ensaladilla	tr	Ensaladilla Rusa
+es:ensaladilla	ja	Ensaladilla rusa, オーストラリア
+es:ensaladilla	zh	恩萨拉迪拉·鲁萨
+es:pisto	hi	पिस्तो
+es:pisto	ja	ピスト
+es:pisto	ru	Писто
+es:pisto	zh	皮斯托语Name
+es:merluza	ar	هاك a la plancha
+es:merluza	de	Seehecht
+es:merluza	fr	Dégustez la plancha
+es:merluza	in	Hoke a la plancha
+es:merluza	hi	एक la plancha
+es:merluza	ja	ラプランチャを焼く
+es:merluza	ru	Хейк ла планча
+es:merluza	zh	{\fn黑体\fs22\bord1\shad0\3aHBE\4aH00\fscx67\fscy66\2cHFFFFFF\3cH808080}这太夸张了 {\fn黑体\fs22\bord1\shad0\3aHBE\4aH00\fscx67\fscy66\2cHFFFFFF\3cH808080}这太夸张了
+es:salmorejo	de	Salmorejord
+es:salmorejo	ja	サルモアホ
+es:salmorejo	ru	Сальморе
+es:salmorejo	zh	萨尔莫若
+es:empanada	tr	Empanada galega
+es:empanada	in	Epanada gallega
+es:empanada	ja	Empanada ガレガ
+es:empanada	ru	Эмпанада Галлега
+es:empanada	zh	埃帕纳达加勒加
+es:aceitunas	ar	الزيتون
+es:aceitunas	de	Oliven
+es:aceitunas	pt	Azeitonas
+es:aceitunas	tr	Zeytinyağı
+es:aceitunas	hi	जैतून
+es:aceitunas	ja	オリーブ
+es:aceitunas	ru	Оливки
+es:aceitunas	zh	橄榄
+es:manchego	ar	جبنة مانشيغو
+es:manchego	de	Manchegokäse
+es:manchego	fr	Fromage de la Manchego
+es:manchego	pt	Queijo Manchego
+es:manchego	tr	Manchego peynir
+es:manchego	in	Keju Manchego
+es:manchego	hi	Manchego पनीर
+es:manchego	ja	マンチェゴチーズ
+es:manchego	ru	сыр манчего
+es:manchego	zh	芒切果奶酪
+es:turron	fr	Tourrón
+es:turron	ja	ターロン
+es:turron	ru	Турон
+es:turron	zh	图伦
+es:sangria	ar	Sangria (glas)
+es:sangria	de	Sangria (Glas)
+es:sangria	fr	Sangria (verre)
+es:sangria	pt	Sangria (vidro)
+es:sangria	tr	Sangria (cam)
+es:sangria	in	Sangria (kaca)
+es:sangria	ja	シャングリリア(ガラス)
+es:sangria	ru	Сангрия (стекло)
+es:sangria	zh	桑里亚(玻璃)
+es:cafeconleche	pt	Café com leite
+es:cafeconleche	ja	カフェ・コン・レチェ
+es:cafeconleche	ru	Кафе-кон-лече
+es:cafeconleche	zh	咖啡馆
+br:feijoada	de	Feijoda
+br:feijoada	hi	फ़िजोदा
+br:feijoada	ja	Feijoada(フェヨダ)
+br:feijoada	ru	Фейхоада
+br:feijoada	zh	费乔达
+br:arroz	ar	الأرز والفاصوليا
+br:arroz	de	Reis und Bohnen
+br:arroz	es	Arroz y frijoles
+br:arroz	fr	Riz et haricots
+br:arroz	tr	Rice ve fasulye
+br:arroz	in	Nasi dan kacang
+br:arroz	hi	चावल और बीन्स
+br:arroz	ja	米と豆
+br:arroz	ru	Рис и бобы
+br:arroz	zh	稻米和豆类
+br:paodequeijo	ar	خبز الجبن (pão de queijo, 3)
+br:paodequeijo	de	Käsebrot (pão de queijo, 3)
+br:paodequeijo	es	Pan de queso (pão de queijo, 3)
+br:paodequeijo	fr	Pain au fromage (pão de queijo, 3)
+br:paodequeijo	tr	Peynir ekmeği (pão de queijo, 3)
+br:paodequeijo	hi	पनीर ब्रेड (Pão de queijo, 3)
+br:paodequeijo	ja	チーズパン (pão de queijo, 3)
+br:paodequeijo	ru	Сырный хлеб (pão de queijo, 3)
+br:paodequeijo	zh	奶酪面包(Pão de queijo,3)
+br:coxinha	tr	Coksiha
+br:coxinha	hi	कोक्सिन्हा
+br:coxinha	ja	コキシンハ
+br:coxinha	ru	Коксинья
+br:coxinha	zh	辛亥语
+br:pastel	ar	باستيل (مراعي فاخر)
+br:pastel	de	Pastell (gebratenes Gebäck)
+br:pastel	es	Pastel (pastilla frita)
+br:pastel	fr	Pastel (pâtisserie frite)
+br:pastel	tr	Pastel (kızlar pastry)
+br:pastel	in	Pastel (kue goreng)
+br:pastel	hi	पेस्टल (फ्राइड पेस्ट्री)
+br:pastel	ja	パステル(フライドペストリー)
+br:pastel	ru	Пастель (жареная выпечка)
+br:pastel	zh	糕点( 炸糕点)
+br:picanha	de	Picanha (gegrillt)
+br:picanha	fr	Picanha (grillée)
+br:picanha	in	Picanha (panggang)
+br:picanha	ja	ピカンハ(グリル)
+br:picanha	ru	Пиканья (гриль)
+br:picanha	zh	皮卡尼亚(灰)
+br:churrasco	ar	تشوراسكو مختلطة
+br:churrasco	de	Mischgrill von Churrasco
+br:churrasco	es	Parrilla mixta Churrasco
+br:churrasco	fr	Grille mixte Churrasco
+br:churrasco	tr	Churrasco karışık ızgara
+br:churrasco	in	Churrasco campuran panggangan
+br:churrasco	hi	Churrasco मिश्रित ग्रिल
+br:churrasco	ja	チュラスコミックスグリル
+br:churrasco	ru	Смешанный гриль Churrasco
+br:churrasco	zh	Churrasco 混合烧烤炉
+br:farofa	hi	फारूफा
+br:farofa	ja	ファロファ
+br:farofa	ru	Фарофа
+br:farofa	zh	法罗法
+br:moqueca	de	Moqueca (Fischeintopf)
+br:moqueca	es	Moqueca (madera de pescado)
+br:moqueca	fr	Moqueca (pâtisserie de poisson)
+br:moqueca	tr	Moqueca (banalar)
+br:moqueca	in	Moqueca (ikan rebus)
+br:moqueca	hi	मोक्का (फ़िश स्टू)
+br:moqueca	ja	モケカ(魚のシチュー)
+br:moqueca	ru	Moqueca (рыбное рагу)
+br:moqueca	zh	Moqueca(炖鱼)
+br:acai	ar	Açaí pot
+br:acai	de	Açaí-Schüssel
+br:acai	fr	Bol Açaí
+br:acai	ja	Açaí ボウル
+br:acai	ru	Чаша Асаи
+br:acai	zh	阿萨伊碗
+br:brigadeiro	fr	Brigiro (2)
+br:brigadeiro	ja	ブリガデロ (2)
+br:brigadeiro	ru	Бригадейро (2)
+br:brigadeiro	zh	旅长(2)
+br:pudim	de	Pudim (Flan)
+br:pudim	in	Pudim (fran)
+br:pudim	ja	プディム (フラン)
+br:pudim	ru	Пудим (флан)
+br:pudim	zh	Pudim( 旗帜)
+br:tapioca	ar	عربه تابيوكا بالجبن
+br:tapioca	de	Tapioka-Crepe mit Käse
+br:tapioca	es	Crema de Tapioca con queso
+br:tapioca	fr	Tapioca crêpe au fromage
+br:tapioca	in	Tapioca crepe dengan keju
+br:tapioca	hi	पनीर के साथ टैपिओका क्रेप
+br:tapioca	ja	タピオカチーズ入りクレープ
+br:tapioca	ru	Тапиока крепе с сыром
+br:tapioca	zh	带奶酪的薄饼
+br:escondidinho	hi	एस्कॉनडिन्हो
+br:escondidinho	ja	エスコンディディンホ
+br:escondidinho	ru	Эскондидинью
+br:escondidinho	zh	埃斯孔迪迪尼奥
+br:strogonoff	ar	الدجاج
+br:strogonoff	de	Hühnerstroganoff
+br:strogonoff	fr	Stroganoff de poulet
+br:strogonoff	tr	Tavuk stroganoff
+br:strogonoff	in	Ayam stroganoff
+br:strogonoff	hi	चिकन स्ट्रॉगनऑफ़
+br:strogonoff	ja	チキンストロガンオフ
+br:strogonoff	ru	Цыпленок строганов
+br:strogonoff	zh	鸡肉饼
+br:baiao	hi	बायो डी dois
+br:baiao	ja	バイアン ・ デ ・ ドイス
+br:baiao	ru	Байан де Дуа
+br:baiao	zh	贝昂·杜伊斯
+br:virado	pt	Feijão Tropeiro
+br:virado	ja	Feijão トロピロ
+br:virado	ru	Фейджао тропейро
+br:virado	zh	费约·特罗佩罗
+br:frangoass	ar	الدجاج المشوي بالسلطة
+br:frangoass	de	Gegrilltes Huhn mit Salat
+br:frangoass	es	Pollo a la plancha con ensalada
+br:frangoass	fr	Poulet grillé avec salade
+br:frangoass	tr	Peynirli tavuk
+br:frangoass	in	Ayam panggang dengan salad
+br:frangoass	hi	सलाद के साथ ग्रिल्ड चिकन
+br:frangoass	ja	サラダと鶏のグリル
+br:frangoass	ru	Жареная курица с салатом
+br:frangoass	zh	炒鸡肉加沙拉
+br:prato	ar	براتو فييتو (الرز، الفاصوليا، اللحم، السلطة)
+br:prato	de	Prato feito (Reis, Bohnen, Fleisch, Salat)
+br:prato	es	Prato feito (rice, frijoles, carne, ensalada)
+br:prato	fr	Prato feito (riz, haricots, viande, salade)
+br:prato	tr	Prato feito (rice, fasulye, et, salata)
+br:prato	in	Prato feito (nasi, kacang, daging, salad)
+br:prato	hi	Prato feito (rice, सेम, मांस, सलाद)
+br:prato	ja	プラトフェイト(米、豆、肉、サラダ)
+br:prato	ru	Prato feito (рис, бобы, мясо, салат)
+br:prato	zh	豆类、肉类、沙拉)
+br:pao	ar	اللغة الفرنسية
+br:pao	es	Rollo francés (pão francês)
+br:pao	fr	Rouleaux français (pão francês)
+br:pao	tr	Fransız rulo (pão francês)
+br:pao	in	Perancis roll (pão francès)
+br:pao	hi	फ्रेंच रोल
+br:pao	ja	フレンチロール(ピアノ)
+br:pao	ru	Французский рулон (pão francês)
+br:pao	zh	法文卷(法文卷)
+br:misto	fr	Misto Quente
+br:misto	tr	Misto
+br:misto	in	Misto dipadamkan
+br:misto	ja	ミスト・クエンテ
+br:misto	ru	Мисто Квенте
+br:misto	zh	迷恋温和
+br:mandioca	ar	مقطورة
+br:mandioca	de	Gebratene Maniok
+br:mandioca	es	Casava frita
+br:mandioca	fr	Du manioc frit
+br:mandioca	tr	Fried süvari
+br:mandioca	in	cassava goreng
+br:mandioca	hi	फ्राइड कसावा
+br:mandioca	ja	フライドキャッサバ
+br:mandioca	ru	Жареная маниока
+br:mandioca	zh	烧木薯
+br:caldo	ja	カルド・ヴェルデ
+br:caldo	ru	Кальдо верде
+br:caldo	zh	卡尔多词典
+br:esfiha	hi	एसफिहा
+br:esfiha	ja	エスフィハ
+br:esfiha	ru	Эсфиха
+br:esfiha	zh	埃斯菲哈语Name
+br:quindim	ja	クインディム
+br:quindim	ru	Куиндим
+br:quindim	zh	昆丁语
+br:cafezinho	ar	كافازينو
+br:cafezinho	pt	Cafézinho
+br:cafezinho	tr	Kafezinho
+br:cafezinho	hi	कैफेज़िन्हो
+br:cafezinho	ja	カフェジンホ
+br:cafezinho	ru	Кафезинью
+br:cafezinho	zh	咖啡馆
+br:guarana	de	Guaraná-Soda
+br:guarana	in	Dijamin soda
+br:guarana	hi	गुआराना सोडा
+br:guarana	ja	グアラナソーダ
+br:guarana	ru	Гуарана сода
+br:guarana	zh	瓜拉纳苏打水
+br:salada	ar	سلطة مختلطة
+br:salada	de	Gemischter Salat
+br:salada	es	Ensalada mixta
+br:salada	fr	Salade mélangée
+br:salada	tr	Karma salata salata
+br:salada	in	Salad campuran
+br:salada	hi	मिश्रित सलाद
+br:salada	ja	ミックスサラダ
+br:salada	ru	Смешанный салат
+br:salada	zh	混合沙拉
+br:cuscuz	tr	Cuscuz ne dedestino
+br:cuscuz	hi	Cuscuz Nordestino
+br:cuscuz	ja	Cuscuz nordestino, オーストラリア
+br:cuscuz	ru	Кускуз Нордестино
+br:cuscuz	zh	库斯库斯·诺德斯蒂诺
+br:banana	ar	الموز المقلي
+br:banana	de	Gebratene Bananen
+br:banana	es	Banano frito
+br:banana	fr	Banane frite
+br:banana	tr	Fried menana
+br:banana	in	Pisang goreng
+br:banana	hi	फ्राइड केले
+br:banana	ja	揚げバナナ
+br:banana	ru	Жареный банан
+br:banana	zh	煎香蕉
+mx:tacoal	fr	Tacos al pasteur (3)
+mx:tacoal	tr	Tacos al papaz (3)
+mx:tacoal	hi	Tacos अल पादरी (3)
+mx:tacoal	ja	タコス・アル・パスター (3)
+mx:tacoal	ru	Такос аль-пастор (3)
+mx:tacoal	zh	玉米卷牧师(3)
+mx:tacopollo	ar	تاكو الدجاج (3)
+mx:tacopollo	de	Chicken Tacos (3)
+mx:tacopollo	fr	Tacos de poulet (3)
+mx:tacopollo	pt	Tacos de frango (3)
+mx:tacopollo	tr	Tavuk tacos (3)
+mx:tacopollo	in	Ayam Taco (3)
+mx:tacopollo	hi	चिकन tacos (3)
+mx:tacopollo	ja	チキンタコス (3)
+mx:tacopollo	ru	Куриные тако (3)
+mx:tacopollo	zh	鸡肉卷饼(3)
+mx:enchiladas	de	Käse-Enchiladas (2)
+mx:enchiladas	fr	Enchiladas au fromage (2)
+mx:enchiladas	pt	Queijo enchiladas (2)
+mx:enchiladas	in	Keju Enchilada (2)
+mx:enchiladas	hi	पनीर enchiladas (2)
+mx:enchiladas	ja	チーズアンティラダス (2)
+mx:enchiladas	ru	Сыр энчиладас (2)
+mx:enchiladas	zh	奶酪蛋白(2)
+mx:tamal	ar	سمك القرش
+mx:tamal	de	Schweinetampe
+mx:tamal	fr	Tamal de porc
+mx:tamal	pt	Tamal de porco
+mx:tamal	tr	Pork fullal
+mx:tamal	in	Daging babi
+mx:tamal	hi	पोर्क टैमल
+mx:tamal	ja	ポークタンタル
+mx:tamal	ru	Свиной тамал
+mx:tamal	zh	猪肉
+mx:quesadilla	hi	कविसादिला
+mx:quesadilla	ja	ケサディラ
+mx:quesadilla	ru	Кесадилья
+mx:quesadilla	zh	克萨迪利亚
+mx:burrito	hi	बुरितो
+mx:burrito	ja	ブルリト
+mx:burrito	ru	Буррито
+mx:burrito	zh	伯里多语Name
+mx:pozole	de	Pozol
+mx:pozole	ja	ポゾール
+mx:pozole	ru	Позолей
+mx:pozole	zh	波佐尔
+mx:chilaquiles	de	Chilaquile
+mx:chilaquiles	hi	चिली
+mx:chilaquiles	ja	シラキレス
+mx:chilaquiles	ru	Чилаки
+mx:chilaquiles	zh	奇拉奎尔
+mx:molepollo	ar	Checken mole
+mx:molepollo	de	Hühnermolke
+mx:molepollo	fr	Mâle de poulet
+mx:molepollo	pt	Galinha toupeira
+mx:molepollo	tr	Tavuk
+mx:molepollo	in	Tahi lalat ayam
+mx:molepollo	hi	चिकन तिल
+mx:molepollo	ja	チキンモレ
+mx:molepollo	ru	Куриный крот
+mx:molepollo	zh	鸡鼠
+mx:guacamole	ar	Guacamole مع الرقائق
+mx:guacamole	de	Guacamole mit Chips
+mx:guacamole	fr	Guacamole avec chips
+mx:guacamole	pt	Guacamole com batatas fritas
+mx:guacamole	in	Guacamole dengan keripik
+mx:guacamole	hi	चिप्स के साथ Guacamole
+mx:guacamole	ja	Guacamole と チップ
+mx:guacamole	ru	Гуакамоле с чипсами
+mx:guacamole	zh	带薯片的瓜果
+mx:frijoles	ar	الفاصوليا المكررة
+mx:frijoles	de	Bohnen, gebraten
+mx:frijoles	fr	Fèves réfrigérées
+mx:frijoles	pt	Feijões fritos
+mx:frijoles	tr	Kızartılmış fasulye
+mx:frijoles	in	Kacang goreng
+mx:frijoles	hi	फ्राइड बीन्स
+mx:frijoles	ja	冷やされた豆
+mx:frijoles	ru	Обжаренные бобы
+mx:frijoles	zh	遗豆
+mx:arroz	ar	الأرز المكسيكي
+mx:arroz	de	Mexikanischer Reis
+mx:arroz	fr	Riz mexicain
+mx:arroz	pt	Arroz mexicano
+mx:arroz	tr	Meksikalı pirinç
+mx:arroz	in	Beras Meksiko
+mx:arroz	hi	मेक्सिकन चावल
+mx:arroz	ja	メキシコ米
+mx:arroz	ru	Мексиканский рис
+mx:arroz	zh	墨西哥米饭
+mx:huevos	ja	ヒューヴォス・ランチェロス
+mx:huevos	ru	Хуевос ранчерос
+mx:huevos	zh	韦沃斯牧场
+mx:elote	de	Elote (Mais auf dem Kolben)
+mx:elote	fr	Elote (maïs sur le cab)
+mx:elote	pt	Elote (milho na espiga)
+mx:elote	tr	Elote (kahkahada)
+mx:elote	in	Elote (jagung rebus)
+mx:elote	hi	एलोट (कोब पर मकई)
+mx:elote	ja	エリート(コブのトウモロコシ)
+mx:elote	ru	Элоте (кукуруза на початке)
+mx:elote	zh	埃洛特(玉米在蜘蛛上)
+mx:tostada	de	Tostada mit Bohnen
+mx:tostada	fr	Tostada aux haricots
+mx:tostada	pt	Tostada com feijão
+mx:tostada	tr	Tostada ile
+mx:tostada	in	Tostada dengan kacang
+mx:tostada	hi	Tostada with बीन्स
+mx:tostada	ja	豆とパスタ
+mx:tostada	ru	Тостада с бобами
+mx:tostada	zh	托斯塔达和豆子
+mx:sope	ar	سراب
+mx:sope	hi	सोप
+mx:sope	ja	スープ
+mx:sope	ru	Сопес
+mx:sope	zh	苏普
+mx:flauta	ja	フラータ (3)
+mx:flauta	ru	Флаутас (3)
+mx:flauta	zh	弗劳塔斯(3)
+mx:carne	ja	カルン・アダ
+mx:carne	ru	Карне Асада
+mx:carne	zh	卡恩·阿萨达
+mx:ceviche	ja	セヴィチェ
+mx:ceviche	ru	Севиче
+mx:ceviche	zh	切维奇
+mx:menudo	hi	मेनू
+mx:menudo	ja	メニュー
+mx:menudo	ru	Менудо
+mx:menudo	zh	菜单
+mx:torta	fr	Torte
+mx:torta	in	Teta
+mx:torta	hi	टोर्टा
+mx:torta	ja	トルタ
+mx:torta	ru	Торта
+mx:torta	zh	托尔塔
+mx:gordita	hi	गोर्दिता
+mx:gordita	ja	ゴーディター
+mx:gordita	ru	Гордита
+mx:gordita	zh	戈尔迪塔
+mx:tortilla	de	Corn Tortillas (3)
+mx:tortilla	fr	Tortilles de maïs (3)
+mx:tortilla	pt	Tortilhas de milho (3)
+mx:tortilla	in	Tortilla jagung (3)
+mx:tortilla	hi	कॉर्न टॉर्टिला (3)
+mx:tortilla	ja	トウモロコシトルティーヤ (3)
+mx:tortilla	ru	Кукурузные тортильи (3)
+mx:tortilla	zh	玉米玉米饼(3)
+mx:churros	hi	चुरोस (2)
+mx:churros	ja	チュロス (2)
+mx:churros	ru	Чуррос (2)
+mx:churros	zh	胡萝卜(2)
+mx:flan	de	Flache
+mx:flan	hi	फ्लान
+mx:flan	ja	フラン
+mx:flan	ru	Флан
+mx:flan	zh	弗朗语Name
+mx:horchata	hi	होर्टा
+mx:horchata	ja	ホルチャタ
+mx:horchata	ru	Хорчата
+mx:horchata	zh	霍尔恰塔
+mx:chileres	ar	شيلي
+mx:chileres	fr	Chili
+mx:chileres	pt	Chile Relleno
+mx:chileres	tr	Şili relleno
+mx:chileres	hi	चिली Relleno
+mx:chileres	ja	チリ レレノ
+mx:chileres	ru	Чили Релено
+mx:chileres	zh	智利 relleno
+mx:caldo	de	Caldo de Pollo
+mx:caldo	ja	カルド・デ・ポロ
+mx:caldo	ru	Кальдо де Полло
+mx:caldo	zh	卡尔多·德·波罗
+mx:pan	ar	(كونشا)
+mx:pan	de	Pan dulce (Concha)
+mx:pan	tr	Panūce (concha)
+mx:pan	in	Pan Dulce (concha)
+mx:pan	ja	パン・ドルチェ(コンチャ)
+mx:pan	ru	Pan dulce (конча)
+mx:pan	zh	潘杜尔采( concha)
+mx:nachos	ar	ناتشو مع الجبن
+mx:nachos	de	Nachos mit Käse
+mx:nachos	fr	Nachos au fromage
+mx:nachos	pt	Nachos com queijo
+mx:nachos	in	Nachos dengan keju
+mx:nachos	hi	पनीर के साथ नाचो
+mx:nachos	ja	チーズとナチョス
+mx:nachos	ru	Начо с сыром
+mx:nachos	zh	带奶酪的纳丘
+tr:doner	ar	دونر كيباب (دوروم)
+tr:doner	fr	Döner Kebab (dürüm)
+tr:doner	pt	Döner kebab (durüm)
+tr:doner	ja	Döner kebab(デュリューム)
+tr:doner	zh	德纳·凯巴布(德语:Dürüm)
+tr:iskender	fr	Kebab kebab
+tr:iskender	pt	Iskender kebab
+tr:iskender	in	Ini adalah kebab
+tr:iskender	hi	Iskender kebab
+tr:iskender	ja	イスキンダーケバブ
+tr:iskender	ru	Искендер кебаб
+tr:iskender	zh	什肯德·凯巴b
+tr:adana	ar	أدانا كيب
+tr:adana	de	Adana Kebab
+tr:adana	fr	Adana Kebab
+tr:adana	ja	アダナ・ケバブ
+tr:adana	ru	Адана Кебаб
+tr:adana	zh	阿达纳·凯巴布
+tr:kofte	ar	كوفتي
+tr:kofte	ja	ログイン
+tr:kofte	ru	Кёфте
+tr:kofte	zh	科夫特语Name
+tr:lahmacun	ar	لاهماكون
+tr:lahmacun	in	Lahmasun
+tr:lahmacun	hi	लह्माकुन
+tr:lahmacun	ja	ラマックン
+tr:lahmacun	ru	Лахмакан
+tr:lahmacun	zh	拉马昆
+tr:pide	ar	مع الجبن
+tr:pide	de	Pide mit Käse
+tr:pide	es	Pide con queso
+tr:pide	fr	Feuiller de fromage
+tr:pide	pt	Pida com queijo
+tr:pide	in	Pide dengan keju
+tr:pide	hi	पनीर के साथ साइड
+tr:pide	ja	チーズとピッド
+tr:pide	ru	Пайд с сыром
+tr:pide	zh	用奶酪贴
+tr:borek	de	Börek (Spinat)
+tr:borek	fr	Börek (épinard)
+tr:borek	pt	Börek (Spinach)
+tr:borek	in	Börek (bayam)
+tr:borek	ja	Börek(サンドイッチ)
+tr:borek	ru	Бёрек (шпинат)
+tr:borek	zh	贝雷克语( spinach)
+tr:manti	in	Mantkium-
+tr:manti	ja	ログイン
+tr:manti	ru	Манти
+tr:manti	zh	曼特尔
+tr:mercimek	ar	حساء اللينتيل الأحمر
+tr:mercimek	de	Rote Linsensuppe
+tr:mercimek	es	Sopa de lentejas roja
+tr:mercimek	fr	Soupe de lentilles rouges
+tr:mercimek	pt	Sopa de lentilhas vermelhas
+tr:mercimek	in	Sup lentil merah
+tr:mercimek	hi	लाल दाल सूप
+tr:mercimek	ja	紅蓮のスープ
+tr:mercimek	ru	Красный чечевичный суп
+tr:mercimek	zh	红扁豆汤
+tr:menemen	ar	رجال
+tr:menemen	fr	Hommes
+tr:menemen	tr	Erkekler
+tr:menemen	hi	मेन्यू
+tr:menemen	ja	メニュー
+tr:menemen	ru	Менемен
+tr:menemen	zh	门门
+tr:simit	hi	सिमित
+tr:simit	ja	ログイン
+tr:simit	ru	Сим
+tr:simit	zh	图像
+tr:kahvalti	ar	لوحة الإفطار التركية
+tr:kahvalti	de	Türkische Frühstücksplatte
+tr:kahvalti	es	Placa de desayuno turco
+tr:kahvalti	fr	Plaque de petit déjeuner turque
+tr:kahvalti	pt	Prato de café da manhã turco
+tr:kahvalti	in	Piring sarapan Turki
+tr:kahvalti	hi	तुर्की नाश्ता प्लेट
+tr:kahvalti	ja	トルコ式朝食プレート
+tr:kahvalti	ru	Турецкий завтрак
+tr:kahvalti	zh	土耳其早餐盘
+tr:imam	fr	Le nom de l'entreprise
+tr:imam	pt	Imam bayıldı
+tr:imam	tr	Ben
+tr:imam	in	Ini dia
+tr:imam	hi	A bayılı
+tr:imam	ja	İmam ベイルディ
+tr:imam	ru	Имам Байылды
+tr:imam	zh	马恩湾
+tr:dolma	ar	أوراق الخنازير المكدسة (يابراك سارما)
+tr:dolma	de	gefüllte Weinblätter (Yaprak sarma)
+tr:dolma	es	Hojas de vid sofocadas (sarma deyaprak)
+tr:dolma	fr	Feuilles de vigne farcies (yaprak sarma)
+tr:dolma	pt	Folhas de videira recheadas
+tr:dolma	hi	कटा हुआ बेल पत्तियां (याप्रैक सरमा)
+tr:dolma	ja	ぬいぐるみの葉(yaprak sarma)
+tr:dolma	ru	Пышные листья виноградной лозы (япрак сарма)
+tr:dolma	zh	藤叶(亚普拉克盐水)
+tr:karniyarik	pt	Karnıyark
+tr:karniyarik	tr	Karnı
+tr:karniyarik	hi	Karnırık
+tr:karniyarik	ja	カルニヤルク
+tr:karniyarik	ru	Карниярик
+tr:karniyarik	zh	卡尔尼亚克语
+tr:pilav	de	Reispilaf
+tr:pilav	fr	Pilaf de riz
+tr:pilav	pt	Pilaf de arroz
+tr:pilav	in	Nasi pilaf
+tr:pilav	hi	चावल पिलाफ
+tr:pilav	ja	ライスピラフ
+tr:pilav	ru	Рисовый плов
+tr:pilav	zh	大米馅饼
+tr:bulgur	fr	Pilaf de Bulgur
+tr:bulgur	pt	Bulgur Pilaf
+tr:bulgur	hi	बुल्गारूर pilaf
+tr:bulgur	ja	ブルグルピラフ
+tr:bulgur	ru	Булгурский плов
+tr:bulgur	zh	Bulgur 皮拉夫语Name
+tr:cacik	ja	ログイン
+tr:cacik	ru	Какик
+tr:cacik	zh	卡凯克
+tr:ayran	ja	アラン
+tr:ayran	ru	Айран
+tr:ayran	zh	艾兰
+tr:baklava	hi	बक्लावा
+tr:baklava	ja	バクラヴァ
+tr:baklava	ru	Баклава
+tr:baklava	zh	巴克拉瓦
+tr:kunefe	ar	كونيفي
+tr:kunefe	tr	Küfe
+tr:kunefe	ja	ログイン
+tr:kunefe	ru	Кюнефе
+tr:kunefe	zh	库涅夫
+tr:sutlac	de	Reispudding (sütlaç)
+tr:sutlac	es	Pudding de arroz (sütlaç)
+tr:sutlac	fr	Poudre de riz (sütlaç)
+tr:sutlac	pt	Pudim de arroz
+tr:sutlac	in	Puding beras (sütlachever)
+tr:sutlac	hi	चावल का हलवा (sütlaç)
+tr:sutlac	ja	ライスプリン (sütlaç)
+tr:sutlac	ru	Рисовый пудинг (sütlaç)
+tr:sutlac	zh	稻米布丁(苏特拉兹)
+tr:lokum	ar	الرحلة التركية (2)
+tr:lokum	de	Türkische Freude (2)
+tr:lokum	es	Deleite turco (2)
+tr:lokum	fr	Délice turc (2)
+tr:lokum	pt	Deleite turco (2)
+tr:lokum	in	Kesenangan Turki (2)
+tr:lokum	hi	तुर्की प्रसन्न (2)
+tr:lokum	ja	トルコ料理 (2)
+tr:lokum	ru	Турецкая радость (2)
+tr:lokum	zh	土耳其快乐(2)
+tr:cay	ar	الشاي التركي
+tr:cay	de	Türkischer Tee
+tr:cay	es	Té turco
+tr:cay	fr	Thé turc
+tr:cay	pt	Chá turco
+tr:cay	in	Teh Turki
+tr:cay	hi	तुर्की चाय
+tr:cay	ja	トルコ茶
+tr:cay	ru	Турецкий чай
+tr:cay	zh	土耳其茶
+tr:kahve	ar	قهوة تركية
+tr:kahve	de	Türkischer Kaffee
+tr:kahve	es	Café turco
+tr:kahve	fr	Café turc
+tr:kahve	pt	Café turco
+tr:kahve	in	Kopi Turki
+tr:kahve	hi	तुर्की कॉफी
+tr:kahve	ja	トルココーヒー
+tr:kahve	ru	Турецкий кофе
+tr:kahve	zh	土耳其咖啡
+tr:gozleme	tr	Tartışma:
+tr:gozleme	ja	ログイン
+tr:gozleme	ru	Гёзлеме
+tr:gozleme	zh	格兹莱姆
+tr:kumpir	tr	Kum
+tr:kumpir	hi	कुम्पिर
+tr:kumpir	ja	クンパイル
+tr:kumpir	ru	Кумпир
+tr:kumpir	zh	库皮尔
+tr:tavuksis	de	Huhn şiş
+tr:tavuksis	fr	Poulet
+tr:tavuksis	pt	Frango şiş
+tr:tavuksis	in	Ayam berhasil
+tr:tavuksis	hi	चिकन
+tr:tavuksis	ja	チキンシシュ
+tr:tavuksis	ru	Курица şiş
+tr:tavuksis	zh	鸡ş
+tr:midye	ar	الطحالب المغشوشة (4)
+tr:midye	de	Gefüllte Muscheln (4)
+tr:midye	es	Fusibles mejillones (4)
+tr:midye	fr	Moules farcies (4)
+tr:midye	pt	Mexilhões recheados (4)
+tr:midye	in	Remis padat (4)
+tr:midye	ja	ぬいぐるみ (4)
+tr:midye	ru	Набитые мидии (4)
+tr:midye	zh	毛丝虫(4)
+tr:ezogelin	ar	حساء إيزوغلين
+tr:ezogelin	de	Ezogelinsuppe
+tr:ezogelin	es	Sopa de ezogelina
+tr:ezogelin	fr	Soupe d'ézogeline
+tr:ezogelin	pt	Sopa de ezogelina
+tr:ezogelin	in	Sup Ezogelin
+tr:ezogelin	hi	Ezogelin सूप
+tr:ezogelin	ja	エゾゼリンスープ
+tr:ezogelin	ru	Суп из эзогелина
+tr:ezogelin	zh	麻黄汤
+id:nasigoreng	hi	नासी गोरेंग
+id:nasigoreng	ja	ナシ・ゴルエン
+id:nasigoreng	ru	Наси Горенг
+id:nasigoreng	zh	纳西·戈林
+id:miegoreng	es	Mie Goreng
+id:miegoreng	fr	Mie Goreng
+id:miegoreng	ja	三重県
+id:miegoreng	ru	Ми Горенг
+id:miegoreng	zh	米·戈伦
+id:satay	ar	دجاج ساتاي (5) مع صلصة الفول السوداني
+id:satay	de	Hühnersatay (5) mit Erdnusssauce
+id:satay	es	Saco de pollo (5) con salsa de cacahuete
+id:satay	fr	Satay de poulet (5) avec sauce aux arachides
+id:satay	pt	Frango com molho de amendoim
+id:satay	tr	Tavuk satay (5) fıstık sosu ile
+id:satay	hi	मूंगफली सॉस के साथ चिकन तैया (5)
+id:satay	ja	チキンサテー (5) ピーナッツソース添え
+id:satay	ru	Куриный сатай (5) с арахисовым соусом
+id:satay	zh	鸡肉酱 花生酱
+id:rendang	fr	Viande bovine
+id:rendang	pt	Beef Rendang
+id:rendang	hi	बीफ rendang
+id:rendang	ja	ビーフ・レンダン
+id:rendang	ru	Говяжий ренданг
+id:rendang	zh	牛肉连当
+id:gadogado	de	Gado-Gado
+id:gadogado	in	Gado- gado
+id:gadogado	hi	गाडो-गाडो
+id:gadogado	ja	ガドガド
+id:gadogado	ru	Гадо-гадо
+id:gadogado	zh	加多加多语Name
+id:soto	ja	ソトヤム
+id:soto	ru	Сото Айам
+id:soto	zh	苏打阿亚姆
+id:bakso	ar	باكسو (شوربة كرة القدم)
+id:bakso	de	Bakso (Fleischballsuppe)
+id:bakso	es	Bakso (sopa de albóndigas)
+id:bakso	fr	Bakso (soupe de boule de viande)
+id:bakso	pt	Bakso (sopa de almôndega)
+id:bakso	tr	Bakso (meatbol çorbası)
+id:bakso	hi	Bakso (meatball सूप)
+id:bakso	ja	バクソ(ミートボールスープ)
+id:bakso	ru	Баксо (мясной суп)
+id:bakso	zh	巴克索(肉丸汤)
+id:ayamgoreng	ar	الدجاج المقلي (يام غورنغ)
+id:ayamgoreng	de	Gebratenes Huhn (ayam goreng)
+id:ayamgoreng	es	Pollo frito (ayam goreng)
+id:ayamgoreng	fr	Poulet frit (aam grog)
+id:ayamgoreng	pt	Frango frito (ayam goreng)
+id:ayamgoreng	tr	Fried Chicken (ayam goreng)
+id:ayamgoreng	hi	फ्राइड चिकन (याम गोरेंग)
+id:ayamgoreng	ja	フライドチキン(ヤム・ゴレン)
+id:ayamgoreng	ru	Жареная курица (ayam goreng)
+id:ayamgoreng	zh	炸鸡(阿亚姆峡谷)
+id:nasiputih	ar	الأرز المشوي
+id:nasiputih	de	Dampfreis
+id:nasiputih	es	Arroz vaporizado
+id:nasiputih	fr	Riz à la vapeur
+id:nasiputih	pt	Arroz a vapor
+id:nasiputih	tr	Buharlı pirinç
+id:nasiputih	hi	स्टीम्ड चावल
+id:nasiputih	ja	蒸しご飯
+id:nasiputih	ru	Парный рис
+id:nasiputih	zh	蒸饭
+id:tempe	ar	مقلي
+id:tempe	fr	Tempeh frit
+id:tempe	pt	Tempeh frito
+id:tempe	tr	Fried çekicieh
+id:tempe	hi	फ्राइड टेम्पे
+id:tempe	ja	フライドテンペ
+id:tempe	ru	Жареный темпе
+id:tempe	zh	煎汤
+id:tahu	ar	مقلي طوف
+id:tahu	de	Gebratener Tofu
+id:tahu	es	Tofu frito
+id:tahu	fr	Tofu frit
+id:tahu	pt	Tofu frito
+id:tahu	hi	फ्राइड टोफू
+id:tahu	ja	揚げ豆腐
+id:tahu	ru	Жареный тофу
+id:tahu	zh	烧豆腐
+id:nasiuduk	ja	ナシ・ドウク
+id:nasiuduk	ru	Наси Удук
+id:nasiuduk	zh	纳西乌杜克
+id:nasipadang	de	Nasi Padang Platte
+id:nasipadang	es	Placa Nasi Padang
+id:nasipadang	fr	Plaque de Nasi Padang
+id:nasipadang	pt	Prato Nasi Padang
+id:nasipadang	tr	Nasi Padang plaka
+id:nasipadang	hi	Nasi Padang प्लेट
+id:nasipadang	ja	Nasi Padangプレート
+id:nasipadang	ru	Тарелка Наси Паданг
+id:nasipadang	zh	纳西帕当牌照
+id:pecel	ar	سمك الفلفل المقلي
+id:pecel	de	Pecellee (gebratener Wels)
+id:pecel	es	Pecel lele (peces fritos)
+id:pecel	fr	Pecel lele (poissons frits)
+id:pecel	pt	Pecel lele (peixe frito)
+id:pecel	tr	Pecel lele (kız kedi balığı)
+id:pecel	ja	ピーセルエール(カマガ)
+id:pecel	ru	Pecel lele (жареный сом)
+id:pecel	zh	Pecel lele(炸 cat鱼)
+id:martabak	de	Martabak-Manis
+id:martabak	fr	Martabak manies
+id:martabak	in	Manis Martabak
+id:martabak	ja	マルタバク・マニス
+id:martabak	ru	Мартабак Манис
+id:martabak	zh	马塔巴克马尼斯
+id:pisang	ar	الموز المقلي
+id:pisang	de	Gebratene Bananen (Pisang goreng)
+id:pisang	es	Banano frito (pisang goreng)
+id:pisang	fr	Banane frite (pisang grog)
+id:pisang	pt	Banana frita (pisang goreng)
+id:pisang	tr	Fried mena (pisang goreng)
+id:pisang	hi	फ्राइड केले (पिसांग गोरेंग)
+id:pisang	ja	揚げバナナ(ピサン・ゴレン)
+id:pisang	ru	Жареный банан (pisang goreng)
+id:pisang	zh	煎香蕉(皮桑果仁)
+id:bubur	ar	عصيدة الأرز الدجاجة
+id:bubur	de	Hähnchenreisbrei
+id:bubur	es	Nevera de arroz de pollo
+id:bubur	fr	Porridge de riz de poulet
+id:bubur	pt	Milho de arroz de galinha
+id:bubur	tr	Tavuk
+id:bubur	hi	चिकन चावल दलिया
+id:bubur	ja	チキンライス粥
+id:bubur	ru	Куриная рисовая каша
+id:bubur	zh	鸡饭粥
+id:ikanbakar	ar	السمك المشوي
+id:ikanbakar	de	Gegrillter Fisch
+id:ikanbakar	es	Pescado a la parrilla
+id:ikanbakar	fr	Poissons grillés
+id:ikanbakar	pt	Peixe grelhado
+id:ikanbakar	tr	Balık balıkları
+id:ikanbakar	hi	ग्रिल्ड मछली
+id:ikanbakar	ja	焼き魚
+id:ikanbakar	ru	Жареная рыба
+id:ikanbakar	zh	碎鱼
+id:kangkung	ar	عمود مياه مغطى بالعجلات
+id:kangkung	de	Frittierter Wasserspinat
+id:kangkung	es	Espinacas de agua frita
+id:kangkung	fr	Épinards d'eau frits
+id:kangkung	pt	Espinafres fritos
+id:kangkung	tr	Stir-kız su spinach
+id:kangkung	hi	स्टिर फ्राइड वॉटर पालक
+id:kangkung	ja	炒め水ほうれん草
+id:kangkung	ru	Шпинат из жареной воды
+id:kangkung	zh	冷冻水菠菜
+id:capcay	ar	كاب كاي
+id:capcay	fr	Culotte
+id:capcay	pt	Capitão Cai
+id:capcay	hi	कैप कैसी
+id:capcay	ja	キャップキャシー
+id:capcay	ru	Кейп Кей
+id:capcay	zh	队长凯
+id:sopbuntut	ar	حساء الأوكستيل
+id:sopbuntut	de	Ochsenschwanzsuppe
+id:sopbuntut	es	Sopa de Oxtail
+id:sopbuntut	fr	Soupe à queue d'oxygène
+id:sopbuntut	pt	Sopa de rabo de boi
+id:sopbuntut	tr	Oxtail çorbası
+id:sopbuntut	hi	Oxtail सूप
+id:sopbuntut	ja	オックステールスープ
+id:sopbuntut	ru	Суп из окстейла
+id:sopbuntut	zh	牛尾汤
+id:lontong	fr	Lontong Sayur
+id:lontong	tr	Lontong diyorur
+id:lontong	in	Longong sayur
+id:lontong	ja	ロントン・セキュール
+id:lontong	ru	Лонтонг Сайю
+id:lontong	zh	龙东语
+id:gulai	hi	Gulai Ayam
+id:gulai	ja	グライ・ヤム
+id:gulai	ru	Гулай айам
+id:gulai	zh	古莱阿亚姆
+id:perkedel	ar	بيركديل (بطاطا مقلية)
+id:perkedel	de	Perkedel (Kartoffelfritter)
+id:perkedel	es	Perkedel (fritter de papas)
+id:perkedel	fr	Perkedel (friteuse de pommes de terre)
+id:perkedel	pt	Perkedel (batata frita)
+id:perkedel	ja	Perkedel(ポテトフリッター)
+id:perkedel	ru	Перкедель (картофельный фриттер)
+id:perkedel	zh	Perkedel( 薄饼)
+id:kerupuk	ar	المفرقعات
+id:kerupuk	de	Garnelenkracker
+id:kerupuk	es	Agrietadoras desgastadas
+id:kerupuk	fr	Crackers crevés
+id:kerupuk	pt	Biscoitos de camarão
+id:kerupuk	tr	Prawn çatlaklar
+id:kerupuk	hi	झींगा
+id:kerupuk	ja	プーンクラッカー
+id:kerupuk	ru	Крэкеры для хлама
+id:kerupuk	zh	虾饼
+id:es	ja	Es teh マニス
+id:es	ru	Эс те Манис
+id:es	zh	Es teh manis (法语)
+id:kopi	hi	कोपी सुसू
+id:kopi	ja	コピススス
+id:kopi	ru	Копи Сусу
+id:kopi	zh	科皮苏苏
+id:klepon	ja	クレポン (3)
+id:klepon	ru	Клепон (3)
+id:klepon	zh	克莱蓬(3)
+id:rujak	ar	سلطة فرويت (روك)
+id:rujak	de	Obstsalat (Rujak)
+id:rujak	es	Ensalada de frutas (rujak)
+id:rujak	fr	Salade de fruits (rujak)
+id:rujak	pt	Salada de frutas (rujak)
+id:rujak	tr	Meyve salatası (rujak)
+id:rujak	hi	फल सलाद (rujak)
+id:rujak	ja	フルーツサラダ(ルジャク)
+id:rujak	ru	Фруктовый салат (руджак)
+id:rujak	zh	水果沙拉(Rujak)
+id:indomie	ar	نويدات مقلية
+id:indomie	de	Instant gebratene Nudeln
+id:indomie	es	fideos fritos instantáneos
+id:indomie	fr	Nouilles frites instantanées
+id:indomie	pt	Macarrão frito instantâneo
+id:indomie	hi	तत्काल तले हुए नूडल्स
+id:indomie	ja	インスタントフライドヌードル
+id:indomie	ru	Мгновенная жареная лапша
+id:indomie	zh	即时炒面
+in_n:butterchicken	ar	دجاج مبتذل
+in_n:butterchicken	de	Butterhühner
+in_n:butterchicken	es	Pollo de mantequilla
+in_n:butterchicken	fr	Poulet de beurre
+in_n:butterchicken	pt	Frango com manteiga
+in_n:butterchicken	tr	Amater tavuk
+in_n:butterchicken	in	Mentega ayam
+in_n:butterchicken	ja	バターチキン
+in_n:butterchicken	ru	Куриное масло
+in_n:butterchicken	zh	奶油鸡
+in_n:chickencurry	ar	كرن الدجاج
+in_n:chickencurry	de	Chicken Curry
+in_n:chickencurry	es	Curry de pollo
+in_n:chickencurry	fr	Curry de poulet
+in_n:chickencurry	pt	Caril de frango
+in_n:chickencurry	tr	Tavuk curry
+in_n:chickencurry	in	Kari ayam
+in_n:chickencurry	ja	チキンカレー
+in_n:chickencurry	ru	Куриное карри
+in_n:chickencurry	zh	鸡肉咖哩
+in_n:biryani	ar	دجاج برياني
+in_n:biryani	de	Hühnerbiryani
+in_n:biryani	fr	Biryani de poulet
+in_n:biryani	pt	Frango biryani
+in_n:biryani	tr	Tavuk kuşu
+in_n:biryani	ja	チキンビリヤニ
+in_n:biryani	ru	Куриный биряни
+in_n:biryani	zh	鸡肉
+in_n:muttonbiryani	tr	Mutton kuşu
+in_n:muttonbiryani	in	Daging biryani
+in_n:muttonbiryani	ja	モートンビリヤニ
+in_n:muttonbiryani	ru	Муттон бириани
+in_n:muttonbiryani	zh	穆顿·比利亚尼
+in_n:vegbiryani	tr	Veg kuşu
+in_n:vegbiryani	ja	ベジスビリヤニ
+in_n:vegbiryani	ru	Виг Бирьяни
+in_n:vegbiryani	zh	维格·比里亚尼
+in_n:dal	ar	دال
+in_n:dal	fr	Tél
+in_n:dal	ja	ダール
+in_n:dal	ru	Даль
+in_n:dal	zh	达尔
+in_n:chole	ar	حفرة (كاري)
+in_n:chole	de	Chole (Chickpea Curry)
+in_n:chole	fr	Trou (cacajou)
+in_n:chole	pt	Chole (caril de feijão-chickpea)
+in_n:chole	in	Chole (kari chickpea)
+in_n:chole	ja	Chole(チャッピーカレー)
+in_n:chole	ru	Chole (хикпеа карри)
+in_n:chole	zh	胆囊(鸡肝)
+in_n:rajma	ja	ラジマ
+in_n:rajma	ru	Раджма
+in_n:rajma	zh	拉杰马
+in_n:palakpaneer	de	Palakpaneer
+in_n:palakpaneer	fr	Paneer Palak
+in_n:palakpaneer	in	Paneer Palak
+in_n:palakpaneer	ja	パラク・ペインター
+in_n:palakpaneer	ru	Палак паниер
+in_n:palakpaneer	zh	Palak 显示器
+in_n:paneertikka	tr	Paneer tikkaka
+in_n:paneertikka	ja	パン・ティッカ
+in_n:paneertikka	ru	Панер тикка
+in_n:paneertikka	zh	帕内尔tikka
+in_n:aloogobi	ja	アロゴビ
+in_n:aloogobi	ru	Алоо Гоби
+in_n:aloogobi	zh	阿卢戈比
+in_n:bombayaloo	ar	بومباي
+in_n:bombayaloo	ja	ボンベイルー
+in_n:bombayaloo	ru	Бомбейское алло
+in_n:bombayaloo	zh	孟买厕所
+in_n:naan	tr	Naan Naan
+in_n:naan	ja	ナアン
+in_n:naan	ru	Наан
+in_n:naan	zh	纳安
+in_n:roti	ar	Roti/ chapati
+in_n:roti	de	Roti/Chapati
+in_n:roti	fr	Autres
+in_n:roti	ja	ロティ / chapati
+in_n:roti	ru	Роти / Чапати
+in_n:roti	zh	罗蒂/查帕蒂
+in_n:paratha	ja	パラタ
+in_n:paratha	ru	Паратха
+in_n:paratha	zh	帕拉萨
+in_n:aloopar	ja	アロパラサ
+in_n:aloopar	ru	Ало парата
+in_n:aloopar	zh	阿卢广场
+in_n:samosa	de	Samen
+in_n:samosa	ja	サモサ
+in_n:samosa	ru	Самоса
+in_n:samosa	zh	萨莫萨
+in_n:pakora	ar	أونيون بكورا (بهاجي)
+in_n:pakora	de	Zwiebelpakora (bhaji)
+in_n:pakora	fr	Pakora d'oignon (bhaji)
+in_n:pakora	pt	Cebola pakora (bhaji)
+in_n:pakora	ja	オニオンパコラ(bhaji)
+in_n:pakora	ru	Луковая пакора (бхаджи)
+in_n:pakora	zh	洋葱帕科拉(bhaji)
+in_n:tandoori	ar	دجاج تاندوري
+in_n:tandoori	de	Tandoori-Hühner (Bein)
+in_n:tandoori	es	Pollo Tandoori (pie)
+in_n:tandoori	fr	Poulet tandoori (jambe)
+in_n:tandoori	pt	Frango Tandoori (perna)
+in_n:tandoori	tr	Tandoori tavuk (leg)
+in_n:tandoori	in	Ayam Tandoori (kaki)
+in_n:tandoori	ja	タンドリーチキン(レッグ)
+in_n:tandoori	ru	Курица тандури (нога)
+in_n:tandoori	zh	Tandoori鸡(腿)
+in_n:kofta	fr	Malaï kofta
+in_n:kofta	in	Malai Kofta
+in_n:kofta	ja	マライ・コフタ
+in_n:kofta	ru	Малайская кофта
+in_n:kofta	zh	马来科夫塔
+in_n:keema	ja	ケマ
+in_n:keema	ru	Кема
+in_n:keema	zh	基玛
+in_n:korma	ar	كورما الدجاج
+in_n:korma	de	Hühnerkorma
+in_n:korma	es	Pollo korma
+in_n:korma	fr	Korma de poulet
+in_n:korma	pt	Frango korma
+in_n:korma	tr	Tavuk Korma
+in_n:korma	in	Ayam korma
+in_n:korma	ja	チキンコルマ
+in_n:korma	ru	Куриная корма
+in_n:korma	zh	鸡肉鸡肉
+in_n:raita	ja	ログイン
+in_n:raita	ru	Райта
+in_n:raita	zh	莱塔
+in_n:lassi	de	Süßes Assay
+in_n:lassi	es	Dulce lassi
+in_n:lassi	fr	Lassi doux
+in_n:lassi	pt	Doce lassi
+in_n:lassi	tr	Tatlı lassi
+in_n:lassi	ja	甘いラッシー
+in_n:lassi	ru	Милая ласси
+in_n:lassi	zh	可爱的拉西
+in_n:chai	ja	マサラチャイ
+in_n:chai	ru	Масала Чай
+in_n:chai	zh	马萨拉彩
+in_n:gulabjamun	ja	グラブジャンクン (2)
+in_n:gulabjamun	ru	Гулаб Джамун (2)
+in_n:gulabjamun	zh	古拉布·贾蒙(2)
+in_n:kheer	ja	ケアー
+in_n:kheer	ru	Хир
+in_n:kheer	zh	开尔
+in_n:ladoo	ar	لادو
+in_n:ladoo	ja	ラドオ
+in_n:ladoo	ru	Ладо
+in_n:ladoo	zh	拉杜尔
+in_n:jalebi	ja	ジャレビ (3)
+in_n:jalebi	ru	Джалеби (3)
+in_n:jalebi	zh	贾莱比(3)
+in_n:poha	ja	ポハ
+in_n:poha	ru	Поха
+in_n:poha	zh	宝叶
+in_n:khichdi	ja	ログイン
+in_n:khichdi	ru	Хичди
+in_n:khichdi	zh	基齐
+in_n:vindaloo	de	Lamm-Vindaloo
+in_n:vindaloo	fr	Vindaloo d'agneau
+in_n:vindaloo	pt	Lamb vinhaloo
+in_n:vindaloo	ja	ラムビンダル
+in_n:vindaloo	ru	Лэмб Виндалу
+in_n:vindaloo	zh	羊肉肉饼
+in_s:idli	tr	Idli (2) (2)
+in_s:idli	ja	イドリ (2)
+in_s:idli	ru	Идли (2)
+in_s:idli	zh	伊德利语(2)
+in_s:dosa	fr	Posée
+in_s:dosa	pt	Simples dosa
+in_s:dosa	hi	सादा डोसा
+in_s:dosa	ja	プレーン・ドーサ
+in_s:dosa	ru	Обычная доза
+in_s:dosa	zh	普通度萨
+in_s:masaladosa	tr	Masala Dosa
+in_s:masaladosa	in	Masala Dosa
+in_s:masaladosa	hi	मसाला डोसा
+in_s:masaladosa	ja	マサラ・ドーサ
+in_s:masaladosa	ru	Масала доса
+in_s:masaladosa	zh	马萨拉多萨
+in_s:sambar	ar	سامبار
+in_s:sambar	hi	सांबर
+in_s:sambar	ja	サムバー
+in_s:sambar	ru	Самбар
+in_s:sambar	zh	萨姆巴
+in_s:rasam	hi	रसम
+in_s:rasam	ja	ラサム
+in_s:rasam	ru	Расам
+in_s:rasam	zh	拉萨姆
+in_s:vada	fr	Médu vada (2)
+in_s:vada	ja	メドゥ・ヴァーダ (2)
+in_s:vada	ru	Меду вада (2)
+in_s:vada	zh	梅杜·瓦达(2)
+in_s:upma	ar	فوق
+in_s:upma	fr	Haut de gamme
+in_s:upma	hi	अपमा
+in_s:upma	ja	アップマ
+in_s:upma	ru	Апма
+in_s:upma	zh	上马
+in_s:pongal	tr	Ven
+in_s:pongal	in	Ven ponggal
+in_s:pongal	hi	वेन पंगल
+in_s:pongal	ja	ベンポンガル
+in_s:pongal	ru	Вен Понгал
+in_s:pongal	zh	文海绵
+in_s:uttapam	tr	Uttamer
+in_s:uttapam	ja	ユタパム
+in_s:uttapam	ru	Уттапам
+in_s:uttapam	zh	乌塔帕姆
+in_s:chutney	ar	جوز الهند
+in_s:chutney	de	Coconut Chutney
+in_s:chutney	es	Chutney de coco
+in_s:chutney	fr	Chutney aux noix de coco
+in_s:chutney	pt	Chutney de coco
+in_s:chutney	tr	Khutney
+in_s:chutney	hi	नारियल चटनी
+in_s:chutney	ja	ココナッツチュトニー
+in_s:chutney	ru	Кокосовый чатни
+in_s:chutney	zh	椰子酱
+in_s:curdrice	ar	الأرز العنكبوت
+in_s:curdrice	de	Quarkreis
+in_s:curdrice	es	arroz curado
+in_s:curdrice	fr	Riz frais
+in_s:curdrice	pt	Arroz de coalhada
+in_s:curdrice	tr	Şükrü
+in_s:curdrice	in	Nasi kismis
+in_s:curdrice	hi	दही चावल
+in_s:curdrice	ja	カレードライス
+in_s:curdrice	ru	Сырой рис
+in_s:curdrice	zh	熟饭
+in_s:lemonrice	ar	رز الليمون
+in_s:lemonrice	de	Zitronenreis
+in_s:lemonrice	es	Arroz de limón
+in_s:lemonrice	fr	Riz citron
+in_s:lemonrice	pt	Arroz de limão
+in_s:lemonrice	tr	Limon pirinç
+in_s:lemonrice	in	Beras lemon
+in_s:lemonrice	hi	नींबू चावल
+in_s:lemonrice	ja	レモンライス
+in_s:lemonrice	ru	Лимонный рис
+in_s:lemonrice	zh	柠檬饭
+in_s:biryani	ar	دجاج Chettinad biryani
+in_s:biryani	de	Chettinad Huhn biryani
+in_s:biryani	es	Chettinad pollo biryani
+in_s:biryani	fr	Poulet de Chettinad biryani
+in_s:biryani	pt	Chettinad frango biryani
+in_s:biryani	tr	Chettinad tavuk kuşu
+in_s:biryani	hi	Chettinad चिकन biryani
+in_s:biryani	ja	Chettinadチキンビリヤニ
+in_s:biryani	ru	Четтинад куриный бириани
+in_s:biryani	zh	切蒂纳德鸡肉
+in_s:chettinad	ar	كرن الدجاج الشيشاني
+in_s:chettinad	de	Chettina-Hühner-Curry
+in_s:chettinad	es	Curry de pollo Chettinad
+in_s:chettinad	fr	Curry de poulet chétinade
+in_s:chettinad	pt	Chicken curry Chettinad
+in_s:chettinad	tr	Chettinad tavuk curry
+in_s:chettinad	in	Kari ayam Chettinad
+in_s:chettinad	hi	Chettinad चिकन करी
+in_s:chettinad	ja	チキンカレー
+in_s:chettinad	ru	Куриное карри Chettinad
+in_s:chettinad	zh	切蒂纳德鸡咖喱
+in_s:fishcurry	ar	شفرة السمك
+in_s:fishcurry	de	Fischcurry
+in_s:fishcurry	es	Curry de pescado
+in_s:fishcurry	fr	Curry de poisson
+in_s:fishcurry	pt	Curry de peixe
+in_s:fishcurry	in	Kari ikan
+in_s:fishcurry	hi	मछली करी
+in_s:fishcurry	ja	魚カレー
+in_s:fishcurry	ru	Рыбный карри
+in_s:fishcurry	zh	鱼咖喱
+in_s:avial	de	Aviär
+in_s:avial	fr	Avion
+in_s:avial	ja	アビアル
+in_s:avial	ru	авиальный
+in_s:avial	zh	阿维亚
+in_s:poriyal	ar	بغاء نباتي
+in_s:poriyal	de	Pflanzliche poriyal
+in_s:poriyal	es	Vegetal poriyal
+in_s:poriyal	fr	Poriyal végétal
+in_s:poriyal	pt	Poriyal vegetal
+in_s:poriyal	tr	Sebze
+in_s:poriyal	in	Poriyal sayuran
+in_s:poriyal	hi	सब्जी poriyal
+in_s:poriyal	ja	野菜 poriyal
+in_s:poriyal	ru	Овощной пориал
+in_s:poriyal	zh	植物卷轴
+in_s:kootu	hi	कुतु
+in_s:kootu	ja	コオチュ
+in_s:kootu	ru	Куту
+in_s:kootu	zh	库图
+in_s:appam	es	Apéndice (2)
+in_s:appam	fr	Appel (2)
+in_s:appam	ja	アプリケーション (2)
+in_s:appam	ru	Аппарат (2)
+in_s:appam	zh	阿帕姆语(2)
+in_s:parotta	in	Parotta Kerala
+in_s:parotta	hi	केरल पैरोटा
+in_s:parotta	ja	ケララ・パロッタ
+in_s:parotta	ru	Керала паротта
+in_s:parotta	zh	喀拉拉帕罗塔
+in_s:puttu	de	Putt
+in_s:puttu	pt	Putu
+in_s:puttu	tr	Putu
+in_s:puttu	hi	पुट्टू
+in_s:puttu	ja	パプチュ
+in_s:puttu	ru	Путту
+in_s:puttu	zh	普图
+in_s:kozhukattai	pt	Kozhukatai (3)
+in_s:kozhukattai	in	Kozhukatai (3)
+in_s:kozhukattai	hi	कोज़ुकाट्टाई (3)
+in_s:kozhukattai	ja	コジカタイ (3)
+in_s:kozhukattai	ru	Кожукатай (3)
+in_s:kozhukattai	zh	科朱卡特泰(3)
+in_s:payasam	hi	पेसामा
+in_s:payasam	ja	ペイサム
+in_s:payasam	ru	Пайяс
+in_s:payasam	zh	帕亚萨姆
+in_s:filtercoffee	ar	فنجان قهوة
+in_s:filtercoffee	de	Filterkaffee
+in_s:filtercoffee	es	Café filtrante
+in_s:filtercoffee	fr	Café filtre
+in_s:filtercoffee	pt	Filtrar café
+in_s:filtercoffee	tr	Filtre kahvesi
+in_s:filtercoffee	in	Filter kopi
+in_s:filtercoffee	hi	फ़िल्टर कॉफी
+in_s:filtercoffee	ja	フィルターコーヒー
+in_s:filtercoffee	ru	Фильтр кофе
+in_s:filtercoffee	zh	过滤咖啡
+in_s:buttermilk	ar	حلبة زبدة مشوهة
+in_s:buttermilk	de	Gewürzbuttermilch (Morgen)
+in_s:buttermilk	es	Manteca picada (mor)
+in_s:buttermilk	fr	Beurre épicé (mor)
+in_s:buttermilk	pt	Leitelho picante (mor)
+in_s:buttermilk	hi	मसालेदार मक्खन (मॉर्)
+in_s:buttermilk	ja	スパイシーなバターミルク (mor)
+in_s:buttermilk	ru	Пряная пахта (mor)
+in_s:buttermilk	zh	辣黄油牛奶(摩尔)
+in_s:bonda	ar	سندات البطاطس (2)
+in_s:bonda	de	Kartoffelbonda (2)
+in_s:bonda	fr	Bond de pommes de terrea (2)
+in_s:bonda	pt	Batata bonda (2)
+in_s:bonda	tr	Potato tahvila (2)
+in_s:bonda	in	Kentang bonda (2)
+in_s:bonda	hi	आलू संबंध (2)
+in_s:bonda	ja	ポテトボンダ (2)
+in_s:bonda	ru	Картофельные бонды (2)
+in_s:bonda	zh	土豆债券(2)
+in_s:egg	ar	شفرة البيض
+in_s:egg	de	Eiercurry
+in_s:egg	es	Curry de huevo
+in_s:egg	fr	Curry à œufs
+in_s:egg	pt	Ovo caril
+in_s:egg	tr	Yumurta curry
+in_s:egg	in	Telur kari
+in_s:egg	hi	अंडा करी
+in_s:egg	ja	卵カレー
+in_s:egg	ru	Яичный карри
+in_s:egg	zh	鸡蛋咖哩
+in_s:kesari	tr	Ravacutari
+in_s:kesari	in	Rava Takari
+in_s:kesari	hi	रवा केसर
+in_s:kesari	ja	ラヴァ・ケサリ
+in_s:kesari	ru	Рава Кесари
+in_s:kesari	zh	拉瓦凯萨里
+in_s:murukku	hi	मुरुकु
+in_s:murukku	ja	ログイン
+in_s:murukku	ru	Мурукку
+in_s:murukku	zh	穆鲁库库
+in_s:vegpulao	ar	Pulao
+in_s:vegpulao	de	Gemüse-Pulao
+in_s:vegpulao	es	Bulao vegetal
+in_s:vegpulao	fr	Pulao végétal
+in_s:vegpulao	pt	Pulao vegetal
+in_s:vegpulao	tr	Sebze Pulao
+in_s:vegpulao	in	Sayuran Pulao
+in_s:vegpulao	hi	सब्जी पुलाव
+in_s:vegpulao	ja	野菜のプーラ
+in_s:vegpulao	ru	Овощной пулао
+in_s:vegpulao	zh	蔬菜普乐
+jp:sushi	de	Sushi (6 Stück)
+jp:sushi	es	Sushi (6 piezas)
+jp:sushi	fr	Sushi (6 pièces)
+jp:sushi	pt	Sushi (6 pedaços)
+jp:sushi	tr	Sushi (6 parça)
+jp:sushi	in	Sushi (6 buah)
+jp:sushi	hi	सुशी (6 टुकड़े)
+jp:sushi	ru	Суши (6 штук)
+jp:sushi	zh	寿司(6块)
+jp:salmonsushi	ar	نغيري سالمون (2)
+jp:salmonsushi	de	Lachs nigiri (2)
+jp:salmonsushi	fr	Nigiri de saumon (2)
+jp:salmonsushi	hi	सामन निगिरी (2)
+jp:salmonsushi	ru	Нигири лосося (2)
+jp:salmonsushi	zh	尼基里沙门(2)
+jp:ramen	de	Ramen (Tonkotsu)
+jp:ramen	in	Ramen (Tonkotsu)
+jp:ramen	hi	रामेन (tonkotsu)
+jp:ramen	ru	Рамен (тонкотсу)
+jp:ramen	zh	拉门语( tonkotsu)
+jp:udon	ar	حساء أودون
+jp:udon	de	Udonsuppe
+jp:udon	es	Sopa de Udon
+jp:udon	fr	Soupe d'Udon
+jp:udon	pt	Sopa de Udon
+jp:udon	tr	Udon çorbası
+jp:udon	in	Sup Udon
+jp:udon	hi	Udon सूप
+jp:udon	ru	Удонский суп
+jp:udon	zh	乌东汤
+jp:soba	ar	سوبا (الولد)
+jp:soba	de	Soba (kalt)
+jp:soba	fr	Soba (froid)
+jp:soba	pt	Soba (frio)
+jp:soba	in	Soba (dingin)
+jp:soba	hi	सोबा (cold)
+jp:soba	ru	Собака (холодная)
+jp:soba	zh	苏巴(冷)
+jp:tempura	de	Shrimpstempura (3)
+jp:tempura	es	Camarones tempura (3)
+jp:tempura	fr	Crevettes tempura (3)
+jp:tempura	pt	Camarão tempura (3)
+jp:tempura	tr	Shrimp cazipura (3)
+jp:tempura	hi	झींगा tempura (3)
+jp:tempura	ru	Темпура креветок (3)
+jp:tempura	zh	丁香虾(3)
+jp:vegtemp	ar	درجة حرارة
+jp:vegtemp	de	Pflanzliche Tempura
+jp:vegtemp	es	Tempura vegetal
+jp:vegtemp	fr	Tempura végétal
+jp:vegtemp	pt	Tempura vegetal
+jp:vegtemp	tr	Sebzeli
+jp:vegtemp	in	Tempura sayuran
+jp:vegtemp	hi	सब्जी अस्थायी
+jp:vegtemp	ru	Овощная темпура
+jp:vegtemp	zh	蔬菜天平
+jp:katsu	ru	Тонкацу
+jp:katsu	zh	东松
+jp:katsucurry	ar	كاتسو كوري مع الأرز
+jp:katsucurry	de	Katsu Curry mit Reis
+jp:katsucurry	es	Curry Katsu con arroz
+jp:katsucurry	fr	Curry de Katsu avec du riz
+jp:katsucurry	pt	Katsu curry com arroz
+jp:katsucurry	tr	Katsu pirinçle birlikte
+jp:katsucurry	in	Kari Katsu dengan nasi
+jp:katsucurry	hi	चावल के साथ कत्सु करी
+jp:katsucurry	ru	Кацу карри с рисом
+jp:katsucurry	zh	咖喱加米饭
+jp:gyudon	ar	غيودون (بولن لحم البقر)
+jp:gyudon	de	Gyudon (Rindfleischschale)
+jp:gyudon	es	Gyudon (cuenco de carne)
+jp:gyudon	fr	Gyudon (boulon de boeuf)
+jp:gyudon	pt	Gyudon
+jp:gyudon	in	Gyudon (mangkuk daging sapi)
+jp:gyudon	ru	Гюдон (говяжья миска)
+jp:gyudon	zh	久冬(牛肉碗)
+jp:oyakodon	ru	Оякодон
+jp:oyakodon	zh	奥雅科敦
+jp:onigiri	de	Onigiri (Lachs)
+jp:onigiri	es	Onigiri (salmón)
+jp:onigiri	pt	Onigiri (salmão)
+jp:onigiri	ru	Онигири (лосось)
+jp:onigiri	zh	奥尼吉里(沙门)
+jp:miso	ar	حساء ميسو
+jp:miso	de	Misosuppe
+jp:miso	es	Sopa de miso
+jp:miso	fr	Soupe Miso
+jp:miso	pt	Sopa Miso
+jp:miso	tr	Miso çorbası
+jp:miso	in	Sup miso
+jp:miso	hi	मिसो सूप
+jp:miso	ru	Суп Мисо
+jp:miso	zh	米苏汤
+jp:teriyaki	ar	دجاج ترياكي
+jp:teriyaki	de	Hühnerteriyaki
+jp:teriyaki	fr	Poulet teriyaki
+jp:teriyaki	pt	Frango teriyaki
+jp:teriyaki	tr	Tavuk teriyaki
+jp:teriyaki	in	Ayam teriyaki
+jp:teriyaki	hi	चिकन टेरियाकी
+jp:teriyaki	ru	Куриный терияки
+jp:teriyaki	zh	鸡尾草
+jp:yakitori	de	Yakitori (3 Spieße)
+jp:yakitori	es	Yakitori (3 pinchos)
+jp:yakitori	fr	Yakitori (3 brochettes)
+jp:yakitori	pt	Yakitori (3 espetos)
+jp:yakitori	in	Yakitori (3 tusuk)
+jp:yakitori	ru	Якитори (3 шампура)
+jp:yakitori	zh	亚基托里(3个刺客)
+jp:gyoza	ar	غيوزا (6)
+jp:gyoza	hi	गियोज़ा (6)
+jp:gyoza	ru	Гёза (6)
+jp:gyoza	zh	焦扎(6)
+jp:okonomiyaki	ru	Экономияки
+jp:okonomiyaki	zh	奥科诺米亚基
+jp:takoyaki	hi	ताकोयाकी (6)
+jp:takoyaki	ru	Такояки (6)
+jp:takoyaki	zh	Takoyaki( 6次)
+jp:edamame	fr	Édamame
+jp:edamame	hi	एडममे
+jp:edamame	ru	Эдама
+jp:edamame	zh	爱达美
+jp:tofu	de	Hiyayakko (gekühlter Tofu)
+jp:tofu	fr	Hiyayakko (tofu réfrigéré)
+jp:tofu	pt	Hiyaakko (tofu frio)
+jp:tofu	in	Hiyakko (tahu dingin)
+jp:tofu	ru	Хияякко (охлажденный тофу)
+jp:tofu	zh	平谷子(炒豆腐)
+jp:sashimi	de	Lachs-Sashimi
+jp:sashimi	es	Salmón sashimi
+jp:sashimi	fr	Sashimi de saumon
+jp:sashimi	pt	Salmão sashimi
+jp:sashimi	ru	Лосось сашими
+jp:sashimi	zh	沙门沙希米
+jp:tamagoyaki	ar	تاماغوياكي
+jp:tamagoyaki	hi	तमागोयाकी
+jp:tamagoyaki	ru	Тамагоаки
+jp:tamagoyaki	zh	塔马戈亚基
+jp:karaage	ar	كاراج
+jp:karaage	de	Karamage
+jp:karaage	hi	करेज
+jp:karaage	ru	Каракас
+jp:karaage	zh	卡拉热
+jp:curry	ar	الأرز الياباني
+jp:curry	de	Japanischer Curry-Reis
+jp:curry	es	Arroz de curry japonés
+jp:curry	fr	Riz de curry japonais
+jp:curry	pt	Arroz de caril japonês
+jp:curry	tr	Japon curry pirinç
+jp:curry	in	Nasi kari Jepang
+jp:curry	hi	जापानी करी चावल
+jp:curry	ru	Японский рис карри
+jp:curry	zh	日本咖喱饭
+jp:natto	hi	नाटो
+jp:natto	ru	Нат
+jp:natto	zh	纳托
+jp:rice	ar	الأرز المشوي
+jp:rice	de	Dampfreis
+jp:rice	es	Arroz vaporizado
+jp:rice	fr	Riz à la vapeur
+jp:rice	pt	Arroz a vapor
+jp:rice	tr	Buharlı pirinç
+jp:rice	in	Nasi kukus
+jp:rice	hi	स्टीम्ड चावल
+jp:rice	ru	Парный рис
+jp:rice	zh	蒸饭
+jp:mochi	hi	मोची (2)
+jp:mochi	ru	Мочи (2)
+jp:mochi	zh	摩chi(2)
+jp:dorayaki	ru	Мараяки
+jp:dorayaki	zh	多腊亚基
+jp:matcha	ar	ماتشا لاتيه
+jp:matcha	es	Latte de Matcha
+jp:matcha	hi	मैचा लेट
+jp:matcha	ru	Матча латте
+jp:matcha	zh	火柴拿铁
+jp:bento	ar	صندوق بينتو (مختلط)
+jp:bento	de	Bento-Box (gemischt)
+jp:bento	es	Caja de Bento (mixed)
+jp:bento	fr	Boîte à bento (mélangée)
+jp:bento	pt	Caixa de Bento
+jp:bento	tr	Bento kutusu (mixed)
+jp:bento	in	Kotak bento (campuran)
+jp:bento	hi	बेंटो बॉक्स (मिश्रित)
+jp:bento	ru	Бенто-бокс (смешанный)
+jp:bento	zh	宾托框( 混合)

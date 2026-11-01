@@ -161,3 +161,11 @@ internal fun GentleSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 internal fun Modifier.toggleableRow(v: Boolean, f: (Boolean) -> Unit) =
     this.toggleable(value = v, role = Role.Switch, onValueChange = f).padding(vertical = 4.dp)
+
+/** Whole row (label + switch) toggles; the switch itself is not separately clickable, so one tap target, announced as a switch. */
+@Composable
+internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleableRow(checked, onChange), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f)); Spacer(Modifier.width(12.dp)); Switch(checked, onCheckedChange = null)
+    }
+}
