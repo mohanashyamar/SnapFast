@@ -518,4 +518,32 @@
     <string name="bk_cancel">取消</string>
     <string name="bk_continue">继续</string>
     <!-- /v0.7 -->
+    <string name="streak_best">最佳：%1$d 天</string>
+    <string name="obs_title">文化斋戒日</string>
+    <string name="obs_sub">可选。在这些日子提供尊重传统的说明和饮食建议。日期在本设备上计算。</string>
+    <string name="obs_navratri">九夜节</string>
+    <string name="obs_ekadashi">十一日斋</string>
+    <string name="obs_lent">大斋期（四旬期）</string>
+    <string name="obs_orthodox_lent">大斋期（东正教）</string>
+    <string name="obs_approx">日期为近似值，请以当地历书（Panchang）或寺庙为准。</string>
+    <string name="obs_today">今天：%1$s</string>
+    <string name="obs_next">下一次：%1$s · %2$s</string>
+    <string name="obs_strict">传统斋戒日</string>
+    <string name="obs_navratri_note">许多人在九夜节吃悦性（sattvic）食物：不吃谷物、洋葱、大蒜和肉类。习俗因家庭和地区而异。</string>
+    <string name="obs_navratri_food">建议：西米炖饭、荞麦或菱角粉薄饼、莲子、土豆、水果、酸奶。</string>
+    <string name="obs_ekadashi_note">在十一日斋，许多人不吃谷物和豆类，也有人完全禁食。请遵循你自己的传统。</string>
+    <string name="obs_ekadashi_food">建议：水果、牛奶或酸奶、西米、花生、红薯。</string>
+    <string name="obs_lent_note">大斋期间，许多人在星期五不吃肉，并在圣灰星期三和耶稣受难日守斋。做法因教会而异。</string>
+    <string name="obs_lent_food">建议：鱼、扁豆汤、炖豆子、蔬菜、面包。</string>
+    <string name="obs_orthodox_note">东正教大斋期间，许多人不吃肉、奶制品和鸡蛋，尤其在星期三和星期五。请遵循你所在的教区。</string>
+    <string name="obs_orthodox_food">建议：豆类、扁豆、蔬菜、橄榄、面包、芝麻酱。</string>
+    <string name="obs_disclaimer">SnapFast 不提供宗教裁定。健康永远第一：如感到不适，请缩短或停止斋戒；如有健康问题，请咨询医生。</string>
+    <string name="cy_log_date">选择开始日期</string>
+    <string name="cy_hc_import">从 Health Connect 导入</string>
+    <string name="cy_hc_none">Health Connect 中没有经期数据。</string>
+    <string name="cy_hc_ok">已从 Health Connect 导入经期开始日期。</string>
+    <string name="cy_avg">根据你的记录平均：%1$d 天</string>
+    <string name="cy_next">下次经期预计在 %1$s 左右（仅为估算）。</string>
+    <string name="cy_clear">删除周期数据</string>
+    <string name="cy_private">周期数据只保存在这部手机上，绝不会上传或分享。</string>
 </resources>

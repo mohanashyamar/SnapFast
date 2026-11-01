@@ -142,6 +142,9 @@ data class Settings(
     val programId: String = "",               // guided program, "" = none
     val programStart: Long = 0L,              // epoch day the program started
     val programsDone: Int = 0,
+    val observances: Set<String> = emptySet(),   // navratri | ekadashi | lent | orthodox_lent (Ramadan has its own mode)
+    val periodStarts: List<Long> = emptyList(),  // epoch days of logged period starts (on-device only), newest last
+    val arAddress: String = "m",                  // Arabic form of address: m | f
 )
 
 class SettingsStore(ctx: Context) {
@@ -180,6 +183,9 @@ class SettingsStore(ctx: Context) {
         cycleLength = sp.getInt("cycleLen", 28), pregnantOrBf = sp.getBoolean("pregBf", false),
         geminiKey = sp.getString("geminiKey", "")!!,
         programId = sp.getString("program", "")!!, programStart = sp.getLong("programStart", 0L), programsDone = sp.getInt("programsDone", 0),
+        observances = sp.getStringSet("observances", emptySet())!!.toSet(),
+        periodStarts = sp.getString("periodStarts", "")!!.split(',').mapNotNull { it.toLongOrNull() },
+        arAddress = sp.getString("arAddress", "m")!!,
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -200,6 +206,8 @@ class SettingsStore(ctx: Context) {
             .putString("ramadan", s.ramadanMode).putString("city", s.cityId).putBoolean("cycleOn", s.cycleOn)
             .putLong("lastPeriod", s.lastPeriodDay).putInt("cycleLen", s.cycleLength).putBoolean("pregBf", s.pregnantOrBf)
             .putString("geminiKey", s.geminiKey).putString("program", s.programId).putLong("programStart", s.programStart).putInt("programsDone", s.programsDone)
+            .putStringSet("observances", s.observances).putString("periodStarts", s.periodStarts.takeLast(12).joinToString(","))
+            .putString("arAddress", s.arAddress)
             .apply()
         _state.value = s
     }
@@ -210,6 +218,8 @@ class SettingsStore(ctx: Context) {
         val e = sp.edit()
         m.filterKeys { it in Backup.PREF_KEYS }.forEach { (k, v) -> when (v) {
             is Boolean -> e.putBoolean(k, v); is String -> e.putString(k, v)
+            is org.json.JSONArray -> e.putStringSet(k, (0 until v.length()).map { v.get(it).toString() }.toSet())
+            is Collection<*> -> e.putStringSet(k, v.map { it.toString() }.toSet())
             is Number -> if (k in FLOAT_KEYS) e.putFloat(k, v.toFloat()) else if (k in LONG_KEYS) e.putLong(k, v.toLong()) else e.putInt(k, v.toInt())
         } }
         e.apply(); _state.value = load()

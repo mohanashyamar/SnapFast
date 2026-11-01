@@ -518,4 +518,32 @@
     <string name="bk_cancel">Annuler</string>
     <string name="bk_continue">Continuer</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Record : %1$d jour(s)</string>
+    <string name="obs_title">Jours de jeûne culturels</string>
+    <string name="obs_sub">Facultatif. Ajoute des notes respectueuses et des idées de repas ces jours-là. Les dates sont calculées sur cet appareil.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Carême</string>
+    <string name="obs_orthodox_lent">Grand Carême (orthodoxe)</string>
+    <string name="obs_approx">Date approximative. Fiez-vous au panchang ou au temple de votre région.</string>
+    <string name="obs_today">Aujourd’hui : %1$s</string>
+    <string name="obs_next">Prochain : %1$s · %2$s</string>
+    <string name="obs_strict">Jour de jeûne traditionnel</string>
+    <string name="obs_navratri_note">Beaucoup vivent Navratri avec une alimentation sattvique : sans céréales, oignon, ail ni viande. Les coutumes varient selon la famille et la région.</string>
+    <string name="obs_navratri_food">Idées : khichdi de sagou, roti de kuttu ou de singhara, makhana, pommes de terre, fruits, yaourt.</string>
+    <string name="obs_ekadashi_note">Pour Ekadashi, beaucoup évitent céréales et légumineuses, et certains jeûnent complètement. Suivez votre propre tradition.</string>
+    <string name="obs_ekadashi_food">Idées : fruits, lait ou yaourt, sagou, cacahuètes, patate douce.</string>
+    <string name="obs_lent_note">Pendant le Carême, beaucoup ne mangent pas de viande le vendredi et jeûnent le mercredi des Cendres et le Vendredi saint. Les pratiques varient selon les Églises.</string>
+    <string name="obs_lent_food">Idées : poisson, soupe de lentilles, ragoût de haricots, légumes, pain.</string>
+    <string name="obs_orthodox_note">Pendant le Grand Carême, beaucoup évitent viande, produits laitiers et œufs, surtout le mercredi et le vendredi. Suivez votre paroisse.</string>
+    <string name="obs_orthodox_food">Idées : haricots, lentilles, légumes, olives, pain, tahini.</string>
+    <string name="obs_disclaimer">SnapFast ne donne pas d’avis religieux. Votre santé passe d’abord : écourtez ou arrêtez le jeûne en cas de malaise, et demandez conseil à votre médecin si vous avez un problème de santé.</string>
+    <string name="cy_log_date">Choisir la date de début</string>
+    <string name="cy_hc_import">Importer depuis Health Connect</string>
+    <string name="cy_hc_none">Aucune donnée de règles dans Health Connect.</string>
+    <string name="cy_hc_ok">Début des règles importé depuis Health Connect.</string>
+    <string name="cy_avg">Moyenne de vos saisies : %1$d jours</string>
+    <string name="cy_next">Prochaines règles prévues vers le %1$s (simple estimation).</string>
+    <string name="cy_clear">Supprimer les données du cycle</string>
+    <string name="cy_private">Les données du cycle restent sur ce téléphone. Elles ne sont jamais envoyées ni partagées.</string>
 </resources>

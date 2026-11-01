@@ -41,7 +41,7 @@ private val LESSONS = listOf(
     R.string.lesson_13_t to R.string.lesson_13_b, R.string.lesson_14_t to R.string.lesson_14_b,
 )
 private fun programRes(id: String) = when (id) { "p7" -> R.string.prog_p7 to R.string.prog_p7_d; "p14" -> R.string.prog_p14 to R.string.prog_p14_d; else -> R.string.prog_p30 to R.string.prog_p30_d }
-private fun stageRes(s: Stage) = when (s) {
+internal fun stageRes(s: Stage) = when (s) {
     Stage.FED -> R.string.stage_fed to R.string.stage_fed_b; Stage.EARLY -> R.string.stage_early to R.string.stage_early_b
     Stage.FAT_BURN -> R.string.stage_fat to R.string.stage_fat_b; Stage.KETOSIS -> R.string.stage_ketosis to R.string.stage_ketosis_b
     Stage.AUTOPHAGY -> R.string.stage_autophagy to R.string.stage_autophagy_b

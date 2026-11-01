@@ -518,4 +518,32 @@
     <string name="bk_cancel">Batal</string>
     <string name="bk_continue">Lanjut</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Terbaik: %1$d hari</string>
+    <string name="obs_title">Hari puasa budaya</string>
+    <string name="obs_sub">Opsional. Menambahkan catatan yang sopan dan ide makanan pada hari-hari ini. Tanggal dihitung di perangkat ini.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Masa Prapaskah</string>
+    <string name="obs_orthodox_lent">Prapaskah Agung (Ortodoks)</string>
+    <string name="obs_approx">Tanggal perkiraan. Ikuti panchang atau pura setempat.</string>
+    <string name="obs_today">Hari ini: %1$s</string>
+    <string name="obs_next">Berikutnya: %1$s · %2$s</string>
+    <string name="obs_strict">Hari puasa tradisional</string>
+    <string name="obs_navratri_note">Banyak orang menjalani Navratri dengan makanan satvik: tanpa biji-bijian, bawang, bawang putih, atau daging. Kebiasaan berbeda menurut keluarga dan daerah.</string>
+    <string name="obs_navratri_food">Ide: khichdi sagu, roti kuttu atau singhara, makhana, kentang, buah, yoghurt.</string>
+    <string name="obs_ekadashi_note">Saat Ekadashi banyak orang tidak makan biji-bijian dan kacang-kacangan, dan sebagian berpuasa penuh. Ikuti tradisi Anda.</string>
+    <string name="obs_ekadashi_food">Ide: buah, susu atau yoghurt, sagu, kacang tanah, ubi jalar.</string>
+    <string name="obs_lent_note">Selama Prapaskah banyak orang berpantang daging pada hari Jumat dan berpuasa pada Rabu Abu dan Jumat Agung. Praktiknya berbeda menurut gereja.</string>
+    <string name="obs_lent_food">Ide: ikan, sup lentil, sup kacang, sayuran, roti.</string>
+    <string name="obs_orthodox_note">Selama Prapaskah Agung banyak orang tidak makan daging, susu, dan telur, terutama pada hari Rabu dan Jumat. Ikuti paroki Anda.</string>
+    <string name="obs_orthodox_food">Ide: kacang-kacangan, lentil, sayuran, zaitun, roti, tahini.</string>
+    <string name="obs_disclaimer">SnapFast tidak memberikan ketentuan agama. Kesehatan Anda yang utama: persingkat atau hentikan puasa jika merasa tidak enak badan, dan tanyakan dokter jika Anda punya kondisi kesehatan.</string>
+    <string name="cy_log_date">Pilih tanggal mulai</string>
+    <string name="cy_hc_import">Impor dari Health Connect</string>
+    <string name="cy_hc_none">Tidak ada data haid di Health Connect.</string>
+    <string name="cy_hc_ok">Awal haid diimpor dari Health Connect.</string>
+    <string name="cy_avg">Rata-rata dari catatan Anda: %1$d hari</string>
+    <string name="cy_next">Haid berikutnya diperkirakan sekitar %1$s (hanya perkiraan).</string>
+    <string name="cy_clear">Hapus data siklus</string>
+    <string name="cy_private">Data siklus tetap di ponsel ini. Tidak pernah diunggah atau dibagikan.</string>
 </resources>

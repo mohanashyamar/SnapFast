@@ -520,4 +520,32 @@
     <string name="bk_cancel">Cancel</string>
     <string name="bk_continue">Continue</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Best: %1$d day(s)</string>
+    <string name="obs_title">Cultural fasting days</string>
+    <string name="obs_sub">Optional. Adds respectful notes and food ideas on these days. Dates are worked out on this device.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Lent</string>
+    <string name="obs_orthodox_lent">Great Lent (Orthodox)</string>
+    <string name="obs_approx">Approximate date. Please follow your local panchang or temple.</string>
+    <string name="obs_today">Today: %1$s</string>
+    <string name="obs_next">Next: %1$s · %2$s</string>
+    <string name="obs_strict">Traditional fasting day</string>
+    <string name="obs_navratri_note">Many keep Navratri with sattvic food: no grains, onion, garlic or meat. Customs vary by family and region.</string>
+    <string name="obs_navratri_food">Ideas: sabudana khichdi, kuttu or singhara roti, makhana, potatoes, fruit, yogurt.</string>
+    <string name="obs_ekadashi_note">Many skip grains and beans on Ekadashi, and some fast fully. Follow your own tradition.</string>
+    <string name="obs_ekadashi_food">Ideas: fruit, milk or yogurt, sabudana, peanuts, sweet potato.</string>
+    <string name="obs_lent_note">Many keep Fridays meat-free during Lent and fast on Ash Wednesday and Good Friday. Practice varies by church.</string>
+    <string name="obs_lent_food">Ideas: fish, lentil soup, bean stew, vegetables, bread.</string>
+    <string name="obs_orthodox_note">During Great Lent many avoid meat, dairy and eggs, especially on Wednesdays and Fridays. Follow your parish.</string>
+    <string name="obs_orthodox_food">Ideas: beans, lentils, vegetables, olives, bread, tahini.</string>
+    <string name="obs_disclaimer">SnapFast does not give religious rulings. Your health comes first: shorten or skip a fast if you feel unwell, and ask your doctor if you have a health condition.</string>
+    <string name="cy_log_date">Pick start date</string>
+    <string name="cy_hc_import">Import from Health Connect</string>
+    <string name="cy_hc_none">No period data found in Health Connect.</string>
+    <string name="cy_hc_ok">Period start imported from Health Connect.</string>
+    <string name="cy_avg">Average from your logs: %1$d days</string>
+    <string name="cy_next">Next period expected around %1$s (estimate only).</string>
+    <string name="cy_clear">Delete cycle data</string>
+    <string name="cy_private">Cycle data stays on this phone. It is never uploaded or shared.</string>
 </resources>

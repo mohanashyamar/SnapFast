@@ -101,6 +101,12 @@ object Achievements {
             })
         }
     }
+    /** Run of consecutive days ending today (or yesterday, so a streak isn't "lost" before today's fast ends). */
+    fun currentStreak(days: Collection<Long>, today: Long): Int {
+        val s = days.toHashSet(); var d = if (today in s) today else today - 1; var n = 0
+        while (d in s) { n++; d-- }
+        return n
+    }
     /** Longest run of consecutive days present in [days] (epoch days). */
     fun bestStreak(days: Collection<Long>): Int {
         val s = days.toSortedSet(); var best = 0; var run = 0; var prev = Long.MIN_VALUE

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0 — 2026-11-01
+
+### QA fixes (emulator pass on v0.7.1)
+- **Streak mismatch fixed:** Today, Progress, badges and the share card now share one definition — consecutive days with a completed fast of 12 h or more. Today, Progress and the share card show the current streak; badges use the best streak, and Progress shows both. Unit-tested.
+- 200% font / small screens: tab labels no longer break mid-word (label scale capped at 1.3×, single line). The Today two-up tiles stack vertically at large font sizes and on narrow screens.
+- Backup: the 5:2 low-calorie days (`lowDays`) were not backed up, and set-valued prefs could not be restored. Both fixed.
+- City names for prayer times are now localized in Arabic, Hindi, Tamil, Russian, Japanese and Chinese (they were Latin-only).
+- Debug demo data now includes today (a completed fast, a meal and water), so screens and screenshots show real content.
+- Fasting ring: fixed a colour seam at the start cap.
+
+### New
+- **Cycle-aware fasting (opt-in, on-device):** log a period start for today or any past date, see the average cycle length from your logs and an estimated next period (labelled an estimate), delete cycle data, and optionally import period starts from Health Connect (read-only, requested only when you tap Import). Gentler fast suggestions in the menstrual and luteal phases now show on the Timer as well as Today.
+- **Cultural fasting days:** Navratri, Ekadashi, Lent and Great Lent (Orthodox), alongside Ramadan. Dates are computed on the device (Easter computus; lunar tithi from a truncated Meeus model), lunar dates are labelled approximate with "follow your local panchang", and each comes with respectful notes, food ideas and a disclaimer that the app gives no religious rulings. Strings are in all 13 languages.
+- **Arabic form of address:** choose masculine or feminine. The feminine form covers 71 Arabic strings and works on API 26+.
+- **UI:** the timer ring has a two-tone expressive sweep, phase markers at 12/16/18 h, and an animated metabolic-stage chip. Starting and ending a fast gives haptic feedback.
+- Dish names display in English in every locale until a translator reviews them; UI strings stay in all 13 languages.
+
 ## 0.7.1 — 1 Nov 2026
 - Localization & cultural review (see docs/LOCALIZATION_REVIEW.md).
 - Removed 2,848 machine-translated dish names (many were wrong or offensive). Hand-checked local names kept.

@@ -518,4 +518,32 @@
     <string name="bk_cancel">रद्द करें</string>
     <string name="bk_continue">आगे बढ़ें</string>
     <!-- /v0.7 -->
+    <string name="streak_best">सर्वश्रेष्ठ: %1$d दिन</string>
+    <string name="obs_title">सांस्कृतिक व्रत के दिन</string>
+    <string name="obs_sub">वैकल्पिक। इन दिनों के लिए सम्मानजनक नोट्स और भोजन के सुझाव जोड़ता है। तिथियाँ इसी डिवाइस पर निकाली जाती हैं।</string>
+    <string name="obs_navratri">नवरात्रि</string>
+    <string name="obs_ekadashi">एकादशी</string>
+    <string name="obs_lent">लेंट</string>
+    <string name="obs_orthodox_lent">ग्रेट लेंट (ऑर्थोडॉक्स)</string>
+    <string name="obs_approx">अनुमानित तिथि। कृपया अपने स्थानीय पंचांग या मंदिर का पालन करें।</string>
+    <string name="obs_today">आज: %1$s</string>
+    <string name="obs_next">अगला: %1$s · %2$s</string>
+    <string name="obs_strict">पारंपरिक व्रत का दिन</string>
+    <string name="obs_navratri_note">कई लोग नवरात्रि में सात्विक भोजन करते हैं: अनाज, प्याज़, लहसुन और मांस नहीं। रीति-रिवाज परिवार और क्षेत्र के अनुसार अलग होते हैं।</string>
+    <string name="obs_navratri_food">सुझाव: साबूदाना खिचड़ी, कुट्टू या सिंघाड़े की रोटी, मखाना, आलू, फल, दही।</string>
+    <string name="obs_ekadashi_note">एकादशी पर कई लोग अनाज और दालें नहीं खाते, और कुछ निर्जला व्रत रखते हैं। अपनी परंपरा का पालन करें।</string>
+    <string name="obs_ekadashi_food">सुझाव: फल, दूध या दही, साबूदाना, मूंगफली, शकरकंद।</string>
+    <string name="obs_lent_note">लेंट में कई लोग शुक्रवार को मांस नहीं खाते और ऐश वेडनेसडे व गुड फ्राइडे पर उपवास रखते हैं। चर्च के अनुसार प्रथाएँ अलग होती हैं।</string>
+    <string name="obs_lent_food">सुझाव: मछली, दाल का सूप, राजमा या लोबिया, सब्ज़ियाँ, ब्रेड।</string>
+    <string name="obs_orthodox_note">ग्रेट लेंट में कई लोग मांस, दूध से बनी चीज़ें और अंडे नहीं खाते, खासकर बुधवार और शुक्रवार को। अपने पैरिश का पालन करें।</string>
+    <string name="obs_orthodox_food">सुझाव: बीन्स, दालें, सब्ज़ियाँ, जैतून, ब्रेड, तिल का पेस्ट।</string>
+    <string name="obs_disclaimer">SnapFast धार्मिक निर्णय नहीं देता। आपकी सेहत पहले है: तबीयत ठीक न लगे तो व्रत छोटा करें या छोड़ दें, और कोई स्वास्थ्य समस्या हो तो डॉक्टर से पूछें।</string>
+    <string name="cy_log_date">शुरुआत की तारीख चुनें</string>
+    <string name="cy_hc_import">Health Connect से आयात करें</string>
+    <string name="cy_hc_none">Health Connect में पीरियड का कोई डेटा नहीं मिला।</string>
+    <string name="cy_hc_ok">Health Connect से पीरियड शुरू होने की तारीख आयात हुई।</string>
+    <string name="cy_avg">आपके रिकॉर्ड से औसत: %1$d दिन</string>
+    <string name="cy_next">अगला पीरियड लगभग %1$s को अपेक्षित (केवल अनुमान)।</string>
+    <string name="cy_clear">साइकिल डेटा हटाएँ</string>
+    <string name="cy_private">साइकिल डेटा इसी फ़ोन पर रहता है। इसे कभी अपलोड या साझा नहीं किया जाता।</string>
 </resources>

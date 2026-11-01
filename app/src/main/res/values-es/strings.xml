@@ -518,4 +518,32 @@
     <string name="bk_cancel">Cancelar</string>
     <string name="bk_continue">Continuar</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Mejor: %1$d día(s)</string>
+    <string name="obs_title">Días de ayuno culturales</string>
+    <string name="obs_sub">Opcional. Añade notas respetuosas e ideas de comida para estos días. Las fechas se calculan en este dispositivo.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Cuaresma</string>
+    <string name="obs_orthodox_lent">Gran Cuaresma (ortodoxa)</string>
+    <string name="obs_approx">Fecha aproximada. Sigue el panchang o el templo de tu zona.</string>
+    <string name="obs_today">Hoy: %1$s</string>
+    <string name="obs_next">Próximo: %1$s · %2$s</string>
+    <string name="obs_strict">Día de ayuno tradicional</string>
+    <string name="obs_navratri_note">Muchas personas viven Navratri con comida sátvica: sin cereales, cebolla, ajo ni carne. Las costumbres cambian según la familia y la región.</string>
+    <string name="obs_navratri_food">Ideas: khichdi de sagú, roti de kuttu o singhara, makhana, patatas, fruta, yogur.</string>
+    <string name="obs_ekadashi_note">En Ekadashi muchas personas evitan cereales y legumbres, y algunas ayunan por completo. Sigue tu propia tradición.</string>
+    <string name="obs_ekadashi_food">Ideas: fruta, leche o yogur, sagú, cacahuetes, boniato.</string>
+    <string name="obs_lent_note">En Cuaresma muchas personas no comen carne los viernes y ayunan el Miércoles de Ceniza y el Viernes Santo. La práctica varía según la iglesia.</string>
+    <string name="obs_lent_food">Ideas: pescado, sopa de lentejas, potaje de alubias, verduras, pan.</string>
+    <string name="obs_orthodox_note">En la Gran Cuaresma muchas personas evitan carne, lácteos y huevos, sobre todo los miércoles y viernes. Sigue a tu parroquia.</string>
+    <string name="obs_orthodox_food">Ideas: alubias, lentejas, verduras, aceitunas, pan, tahini.</string>
+    <string name="obs_disclaimer">SnapFast no da dictámenes religiosos. Tu salud es lo primero: acorta o deja el ayuno si no te encuentras bien y consulta a tu médico si tienes alguna afección.</string>
+    <string name="cy_log_date">Elegir fecha de inicio</string>
+    <string name="cy_hc_import">Importar de Health Connect</string>
+    <string name="cy_hc_none">No hay datos de menstruación en Health Connect.</string>
+    <string name="cy_hc_ok">Inicio del periodo importado de Health Connect.</string>
+    <string name="cy_avg">Media de tus registros: %1$d días</string>
+    <string name="cy_next">Próximo periodo previsto hacia el %1$s (solo una estimación).</string>
+    <string name="cy_clear">Borrar datos del ciclo</string>
+    <string name="cy_private">Los datos del ciclo se quedan en este teléfono. Nunca se suben ni se comparten.</string>
 </resources>

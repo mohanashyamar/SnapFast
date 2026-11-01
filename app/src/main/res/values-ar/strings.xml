@@ -518,4 +518,32 @@
     <string name="bk_cancel">إلغاء</string>
     <string name="bk_continue">متابعة</string>
     <!-- /v0.7 -->
+    <string name="streak_best">الأفضل: %1$d يوم</string>
+    <string name="obs_title">أيام صيام ثقافية</string>
+    <string name="obs_sub">اختياري. يضيف ملاحظات محترمة وأفكار طعام في هذه الأيام. تُحسب التواريخ على هذا الجهاز.</string>
+    <string name="obs_navratri">نافراتري</string>
+    <string name="obs_ekadashi">إكاداشي</string>
+    <string name="obs_lent">الصوم الكبير</string>
+    <string name="obs_orthodox_lent">الصوم الكبير (الأرثوذكسي)</string>
+    <string name="obs_approx">تاريخ تقريبي. يُرجى اتباع التقويم المحلي (البانشانغ) أو المعبد.</string>
+    <string name="obs_today">اليوم: %1$s</string>
+    <string name="obs_next">القادم: %1$s · %2$s</string>
+    <string name="obs_strict">يوم صيام تقليدي</string>
+    <string name="obs_navratri_note">يحيي كثيرون نافراتري بطعام ساتفيك: دون حبوب أو بصل أو ثوم أو لحم. تختلف العادات بين العائلات والمناطق.</string>
+    <string name="obs_navratri_food">أفكار: كيتشري الساغو، خبز الكوتو أو السينغارا، الماخانا، البطاطس، الفاكهة، الزبادي.</string>
+    <string name="obs_ekadashi_note">يمتنع كثيرون عن الحبوب والبقول في إكاداشي، ويصوم بعضهم صيامًا كاملًا. اتبع تقاليدك.</string>
+    <string name="obs_ekadashi_food">أفكار: فاكهة، حليب أو زبادي، ساغو، فول سوداني، بطاطا حلوة.</string>
+    <string name="obs_lent_note">يمتنع كثيرون عن اللحم أيام الجمعة في الصوم الكبير ويصومون أربعاء الرماد والجمعة العظيمة. تختلف الممارسة بين الكنائس.</string>
+    <string name="obs_lent_food">أفكار: سمك، شوربة عدس، يخنة فاصولياء، خضار، خبز.</string>
+    <string name="obs_orthodox_note">في الصوم الكبير يمتنع كثيرون عن اللحم والألبان والبيض، خاصة يومي الأربعاء والجمعة. اتبع كنيستك.</string>
+    <string name="obs_orthodox_food">أفكار: فول، عدس، خضار، زيتون، خبز، طحينة.</string>
+    <string name="obs_disclaimer">لا يقدّم SnapFast أحكامًا دينية. صحتك أولًا: قصّر الصيام أو اتركه إذا شعرت بتوعك، واسأل طبيبك إذا كانت لديك حالة صحية.</string>
+    <string name="cy_log_date">اختيار تاريخ البدء</string>
+    <string name="cy_hc_import">استيراد من Health Connect</string>
+    <string name="cy_hc_none">لم يُعثر على بيانات دورة في Health Connect.</string>
+    <string name="cy_hc_ok">تم استيراد بداية الدورة من Health Connect.</string>
+    <string name="cy_avg">المتوسط من سجلاتك: %1$d يومًا</string>
+    <string name="cy_next">الدورة القادمة متوقعة نحو %1$s (تقدير فقط).</string>
+    <string name="cy_clear">حذف بيانات الدورة</string>
+    <string name="cy_private">تبقى بيانات الدورة على هذا الهاتف ولا تُرفع أو تُشارك أبدًا.</string>
 </resources>

@@ -518,4 +518,32 @@
     <string name="bk_cancel">キャンセル</string>
     <string name="bk_continue">続ける</string>
     <!-- /v0.7 -->
+    <string name="streak_best">最高記録：%1$d日</string>
+    <string name="obs_title">文化・宗教の断食日</string>
+    <string name="obs_sub">任意。これらの日に、配慮あるメモと食事のアイデアを表示します。日付はこの端末で計算されます。</string>
+    <string name="obs_navratri">ナヴァラートリ</string>
+    <string name="obs_ekadashi">エーカーダシー</string>
+    <string name="obs_lent">四旬節（レント）</string>
+    <string name="obs_orthodox_lent">大斎（正教会）</string>
+    <string name="obs_approx">おおよその日付です。地域のパンチャーンガや寺院に従ってください。</string>
+    <string name="obs_today">今日：%1$s</string>
+    <string name="obs_next">次回：%1$s · %2$s</string>
+    <string name="obs_strict">伝統的な断食日</string>
+    <string name="obs_navratri_note">ナヴァラートリには、穀物・玉ねぎ・にんにく・肉を控えるサートヴィックな食事をとる人が多くいます。習慣は家庭や地域によって異なります。</string>
+    <string name="obs_navratri_food">アイデア：サゴのキチュリ、そば粉やシンガラ粉のロティ、マカナ、じゃがいも、果物、ヨーグルト。</string>
+    <string name="obs_ekadashi_note">エーカーダシーには穀物や豆類を控える人が多く、完全に断食する人もいます。ご自身の伝統に従ってください。</string>
+    <string name="obs_ekadashi_food">アイデア：果物、牛乳やヨーグルト、サゴ、ピーナッツ、さつまいも。</string>
+    <string name="obs_lent_note">四旬節には金曜日に肉を控え、灰の水曜日と聖金曜日に断食する人が多くいます。慣習は教会によって異なります。</string>
+    <string name="obs_lent_food">アイデア：魚、レンズ豆のスープ、豆の煮込み、野菜、パン。</string>
+    <string name="obs_orthodox_note">大斎の期間は、特に水曜日と金曜日に肉・乳製品・卵を控える人が多くいます。所属する教会に従ってください。</string>
+    <string name="obs_orthodox_food">アイデア：豆、レンズ豆、野菜、オリーブ、パン、タヒニ。</string>
+    <string name="obs_disclaimer">SnapFastは宗教上の判断を示すものではありません。健康を最優先に、体調がすぐれないときは断食を短くするか中止し、持病がある場合は医師にご相談ください。</string>
+    <string name="cy_log_date">開始日を選ぶ</string>
+    <string name="cy_hc_import">Health Connectから読み込む</string>
+    <string name="cy_hc_none">Health Connectに生理のデータがありません。</string>
+    <string name="cy_hc_ok">Health Connectから生理開始日を読み込みました。</string>
+    <string name="cy_avg">記録からの平均：%1$d日</string>
+    <string name="cy_next">次の生理は%1$s頃の予定です（目安です）。</string>
+    <string name="cy_clear">周期データを削除</string>
+    <string name="cy_private">周期データはこのスマートフォン内にのみ保存され、アップロードや共有はされません。</string>
 </resources>

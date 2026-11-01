@@ -518,4 +518,32 @@
     <string name="bk_cancel">Abbrechen</string>
     <string name="bk_continue">Weiter</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Bestwert: %1$d Tag(e)</string>
+    <string name="obs_title">Kulturelle Fastentage</string>
+    <string name="obs_sub">Optional. Ergänzt an diesen Tagen respektvolle Hinweise und Essensideen. Die Daten werden auf diesem Gerät berechnet.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Fastenzeit</string>
+    <string name="obs_orthodox_lent">Große Fastenzeit (orthodox)</string>
+    <string name="obs_approx">Ungefähres Datum. Bitte richte dich nach deinem örtlichen Panchang oder Tempel.</string>
+    <string name="obs_today">Heute: %1$s</string>
+    <string name="obs_next">Nächster: %1$s · %2$s</string>
+    <string name="obs_strict">Traditioneller Fastentag</string>
+    <string name="obs_navratri_note">Viele begehen Navratri mit sattvischer Kost: ohne Getreide, Zwiebeln, Knoblauch oder Fleisch. Bräuche unterscheiden sich je nach Familie und Region.</string>
+    <string name="obs_navratri_food">Ideen: Sago-Khichdi, Kuttu- oder Singhara-Roti, Makhana, Kartoffeln, Obst, Joghurt.</string>
+    <string name="obs_ekadashi_note">An Ekadashi verzichten viele auf Getreide und Hülsenfrüchte, manche fasten ganz. Folge deiner eigenen Tradition.</string>
+    <string name="obs_ekadashi_food">Ideen: Obst, Milch oder Joghurt, Sago, Erdnüsse, Süßkartoffel.</string>
+    <string name="obs_lent_note">In der Fastenzeit verzichten viele freitags auf Fleisch und fasten an Aschermittwoch und Karfreitag. Die Praxis unterscheidet sich je nach Kirche.</string>
+    <string name="obs_lent_food">Ideen: Fisch, Linsensuppe, Bohneneintopf, Gemüse, Brot.</string>
+    <string name="obs_orthodox_note">In der Großen Fastenzeit verzichten viele auf Fleisch, Milchprodukte und Eier, besonders mittwochs und freitags. Richte dich nach deiner Gemeinde.</string>
+    <string name="obs_orthodox_food">Ideen: Bohnen, Linsen, Gemüse, Oliven, Brot, Tahini.</string>
+    <string name="obs_disclaimer">SnapFast trifft keine religiösen Entscheidungen. Deine Gesundheit geht vor: Verkürze oder beende das Fasten, wenn du dich unwohl fühlst, und frag deine Ärztin oder deinen Arzt, wenn du eine Erkrankung hast.</string>
+    <string name="cy_log_date">Startdatum wählen</string>
+    <string name="cy_hc_import">Aus Health Connect importieren</string>
+    <string name="cy_hc_none">Keine Periodendaten in Health Connect gefunden.</string>
+    <string name="cy_hc_ok">Periodenbeginn aus Health Connect importiert.</string>
+    <string name="cy_avg">Durchschnitt aus deinen Einträgen: %1$d Tage</string>
+    <string name="cy_next">Nächste Periode etwa am %1$s erwartet (nur eine Schätzung).</string>
+    <string name="cy_clear">Zyklusdaten löschen</string>
+    <string name="cy_private">Zyklusdaten bleiben auf diesem Handy. Sie werden nie hochgeladen oder geteilt.</string>
 </resources>

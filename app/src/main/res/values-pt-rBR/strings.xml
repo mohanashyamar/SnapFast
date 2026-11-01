@@ -518,4 +518,32 @@
     <string name="bk_cancel">Cancelar</string>
     <string name="bk_continue">Continuar</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Melhor: %1$d dia(s)</string>
+    <string name="obs_title">Dias de jejum culturais</string>
+    <string name="obs_sub">Opcional. Adiciona notas respeitosas e ideias de comida nesses dias. As datas são calculadas neste aparelho.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Quaresma</string>
+    <string name="obs_orthodox_lent">Grande Quaresma (ortodoxa)</string>
+    <string name="obs_approx">Data aproximada. Siga o panchang ou o templo da sua região.</string>
+    <string name="obs_today">Hoje: %1$s</string>
+    <string name="obs_next">Próximo: %1$s · %2$s</string>
+    <string name="obs_strict">Dia de jejum tradicional</string>
+    <string name="obs_navratri_note">Muitas pessoas vivem o Navratri com comida sátvica: sem grãos, cebola, alho ou carne. Os costumes variam conforme a família e a região.</string>
+    <string name="obs_navratri_food">Ideias: khichdi de sagu, roti de kuttu ou singhara, makhana, batata, frutas, iogurte.</string>
+    <string name="obs_ekadashi_note">No Ekadashi muitas pessoas evitam grãos e feijões, e algumas jejuam totalmente. Siga a sua tradição.</string>
+    <string name="obs_ekadashi_food">Ideias: frutas, leite ou iogurte, sagu, amendoim, batata-doce.</string>
+    <string name="obs_lent_note">Na Quaresma muitas pessoas não comem carne às sextas e jejuam na Quarta-feira de Cinzas e na Sexta-feira Santa. A prática varia conforme a igreja.</string>
+    <string name="obs_lent_food">Ideias: peixe, sopa de lentilha, feijão, legumes, pão.</string>
+    <string name="obs_orthodox_note">Na Grande Quaresma muitas pessoas evitam carne, laticínios e ovos, principalmente às quartas e sextas. Siga a sua paróquia.</string>
+    <string name="obs_orthodox_food">Ideias: feijão, lentilha, legumes, azeitonas, pão, tahine.</string>
+    <string name="obs_disclaimer">O SnapFast não dá orientações religiosas. Sua saúde vem primeiro: encurte ou interrompa o jejum se não se sentir bem e consulte seu médico se tiver alguma condição de saúde.</string>
+    <string name="cy_log_date">Escolher data de início</string>
+    <string name="cy_hc_import">Importar do Health Connect</string>
+    <string name="cy_hc_none">Nenhum dado de menstruação encontrado no Health Connect.</string>
+    <string name="cy_hc_ok">Início da menstruação importado do Health Connect.</string>
+    <string name="cy_avg">Média dos seus registros: %1$d dias</string>
+    <string name="cy_next">Próxima menstruação prevista por volta de %1$s (apenas estimativa).</string>
+    <string name="cy_clear">Apagar dados do ciclo</string>
+    <string name="cy_private">Os dados do ciclo ficam neste celular. Nunca são enviados nem compartilhados.</string>
 </resources>

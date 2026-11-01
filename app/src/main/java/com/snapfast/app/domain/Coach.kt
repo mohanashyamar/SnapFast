@@ -77,6 +77,17 @@ object Cycle {
         val ov = length - 14
         return when { d <= 5 -> CyclePhase.MENSTRUAL; d < ov - 1 -> CyclePhase.FOLLICULAR; d <= ov + 1 -> CyclePhase.OVULATION; else -> CyclePhase.LUTEAL }
     }
+    /** Average cycle length from logged period starts (needs 2+ starts; ignores implausible gaps). */
+    fun averageLength(starts: List<Long>): Int? {
+        val gaps = starts.sorted().zipWithNext { a, b -> (b - a).toInt() }.filter { it in 18..45 }
+        return if (gaps.isEmpty()) null else Math.round(gaps.average()).toInt()
+    }
+    /** Estimated next period start (epoch day) - an estimate only, never used for contraception or medical decisions. */
+    fun nextStart(last: Long, length: Int, today: Long): Long? {
+        if (last <= 0) return null
+        var n = last + length; while (n < today) n += length
+        return n
+    }
     /** Suggested max fasting hours for the phase (gentler during menstruation and late luteal). */
     fun suggestedMaxFast(p: CyclePhase, planHours: Int) = when (p) {
         CyclePhase.MENSTRUAL, CyclePhase.LUTEAL -> minOf(planHours, 13)

@@ -22,6 +22,13 @@ import com.snapfast.app.ui.theme.SnapFastTheme
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(L10n.wrap(base))
 
+    private var gendered: android.content.res.Resources? = null
+    override fun getResources(): android.content.res.Resources {
+        val base = super.getResources()
+        if (!ArabicAddress.feminine(this.baseContext ?: return base)) return base
+        return gendered ?: ArabicAddress.Gendered(applicationContext, base).also { gendered = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -77,7 +84,13 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
             tabs.forEach { t ->
                 NavigationBarItem(selected = current?.destination?.route == t.route,
                     onClick = { nav.navigate(t.route) { launchSingleTop = true; popUpTo("today") } },
-                    icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) })
+                    icon = { Icon(t.icon, null) }, label = {
+                        // Cap label scaling at 1.3x so tab names stay on one line; icons + TalkBack still convey the tab.
+                        val d = androidx.compose.ui.platform.LocalDensity.current
+                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
+                            Text(stringResource(t.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    })
             }
         }
     }) { pad ->

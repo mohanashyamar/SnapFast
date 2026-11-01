@@ -255,6 +255,13 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             app.db.bodyDao().insertWeight(WeightEntity(timestamp = day.atTime(7, 30).atZone(zone).toInstant().toEpochMilli(), kg = 78f + d * 0.12f + (d % 3) * 0.1f))
             repeat(6 + d % 4) { app.db.bodyDao().insertWater(WaterEntity(timestamp = day.atTime(9 + it, 0).atZone(zone).toInstant().toEpochMilli(), ml = 250)) }
         }
+        // Today: a finished overnight fast, one meal and some water, so Today/streak screens show real content.
+        val today = LocalDate.now(); val noon = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        val endToday = minOf(noon, System.currentTimeMillis() - 60_000L)
+        app.db.fastDao().insert(FastEntity(startMs = endToday - 16 * 3_600_000L, endMs = endToday, targetHours = 16, protocolId = "16:8"))
+        app.db.mealDao().insert(MealEntity(timestamp = endToday + 30_000L, name = names[0].name, calories = names[0].kcal * 2,
+            proteinG = names[0].p * 2, carbsG = names[0].c * 2, fatG = names[0].f * 2, photoPath = null, withinWindow = true, source = "demo"))
+        repeat(4) { app.db.bodyDao().insertWater(WaterEntity(timestamp = endToday - it * 600_000L, ml = 250)) }
         _message.value = L10n.f(R.string.msg_demo, "Demo data loaded")
     }
 
@@ -285,7 +292,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         f.copy(grams = (f.grams * m.portion).toInt(), kcal = m.kcal, p = f.p * m.portion, c = f.c * m.portion, f = f.f * m.portion) })
     fun achievements(): List<com.snapfast.app.domain.BadgeState> {
         val s = settings.value
-        val fastDays = fasts.value.filter { it.hours >= 12f }.map { epochDay(it.endMs) }
+        val fastDays = fastDays()
         val waterDays = water.value.groupBy { epochDay(it.timestamp) }.count { (_, l) -> l.sumOf { it.ml } >= s.waterTargetMl }
         return com.snapfast.app.domain.Achievements.compute(com.snapfast.app.domain.ActivityStats(
             fasts.value.map { it.hours }, com.snapfast.app.domain.Achievements.bestStreak(fastDays), mealCount.value, waterDays, s.programsDone))
@@ -339,7 +346,27 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         com.snapfast.app.wear.WearSync.push(app, settings.value)
     }
 
-    fun streak() = FastingEngine.streak(settings.value, meals.value)
+    /** Single streak definition used by Today, Progress, badges and the share card:
+     *  consecutive calendar days with at least one completed fast of 12 h or more. */
+    private fun fastDays() = fasts.value.filter { it.hours >= 12f }.map { epochDay(it.endMs) }
+    fun streak() = com.snapfast.app.domain.Achievements.currentStreak(fastDays(), LocalDate.now().toEpochDay())
+    // ---------- v0.8: cycle log (on-device only) ----------
+    fun logPeriodStart(day: Long) = updateSettings { s ->
+        val starts = (s.periodStarts + day).distinct().sorted().filter { it <= LocalDate.now().toEpochDay() }.takeLast(12)
+        s.copy(lastPeriodDay = starts.last(), periodStarts = starts,
+            cycleLength = com.snapfast.app.domain.Cycle.averageLength(starts) ?: s.cycleLength)
+    }
+    fun clearCycleData() = updateSettings { it.copy(lastPeriodDay = 0L, periodStarts = emptyList(), cycleLength = 28) }
+    fun importCycleFromHealth() = viewModelScope.launch {
+        runCatching {
+            if (!app.health.hasCycle()) { _message.value = L10n.f(R.string.msg_hc_perms, "Health Connect permissions not granted."); return@launch }
+            val days = app.health.periodStarts().map { it.toEpochDay() }
+            if (days.isEmpty()) { _message.value = L10n.f(R.string.cy_hc_none, "No period data found in Health Connect."); return@launch }
+            days.forEach { logPeriodStart(it) }
+            _message.value = L10n.f(R.string.cy_hc_ok, "Period start imported from Health Connect.")
+        }.onFailure { _message.value = it.message ?: it.javaClass.simpleName }
+    }
+    fun bestStreak() = com.snapfast.app.domain.Achievements.bestStreak(fastDays())
 
     /** Calories per day for the last [days] days, oldest first. */
     fun dailyTotals(days: Int, pick: (MealEntity) -> Float = { it.calories.toFloat() }): List<Pair<LocalDate, Float>> {

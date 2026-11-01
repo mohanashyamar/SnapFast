@@ -1,0 +1,611 @@
+country,region,local_name,transliteration,english_name,typical_serving,kcal_per_serving,kcal_per_100g,protein_g_100g,carb_g_100g,fat_g_100g,source,match,diet_flags,halal_note,pork,beef,alcohol,fasting_suitability,in_snapfast
+India,Tamil Nadu,இட்லி,Idli,Idli,"quantity not specified (76 g, source portion)",97,128,6.4,25.0,0.3,FNDDS 2708346: Idli,named match,vegan; jain-ok; veg,no meat,no,no,no,vrat (some traditions),likely in dataset (name match): in_s:idli
+India,Tamil Nadu,தோசை,Dosai,"Dosa, plain","quantity not specified (80 g, source portion)",168,210,5.7,37.0,4.0,"FNDDS 2708347: Dosa, plain",closest database match (review),vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:dosa
+India,Tamil Nadu,சாம்பார்,Sambar,Sambar,"quantity not specified (124 g, source portion)",107,86,4.3,11.8,2.7,"FNDDS 2707430: Sambar, vegetable stew",closest database match (review),vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:sambar
+India,Tamil Nadu,பொங்கல்,Ven Pongal,Ven pongal (rice-lentil),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:pongal
+India,Tamil Nadu,ரசம்,Rasam,Rasam,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:rasam
+India,Tamil Nadu,தயிர் சாதம்,Thayir Sadam,Curd rice,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:curdrice
+India,Tamil Nadu,செட்டிநாடு கோழி,Chettinad Kozhi,Chettinad chicken curry,"quantity not specified (240 g, source portion)",257,107,6.5,6.5,6.5,FNDDS 2706437: Chicken curry,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): in_s:chettinad
+India,Tamil Nadu,உப்புமா,Upma,Upma,"quantity not specified (170 g, source portion)",148,87,2.0,13.8,2.6,FNDDS 2709128: Upma,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:upma
+India,Tamil Nadu,வடை,Medu Vadai,Medu vada,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:vada
+India,Kerala,അപ്പം,Appam,Appam (rice hopper),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Kerala,പുട്ട്,Puttu,Puttu (steamed rice cake),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:puttu
+India,Kerala,കടല കറി,Kadala Curry,Black chickpea curry,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Kerala,അവിയൽ,Aviyal,Aviyal (mixed veg in coconut),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Kerala,മീൻ കറി,Meen Curry,Kerala fish curry,"quantity not specified (240 g, source portion)",223,93,4.9,6.7,5.4,FNDDS 2706460: Fish curry,named match,seafood,no meat,no,no,no,Ramadan iftar,missing
+India,Kerala,ഇടിയപ്പം,Idiyappam,String hoppers,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Kerala,പായസം,Payasam,Payasam (rice pudding),"quantity not specified (130 g, source portion)",140,108,3.2,18.4,2.1,"FNDDS 2705685: Pudding, rice",closest database match (review),veg,no meat,no,no,no,vrat (some traditions),likely in dataset (name match): in_s:payasam
+India,Kerala,മലബാർ ബിരിയാണി,Malabar Biriyani,Malabar chicken biryani,"quantity not specified (245 g, source portion)",255,104,7.2,13.6,2.4,FNDDS 2706538: Biryani with chicken,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Karnataka,ಬಿಸಿ ಬೇಳೆ ಬಾತ್,Bisi Bele Bath,Bisi bele bath,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ರಾಗಿ ಮುದ್ದೆ,Ragi Mudde,Finger-millet balls,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ಮಸಾಲೆ ದೋಸೆ,Masale Dose,Masala dosa,"quantity not specified (267 g, source portion)",491,184,5.5,30.8,4.3,"FNDDS 2709129: Dosa, with filling",closest database match (review),vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:masaladosa
+India,Karnataka,ಅಕ್ಕಿ ರೊಟ್ಟಿ,Akki Rotti,Rice-flour flatbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ನೀರ್ ದೋಸೆ,Neer Dose,Neer dosa,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ಮೈಸೂರು ಪಾಕ್,Mysore Pak,Mysore pak (sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ಕೇಸರಿ ಬಾತ್,Kesari Bath,Semolina sweet (kesari),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Karnataka,ವಾಂಗಿ ಬಾತ್,Vangi Bath,Brinjal rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Andhra/Telangana,హైదరాబాదీ బిర్యానీ,Hyderabadi Biryani,Hyderabadi biryani (meat),"quantity not specified (245 g, source portion)",355,145,8.5,12.2,6.8,FNDDS 2706490: Biryani with meat,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Andhra/Telangana,పెసరట్టు,Pesarattu,Green-gram dosa,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Andhra/Telangana,గోంగూర పచ్చడి,Gongura Pachadi,Sorrel-leaf chutney,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Andhra/Telangana,పులిహోర,Pulihora,Tamarind rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Andhra/Telangana,హలీమ్,Haleem,Haleem (wheat-meat stew),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Andhra/Telangana,పప్పు,Pappu,Andhra dal,"quantity not specified (240 g, source portion)",348,145,8.6,19.2,4.3,FNDDS 2707427: Dal,named match,vegan; veg,no meat,no,no,no,not specific,missing
+India,Andhra/Telangana,ఉప్మా,Upma,Upma,"quantity not specified (170 g, source portion)",148,87,2.0,13.8,2.6,FNDDS 2709128: Upma,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:upma
+India,Andhra/Telangana,మిర్చి బజ్జీ,Mirchi Bajji,Chilli fritters,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,वडा पाव,Vada Pav,Vada pav,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,पाव भाजी,Pav Bhaji,Pav bhaji,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,पोहे,Pohe,Poha (flattened rice),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,मिसळ पाव,Misal Pav,Misal pav,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,साबुदाणा खिचडी,Sabudana Khichdi,Sago khichdi,not found,,,,,,not found,none,veg,no meat,no,no,no,Navratri/Ekadashi vrat,missing
+India,Maharashtra,पुरणपोळी,Puran Poli,Sweet lentil flatbread,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,थालीपीठ,Thalipeeth,Multigrain flatbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Maharashtra,उकडीचे मोदक,Ukadiche Modak,Steamed modak,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Gujarat,ढोकळा,Dhokla,Dhokla,not found,,,,,,not found,none,veg; jain-ok,no meat,no,no,no,not specific,missing
+India,Gujarat,थेपला,Thepla,Thepla (fenugreek flatbread),not found,,,,,,not found,none,veg; jain-ok,no meat,no,no,no,not specific,missing
+India,Gujarat,ખાંડવી,Khandvi,Khandvi,not found,,,,,,not found,none,veg; jain-ok,no meat,no,no,no,not specific,missing
+India,Gujarat,ઉંધિયુ,Undhiyu,Undhiyu (mixed veg),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Gujarat,ગુજરાતી દાળ,Gujarati Dal,Gujarati sweet-sour dal,"quantity not specified (240 g, source portion)",348,145,8.6,19.2,4.3,FNDDS 2707427: Dal,named match,vegan; jain-ok; veg,no meat,no,no,no,not specific,missing
+India,Gujarat,ખીચડી,Khichdi,Khichdi,not found,,,,,,not found,none,veg; jain-ok,no meat,no,no,no,not specific,likely in dataset (name match): in_n:khichdi
+India,Gujarat,ફાફડા,Fafda,Fafda (gram-flour strips),not found,,,,,,not found,none,vegan; jain-ok; veg,no meat,no,no,no,not specific,missing
+India,Gujarat,હાંડવો,Handvo,Handvo (savoury cake),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਸਰ੍ਹੋਂ ਦਾ ਸਾਗ,Sarson da Saag,Mustard greens,not found,,111,3.3,5.0,8.8,"CoFID CoFID:15-629: Saag, homemade",named match,veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਮੱਕੀ ਦੀ ਰੋਟੀ,Makki di Roti,Maize flatbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਛੋਲੇ ਭਟੂਰੇ,Chole Bhature,Chole bhature,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਰਾਜਮਾ ਚਾਵਲ,Rajma Chawal,Kidney beans and rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਆਲੂ ਪਰਾਂਠਾ,Aloo Paratha,Potato paratha,"quantity not specified (70 g, source portion)",228,326,6.4,45.4,13.2,"FNDDS 2707715: Bread, paratha",named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_n:aloopar
+India,Punjab,ਬਟਰ ਚਿਕਨ,Butter Chicken,Butter chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): in_n:butterchicken
+India,Punjab,ਦਾਲ ਮੱਖਣੀ,Dal Makhani,Dal makhani,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Punjab,ਲੱਸੀ,Lassi,Lassi,not found,,65,2.6,12.3,0.9,"CoFID CoFID:12-373: Lassi, sweetened",named match,veg; jain-ok,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): in_n:lassi
+India,Rajasthan,दाल बाटी चूरमा,Dal Baati Churma,Dal baati churma,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Rajasthan,गट्टे की सब्जी,Gatte ki Sabzi,Gram-flour dumpling curry,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Rajasthan,केर सांगरी,Ker Sangri,Desert beans and berries,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Rajasthan,लाल मांस,Laal Maas,Red mutton curry,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Rajasthan,प्याज़ कचौरी,Pyaaz Kachori,Onion kachori,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Rajasthan,बाजरा रोटी,Bajra Roti,Pearl-millet flatbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,vrat (some traditions),missing
+India,Rajasthan,घेवर,Ghevar,Ghevar (sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Rajasthan,मिर्ची वड़ा,Mirchi Vada,Chilli fritter,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,West Bengal,মাছের ঝোল,Macher Jhol,Bengali fish curry,"quantity not specified (240 g, source portion)",223,93,4.9,6.7,5.4,FNDDS 2706460: Fish curry,named match,seafood,no meat,no,no,no,Ramadan iftar,missing
+India,West Bengal,শুক্তো,Shukto,Shukto (bitter mixed veg),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,West Bengal,লুচি,Luchi,Luchi (fried bread),"quantity not specified (36 g, source portion)",147,409,6.8,39.2,24.9,"FNDDS 2707714: Bread, puri",named match,vegan; veg,no meat,no,no,no,not specific,missing
+India,West Bengal,আলু পোস্ত,Aloo Posto,Potato in poppy seed,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,West Bengal,কষা মাংস,Kosha Mangsho,Bengali mutton curry,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,West Bengal,মিষ্টি দই,Mishti Doi,Sweet yogurt,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,West Bengal,রসগোল্লা,Rosogolla,Rasgulla,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,West Bengal,খিচুড়ি,Khichuri,Bengali khichuri,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Uttar Pradesh,आलू पूरी,Aloo Puri,Potato curry with puri,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Uttar Pradesh,बेड़मी पूरी,Bedmi Puri,Lentil-stuffed puri,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Uttar Pradesh,लखनवी बिरयानी,Lucknowi Biryani,Awadhi biryani,"quantity not specified (245 g, source portion)",355,145,8.5,12.2,6.8,FNDDS 2706490: Biryani with meat,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Uttar Pradesh,गलौटी कबाब,Galouti Kebab,Galouti kebab,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Uttar Pradesh,कढ़ी चावल,Kadhi Chawal,Kadhi with rice,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Uttar Pradesh,समोसा,Samosa,Samosa,"quantity not specified (75 g, source portion)",232,310,5.1,33.2,17.5,FNDDS 2708730: Samosa,named match,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_n:samosa
+India,Uttar Pradesh,कुट्टू की पूरी,Kuttu ki Puri,Buckwheat puri,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Navratri/Ekadashi vrat,missing
+India,Uttar Pradesh,साबूदाना वड़ा,Sabudana Vada,Sago fritters,not found,,,,,,not found,none,veg,no meat,no,no,no,Navratri/Ekadashi vrat,missing
+India,Bihar,लिट्टी चोखा,Litti Chokha,Litti chokha,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Bihar,सत्तू पराठा,Sattu Paratha,Roasted-gram paratha,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Bihar,दाल पीठा,Dal Pitha,Lentil dumplings,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Bihar,ठेकुआ,Thekua,Thekua (sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Bihar,चूड़ा दही,Chura Dahi,Flattened rice with curd,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Bihar,घुघनी,Ghugni,Dried-pea curry,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Bihar,खाजा,Khaja,Khaja (layered sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Bihar,सत्तू शरबत,Sattu Sharbat,Sattu drink,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+India,Kashmir,روغن جوش,Rogan Josh,Rogan josh,not found,,149,14.4,3.9,9.1,"CoFID CoFID:19-595: Curry, lamb rogan josh, homemade",named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+India,Kashmir,یخنی,Yakhni,Yogurt mutton stew,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,Kashmir,ہاک,Haak,Kashmiri collard greens,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Kashmir,دم آلو,Dum Aloo,Kashmiri dum aloo,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Kashmir,نادرو یخنی,Nadru Yakhni,Lotus stem in yogurt,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Kashmir,گوشتابہ,Gushtaba,Gushtaba (meatballs in yogurt),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,Kashmir,قہوہ,Kahwa,Kashmiri kahwa tea,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+India,Kashmir,راجما,Rajma,Kashmiri rajma,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_n:rajma
+India,Goa,शीत कडी,Xitt Kodi,Goan fish curry rice,"quantity not specified (240 g, source portion)",223,93,4.9,6.7,5.4,FNDDS 2706460: Fish curry,named match,seafood,no meat,no,no,no,not specific,missing
+India,Goa,विंदालू,Vindalho,Pork vindaloo,not found,,,,,,not found,none,pork; may contain alcohol,pork: not halal,yes,no,maybe,not specific,missing
+India,Goa,शाकुती,Xacuti,Chicken xacuti,"quantity not specified (240 g, source portion)",257,107,6.5,6.5,6.5,FNDDS 2706437: Chicken curry,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,Goa,सोरपोतेल,Sorpotel,Sorpotel,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+India,Goa,पोई,Poi,Goan poi bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+India,Goa,बेबिंका,Bebinca,Bebinca (layered cake),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Goa,रोस ऑमलेट,Ros Omelette,Ros omelette,not found,,,,,,not found,none,egg,no meat,no,no,no,not specific,missing
+India,Goa,प्रॉन बालचाव,Prawn Balchão,Prawn balchão,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+India,Northeast,মোমো,Momo,Momos (steamed dumplings),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,Northeast,থুকপা,Thukpa,Thukpa (noodle soup),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+India,Northeast,মাছৰ টেংগা,Masor Tenga,Assamese sour fish curry,"quantity not specified (240 g, source portion)",223,93,4.9,6.7,5.4,FNDDS 2706460: Fish curry,named match,seafood,no meat,no,no,no,not specific,missing
+India,Northeast,এরোম্বা,Eromba,Eromba (Manipuri veg mash),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+India,Northeast,Jadoh,Jadoh,Jadoh (Khasi rice),not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+India,Northeast,Smoked pork with bamboo shoot,Naga smoked pork,Naga smoked pork,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+India,Northeast,পিঠা,Pitha,Assamese pitha,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+India,Northeast,খার,Khar,Assamese khar,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Hejaz,سليق,Saleeg,Saleeg (milk rice with chicken),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Hejaz,مطبق,Mutabbaq,Mutabbaq (stuffed pastry),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Hejaz,فول مدمس,Ful Medames,Ful medames,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Hejaz,سمبوسة,Sambosa,Sambousek,"quantity not specified (75 g, source portion)",232,310,5.1,33.2,17.5,FNDDS 2708730: Samosa,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Hejaz,منتو,Mantu,Mantu dumplings,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Saudi Arabia,Hejaz,بليلة,Balila,Balila (spiced chickpeas),"1 cup (164 g, source portion)",269,164,8.9,27.4,2.6,"SR 173799: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, with salt",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Hejaz,شوربة حب,Shorbat Hab,Cracked-wheat soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Hejaz,معصوب,Masoub,Masoub (banana bread pudding),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Najd,كبسة,Kabsa,Chicken kabsa,"quantity not specified (200 g, source portion)",232,116,5.0,15.1,4.0,FNDDS 2706438: Chicken curry with rice,closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:kabsa
+Saudi Arabia,Najd,جريش,Jareesh,Jareesh (crushed wheat),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Najd,قرصان,Qursan,Qursan (bread stew),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Saudi Arabia,Najd,مرقوق,Margoog,Margoog (vegetable dough stew),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Saudi Arabia,Najd,حنيني,Hanini,Hanini (date-bread sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Najd,كليجا,Kleija,Kleija (date cookies),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Najd,تمر,Tamr,Dates,not found,,277,1.8,75.0,0.1,"SR 168191: Dates, medjool",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan iftar; Ramadan suhoor,likely in dataset (name match): gulf:dates
+Saudi Arabia,Najd,قهوة عربية,Qahwa,Arabic coffee,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:arabiccoffee
+Saudi Arabia,Eastern Province,مچبوس,Machboos,Fish machboos,"quantity not specified (200 g, source portion)",214,107,4.0,15.2,3.4,FNDDS 2706461: Fish curry with rice,closest database match (review),seafood,no meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Eastern Province,مموش,Mumawwash,Mung-bean rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Eastern Province,بلاليط,Balaleet,Balaleet (sweet vermicelli with egg),not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Eastern Province,خبز رقاق,Khubz Ragag,Ragag bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Eastern Province,هريس,Harees,Harees,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:harees
+Saudi Arabia,Eastern Province,لقيمات,Luqaimat,Luqaimat,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:luqaimat
+Saudi Arabia,Eastern Province,محمر,Muhammar,Sweet date rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Eastern Province,ثريد,Thareed,Thareed,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:thareed
+Saudi Arabia,Asir,عريكة,Areeka,Areeka (bread with honey and ghee),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Asir,حنيذ,Haneeth,Haneeth (slow-roasted lamb),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Asir,مندي,Mandi,Chicken mandi,"quantity not specified (200 g, source portion)",232,116,5.0,15.1,4.0,FNDDS 2706438: Chicken curry with rice,closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Saudi Arabia,Asir,معصوبة,Masooba,Masooba,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Asir,مرسة,Marasah,Marasah (bread with banana),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Asir,خبز تنور,Khubz Tannour,Tannour bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Saudi Arabia,Asir,عصيدة,Aseeda,Aseeda (porridge),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Saudi Arabia,Asir,مقلقل,Mugalgal,Mugalgal (sautéed lamb),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UAE,National,هريس,Harees,Harees,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:harees
+UAE,National,مچبوس,Machboos,Chicken machboos,"quantity not specified (200 g, source portion)",232,116,5.0,15.1,4.0,FNDDS 2706438: Chicken curry with rice,closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+UAE,National,لقيمات,Luqaimat,Luqaimat,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:luqaimat
+UAE,National,بلاليط,Balaleet,Balaleet,not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,missing
+UAE,National,خبيصة,Khabeesa,Khabeesa (sweet),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UAE,National,ثريد,Thareed,Thareed,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:thareed
+UAE,National,شاورما,Shawarma,Chicken shawarma wrap,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): gulf:shawarma
+UAE,National,خمير,Khameer,Khameer bread,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+UAE,National,چباب,Chebab,Chebab (Emirati pancakes),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+UAE,National,مضروبة,Madrooba,Madrooba (fish/chicken porridge),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+UAE,National,سقو,Saqo,Sago pudding,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UAE,National,فلافل,Falafel,Falafel,"quantity not specified (28 g, source portion)",144,514,8.3,29.0,41.2,FNDDS 2707408: Falafel,named match,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:falafel
+Kuwait,National,مچبوس,Machboos,Machboos,"quantity not specified (200 g, source portion)",232,116,5.0,15.1,4.0,FNDDS 2706438: Chicken curry with rice,closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:machboos
+Kuwait,National,مربين,Mrabyan,Mrabyan (shrimp rice),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Kuwait,National,جريش,Jireesh,Jireesh,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Kuwait,National,دقوس,Daqqus,Daqqus (tomato sauce),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Kuwait,National,قبوط,Gabout,Gabout (stuffed dumplings),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Kuwait,National,زبيدي مقلي,Zubaidi,Fried pomfret,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Kuwait,National,عيش ومرق,Aish w Marag,Rice with stew,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Kuwait,National,خبز تنور,Khubz,Flatbread,"quantity not specified (57 g, source portion)",157,275,9.1,55.7,1.2,"FNDDS 2707616: Bread, pita",closest database match (review),vegan; veg,no meat,no,no,no,not specific,missing
+Qatar,National,مضروبة,Madrooba,Madrooba,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Qatar,National,هريس,Harees,Harees,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:harees
+Qatar,National,مچبوس,Machboos,Machboos,"quantity not specified (200 g, source portion)",232,116,5.0,15.1,4.0,FNDDS 2706438: Chicken curry with rice,closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:machboos
+Qatar,National,ثريد,Thareed,Thareed,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:thareed
+Qatar,National,بلاليط,Balaleet,Balaleet,not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,missing
+Qatar,National,لقيمات,Luqaimat,Luqaimat,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:luqaimat
+Qatar,National,خبز رقاق,Ragag,Ragag bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Qatar,National,كرك,Karak,Karak tea,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Bahrain,National,مچبوس,Machboos,Fish machboos,"quantity not specified (200 g, source portion)",214,107,4.0,15.2,3.4,FNDDS 2706461: Fish curry with rice,closest database match (review),seafood,no meat,no,no,no,Ramadan iftar,missing
+Bahrain,National,محمر,Muhammar,Muhammar,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Bahrain,National,قوزي,Ghuzi,Ghuzi (stuffed lamb),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Bahrain,National,حلوى بحرينية,Halwa,Bahraini halwa,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Bahrain,National,سمبوسة,Sambousa,Sambousa,"quantity not specified (75 g, source portion)",232,310,5.1,33.2,17.5,FNDDS 2708730: Samosa,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Bahrain,National,خبز محلي,Khubz Mahalli,Bahraini bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Bahrain,National,بلاليط,Balaleet,Balaleet,not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,missing
+Bahrain,National,هريس,Harees,Harees,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:harees
+Oman,National,شوا,Shuwa,Shuwa (slow-cooked lamb),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Oman,National,مشاكيك,Mishkak,Mishkak (skewers),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Oman,National,قبولي,Qabooli,Qabooli rice,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Oman,National,حلوى عمانية,Halwa,Omani halwa,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Oman,National,عرسية,Arsiya,Arsiya (rice porridge),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Oman,National,مضروبة,Madrooba,Madrooba,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Oman,National,خبز رخال,Khubz Rakhal,Rakhal bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Oman,National,مقلاي,Mqalay,Mqalay (chicken stew),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Egypt,Cairo/Delta,كشري,Koshari,Koshari,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Egypt,Cairo/Delta,فول مدمس,Ful Medames,Ful medames,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Egypt,Cairo/Delta,طعمية,Ta'ameya,Egyptian falafel,"quantity not specified (28 g, source portion)",144,514,8.3,29.0,41.2,FNDDS 2707408: Falafel,named match,vegan; veg,no meat,no,no,no,Ramadan iftar,missing
+Egypt,Cairo/Delta,ملوخية,Molokhia,Molokhia (jute leaf soup),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Egypt,Cairo/Delta,محشي,Mahshi,Stuffed vegetables,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Egypt,Cairo/Delta,فتة,Fattah,Fattah,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Egypt,Cairo/Delta,حواوشي,Hawawshi,Hawawshi (meat bread),not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Egypt,Cairo/Delta,أم علي,Om Ali,Om Ali (bread pudding),not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Egypt,Upper Egypt/Alexandria,عدس,Shorbet Ads,Lentil soup,"quantity not specified (255 g, source portion)",153,60,3.8,10.2,0.7,"FNDDS 2707462: Soup, lentil",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:lentilsoup
+Egypt,Upper Egypt/Alexandria,سمك مشوي,Samak Mashwi,Grilled fish,"quantity not specified (140 g, source portion)",151,108,19.4,0.0,2.8,"FNDDS 2706242: Fish, cod, grilled",closest database match (review),seafood,no meat,no,no,no,not specific,likely in dataset (name match): id:ikanbakar
+Egypt,Upper Egypt/Alexandria,صيادية,Sayadeya,Sayadeya (fish rice),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Egypt,Upper Egypt/Alexandria,بصارة,Bessara,Bessara (fava dip),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Egypt,Upper Egypt/Alexandria,عيش شمسي,Aish Shamsi,Sun bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Egypt,Upper Egypt/Alexandria,كبدة اسكندراني,Kebda Iskandarani,Alexandrian liver,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Egypt,Upper Egypt/Alexandria,قطايف,Qatayef,Qatayef,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:qatayef
+Egypt,Upper Egypt/Alexandria,كنافة,Kunafa,Kunafa,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Pakistan,Punjab,نہاری,Nihari,Nihari,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,missing
+Pakistan,Punjab,ساگ,Saag,Saag,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Pakistan,Punjab,حلوہ پوری,Halwa Puri,Halwa puri,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Pakistan,Punjab,چنے,Chanay,Chickpea curry,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): in_n:chole
+Pakistan,Punjab,پائے,Paye,Paye (trotters),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Punjab,لسی,Lassi,Lassi,not found,,65,2.6,12.3,0.9,"CoFID CoFID:12-373: Lassi, sweetened",named match,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): in_n:lassi
+Pakistan,Punjab,پراٹھا,Paratha,Paratha,"quantity not specified (70 g, source portion)",228,326,6.4,45.4,13.2,"FNDDS 2707715: Bread, paratha",named match,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): in_n:paratha
+Pakistan,Punjab,پکوڑے,Pakoray,Pakora,"quantity not specified (48 g, source portion)",60,125,4.9,16.2,4.8,FNDDS 2710066: Pakora,named match,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): in_n:pakora
+Pakistan,Sindh,سندھی بریانی,Sindhi Biryani,Sindhi biryani,"quantity not specified (245 g, source portion)",355,145,8.5,12.2,6.8,FNDDS 2706490: Biryani with meat,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Pakistan,Sindh,سائی بھاجی,Sai Bhaji,Sai bhaji (greens and dal),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Pakistan,Sindh,کڑھی,Kadhi,Sindhi kadhi,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Pakistan,Sindh,پلا مچھی,Palla Machi,Palla fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Pakistan,Sindh,بھنڈی,Bhindi,Okra curry,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Pakistan,Sindh,حلیم,Haleem,Haleem,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Pakistan,Sindh,دال چاول,Daal Chawal,Dal and rice,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Pakistan,Sindh,سموسہ,Samosa,Samosa,"quantity not specified (75 g, source portion)",232,310,5.1,33.2,17.5,FNDDS 2708730: Samosa,named match,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): in_n:samosa
+Pakistan,Khyber Pakhtunkhwa,چپلی کباب,Chapli Kebab,Chapli kebab,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,missing
+Pakistan,Khyber Pakhtunkhwa,کابلی پلاؤ,Kabuli Pulao,Kabuli pulao,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Khyber Pakhtunkhwa,نمکین گوشت,Namkeen Gosht,Salted mutton,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Khyber Pakhtunkhwa,چرسی تکہ,Charsi Tikka,Lamb tikka,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Khyber Pakhtunkhwa,کڑاہی,Karahi,Chicken karahi,"quantity not specified (240 g, source portion)",257,107,6.5,6.5,6.5,FNDDS 2706437: Chicken curry,named match,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Pakistan,Khyber Pakhtunkhwa,قہوہ,Kahwa,Green tea kahwa,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Pakistan,Khyber Pakhtunkhwa,منتو,Mantu,Mantu,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Khyber Pakhtunkhwa,نان,Naan,Naan,"quantity not specified (44 g, source portion)",137,311,11.1,50.2,7.3,"FNDDS 2707613: Bread, naan",named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): in_n:naan
+Pakistan,Balochistan,سجی,Sajji,Sajji (whole roast),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Balochistan,کھڈی کباب,Khaddi Kebab,Khaddi kebab,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Balochistan,روش,Rosh,Rosh (meat broth),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Pakistan,Balochistan,کاک,Kaak,Kaak (rock bread),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Pakistan,Balochistan,دمپخت,Dampukht,Dampukht,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Balochistan,کھجور,Khajoor,Dates,not found,,277,1.8,75.0,0.1,"SR 168191: Dates, medjool",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan iftar; Ramadan suhoor,likely in dataset (name match): gulf:dates
+Pakistan,Balochistan,لاندی,Landi,Landi (dried meat),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Pakistan,Balochistan,چائے,Chai,Milk tea,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): uk:tea
+Indonesia,Java,Nasi Goreng,Nasi Goreng,Fried rice,"quantity not specified (198 g, source portion)",345,174,3.8,32.5,3.2,"FNDDS 2708952: Rice, fried, NFS",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan suhoor,likely in dataset (name match): id:nasigoreng
+Indonesia,Java,Gado-gado,Gado-gado,Vegetable salad with peanut sauce,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): id:gadogado
+Indonesia,Java,Soto Ayam,Soto Ayam,Chicken soto soup,"quantity not specified (245 g, source portion)",98,40,3.4,4.0,1.1,"FNDDS 2707134: Soup, chicken",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): id:soto
+Indonesia,Java,Gudeg,Gudeg,Young jackfruit stew,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Indonesia,Java,Tempe Goreng,Tempe Goreng,Fried tempeh,not found,,166,20.7,6.4,6.4,CoFID CoFID:13-118: Tempeh,named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): id:tempe
+Indonesia,Java,Sate Ayam,Sate Ayam,Chicken satay,not found,,191,21.7,3.0,10.3,"CoFID CoFID:19-323: Chicken satay, takeaway",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): id:satay
+Indonesia,Java,Bakso,Bakso,Meatball soup,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,likely in dataset (name match): id:bakso
+Indonesia,Java,Kolak,Kolak,Kolak (banana in coconut syrup),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan iftar,missing
+Indonesia,Java,Pecel Lele,Pecel Lele,Fried catfish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): id:pecel
+Indonesia,Sumatra/Padang,Rendang,Rendang,Beef rendang,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,likely in dataset (name match): id:rendang
+Indonesia,Sumatra/Padang,Gulai Ayam,Gulai Ayam,Chicken gulai curry,"quantity not specified (240 g, source portion)",257,107,6.5,6.5,6.5,FNDDS 2706437: Chicken curry,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): id:gulai
+Indonesia,Sumatra/Padang,Sate Padang,Sate Padang,Padang satay,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Indonesia,Sumatra/Padang,Ayam Pop,Ayam Pop,Ayam pop (boiled fried chicken),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Indonesia,Sumatra/Padang,Mie Aceh,Mie Aceh,Aceh noodles,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Indonesia,Sumatra/Padang,Lontong Sayur,Lontong Sayur,Rice cake in veg curry,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): id:lontong
+Indonesia,Sumatra/Padang,Pempek,Pempek,Pempek (fish cake),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Indonesia,Sumatra/Padang,Dendeng Balado,Dendeng Balado,Chilli beef jerky,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Indonesia,Bali,Babi Guling,Babi Guling,Roast suckling pig,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Indonesia,Bali,Ayam Betutu,Ayam Betutu,Spiced steamed chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Indonesia,Bali,Sate Lilit,Sate Lilit,Minced fish satay,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Indonesia,Bali,Lawar,Lawar,Lawar (veg and meat mix),not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Indonesia,Bali,Nasi Campur,Nasi Campur,Mixed rice plate,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Indonesia,Bali,Bebek Betutu,Bebek Betutu,Spiced duck,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Indonesia,Bali,Jaja Bali,Jaja Bali,Balinese rice cakes,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Indonesia,Bali,Tipat Cantok,Tipat Cantok,Rice cake with peanut sauce,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Indonesia,Sulawesi,Coto Makassar,Coto Makassar,Beef offal soup,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,missing
+Indonesia,Sulawesi,Konro,Konro,Beef rib soup,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Indonesia,Sulawesi,Pallubasa,Pallubasa,Pallubasa soup,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Indonesia,Sulawesi,Tinutuan,Tinutuan,Manado porridge,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Indonesia,Sulawesi,Ikan Bakar,Ikan Bakar,Grilled fish,"quantity not specified (140 g, source portion)",151,108,19.4,0.0,2.8,"FNDDS 2706242: Fish, cod, grilled",closest database match (review),seafood,no meat,no,no,no,not specific,likely in dataset (name match): id:ikanbakar
+Indonesia,Sulawesi,Pisang Epe,Pisang Epe,Pressed grilled banana,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Indonesia,Sulawesi,Es Pisang Ijo,Es Pisang Ijo,Green banana dessert,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Indonesia,Sulawesi,Kapurung,Kapurung,Sago soup,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Turkey,Marmara/Istanbul,Menemen,Menemen,Menemen (eggs with tomato),not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): tr:menemen
+Turkey,Marmara/Istanbul,Simit,Simit,Simit,"quantity not specified (105 g, source portion)",277,264,10.6,52.4,1.3,FNDDS 2707684: Bagel,named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): tr:simit
+Turkey,Marmara/Istanbul,Mercimek Çorbası,Mercimek Çorbası,Red lentil soup,"quantity not specified (255 g, source portion)",153,60,3.8,10.2,0.7,"FNDDS 2707462: Soup, lentil",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): tr:mercimek
+Turkey,Marmara/Istanbul,Börek,Börek,Börek (cheese),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Turkey,Marmara/Istanbul,Köfte,Köfte,Meatballs,"quantity not specified (129 g, source portion)",240,186,18.0,0.1,12.0,"FNDDS 2706467: Meatballs, NS as to type of meat, with sauce",named match,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,likely in dataset (name match): es:albondigas
+Turkey,Marmara/Istanbul,Pide,Ramazan Pidesi,Ramadan pide bread,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Turkey,Marmara/Istanbul,Güllaç,Güllaç,Güllaç (milk dessert),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Turkey,Marmara/Istanbul,Döner,Döner,Doner kebab,not found,,248,14.1,12.5,16.0,CoFID CoFID:19-526: Doner kebab in pitta bread with salad,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): uk:doner
+Turkey,Southeast/Gaziantep,Lahmacun,Lahmacun,Lahmacun,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): tr:lahmacun
+Turkey,Southeast/Gaziantep,Adana Kebap,Adana Kebap,Adana kebab,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): tr:adana
+Turkey,Southeast/Gaziantep,Çiğ Köfte,Çiğ Köfte,Bulgur köfte (meatless),not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Turkey,Southeast/Gaziantep,Baklava,Baklava,Baklava,"quantity not specified (80 g, source portion)",352,440,6.6,37.5,29.3,FNDDS 2708044: Baklava,named match,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): gulf:baklava
+Turkey,Southeast/Gaziantep,Yuvarlama,Yuvarlama,Yogurt dumpling soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Turkey,Southeast/Gaziantep,Künefe,Künefe,Künefe,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): tr:kunefe
+Turkey,Southeast/Gaziantep,Ezogelin Çorbası,Ezogelin,Ezogelin soup,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan iftar,likely in dataset (name match): tr:ezogelin
+Turkey,Southeast/Gaziantep,Ayran,Ayran,Ayran,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): tr:ayran
+Turkey,Black Sea,Hamsi Tava,Hamsi Tava,Fried anchovies,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Turkey,Black Sea,Kuymak,Kuymak,Cornmeal cheese fondue,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Turkey,Black Sea,Karalahana Çorbası,Karalahana,Kale soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Turkey,Black Sea,Pide,Karadeniz Pidesi,Black Sea pide,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Turkey,Black Sea,Mısır Ekmeği,Mısır Ekmeği,Cornbread,"quantity not specified (65 g, source portion)",187,287,6.5,42.9,9.8,"FNDDS 2707811: Cornbread, made from home recipe",named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): us:cornbread
+Turkey,Black Sea,Laz Böreği,Laz Böreği,Custard pastry,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Turkey,Black Sea,Muhlama,Muhlama,Muhlama,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Turkey,Black Sea,Hamsili Pilav,Hamsili Pilav,Anchovy rice,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Turkey,Aegean/Central,Zeytinyağlı Fasulye,Zeytinyağlı Fasulye,Green beans in olive oil,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Turkey,Aegean/Central,Mantı,Mantı,Turkish dumplings,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): tr:manti
+Turkey,Aegean/Central,Etli Ekmek,Etli Ekmek,Konya meat bread,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Turkey,Aegean/Central,Kuru Fasulye,Kuru Fasulye,White bean stew,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Turkey,Aegean/Central,Pilav,Pilav,Rice pilaf,"quantity not specified (155 g, source portion)",212,137,3.3,24.1,3.0,FNDDS 2709077: Rice pilaf,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): tr:pilav
+Turkey,Aegean/Central,Gözleme,Gözleme,Gözleme,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): tr:gozleme
+Turkey,Aegean/Central,Dolma,Yaprak Sarma,Stuffed vine leaves,"quantity not specified (56 g, source portion)",94,168,2.3,13.9,11.9,FNDDS 2709064: Grape leaves stuffed with rice,named match,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): gulf:grape
+Turkey,Aegean/Central,Testi Kebabı,Testi Kebabı,Pottery kebab,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Malaysia,Peninsular Malay,Nasi Lemak,Nasi Lemak,Nasi lemak,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan suhoor,missing
+Malaysia,Peninsular Malay,Rendang,Rendang,Beef rendang,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,likely in dataset (name match): id:rendang
+Malaysia,Peninsular Malay,Satay,Satay,Satay,not found,,191,21.7,3.0,10.3,"CoFID CoFID:19-323: Chicken satay, takeaway",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,likely in dataset (name match): id:satay
+Malaysia,Peninsular Malay,Laksa,Laksa,Laksa,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Malaysia,Peninsular Malay,Roti Canai,Roti Canai,Roti canai,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Malaysia,Peninsular Malay,Bubur Lambuk,Bubur Lambuk,Ramadan rice porridge,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Malaysia,Peninsular Malay,Kuih,Kuih,Kuih (assorted),not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Malaysia,Peninsular Malay,Teh Tarik,Teh Tarik,Pulled milk tea,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Malaysia,Chinese & Indian Malaysian,海南鸡饭,Hainan Ji Fan,Hainanese chicken rice,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,炒粿条,Char Kway Teow,Char kway teow,not found,,,,,,not found,none,pork; seafood,pork: not halal,yes,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,肉骨茶,Bak Kut Teh,Pork rib soup,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,Nasi Kandar,Nasi Kandar,Nasi kandar,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,Mee Goreng Mamak,Mee Goreng,Mamak fried noodles,not found,,244,5.0,30.5,12.2,"CoFID CoFID:11-1096: Noodles, egg, fried with spring onions, homemade",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,Thosai,Thosai,Dosa,"quantity not specified (80 g, source portion)",168,210,5.7,37.0,4.0,"FNDDS 2708347: Dosa, plain",closest database match (review),vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): in_s:dosa
+Malaysia,Chinese & Indian Malaysian,Banana Leaf Rice,Banana Leaf Rice,Banana leaf rice,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Malaysia,Chinese & Indian Malaysian,云吞面,Wantan Mee,Wonton noodles,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Sarawak Laksa,Sarawak Laksa,Sarawak laksa,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Kolo Mee,Kolo Mee,Kolo mee,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Hinava,Hinava,Hinava (cured fish),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Manok Pansoh,Manok Pansoh,Bamboo chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Umai,Umai,Umai (raw fish salad),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Midin,Midin,Stir-fried jungle fern,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Ambuyat,Ambuyat,Sago starch,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Malaysia,Sabah/Sarawak,Tuaran Mee,Tuaran Mee,Tuaran noodles,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+US,Northeast,Clam Chowder,Clam Chowder,New England clam chowder,"quantity not specified (255 g, source portion)",237,93,3.1,9.2,4.8,"FNDDS 2707139: Soup, New England clam chowder",closest database match (review),seafood,no meat,no,no,no,not specific,likely in dataset (name match): us:clam
+US,Northeast,Bagel with Cream Cheese,Bagel,Bagel with cream cheese,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): us:bagel
+US,Northeast,Lobster Roll,Lobster Roll,Lobster roll,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+US,Northeast,New York Pizza,Pizza,Cheese pizza slice,"1 piece, medium pizza (86 g, source portion)",229,266,11.4,33.3,9.7,"FNDDS 2708614: Pizza, cheese, from restaurant or fast food, NS as to type of crust",named match,veg,no meat,no,no,no,not specific,missing
+US,Northeast,Philly Cheesesteak,Cheesesteak,Philly cheesesteak,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+US,Northeast,Baked Beans,Baked Beans,Boston baked beans,"quantity not specified (130 g, source portion)",136,105,4.5,21.6,0.9,FNDDS 2707390: Baked beans,named match,pork,pork: not halal,yes,no,no,not specific,missing
+US,Northeast,Oatmeal,Oatmeal,Oatmeal,"quantity not specified (240 g, source portion)",182,76,2.2,11.2,2.6,"FNDDS 2708380: Oatmeal, NFS",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): us:oatmeal
+US,Northeast,Turkey Sandwich,Turkey Sandwich,Turkey sandwich,"quantity not specified (135 g, source portion)",313,232,12.8,23.3,9.4,FNDDS 2706987: Turkey sandwich wrap,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): us:turkeysw
+US,South,Fried Chicken,Fried Chicken,Fried chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): us:friedchicken
+US,South,Biscuits and Gravy,Biscuits and Gravy,Biscuits and gravy,"quantity not specified (220 g, source portion)",493,224,6.2,17.0,14.7,FNDDS 2708744: Biscuit with gravy,named match,pork,pork: not halal,yes,no,no,not specific,missing
+US,South,Grits,Grits,Grits,"quantity not specified (240 g, source portion)",170,71,1.2,12.2,1.8,"FNDDS 2708363: Grits, NFS",closest database match (review),veg,no meat,no,no,no,Ramadan suhoor,missing
+US,South,Gumbo,Gumbo,Gumbo,"quantity not specified (122 g, source portion)",74,61,6.5,4.6,1.9,FNDDS 2707142: Shrimp gumbo,named match,seafood; pork,pork: not halal,yes,no,no,not specific,missing
+US,South,Jambalaya,Jambalaya,Jambalaya,"quantity not specified (305 g, source portion)",491,161,13.8,8.7,8.0,FNDDS 2706727: Jambalaya with meat and rice,named match,pork; seafood,pork: not halal,yes,no,no,not specific,missing
+US,South,BBQ Brisket,Brisket,BBQ brisket,"quantity not specified (60 g, source portion)",139,231,29.4,0.0,12.0,"FNDDS 2705851: Beef, brisket",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+US,South,Collard Greens,Collard Greens,Collard greens,"quantity not specified (68 g, source portion)",39,58,3.1,5.7,3.4,"FNDDS 2709579: Collards, NS as to form, cooked",closest database match (review),pork,pork: not halal,yes,no,no,not specific,missing
+US,South,Cornbread,Cornbread,Cornbread,"quantity not specified (65 g, source portion)",187,287,6.5,42.9,9.8,"FNDDS 2707811: Cornbread, made from home recipe",named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): us:cornbread
+US,Midwest,Hamburger,Hamburger,Hamburger,"quantity not specified (145 g, source portion)",418,288,17.5,20.7,14.4,"FNDDS 2706920: Hamburger, NFS",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+US,Midwest,Mac and Cheese,Mac and Cheese,Macaroni and cheese,"quantity not specified (230 g, source portion)",513,223,8.7,23.1,10.5,FNDDS 2708811: Macaroni or noodles with cheese,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): us:mac
+US,Midwest,Chili,Chili,Chili con carne,"1 cup (242 g, source portion)",259,107,5.8,13.1,3.5,"SR 172097: Chili con carne with beans, canned entree",named match,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): us:chili
+US,Midwest,Hot Dog,Hot Dog,Hot dog,"quantity not specified (102 g, source portion)",302,296,10.8,23.7,17.4,"FNDDS 2707056: Hot dog sandwich, NFS, on white bun",closest database match (review),pork; beef,pork: not halal,yes,yes,no,not specific,likely in dataset (name match): us:hotdog
+US,Midwest,Deep-dish Pizza,Deep Dish Pizza,Deep-dish pizza,"quantity not specified (264 g, source portion)",715,271,10.8,33.2,10.5,"FNDDS 2708617: Pizza, cheese, from restaurant or fast food, thick crust",named match,veg,no meat,no,no,no,not specific,missing
+US,Midwest,Pot Roast,Pot Roast,Pot roast,"quantity not specified (60 g, source portion)",151,251,28.4,0.0,15.3,"FNDDS 2705848: Beef, pot roast",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+US,Midwest,Pancakes,Pancakes,Pancakes,"quantity not specified (100 g, source portion)",282,282,7.4,35.3,12.1,"FNDDS 2708304: Pancakes, plain",closest database match (review),veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): us:pancakes
+US,Midwest,Wild Rice Soup,Wild Rice Soup,Wild rice soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+US,West/Southwest,Burrito,Burrito,Bean burrito,"quantity not specified (220 g, source portion)",482,219,11.1,23.9,8.5,"FNDDS 2708534: Burrito, NFS",closest database match (review),veg,no meat,no,no,no,not specific,likely in dataset (name match): us:burrito
+US,West/Southwest,Fish Tacos,Fish Tacos,Fish tacos,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+US,West/Southwest,Cobb Salad,Cobb Salad,Cobb salad,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): us:cobb
+US,West/Southwest,Poke Bowl,Poke,Poke bowl,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): us:bowl
+US,West/Southwest,Avocado Toast,Avocado Toast,Avocado toast,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+US,West/Southwest,Sourdough,Sourdough,Sourdough bread,not found,,272,10.8,51.9,2.4,"SR 172675: Bread, french or vienna (includes sourdough)",closest database match (review),vegan; veg,no meat,no,no,no,not specific,missing
+US,West/Southwest,Enchiladas,Enchiladas,Chicken enchiladas,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+US,West/Southwest,Green Chile Stew,Green Chile Stew,Green chile stew,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+UK,England,Full English Breakfast,Full English,Full English breakfast,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): uk:fullenglish
+UK,England,Fish and Chips,Fish and Chips,Fish and chips,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): uk:fishchips
+UK,England,Sunday Roast,Roast Beef,Roast beef with Yorkshire pudding,"quantity not specified (60 g, source portion)",124,206,29.1,0.0,9.7,"FNDDS 2705847: Beef, roast",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+UK,England,Shepherd's Pie,Shepherd's Pie,Shepherd's pie,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): uk:shepherd
+UK,England,Beans on Toast,Beans on Toast,Beans on toast,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): uk:beansontoast
+UK,England,Chicken Tikka Masala,Tikka Masala,Chicken tikka masala,not found,,156,12.4,4.9,9.8,"CoFID CoFID:19-296: Curry, chicken tikka masala, retail, reheated",named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): uk:tikka
+UK,England,Jacket Potato,Jacket Potato,Jacket potato with cheese,"quantity not specified (315 g, source portion)",482,153,4.1,17.4,7.7,"FNDDS 2709527: Potato, baked, peel eaten, with cheese",closest database match (review),veg,no meat,no,no,no,not specific,likely in dataset (name match): uk:jacket
+UK,England,Porridge,Porridge,Porridge,not found,,112,4.9,13.3,4.7,"CoFID CoFID:11-1108: Porridge, made with whole milk",closest database match (review),veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): gulf:harees
+UK,Scotland,"Haggis, Neeps and Tatties",Haggis,Haggis,not found,,310,10.7,19.2,21.7,"CoFID CoFID:19-132: Haggis, boiled",named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UK,Scotland,Scotch Broth,Scotch Broth,Scotch broth,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UK,Scotland,Cullen Skink,Cullen Skink,Smoked haddock soup,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+UK,Scotland,Scotch Egg,Scotch Egg,Scotch egg,not found,,241,12.0,13.1,16.0,"CoFID CoFID:19-518: Scotch eggs, retail",named match,pork,pork: not halal,yes,no,no,not specific,missing
+UK,Scotland,Stovies,Stovies,Stovies,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UK,Scotland,Shortbread,Shortbread,Shortbread,"quantity not specified (60 g, source portion)",308,514,5.4,63.8,26.2,"FNDDS 2707964: Cookie, shortbread",named match,veg,no meat,no,no,no,not specific,missing
+UK,Scotland,Arbroath Smokie,Smokie,Smoked haddock,not found,,83,19.7,0.0,0.5,"CoFID CoFID:16-492: Haddock, flesh only, smoked, raw",closest database match (review),seafood,no meat,no,no,no,not specific,missing
+UK,Scotland,Oatcakes,Oatcakes,Oatcakes,not found,,411,9.5,61.4,15.9,"CoFID CoFID:11-1100: Oatcakes, homemade",named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+UK,Wales,Cawl,Cawl,Welsh lamb stew,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UK,Wales,Welsh Rarebit,Rarebit,Welsh rarebit,not found,,,,,,not found,none,veg; alcohol,alcohol: not halal,no,no,yes,not specific,missing
+UK,Wales,Welsh Cakes,Welsh Cakes,Welsh cakes,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UK,Wales,Glamorgan Sausage,Glamorgan Sausage,Cheese-leek sausage,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UK,Wales,Bara Brith,Bara Brith,Bara brith,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UK,Wales,Laverbread,Bara Lawr,Laverbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+UK,Northern Ireland,Ulster Fry,Ulster Fry,Ulster fry,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+UK,Northern Ireland,Soda Bread,Soda Bread,Soda bread,"quantity not specified (74 g, source portion)",223,301,6.5,51.1,9.0,"FNDDS 2707852: Bread, Irish soda",closest database match (review),veg,no meat,no,no,no,not specific,missing
+UK,Northern Ireland,Irish Stew,Irish Stew,Irish stew,not found,,119,7.3,9.4,6.2,"CoFID CoFID:19-479: Stew, Irish, homemade",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+UK,Northern Ireland,Champ,Champ,Champ (mashed potato with scallion),"quantity not specified (125 g, source portion)",142,114,2.1,17.6,4.1,"FNDDS 2709492: Potato, mashed, NFS",closest database match (review),veg,no meat,no,no,no,not specific,missing
+UK,Northern Ireland,Potato Farls,Potato Farls,Potato bread,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+UK,Northern Ireland,Boxty,Boxty,Boxty,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Brazil,Southeast (SP/RJ/MG),Feijoada,Feijoada,Black bean and pork stew,not found,,,,,,not found,none,pork; beef,pork: not halal,yes,yes,no,not specific,likely in dataset (name match): br:feijoada
+Brazil,Southeast (SP/RJ/MG),Arroz e Feijão,Arroz e Feijão,Rice and beans,"quantity not specified (170 g, source portion)",279,164,6.5,25.2,4.2,FNDDS 2708990: Beans and white rice,closest database match (review),vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): br:arroz
+Brazil,Southeast (SP/RJ/MG),Pão de Queijo,Pão de Queijo,Cheese bread,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): br:paodequeijo
+Brazil,Southeast (SP/RJ/MG),Coxinha,Coxinha,Chicken croquette,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): br:coxinha
+Brazil,Southeast (SP/RJ/MG),Virado à Paulista,Virado à Paulista,Virado à paulista,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Brazil,Southeast (SP/RJ/MG),Tutu de Feijão,Tutu de Feijão,Bean mash,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Brazil,Southeast (SP/RJ/MG),Pastel,Pastel,Fried pastry,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): br:pastel
+Brazil,Southeast (SP/RJ/MG),Farofa,Farofa,Toasted cassava flour,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): br:farofa
+Brazil,Northeast (BA/PE),Acarajé,Acarajé,Black-eyed pea fritter,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Brazil,Northeast (BA/PE),Moqueca,Moqueca,Fish moqueca,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): br:moqueca
+Brazil,Northeast (BA/PE),Baião de Dois,Baião de Dois,Rice and beans with cheese,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): br:baiao
+Brazil,Northeast (BA/PE),Tapioca,Tapioca,Tapioca crepe,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): br:tapioca
+Brazil,Northeast (BA/PE),Cuscuz Nordestino,Cuscuz,Corn couscous,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Brazil,Northeast (BA/PE),Carne de Sol,Carne de Sol,Sun-dried beef,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Brazil,Northeast (BA/PE),Vatapá,Vatapá,Vatapá,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Brazil,Northeast (BA/PE),Bolo de Rolo,Bolo de Rolo,Roll cake,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Brazil,South (RS/PR/SC),Churrasco,Churrasco,Grilled beef,not found,,188,29.1,0.0,8.0,"CoFID CoFID:18-020: Beef, fillet steak, grilled, lean",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Brazil,South (RS/PR/SC),Arroz Carreteiro,Carreteiro,Beef rice,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Brazil,South (RS/PR/SC),Barreado,Barreado,Slow beef stew,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Brazil,South (RS/PR/SC),Galeto,Galeto,Roast spring chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Brazil,South (RS/PR/SC),Chimarrão,Chimarrão,Mate tea,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Brazil,South (RS/PR/SC),Polenta Frita,Polenta Frita,Fried polenta,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Brazil,South (RS/PR/SC),Cuca,Cuca,Crumb cake,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Brazil,South (RS/PR/SC),Sopa de Capeletti,Capeletti,Capeletti soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Açaí,Açaí,Açaí bowl,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): br:acai
+Brazil,North/Amazon,Tacacá,Tacacá,Tacacá soup,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Pato no Tucupi,Pato no Tucupi,Duck in tucupi,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Maniçoba,Maniçoba,Maniçoba,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Brazil,North/Amazon,Tambaqui Assado,Tambaqui,Roast tambaqui fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Pirarucu,Pirarucu,Pirarucu fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Tapioca,Beiju,Tapioca flatbread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Brazil,North/Amazon,Vatapá Paraense,Vatapá,Vatapá,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Mexico,Central (CDMX/Puebla),Tacos al Pastor,Tacos al Pastor,Pork al pastor tacos,"quantity not specified (105 g, source portion)",225,214,10.3,19.1,10.9,"FNDDS 2708518: Taco, corn tortilla, pork, with beans, cheese",closest database match (review),pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Central (CDMX/Puebla),Chilaquiles,Chilaquiles,Chilaquiles,"quantity not specified (170 g, source portion)",332,195,10.6,14.9,10.7,FNDDS 2708505: Chilaquiles,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): mx:chilaquiles
+Mexico,Central (CDMX/Puebla),Mole Poblano,Mole Poblano,Chicken mole,"quantity not specified (244 g, source portion)",334,137,19.0,3.2,5.6,FNDDS 2706439: Chicken with mole sauce,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): mx:molepollo
+Mexico,Central (CDMX/Puebla),Chiles en Nogada,Chiles en Nogada,Stuffed chiles in walnut sauce,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Central (CDMX/Puebla),Pozole,Pozole,Pozole,"quantity not specified (245 g, source portion)",105,43,3.4,4.6,1.2,"FNDDS 2707129: Soup, pozole",closest database match (review),pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): mx:pozole
+Mexico,Central (CDMX/Puebla),Tamales,Tamales,Tamale,"quantity not specified (140 g, source portion)",244,174,7.4,15.8,9.0,"FNDDS 2708570: Tamale, NFS",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Central (CDMX/Puebla),Quesadilla,Quesadilla,Cheese quesadilla,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): mx:quesadilla
+Mexico,Central (CDMX/Puebla),Sopes,Sopes,Sopes,"quantity not specified (47 g, source portion)",122,260,3.9,37.2,11.2,"FNDDS 2707818: Gordita/sope shell, plain, no filling",named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): mx:sope
+Mexico,Oaxaca,Tlayuda,Tlayuda,Tlayuda,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Oaxaca,Mole Negro,Mole Negro,Black mole,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Oaxaca,Memelas,Memelas,Memelas,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Mexico,Oaxaca,Tamal Oaxaqueño,Tamal Oaxaqueño,Oaxacan tamale,"quantity not specified (140 g, source portion)",244,174,7.4,15.8,9.0,"FNDDS 2708573: Tamale, chicken",named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Oaxaca,Enfrijoladas,Enfrijoladas,Bean-sauced tortillas,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Mexico,Oaxaca,Tasajo,Tasajo,Dried beef,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Mexico,Oaxaca,Chocolate de Agua,Chocolate,Oaxacan hot chocolate,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Mexico,Oaxaca,Chapulines,Chapulines,Grasshoppers,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Yucatán,Cochinita Pibil,Cochinita Pibil,Achiote pork,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Yucatán,Sopa de Lima,Sopa de Lima,Lime chicken soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Yucatán,Panuchos,Panuchos,Panuchos,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Yucatán,Salbutes,Salbutes,Salbutes,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,Yucatán,Papadzules,Papadzules,Egg enchiladas in pumpkin-seed sauce,not found,,,,,,not found,none,egg,no meat,no,no,no,not specific,missing
+Mexico,Yucatán,Poc Chuc,Poc Chuc,Grilled pork,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Yucatán,Relleno Negro,Relleno Negro,Black turkey stew,not found,,,,,,not found,none,meat (halal-sensitive); pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,Yucatán,Marquesitas,Marquesitas,Crispy crepe,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Mexico,North (Sonora/NL/Jalisco),Carne Asada,Carne Asada,Grilled beef,not found,,188,29.1,0.0,8.0,"CoFID CoFID:18-020: Beef, fillet steak, grilled, lean",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): mx:carne
+Mexico,North (Sonora/NL/Jalisco),Burritos,Burritos,Burrito,"quantity not specified (220 g, source portion)",508,231,10.4,28.2,8.0,"FNDDS 2708536: Burrito, beef, with rice, cheese",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): us:burrito
+Mexico,North (Sonora/NL/Jalisco),Machaca con Huevo,Machaca,Dried beef with eggs,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan suhoor,missing
+Mexico,North (Sonora/NL/Jalisco),Cabrito,Cabrito,Roast kid goat,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Mexico,North (Sonora/NL/Jalisco),Birria,Birria,Birria (goat/beef stew),not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Mexico,North (Sonora/NL/Jalisco),Torta Ahogada,Torta Ahogada,Drowned sandwich,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,North (Sonora/NL/Jalisco),Frijoles Charros,Frijoles Charros,Charro beans,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Mexico,North (Sonora/NL/Jalisco),Tortillas de Harina,Tortilla de Harina,Flour tortilla,"quantity not specified (56 g, source portion)",171,306,8.2,49.4,8.0,"FNDDS 2707824: Tortilla, flour",closest database match (review),vegan; veg,no meat,no,no,no,not specific,missing
+Spain,Andalusia,Gazpacho,Gazpacho,Gazpacho,"quantity not specified (245 g, source portion)",64,26,0.8,4.5,0.6,"FNDDS 2710106: Soup, gazpacho",named match,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): es:gazpacho
+Spain,Andalusia,Salmorejo,Salmorejo,Salmorejo,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): es:salmorejo
+Spain,Andalusia,Pescaíto Frito,Pescaíto Frito,Fried fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,Andalusia,Tortilla Española,Tortilla,Spanish omelette,not found,,112,5.6,5.9,7.6,"CoFID CoFID:12-957: Omelette, Spanish, homemade",closest database match (review),egg,no meat,no,no,no,not specific,likely in dataset (name match): es:tortilla
+Spain,Andalusia,Rabo de Toro,Rabo de Toro,Oxtail stew,not found,,,,,,not found,none,meat (halal-sensitive); beef; alcohol,alcohol: not halal,no,yes,yes,not specific,missing
+Spain,Andalusia,Espinacas con Garbanzos,Espinacas con Garbanzos,Spinach and chickpeas,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Spain,Andalusia,Jamón Ibérico,Jamón,Cured ham,not found,,315,12.8,1.7,28.2,"SR 167873: Pork, cured, ham, patties, unheated",closest database match (review),pork,pork: not halal,yes,no,no,not specific,missing
+Spain,Andalusia,Tostada con Tomate,Tostada,Toast with tomato,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Spain,Catalonia/Valencia,Paella Valenciana,Paella,Paella,"quantity not specified (300 g, source portion)",507,169,9.5,15.8,7.2,"FNDDS 2706723: Paella, NFS",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): es:paella
+Spain,Catalonia/Valencia,Pa amb Tomàquet,Pa amb Tomàquet,Bread with tomato,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Spain,Catalonia/Valencia,Escalivada,Escalivada,Roasted vegetables,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Spain,Catalonia/Valencia,Fideuà,Fideuà,Seafood noodles,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,Catalonia/Valencia,Crema Catalana,Crema Catalana,Crema catalana,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): es:crema
+Spain,Catalonia/Valencia,Butifarra amb Mongetes,Butifarra,Sausage with beans,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Spain,Catalonia/Valencia,Arròs Negre,Arròs Negre,Black rice,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,Catalonia/Valencia,Horchata,Orxata,Tiger-nut horchata,"quantity not specified (248 g, source portion)",226,91,1.4,19.6,0.6,"FNDDS 2710603: Horchata, made with milk",named match,vegan; veg,no meat,no,no,no,not specific,missing
+Spain,Madrid/Castile,Cocido Madrileño,Cocido,Chickpea stew,not found,,,,,,not found,none,pork; beef,pork: not halal,yes,yes,no,not specific,likely in dataset (name match): es:cocido
+Spain,Madrid/Castile,Callos,Callos,Tripe stew,not found,,,,,,not found,none,meat (halal-sensitive); beef; pork,pork: not halal,yes,yes,no,not specific,missing
+Spain,Madrid/Castile,Bocadillo de Calamares,Bocadillo de Calamares,Squid sandwich,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,Madrid/Castile,Huevos Rotos,Huevos Rotos,Broken eggs with potatoes,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Spain,Madrid/Castile,Sopa de Ajo,Sopa Castellana,Garlic soup,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Spain,Madrid/Castile,Churros con Chocolate,Churros,Churros,"quantity not specified (45 g, source portion)",189,419,6.0,48.9,22.2,FNDDS 2708070: Churros,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): es:churros
+Spain,Madrid/Castile,Lentejas,Lentejas,Lentil stew,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:eintopf
+Spain,Madrid/Castile,Patatas Bravas,Patatas Bravas,Spicy potatoes,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): es:patatas
+Spain,North (Basque/Galicia/Asturias),Pulpo a la Gallega,Pulpo a la Gallega,Galician octopus,not found,,164,29.8,4.4,2.1,"SR 174249: Mollusks, octopus, common, cooked, moist heat",closest database match (review),seafood,no meat,no,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Fabada Asturiana,Fabada,Bean and pork stew,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Pintxos,Pintxos,Pintxos (assorted),not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Bacalao al Pil-Pil,Bacalao,Salt cod pil-pil,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Empanada Gallega,Empanada,Galician pie,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Marmitako,Marmitako,Tuna and potato stew,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Merluza a la Vasca,Merluza,Basque hake,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Spain,North (Basque/Galicia/Asturias),Tarta de Santiago,Tarta de Santiago,Almond cake,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+France,Paris/Île-de-France,Croissant,Croissant,Croissant,"quantity not specified (70 g, source portion)",284,406,8.2,45.8,21.0,FNDDS 2707678: Croissant,named match,veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): fr:croissant
+France,Paris/Île-de-France,Croque-Monsieur,Croque-Monsieur,Croque-monsieur,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,Paris/Île-de-France,Steak Frites,Steak Frites,Steak and fries,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): fr:steakfrites
+France,Paris/Île-de-France,Baguette Jambon-Beurre,Jambon-Beurre,Ham baguette,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,Paris/Île-de-France,Soupe à l'Oignon,Soupe à l'Oignon,French onion soup,"quantity not specified (245 g, source portion)",265,108,5.5,11.8,4.5,"FNDDS 2710108: Soup, French onion",closest database match (review),veg; may contain alcohol,no meat,no,no,maybe,not specific,likely in dataset (name match): fr:onion
+France,Paris/Île-de-France,Quiche Lorraine,Quiche Lorraine,Quiche lorraine,not found,,358,15.3,16.8,26.0,"CoFID CoFID:12-952: Quiche, Lorraine, homemade",closest database match (review),pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): fr:quiche
+France,Paris/Île-de-France,Omelette,Omelette,Omelette,not found,,191,10.9,0,16.4,"CoFID CoFID:12-946: Omelette, plain, homemade",closest database match (review),egg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): fr:omelette
+France,Paris/Île-de-France,Crêpe,Crêpe,Crêpe,"quantity not specified (65 g, source portion)",146,224,8.8,22.0,11.3,"FNDDS 2708342: Crepe, plain",closest database match (review),veg,no meat,no,no,no,not specific,likely in dataset (name match): fr:crepe
+France,Provence/South,Ratatouille,Ratatouille,Ratatouille,"quantity not specified (108 g, source portion)",72,67,1.1,5.8,4.7,FNDDS 2710028: Ratatouille,named match,vegan; veg,no meat,no,no,no,not specific,likely in dataset (name match): fr:ratatouille
+France,Provence/South,Bouillabaisse,Bouillabaisse,Bouillabaisse,"quantity not specified (255 g, source portion)",171,67,8.2,1.6,3.0,"FNDDS 2706717: Soup, bouillabaisse",named match,seafood; may contain alcohol,no meat,no,no,maybe,not specific,missing
+France,Provence/South,Salade Niçoise,Salade Niçoise,Niçoise salad,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): fr:nicoise
+France,Provence/South,Socca,Socca,Chickpea pancake,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+France,Provence/South,Pissaladière,Pissaladière,Onion tart,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+France,Provence/South,Tapenade,Tapenade,Olive spread,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+France,Provence/South,Soupe au Pistou,Soupe au Pistou,Vegetable pistou soup,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+France,Provence/South,Daube Provençale,Daube,Beef wine stew,not found,,,,,,not found,none,meat (halal-sensitive); beef; alcohol,alcohol: not halal,no,yes,yes,not specific,missing
+France,Southwest/Lyon,Cassoulet,Cassoulet,Cassoulet,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): fr:cassoulet
+France,Southwest/Lyon,Confit de Canard,Confit de Canard,Duck confit,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): fr:confit
+France,Southwest/Lyon,Gratin Dauphinois,Gratin Dauphinois,Potato gratin,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): fr:gratin
+France,Southwest/Lyon,Quenelles,Quenelles,Pike quenelles,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+France,Southwest/Lyon,Boeuf Bourguignon,Boeuf Bourguignon,Beef bourguignon,not found,,140,13.8,2.5,6.2,"CoFID CoFID:19-471: Beef bourguignon, homemade",named match,meat (halal-sensitive); beef; alcohol,alcohol: not halal,no,yes,yes,not specific,likely in dataset (name match): fr:boeuf
+France,Southwest/Lyon,Coq au Vin,Coq au Vin,Coq au vin,not found,,,,,,not found,none,meat (halal-sensitive); alcohol,alcohol: not halal,no,no,yes,not specific,likely in dataset (name match): fr:coqauvin
+France,Southwest/Lyon,Salade Lyonnaise,Salade Lyonnaise,Lyonnaise salad,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,Southwest/Lyon,Garbure,Garbure,Cabbage soup,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,North/Alsace/Brittany,Choucroute Garnie,Choucroute,Sauerkraut with meats,not found,,,,,,not found,none,pork; alcohol,pork: not halal,yes,no,yes,not specific,missing
+France,North/Alsace/Brittany,Tarte Flambée,Flammekueche,Tarte flambée,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,North/Alsace/Brittany,Galette Bretonne,Galette,Buckwheat galette,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+France,North/Alsace/Brittany,Moules-Frites,Moules-Frites,Mussels and fries,not found,,,,,,not found,none,seafood; may contain alcohol,no meat,no,no,maybe,not specific,likely in dataset (name match): fr:moules
+France,North/Alsace/Brittany,Kouign-Amann,Kouign-Amann,Kouign-amann,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+France,North/Alsace/Brittany,Carbonnade Flamande,Carbonnade,Beef beer stew,not found,,,,,,not found,none,meat (halal-sensitive); beef; alcohol,alcohol: not halal,no,yes,yes,not specific,missing
+France,North/Alsace/Brittany,Baeckeoffe,Baeckeoffe,Meat and potato bake,not found,,,,,,not found,none,pork; alcohol,pork: not halal,yes,no,yes,not specific,missing
+France,North/Alsace/Brittany,Far Breton,Far Breton,Prune flan,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Germany,Bavaria/South,Weißwurst,Weißwurst,White sausage,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:weisswurst
+Germany,Bavaria/South,Brezel,Brezel,Pretzel,"quantity not specified (120 g, source portion)",414,345,8.0,69.4,4.0,"FNDDS 2708267: Pretzels, soft, NFS",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): de:pretzel
+Germany,Bavaria/South,Schweinshaxe,Schweinshaxe,Pork knuckle,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Germany,Bavaria/South,Käsespätzle,Käsespätzle,Cheese spätzle,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,likely in dataset (name match): de:spaetzle
+Germany,Bavaria/South,Maultaschen,Maultaschen,Swabian dumplings,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:maultaschen
+Germany,Bavaria/South,Leberkäse,Leberkäse,Meatloaf,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): us:meatloaf
+Germany,Bavaria/South,Obatzda,Obatzda,Cheese spread,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Germany,Bavaria/South,Kartoffelsalat,Kartoffelsalat,Potato salad,"quantity not specified (88 g, source portion)",95,108,2.9,17.2,3.2,"FNDDS 2709541: Potato salad, German style",closest database match (review),pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:kartoffelsalat
+Germany,North/Berlin,Currywurst,Currywurst,Currywurst,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:currywurst
+Germany,North/Berlin,Fischbrötchen,Fischbrötchen,Fish roll,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): de:fischbrotchen
+Germany,North/Berlin,Labskaus,Labskaus,Labskaus,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Germany,North/Berlin,Grünkohl mit Pinkel,Grünkohl,Kale with sausage,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Germany,North/Berlin,Döner,Döner,Doner kebab,not found,,248,14.1,12.5,16.0,CoFID CoFID:19-526: Doner kebab in pitta bread with salad,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): uk:doner
+Germany,North/Berlin,Frikadellen,Frikadellen,Meat patties,not found,,,,,,not found,none,pork; beef,pork: not halal,yes,yes,no,not specific,missing
+Germany,North/Berlin,Rote Grütze,Rote Grütze,Red berry pudding,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Germany,North/Berlin,Bratkartoffeln,Bratkartoffeln,Fried potatoes,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Germany,West/East,Sauerbraten,Sauerbraten,Marinated pot roast,not found,,,,,,not found,none,meat (halal-sensitive); beef; alcohol,alcohol: not halal,no,yes,yes,not specific,likely in dataset (name match): de:sauerbraten
+Germany,West/East,Rheinischer Reibekuchen,Reibekuchen,Potato pancakes,"quantity not specified (70 g, source portion)",137,196,4.5,20.6,10.8,FNDDS 2709552: Potato pancake,named match,veg,no meat,no,no,no,not specific,likely in dataset (name match): de:reibekuchen
+Germany,West/East,Himmel und Erde,Himmel und Erde,Potato and apple with blood sausage,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Germany,West/East,Thüringer Rostbratwurst,Bratwurst,Bratwurst,"quantity not specified (60 g, source portion)",200,333,13.7,2.9,29.2,FNDDS 2706174: Bratwurst,named match,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): de:bratwurst
+Germany,West/East,Königsberger Klopse,Klopse,Meatballs in caper sauce,not found,,,,,,not found,none,pork; beef,pork: not halal,yes,yes,no,not specific,missing
+Germany,West/East,Soljanka,Soljanka,Soljanka soup,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Germany,West/East,Linsensuppe,Linsensuppe,Lentil soup,"quantity not specified (255 g, source portion)",153,60,3.8,10.2,0.7,"FNDDS 2707462: Soup, lentil",closest database match (review),pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): gulf:lentilsoup
+Germany,West/East,Müsli,Müsli,Muesli,not found,,366,9.2,72.6,6.3,"CoFID CoFID:11-780: Muesli, Swiss style, unfortified",named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): de:muesli
+Japan,Kanto (Tokyo),寿司,Sushi,Nigiri sushi,"quantity not specified (180 g, source portion)",169,94,2.9,18.4,0.7,"FNDDS 2708959: Sushi, NFS",closest database match (review),seafood,no meat,no,no,no,not specific,missing
+Japan,Kanto (Tokyo),ラーメン,Rāmen,Ramen,"quantity not specified (245 g, source portion)",311,127,7.1,13.9,4.6,"FNDDS 2709153: Ramen bowl, NFS",closest database match (review),pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): jp:ramen
+Japan,Kanto (Tokyo),天ぷら,Tempura,Tempura,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): jp:tempura
+Japan,Kanto (Tokyo),もんじゃ焼き,Monjayaki,Monjayaki,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Japan,Kanto (Tokyo),そば,Soba,Soba noodles,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Japan,Kanto (Tokyo),おにぎり,Onigiri,Rice ball,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Japan,Kanto (Tokyo),味噌汁,Misoshiru,Miso soup,"quantity not specified (245 g, source portion)",59,24,2.2,2.3,0.8,"FNDDS 2707455: Soup, miso or tofu",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan suhoor,likely in dataset (name match): jp:miso
+Japan,Kanto (Tokyo),親子丼,Oyakodon,Chicken and egg rice bowl,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): jp:oyakodon
+Japan,Kansai (Osaka/Kyoto),お好み焼き,Okonomiyaki,Okonomiyaki,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): jp:okonomiyaki
+Japan,Kansai (Osaka/Kyoto),たこ焼き,Takoyaki,Takoyaki,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,likely in dataset (name match): jp:takoyaki
+Japan,Kansai (Osaka/Kyoto),うどん,Kitsune Udon,Udon noodles,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Japan,Kansai (Osaka/Kyoto),串カツ,Kushikatsu,Fried skewers,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Japan,Kansai (Osaka/Kyoto),湯豆腐,Yudōfu,Simmered tofu,not found,,73,8.1,0.7,4.2,"CoFID CoFID:13-570: Tofu, soya bean, steamed",named match,vegan; veg,no meat,no,no,no,not specific,missing
+Japan,Kansai (Osaka/Kyoto),カレーライス,Karē Raisu,Japanese curry rice,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,likely in dataset (name match): jp:curry
+Japan,Kansai (Osaka/Kyoto),焼き魚定食,Yakizakana,Grilled fish set,"quantity not specified (140 g, source portion)",363,259,25.9,0.0,16.5,"FNDDS 2706287: Fish, salmon, grilled",named match,seafood,no meat,no,no,no,Ramadan suhoor,missing
+Japan,Kansai (Osaka/Kyoto),抹茶,Matcha,Matcha tea,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Japan,Kyushu/Hokkaido/Okinawa,豚骨ラーメン,Tonkotsu Rāmen,Tonkotsu ramen,"quantity not specified (245 g, source portion)",311,127,7.1,13.9,4.6,FNDDS 2709158: Ramen bowl with meat and egg,named match,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): jp:ramen
+Japan,Kyushu/Hokkaido/Okinawa,もつ鍋,Motsunabe,Offal hotpot,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Japan,Kyushu/Hokkaido/Okinawa,ジンギスカン,Jingisukan,Grilled lamb,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): gulf:kebab
+Japan,Kyushu/Hokkaido/Okinawa,ゴーヤーチャンプルー,Gōyā Chanpurū,Bitter melon stir-fry,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Japan,Kyushu/Hokkaido/Okinawa,海鮮丼,Kaisendon,Seafood rice bowl,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Japan,Kyushu/Hokkaido/Okinawa,沖縄そば,Okinawa Soba,Okinawa soba,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Japan,Kyushu/Hokkaido/Okinawa,納豆ご飯,Nattō Gohan,Natto with rice,"quantity not specified (7 g, source portion)",15,211,19.4,12.7,11.0,FNDDS 2707440: Natto,named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Japan,Kyushu/Hokkaido/Okinawa,唐揚げ,Karaage,Fried chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): us:friedchicken
+China,Sichuan,麻婆豆腐,Mápó Dòufu,Mapo tofu,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Sichuan,宫保鸡丁,Gōngbǎo Jīdīng,Kung pao chicken,"quantity not specified (121 g, source portion)",156,129,9.8,6.9,7.0,FNDDS 2706796: Kung pao chicken,named match,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Sichuan,回锅肉,Huíguō Ròu,Twice-cooked pork,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Sichuan,担担面,Dàndàn Miàn,Dan dan noodles,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Sichuan,水煮鱼,Shuǐzhǔ Yú,Fish in chilli broth,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+China,Sichuan,鱼香茄子,Yúxiāng Qiézi,Fish-fragrant eggplant,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+China,Sichuan,火锅,Huǒguō,Hotpot,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Sichuan,酸辣粉,Suānlà Fěn,Hot and sour noodles,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+China,Cantonese (Guangdong),点心,Diǎnxīn,Dim sum (har gow),not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+China,Cantonese (Guangdong),叉烧,Chāshāo,Char siu pork,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Cantonese (Guangdong),白切鸡,Báiqiē Jī,White-cut chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Cantonese (Guangdong),煲仔饭,Bāozǎi Fàn,Claypot rice,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Cantonese (Guangdong),云吞面,Yúntūn Miàn,Wonton noodle soup,"quantity not specified (245 g, source portion)",81,33,2.4,3.0,1.3,"FNDDS 2709160: Soup, wonton",closest database match (review),pork,pork: not halal,yes,no,no,not specific,missing
+China,Cantonese (Guangdong),粥,Zhōu,Congee,"quantity not specified (255 g, source portion)",99,39,0.8,8.4,0.1,FNDDS 2708418: Congee,named match,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+China,Cantonese (Guangdong),蒸鱼,Zhēng Yú,Steamed fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+China,Cantonese (Guangdong),炒菜心,Chǎo Càixīn,Stir-fried greens,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+China,Northern (Beijing/Shandong),饺子,Jiǎozi,Dumplings,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,likely in dataset (name match): gulf:luqaimat
+China,Northern (Beijing/Shandong),北京烤鸭,Běijīng Kǎoyā,Peking duck,"quantity not specified (85 g, source portion)",286,336,18.9,0.0,28.2,"FNDDS 2706139: Duck, roasted, skin eaten",closest database match (review),meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Northern (Beijing/Shandong),炸酱面,Zhájiàng Miàn,Soybean-paste noodles,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+China,Northern (Beijing/Shandong),包子,Bāozi,Steamed buns,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,Ramadan suhoor,missing
+China,Northern (Beijing/Shandong),煎饼果子,Jiānbing Guǒzi,Savory crepe,not found,,,,,,not found,none,egg,no meat,no,no,no,Ramadan suhoor,missing
+China,Northern (Beijing/Shandong),西红柿炒鸡蛋,Xīhóngshì Chǎo Jīdàn,Tomato and egg stir-fry,not found,,,,,,not found,none,egg,no meat,no,no,no,not specific,missing
+China,Northern (Beijing/Shandong),豆浆油条,Dòujiāng Yóutiáo,Soy milk and fried dough,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+China,Northern (Beijing/Shandong),馒头,Mántou,Plain steamed bun,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+China,Xinjiang/Northwest (Hui),兰州拉面,Lánzhōu Lāmiàn,Lanzhou beef noodle soup,not found,,,,,,not found,none,meat (halal-sensitive); beef,needs halal meat,no,yes,no,Ramadan iftar,missing
+China,Xinjiang/Northwest (Hui),羊肉串,Yángròu Chuàn,Lamb skewers,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+China,Xinjiang/Northwest (Hui),大盘鸡,Dàpán Jī,Big plate chicken,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Xinjiang/Northwest (Hui),手抓饭,Shǒuzhuā Fàn,Uyghur polo (pilaf),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+China,Xinjiang/Northwest (Hui),肉夹馍,Ròujiāmó,Meat sandwich,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,likely in dataset (name match): gulf:gyro
+China,Xinjiang/Northwest (Hui),馕,Náng,Nan bread,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+China,Xinjiang/Northwest (Hui),拌面,Bànmiàn,Laghman noodles,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+China,Xinjiang/Northwest (Hui),凉皮,Liángpí,Cold skin noodles,not found,,,,,,not found,none,vegan; veg,no meat,no,no,no,not specific,missing
+Russia,Central/European,Борщ,Borshch,Borscht,"quantity not specified (245 g, source portion)",49,20,0.5,3.9,0.4,"FNDDS 2710105: Soup, borscht",closest database match (review),meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Russia,Central/European,Пельмени,Pelmeni,Pelmeni dumplings,not found,,,,,,not found,none,pork; beef,pork: not halal,yes,yes,no,not specific,missing
+Russia,Central/European,Блины,Bliny,Blini,"quantity not specified (65 g, source portion)",146,224,8.8,22.0,11.3,"FNDDS 2708342: Crepe, plain",closest database match (review),veg,no meat,no,no,no,not specific,missing
+Russia,Central/European,Гречка,Grechka,Buckwheat kasha,"1 cup (168 g, source portion)",155,92,3.4,19.9,0.6,"SR 170686: Buckwheat groats, roasted, cooked",closest database match (review),vegan; veg,no meat,no,no,no,Ramadan suhoor,missing
+Russia,Central/European,Щи,Shchi,Cabbage soup,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Russia,Central/European,Оливье,Olivye,Olivier salad,not found,,,,,,not found,none,pork,pork: not halal,yes,no,no,not specific,missing
+Russia,Central/European,Сырники,Syrniki,Cottage cheese pancakes,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan suhoor,missing
+Russia,Central/European,Бефстроганов,Befstroganov,Beef stroganoff,"quantity not specified (192 g, source portion)",288,150,10.1,6.2,9.3,FNDDS 2706382: Beef stroganoff,named match,meat (halal-sensitive); beef,needs halal meat,no,yes,no,not specific,missing
+Russia,Tatarstan/Caucasus/Siberia,Плов,Plov,Plov (pilaf),not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Russia,Tatarstan/Caucasus/Siberia,Эчпочмак,Echpochmak,Tatar triangle pies,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,Ramadan iftar,missing
+Russia,Tatarstan/Caucasus/Siberia,Чак-чак,Chak-chak,Chak-chak,not found,,,,,,not found,none,veg,no meat,no,no,no,Ramadan iftar,missing
+Russia,Tatarstan/Caucasus/Siberia,Шашлык,Shashlyk,Shashlik,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Russia,Tatarstan/Caucasus/Siberia,Хачапури,Khachapuri,Khachapuri,not found,,,,,,not found,none,veg,no meat,no,no,no,not specific,missing
+Russia,Tatarstan/Caucasus/Siberia,Манты,Manty,Manty,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing
+Russia,Tatarstan/Caucasus/Siberia,Строганина,Stroganina,Frozen sliced fish,not found,,,,,,not found,none,seafood,no meat,no,no,no,not specific,missing
+Russia,Tatarstan/Caucasus/Siberia,Беляши,Belyashi,Fried meat pies,not found,,,,,,not found,none,meat (halal-sensitive),needs halal meat,no,no,no,not specific,missing

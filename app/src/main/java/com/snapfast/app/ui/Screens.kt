@@ -101,6 +101,7 @@ private fun MacroBar(label: String, value: Float, target: Int, unit: String) {
 
 @Composable
 fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
+    @Suppress("UNUSED_VARIABLE") val fastsForStreak by vm.fasts.collectAsStateWithLifecycle() // recompose streak when fasts change
     val s by vm.settings.collectAsStateWithLifecycle()
     val meals by vm.meals.collectAsStateWithLifecycle()
     val water by vm.water.collectAsStateWithLifecycle()
@@ -140,8 +141,11 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
         }
         // Two-up tiles.
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                BentoTile(Modifier.weight(1f).fillMaxHeight(), container = c.secondaryContainer) {
+            // Stack the two tiles at large font scales / narrow screens so words never break mid-word.
+            val stack = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+            val tileMod = if (stack) Modifier.fillMaxWidth() else Modifier
+            AdaptiveTwoUp(stack) { m ->
+                BentoTile(m.then(tileMod), container = c.secondaryContainer) {
                     Icon(Icons.Filled.Restaurant, null, tint = c.onSecondaryContainer)
                     Text(stringResource(R.string.nourish), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
                     val kcal = today.sumOf { it.calories }
@@ -154,7 +158,7 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
                         Modifier.fillMaxWidth().height(6.dp), color = c.primary, trackColor = c.surface.copy(alpha = .6f), strokeCap = StrokeCap.Round)
                 }
                 val ml = vm.waterToday(water)
-                BentoTile(Modifier.weight(1f).fillMaxHeight(), container = c.tertiaryContainer, onClick = { vm.addWater(250) }) {
+                BentoTile(m.then(tileMod), container = c.tertiaryContainer, onClick = { vm.addWater(250) }) {
                     Icon(Icons.Filled.WaterDrop, null, tint = c.onTertiaryContainer)
                     Text(stringResource(R.string.water_short), style = MaterialTheme.typography.titleSmall, color = c.onTertiaryContainer)
                     Text(stringResource(R.string.water_today, ml, s.waterTargetMl), style = MaterialTheme.typography.bodyMedium, color = c.onTertiaryContainer)
@@ -162,12 +166,13 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
                 }
             }
         }
+        if (s.observances.isNotEmpty()) item { ObservanceTile(s) }
         if (s.cycleOn && !s.pregnantOrBf) item { CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s)) }
         if (!gentle) item {
             BentoTile(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.LocalFireDepartment, null, tint = c.tertiary); Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.streak_days, FastingEngine.streak(s, meals)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.streak_days, vm.streak()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
                 MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
                     s.proteinTarget, s.carbsTarget, s.fatTarget)
@@ -272,23 +277,37 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
     val track = MaterialTheme.colorScheme.surfaceVariant
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(if (st.inEatingWindow) R.string.eating_window else R.string.fasting), style = MaterialTheme.typography.headlineLarge)
-        FastingRing(st.progress, 280.dp, 26.dp) {
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        val target = FastingEngine.manualTargetHours(s).toFloat()
+        val marks = if (st.manualFast) listOf(12f, 16f, 18f).map { it / target } else emptyList()
+        FastingRing(st.progress, 280.dp, 26.dp, marks) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 st.nextChange?.let { Text(fmt(Duration.between(now, it)), style = MaterialTheme.typography.displaySmall) }
                 Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (st.manualFast && s.activeFastStart > 0) {
+                    val stage = com.snapfast.app.domain.Stages.at((System.currentTimeMillis() - s.activeFastStart) / 3_600_000.0)
+                    androidx.compose.animation.AnimatedContent(stage, label = "stage") { stg ->
+                        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.padding(top = 6.dp)) {
+                            Text(stringResource(stageRes(stg).first), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                        }
+                    }
+                }
             }
         }
+        if (s.observances.isNotEmpty()) ObservanceTile(s)
+        if (s.cycleOn && !s.pregnantOrBf) CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s))
         if (s.pregnantOrBf) PregnancyNotice()
         FastCheckCard(ramadanActive(s.ramadanMode, LocalDate.now()))
         if (s.pregnantOrBf) { } else if (st.manualFast && st.fastStartedAt != null) {
             Text(stringResource(R.string.manual_elapsed, fmt(Duration.between(st.fastStartedAt, now)), FastingEngine.manualTargetHours(s)))
-            FilledTonalButton(onClick = { vm.endFast() }, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.heightIn(min = 56.dp)) {
+            FilledTonalButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.endFast() }, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_end_fast))
             }
             Text(stringResource(R.string.ended_ok), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             if (st.windowStart != null && st.windowEnd != null) Text(stringResource(R.string.scheduled_window, st.windowStart.format(hm), st.windowEnd.format(hm)))
-            PillButton(stringResource(R.string.s_start_fast_now), { vm.startFast() }, icon = { Icon(Icons.Filled.PlayArrow, null) })
+            PillButton(stringResource(R.string.s_start_fast_now), { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.startFast() }, icon = { Icon(Icons.Filled.PlayArrow, null) })
         }
         StagesCard(s.activeFastStart)
         FastHistory(vm)
@@ -358,6 +377,7 @@ internal fun LineChart(series: List<Pair<List<Float>, Color>>, modifier: Modifie
 
 @Composable
 fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
+    @Suppress("UNUSED_VARIABLE") val fastsForStreak by vm.fasts.collectAsStateWithLifecycle() // recompose streak when fasts change
     val s by vm.settings.collectAsStateWithLifecycle()
     val meals by vm.meals.collectAsStateWithLifecycle()
     val week = remember(meals) { vm.dailyTotals(7) }
@@ -368,7 +388,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
             Row { week.forEach { Text(it.first.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
             Text(stringResource(R.string.line_target, s.calorieTarget, week.map { it.second }.average().toInt()))
         }
-        if (!com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, FastingEngine.streak(s, meals))) }
+        if (!com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, vm.streak())); Text(stringResource(R.string.streak_best, vm.bestStreak()), style = MaterialTheme.typography.bodySmall) }
         InsightsCard(vm, s.premium, openPaywall)
         OutlinedButton(onClick = onJourney, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.journey_open)) }
         WaterCard(vm)
@@ -422,7 +442,8 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
         }
         RamadanSettings(vm, s)
-        CycleSettings(vm, s)
+        CycleSettingsV8(vm, s)
+        ObservanceSettings(vm, s)
         SectionCard(stringResource(R.string.s_profile)) {
             val pr = s.profile
             Text(stringResource(R.string.profile_line, pr.weightKg.toInt(), pr.heightCm.toInt(), pr.age, stringResource(goalRes(pr.goal)), stringResource(activityRes(pr.activity))))
@@ -442,6 +463,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
             LanguagePicker()
         }
+        ArabicAddressSettings(vm, s)
         BackupSettings(vm)
         SectionCard(stringResource(R.string.th_title)) {
             val look by vm.appearance.state.collectAsStateWithLifecycle()
@@ -595,4 +617,12 @@ internal fun LanguagePicker() {
             }
         } },
         confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.s_cancel)) } })
+}
+
+
+/** Row of equal-weight children, or a Column when [stack] is true. Children receive the modifier to use. */
+@Composable
+internal fun AdaptiveTwoUp(stack: Boolean, content: @Composable (Modifier) -> Unit) {
+    if (stack) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { content(Modifier) }
+    else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.height(IntrinsicSize.Min)) { content(Modifier.weight(1f).fillMaxHeight()) }
 }

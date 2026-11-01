@@ -118,3 +118,39 @@ object Ramadan {
     }
     val foodKeys = listOf("dates", "dates3", "laban", "lentilsoup", "harees", "thareed", "fattoush", "samboosa", "qatayef", "luqaimat")
 }
+
+/** City names in non-Latin-script UI languages (fallback: the English id). */
+object CityNames {
+    private val ar = mapOf("Dubai" to "دبي", "Abu Dhabi" to "أبوظبي", "Riyadh" to "الرياض", "Jeddah" to "جدة", "Doha" to "الدوحة",
+        "Kuwait City" to "مدينة الكويت", "Manama" to "المنامة", "Muscat" to "مسقط", "Cairo" to "القاهرة", "Istanbul" to "إسطنبول",
+        "Jakarta" to "جاكرتا", "Karachi" to "كراتشي", "Mumbai" to "مومباي", "Chennai" to "تشيناي", "London" to "لندن", "Berlin" to "برلين",
+        "Paris" to "باريس", "Madrid" to "مدريد", "New York" to "نيويورك", "Toronto" to "تورونتو", "São Paulo" to "ساو باولو",
+        "Mexico City" to "مكسيكو سيتي", "Tokyo" to "طوكيو")
+    private val ru = mapOf("Dubai" to "Дубай", "Abu Dhabi" to "Абу-Даби", "Riyadh" to "Эр-Рияд", "Jeddah" to "Джидда", "Doha" to "Доха",
+        "Kuwait City" to "Эль-Кувейт", "Manama" to "Манама", "Muscat" to "Маскат", "Cairo" to "Каир", "Istanbul" to "Стамбул",
+        "Jakarta" to "Джакарта", "Karachi" to "Карачи", "Mumbai" to "Мумбаи", "Chennai" to "Ченнаи", "London" to "Лондон", "Berlin" to "Берлин",
+        "Paris" to "Париж", "Madrid" to "Мадрид", "New York" to "Нью-Йорк", "Toronto" to "Торонто", "São Paulo" to "Сан-Паулу",
+        "Mexico City" to "Мехико", "Tokyo" to "Токио")
+    private val ja = mapOf("Dubai" to "ドバイ", "Abu Dhabi" to "アブダビ", "Riyadh" to "リヤド", "Jeddah" to "ジッダ", "Doha" to "ドーハ",
+        "Kuwait City" to "クウェート市", "Manama" to "マナーマ", "Muscat" to "マスカット", "Cairo" to "カイロ", "Istanbul" to "イスタンブール",
+        "Jakarta" to "ジャカルタ", "Karachi" to "カラチ", "Mumbai" to "ムンバイ", "Chennai" to "チェンナイ", "London" to "ロンドン", "Berlin" to "ベルリン",
+        "Paris" to "パリ", "Madrid" to "マドリード", "New York" to "ニューヨーク", "Toronto" to "トロント", "São Paulo" to "サンパウロ",
+        "Mexico City" to "メキシコシティ", "Tokyo" to "東京")
+    private val zh = mapOf("Dubai" to "迪拜", "Abu Dhabi" to "阿布扎比", "Riyadh" to "利雅得", "Jeddah" to "吉达", "Doha" to "多哈",
+        "Kuwait City" to "科威特城", "Manama" to "麦纳麦", "Muscat" to "马斯喀特", "Cairo" to "开罗", "Istanbul" to "伊斯坦布尔",
+        "Jakarta" to "雅加达", "Karachi" to "卡拉奇", "Mumbai" to "孟买", "Chennai" to "金奈", "London" to "伦敦", "Berlin" to "柏林",
+        "Paris" to "巴黎", "Madrid" to "马德里", "New York" to "纽约", "Toronto" to "多伦多", "São Paulo" to "圣保罗",
+        "Mexico City" to "墨西哥城", "Tokyo" to "东京")
+    private val hi = mapOf("Dubai" to "दुबई", "Abu Dhabi" to "अबू धाबी", "Riyadh" to "रियाद", "Jeddah" to "जेद्दा", "Doha" to "दोहा",
+        "Kuwait City" to "कुवैत सिटी", "Manama" to "मनामा", "Muscat" to "मस्कट", "Cairo" to "काहिरा", "Istanbul" to "इस्तांबुल",
+        "Jakarta" to "जकार्ता", "Karachi" to "कराची", "Mumbai" to "मुंबई", "Chennai" to "चेन्नई", "London" to "लंदन", "Berlin" to "बर्लिन",
+        "Paris" to "पेरिस", "Madrid" to "मैड्रिड", "New York" to "न्यूयॉर्क", "Toronto" to "टोरंटो", "São Paulo" to "साओ पाउलो",
+        "Mexico City" to "मेक्सिको सिटी", "Tokyo" to "टोक्यो")
+    private val ta = mapOf("Dubai" to "துபாய்", "Abu Dhabi" to "அபுதாபி", "Riyadh" to "ரியாத்", "Jeddah" to "ஜெத்தா", "Doha" to "தோஹா",
+        "Kuwait City" to "குவைத் நகரம்", "Manama" to "மனாமா", "Muscat" to "மஸ்கட்", "Cairo" to "கெய்ரோ", "Istanbul" to "இஸ்தான்புல்",
+        "Jakarta" to "ஜகார்த்தா", "Karachi" to "கராச்சி", "Mumbai" to "மும்பை", "Chennai" to "சென்னை", "London" to "லண்டன்", "Berlin" to "பெர்லின்",
+        "Paris" to "பாரிஸ்", "Madrid" to "மாட்ரிட்", "New York" to "நியூயார்க்", "Toronto" to "டொராண்டோ", "São Paulo" to "சாவோ பாலோ",
+        "Mexico City" to "மெக்சிகோ நகரம்", "Tokyo" to "டோக்கியோ")
+    fun label(id: String, lang: String = java.util.Locale.getDefault().language): String =
+        when (lang) { "ar" -> ar; "ru" -> ru; "ja" -> ja; "zh" -> zh; "hi" -> hi; "ta" -> ta; else -> emptyMap() }[id] ?: id
+}

@@ -44,11 +44,13 @@ internal fun <T> effectsSpring() = spring<T>(dampingRatio = 1f, stiffness = Spri
 
 /** Large fasting ring with a spring-animated sweep and a soft gradient. */
 @Composable
-internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, content: @Composable BoxScope.() -> Unit) {
+internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, marks: List<Float> = emptyList(), content: @Composable BoxScope.() -> Unit) {
     val p by animateFloatAsState(progress.coerceIn(0f, 1f), spatialSpring(), label = "ring")
     val c = MaterialTheme.colorScheme
     val track = c.primary.copy(alpha = 0.14f)
     val ring = c.primary
+    val ring2 = c.tertiary
+    val markOn = c.onPrimary; val markOff = c.outline
     // Slow "breathing" glow behind the solid ring.
     val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "glow").animateFloat(0.18f, 0.38f,
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2200), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
@@ -61,7 +63,14 @@ internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, content:
                     drawArc(ring.copy(alpha = pulse * 0.5f), 0f, 360f * p, false, style = Stroke(sw * 2.2f, cap = StrokeCap.Round))
                     drawArc(ring.copy(alpha = pulse), 0f, 360f * p, false, style = Stroke(sw * 1.5f, cap = StrokeCap.Round))
                 }
-                drawArc(ring, 0f, 360f * p, false, style = Stroke(sw, cap = StrokeCap.Round))
+                // Expressive two-tone sweep: primary -> tertiary along the progress.
+                drawArc(Brush.sweepGradient(0f to ring, (p.coerceIn(0.01f, 0.97f)) to ring2, 1f to ring), 0f, 360f * p, false, style = Stroke(sw, cap = StrokeCap.Round))
+            }
+            // Phase markers (e.g. 12 h / 16 h / 18 h) as small dots on the track.
+            val r0 = this.size.minDimension / 2
+            marks.filter { it in 0.01f..0.99f }.forEach { m ->
+                val a = Math.toRadians((360.0 * m) - 90.0)
+                drawCircle(if (m <= p) markOn else markOff, sw * 0.16f, center + androidx.compose.ui.geometry.Offset((r0 * kotlin.math.cos(a)).toFloat(), (r0 * kotlin.math.sin(a)).toFloat()))
             }
             if (p > 0.005f) { // bright head dot
                 val a = Math.toRadians((360.0 * p) - 90.0); val r = this.size.minDimension / 2

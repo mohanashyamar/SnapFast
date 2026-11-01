@@ -11,8 +11,12 @@ data class Dish(
     /** pork, beef, alcohol, treat (rich/fried/dessert; never auto-planned). */
     val tags: Set<String> = emptySet(),
 ) {
+    companion object { const val LOCAL_DISH_NAMES = false }
     val approx: Boolean get() = note.contains("recipe") || note.contains("closest")
     fun name(lang: String = Locale.getDefault().language): String {
+        // v0.8 decision: dish names are shown in English in every locale until a human translator
+        // reviews the local-script names (kept in dishes.json, not displayed). Set to true after review.
+        if (!LOCAL_DISH_NAMES) return names["en"] ?: key
         val l = if (lang == "id") "in" else lang
         return names[l] ?: names["en"] ?: key
     }

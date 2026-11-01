@@ -518,4 +518,32 @@
     <string name="bk_cancel">Отмена</string>
     <string name="bk_continue">Продолжить</string>
     <!-- /v0.7 -->
+    <string name="streak_best">Рекорд: %1$d дн.</string>
+    <string name="obs_title">Культурные дни поста</string>
+    <string name="obs_sub">Необязательно. Добавляет уважительные заметки и идеи блюд в эти дни. Даты рассчитываются на этом устройстве.</string>
+    <string name="obs_navratri">Наваратри</string>
+    <string name="obs_ekadashi">Экадаши</string>
+    <string name="obs_lent">Великий пост (западный)</string>
+    <string name="obs_orthodox_lent">Великий пост (православный)</string>
+    <string name="obs_approx">Дата приблизительная. Ориентируйтесь на местный панчанг или храм.</string>
+    <string name="obs_today">Сегодня: %1$s</string>
+    <string name="obs_next">Следующий: %1$s · %2$s</string>
+    <string name="obs_strict">Традиционный постный день</string>
+    <string name="obs_navratri_note">Многие соблюдают Наваратри с саттвичной едой: без злаков, лука, чеснока и мяса. Обычаи зависят от семьи и региона.</string>
+    <string name="obs_navratri_food">Идеи: кичри из саго, роти из гречневой муки или муки водяного ореха, махана, картофель, фрукты, йогурт.</string>
+    <string name="obs_ekadashi_note">В экадаши многие не едят злаки и бобовые, а некоторые постятся полностью. Следуйте своей традиции.</string>
+    <string name="obs_ekadashi_food">Идеи: фрукты, молоко или йогурт, саго, арахис, батат.</string>
+    <string name="obs_lent_note">В Великий пост многие не едят мясо по пятницам и постятся в Пепельную среду и Страстную пятницу. Практика зависит от церкви.</string>
+    <string name="obs_lent_food">Идеи: рыба, чечевичный суп, рагу из фасоли, овощи, хлеб.</string>
+    <string name="obs_orthodox_note">В Великий пост многие не едят мясо, молочное и яйца, особенно в среду и пятницу. Следуйте указаниям своего прихода.</string>
+    <string name="obs_orthodox_food">Идеи: фасоль, чечевица, овощи, оливки, хлеб, тахини.</string>
+    <string name="obs_disclaimer">SnapFast не даёт религиозных предписаний. Здоровье прежде всего: сократите или прервите пост, если вам нехорошо, и посоветуйтесь с врачом, если у вас есть заболевание.</string>
+    <string name="cy_log_date">Выбрать дату начала</string>
+    <string name="cy_hc_import">Импорт из Health Connect</string>
+    <string name="cy_hc_none">В Health Connect нет данных о менструации.</string>
+    <string name="cy_hc_ok">Начало менструации импортировано из Health Connect.</string>
+    <string name="cy_avg">Среднее по вашим записям: %1$d дн.</string>
+    <string name="cy_next">Следующая менструация ожидается около %1$s (только оценка).</string>
+    <string name="cy_clear">Удалить данные цикла</string>
+    <string name="cy_private">Данные цикла остаются на этом телефоне. Они никогда не загружаются и не передаются.</string>
 </resources>

@@ -518,4 +518,32 @@
     <string name="bk_cancel">İptal</string>
     <string name="bk_continue">Devam</string>
     <!-- /v0.7 -->
+    <string name="streak_best">En iyi: %1$d gün</string>
+    <string name="obs_title">Kültürel oruç günleri</string>
+    <string name="obs_sub">İsteğe bağlı. Bu günlerde saygılı notlar ve yemek fikirleri ekler. Tarihler bu cihazda hesaplanır.</string>
+    <string name="obs_navratri">Navratri</string>
+    <string name="obs_ekadashi">Ekadashi</string>
+    <string name="obs_lent">Büyük Perhiz</string>
+    <string name="obs_orthodox_lent">Büyük Perhiz (Ortodoks)</string>
+    <string name="obs_approx">Yaklaşık tarih. Lütfen yerel panchang’a veya tapınağa uyun.</string>
+    <string name="obs_today">Bugün: %1$s</string>
+    <string name="obs_next">Sonraki: %1$s · %2$s</string>
+    <string name="obs_strict">Geleneksel oruç günü</string>
+    <string name="obs_navratri_note">Birçok kişi Navratri’de sattvik beslenir: tahıl, soğan, sarımsak ve et yoktur. Gelenekler aileye ve bölgeye göre değişir.</string>
+    <string name="obs_navratri_food">Fikirler: sagu kiçrisi, kuttu veya singhara ekmeği, makhana, patates, meyve, yoğurt.</string>
+    <string name="obs_ekadashi_note">Ekadashi’de birçok kişi tahıl ve baklagil yemez, bazıları tam oruç tutar. Kendi geleneğinize uyun.</string>
+    <string name="obs_ekadashi_food">Fikirler: meyve, süt veya yoğurt, sagu, yer fıstığı, tatlı patates.</string>
+    <string name="obs_lent_note">Büyük Perhiz’de birçok kişi cuma günleri et yemez, Kül Çarşambası ve Kutsal Cuma’da oruç tutar. Uygulama kiliseye göre değişir.</string>
+    <string name="obs_lent_food">Fikirler: balık, mercimek çorbası, kuru fasulye, sebze, ekmek.</string>
+    <string name="obs_orthodox_note">Büyük Perhiz’de birçok kişi et, süt ürünleri ve yumurtadan kaçınır, özellikle çarşamba ve cuma günleri. Kilisenize uyun.</string>
+    <string name="obs_orthodox_food">Fikirler: fasulye, mercimek, sebze, zeytin, ekmek, tahin.</string>
+    <string name="obs_disclaimer">SnapFast dini hüküm vermez. Önce sağlığınız gelir: kendinizi iyi hissetmezseniz orucu kısaltın ya da bırakın; bir sağlık sorununuz varsa doktorunuza danışın.</string>
+    <string name="cy_log_date">Başlangıç tarihi seç</string>
+    <string name="cy_hc_import">Health Connect’ten içe aktar</string>
+    <string name="cy_hc_none">Health Connect’te regl verisi bulunamadı.</string>
+    <string name="cy_hc_ok">Regl başlangıcı Health Connect’ten içe aktarıldı.</string>
+    <string name="cy_avg">Kayıtlarınızdan ortalama: %1$d gün</string>
+    <string name="cy_next">Sonraki regl yaklaşık %1$s bekleniyor (yalnızca tahmin).</string>
+    <string name="cy_clear">Döngü verilerini sil</string>
+    <string name="cy_private">Döngü verileri bu telefonda kalır. Asla yüklenmez veya paylaşılmaz.</string>
 </resources>

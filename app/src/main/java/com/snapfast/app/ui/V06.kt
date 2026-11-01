@@ -137,7 +137,7 @@ internal fun RamadanHero(vm: MainViewModel, cityId: String, now: LocalDateTime) 
                 TimeChip(Icons.Outlined.WbTwilight, stringResource(R.string.suhoor_ends_at, day.suhoorEnds.format(hmFmt)))
                 TimeChip(Icons.Outlined.NightsStay, stringResource(R.string.iftar_at, day.iftar.format(hmFmt)))
             }
-            Text(stringResource(R.string.prayer_calc_note, city.id), style = MaterialTheme.typography.bodySmall, color = c.onPrimaryContainer, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.prayer_calc_note, com.snapfast.app.domain.CityNames.label(city.id, androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)), style = MaterialTheme.typography.bodySmall, color = c.onPrimaryContainer, textAlign = TextAlign.Center)
         }
     }
 }
@@ -323,7 +323,7 @@ internal fun RamadanSettings(vm: MainViewModel, s: com.snapfast.app.data.Setting
             Text(stringResource(R.string.rm_city), style = MaterialTheme.typography.titleSmall)
             val cur = cityFor(s.cityId)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Cities.all.forEach { c -> FilterChip(cur.id == c.id, { vm.updateSettings { it.copy(cityId = c.id) } }, label = { Text(c.id) }) }
+                Cities.all.forEach { c -> FilterChip(cur.id == c.id, { vm.updateSettings { it.copy(cityId = c.id) } }, label = { Text(com.snapfast.app.domain.CityNames.label(c.id, androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)) }) }
             }
         }
     }

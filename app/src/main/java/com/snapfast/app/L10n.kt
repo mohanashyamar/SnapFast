@@ -16,7 +16,7 @@ object L10n {
     @Volatile var ctx: Context? = null
 
     fun f(@StringRes id: Int, en: String, vararg args: Any): String =
-        ctx?.let { c -> runCatching { c.getString(id, *args) }.getOrNull() } ?: if (args.isEmpty()) en else en.format(*args)
+        ctx?.let { c -> runCatching { ArabicAddress.override(c, id)?.let { t -> if (args.isEmpty()) t else t.format(*args) } ?: c.getString(id, *args) }.getOrNull() } ?: if (args.isEmpty()) en else en.format(*args)
 
     /** BCP-47 tags shipped in res/xml/locales_config.xml; "" = follow the device. */
     val supported = listOf("", "en", "ar", "hi", "es", "pt-BR", "fr", "de", "in", "ja", "tr", "ru", "zh-CN", "ta")
