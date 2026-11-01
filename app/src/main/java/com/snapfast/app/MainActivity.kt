@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: MainViewModel = viewModel(factory = factory)
             val settings by vm.settings.collectAsState()
-            SnapFastTheme(settings.theme) {
+            val look by app.appearance.state.collectAsState()
+            SnapFastTheme(settings.theme, look.palette, look.gentle) {
                 AppScaffold(vm) { plan -> app.billing.purchase(this, plan) }
             }
         }
@@ -58,7 +59,9 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
         Surface {
             OnboardingScreen(settings.profile,
                 onDone = { vm.completeOnboarding(it); editingProfile = false },
-                onSkip = if (settings.onboarded) ({ editingProfile = false }) else null)
+                onSkip = if (settings.onboarded) ({ editingProfile = false }) else null,
+                appearance = vm.appearance, premium = settings.premium,
+                dark = when (settings.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() })
         }
         return
     }

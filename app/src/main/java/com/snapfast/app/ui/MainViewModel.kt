@@ -48,6 +48,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     val fasts: StateFlow<List<FastEntity>> = app.db.fastDao().recent()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val billing get() = app.billing
+    val appearance get() = app.appearance
     val cloudConfigured get() = app.cloud.configured
 
     val water: StateFlow<List<WaterEntity>> = app.db.bodyDao().waterSince(since)

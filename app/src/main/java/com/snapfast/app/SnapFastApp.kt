@@ -16,6 +16,8 @@ class SnapFastApp : Application() {
     lateinit var db: SnapFastDb; private set
     lateinit var settings: SettingsStore; private set
     lateinit var billing: BillingManager; private set
+    lateinit var appearance: com.snapfast.app.data.AppearanceStore; private set
+    val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     private lateinit var onDevice: OnDeviceMealAnalyzer
 
     lateinit var cloud: CloudNutritionAnalyzer; private set
@@ -29,6 +31,7 @@ class SnapFastApp : Application() {
         L10n.ctx = L10n.wrap(this)
         db = SnapFastDb.create(this)
         settings = SettingsStore(this)
+        appearance = com.snapfast.app.data.AppearanceStore(this, appScope)
         if (!BuildConfig.MOCK_BILLING) settings.update { it.copy(mockBilling = false) }
         val verifier = if (BuildConfig.VERIFY_URL.startsWith("https://")) HttpPurchaseVerifier(BuildConfig.VERIFY_URL) else ClientTrustVerifier
         billing = BillingManager(this, settings, verifier).also { it.connect() }

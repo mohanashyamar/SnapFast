@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -52,28 +53,40 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         launcher.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f))
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineSmall)
-        val est = scan.estimate
-        if (est != null || scan.analyzing) {
+    val est = scan.estimate
+    if (est != null || scan.analyzing) {
+        // v0.4: full-bleed photo with the estimate in a bottom sheet.
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
             scan.photoPath?.let { p ->
                 val bmp = remember(p) { BitmapFactory.decodeFile(p, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() }
-                bmp?.let { Image(it, stringResource(R.string.meal_photo), Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Crop) }
+                bmp?.let { Image(it, stringResource(R.string.meal_photo), Modifier.fillMaxWidth().fillMaxHeight(0.55f), contentScale = ContentScale.Crop) }
             }
-            if (scan.analyzing || est == null) {
-                Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.estimating)) }
-            } else {
-                EstimatePanel(vm, est)
-                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
-                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
-                Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { vm.saveScan(); hint = "" }) { Text(stringResource(R.string.save_meal)) }
-                    OutlinedButton(onClick = { vm.discardScan() }) { Text(stringResource(R.string.discard)) }
+            Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(if (scan.photoPath != null) 0.62f else 1f),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow, shadowElevation = 6.dp) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 4.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
+                    if (scan.analyzing || est == null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.estimating)) }
+                    } else {
+                        EstimatePanel(vm, est)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
+                            if (!com.snapfast.app.ui.theme.LocalGentle.current)
+                                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
+                        }
+                        Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodySmall)
+                        PillButton(stringResource(R.string.save_meal), { vm.saveScan(); hint = "" }, Modifier.fillMaxWidth())
+                        OutlinedButton(onClick = { vm.discardScan() }, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.discard)) }
+                    }
                 }
             }
-            return@Column
         }
+        return
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineLarge)
         val tabs = listOf(R.string.tab_photo to Icons.Filled.CameraAlt, R.string.tab_barcode to Icons.Filled.QrCodeScanner,
             R.string.tab_search to Icons.Filled.Search, R.string.tab_recent to Icons.Filled.History)
         TabRow(tab) { tabs.forEachIndexed { i, (l, ic) -> Tab(tab == i, { tab = i }, text = { Text(stringResource(l), maxLines = 1) }, icon = { Icon(ic, null) }) } }
@@ -82,9 +95,8 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             0 -> {
                 if (!s.premium) Text(stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY))
                 OutlinedTextField(hint, { hint = it }, label = { Text(stringResource(R.string.hint_label)) }, modifier = Modifier.fillMaxWidth())
-                Button(onClick = { if (!vm.canScan()) openPaywall() else capture(false) }, Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.open_camera))
-                }
+                PillButton(stringResource(R.string.open_camera), { if (!vm.canScan()) openPaywall() else capture(false) }, Modifier.fillMaxWidth(),
+                    icon = { Icon(Icons.Filled.CameraAlt, null) })
                 Text(stringResource(R.string.photo_privacy), style = MaterialTheme.typography.bodySmall)
             }
             1 -> {

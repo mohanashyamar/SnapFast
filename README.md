@@ -96,3 +96,8 @@ Generate a key with `keytool -genkey -v -keystore release.jks -keyalg RSA -keysi
 
 ### Screenshots
 `docs/screenshots/v0.3-*.png` — 1080x2160, captured on the emulator with **demo data** (Settings → Debug: load demo data).
+
+## v0.4 redesign and themes
+- Design research with sources: `docs/DESIGN_TRENDS.md`; theme contrast table: `docs/THEMES.md`.
+- Screenshots: `docs/screenshots/v0.4-{light,dark,arabic}-*.png` and `docs/screenshots/v0.4-theme-<theme>-{light,dark}[-settings].png`.
+- Shared UI components live in `ui/Design.kt` (FastingRing, BentoTile, PillButton, ThemePicker, GentleSwitch); palettes in `ui/theme/Theme.kt`; appearance (palette + gentle mode) persisted with DataStore in `data/Appearance.kt`. Other settings still use SharedPreferences.

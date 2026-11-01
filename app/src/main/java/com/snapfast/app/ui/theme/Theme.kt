@@ -2,22 +2,357 @@ package com.snapfast.app.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.snapfast.app.R
 
-private val Light = lightColorScheme(primary = Color(0xFF0E7C66), secondary = Color(0xFFFF8F00), tertiary = Color(0xFF5C6BC0))
-private val Dark = darkColorScheme(primary = Color(0xFF5FD8B8), secondary = Color(0xFFFFB74D), tertiary = Color(0xFF9FA8DA))
+/**
+ * Colour themes. Every light/dark scheme was checked against WCAG 2.x AA (>= 4.5:1) for
+ * text/icon pairs: on-primary, on-containers, on-surface, on-surface-variant and primary-on-surface.
+ * See docs/THEMES.md for the computed ratios.
+ */
+enum class Palette(val id: String, val label: Int, val seed: Color, val accent: Color, val premium: Boolean) {
+    SAGE("sage", R.string.th_sage, Color(0xFF3F6F5E), Color(0xFFB5654A), false),
+    ROSE("rose", R.string.th_rose, Color(0xFF8E4A5C), Color(0xFFF3DDE0), false),
+    SAND("sand", R.string.th_sand, Color(0xFF7A4E2D), Color(0xFF2F7A78), false),
+    DYNAMIC("dynamic", R.string.th_dynamic, Color(0xFF6D7A6F), Color(0xFFC9B6A0), false),
+    INDIGO("indigo", R.string.th_indigo, Color(0xFF4B4F9C), Color(0xFF8A5D12), true),
+    LAVENDER("lavender", R.string.th_lavender, Color(0xFF6750A4), Color(0xFFFFD9E3), true),
+    OCEAN("ocean", R.string.th_ocean, Color(0xFF1F6587), Color(0xFFC6E7FF), true);
+    companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } ?: SAGE }
+}
+
+val dynamicSupported get() = Build.VERSION.SDK_INT >= 31
+
+fun schemeFor(p: Palette, dark: Boolean, ctx: android.content.Context): ColorScheme = when (p) {
+    Palette.DYNAMIC -> if (dynamicSupported) { if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx) } else schemeFor(Palette.SAGE, dark, ctx)
+    Palette.SAGE -> if (dark) darkColorScheme(
+        primary = Color(0xFF9FD3BE),
+        onPrimary = Color(0xFF0B3A2D),
+        primaryContainer = Color(0xFF25574A),
+        onPrimaryContainer = Color(0xFFC4E8D8),
+        secondary = Color(0xFFD6C3B0),
+        onSecondary = Color(0xFF3B2E22),
+        secondaryContainer = Color(0xFF524437),
+        onSecondaryContainer = Color(0xFFF3DFCB),
+        tertiary = Color(0xFFF2B59D),
+        onTertiary = Color(0xFF561F0B),
+        tertiaryContainer = Color(0xFF7A3620),
+        onTertiaryContainer = Color(0xFFFFDBCD),
+        surface = Color(0xFF141917),
+        onSurface = Color(0xFFE6E1DC),
+        surfaceVariant = Color(0xFF3F4944),
+        onSurfaceVariant = Color(0xFFBFC9C3),
+        outline = Color(0xFF89938D),
+        surfaceContainerLow = Color(0xFF1A201D),
+        surfaceContainer = Color(0xFF1E2421),
+        surfaceContainerHigh = Color(0xFF282E2B),
+        surfaceContainerHighest = Color(0xFF333936),
+        background = Color(0xFF141917), onBackground = Color(0xFFE6E1DC),
+        surfaceContainerLowest = Color(0xFF141917))
+    else lightColorScheme(
+        primary = Color(0xFF3F6F5E),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFC4E8D8),
+        onPrimaryContainer = Color(0xFF0B3A2D),
+        secondary = Color(0xFF6B5D4F),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFF3DFCB),
+        onSecondaryContainer = Color(0xFF2A1E12),
+        tertiary = Color(0xFF9A4F36),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFDBCD),
+        onTertiaryContainer = Color(0xFF3A0B00),
+        surface = Color(0xFFFBF8F4),
+        onSurface = Color(0xFF1F1B17),
+        surfaceVariant = Color(0xFFE8E1D8),
+        onSurfaceVariant = Color(0xFF4D463F),
+        outline = Color(0xFF7C756D),
+        surfaceContainerLow = Color(0xFFF5F0EA),
+        surfaceContainer = Color(0xFFF1ECE5),
+        surfaceContainerHigh = Color(0xFFEAE4DC),
+        surfaceContainerHighest = Color(0xFFE4DDD4),
+        background = Color(0xFFFBF8F4), onBackground = Color(0xFF1F1B17),
+        surfaceContainerLowest = Color(0xFFFBF8F4))
+    Palette.INDIGO -> if (dark) darkColorScheme(
+        primary = Color(0xFFBFC1FF),
+        onPrimary = Color(0xFF1E2266),
+        primaryContainer = Color(0xFF33377F),
+        onPrimaryContainer = Color(0xFFE0E0FF),
+        secondary = Color(0xFFC5C4DD),
+        onSecondary = Color(0xFF2E2F42),
+        secondaryContainer = Color(0xFF454559),
+        onSecondaryContainer = Color(0xFFE1E0F9),
+        tertiary = Color(0xFFF5BD6F),
+        onTertiary = Color(0xFF472A00),
+        tertiaryContainer = Color(0xFF664000),
+        onTertiaryContainer = Color(0xFFFFDDB4),
+        surface = Color(0xFF131318),
+        onSurface = Color(0xFFE4E1E9),
+        surfaceVariant = Color(0xFF46464F),
+        onSurfaceVariant = Color(0xFFC7C5D0),
+        outline = Color(0xFF918F9A),
+        surfaceContainerLow = Color(0xFF1B1B21),
+        surfaceContainer = Color(0xFF1F1F25),
+        surfaceContainerHigh = Color(0xFF2A292F),
+        surfaceContainerHighest = Color(0xFF35343A),
+        background = Color(0xFF131318), onBackground = Color(0xFFE4E1E9),
+        surfaceContainerLowest = Color(0xFF131318))
+    else lightColorScheme(
+        primary = Color(0xFF4B4F9C),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFE0E0FF),
+        onPrimaryContainer = Color(0xFF1E2266),
+        secondary = Color(0xFF5C5D72),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFE1E0F9),
+        onSecondaryContainer = Color(0xFF191A2C),
+        tertiary = Color(0xFF8A5D12),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFDDB4),
+        onTertiaryContainer = Color(0xFF2B1700),
+        surface = Color(0xFFFAF8FF),
+        onSurface = Color(0xFF1B1B21),
+        surfaceVariant = Color(0xFFE3E1EC),
+        onSurfaceVariant = Color(0xFF46464F),
+        outline = Color(0xFF777680),
+        surfaceContainerLow = Color(0xFFF4F2FA),
+        surfaceContainer = Color(0xFFEFEDF4),
+        surfaceContainerHigh = Color(0xFFE9E7EF),
+        surfaceContainerHighest = Color(0xFFE3E1E9),
+        background = Color(0xFFFAF8FF), onBackground = Color(0xFF1B1B21),
+        surfaceContainerLowest = Color(0xFFFAF8FF))
+    Palette.SAND -> if (dark) darkColorScheme(
+        primary = Color(0xFFF0BB8E),
+        onPrimary = Color(0xFF4A2A10),
+        primaryContainer = Color(0xFF633F23),
+        onPrimaryContainer = Color(0xFFFFDCC4),
+        secondary = Color(0xFFDEC1AE),
+        onSecondary = Color(0xFF3F2C1F),
+        secondaryContainer = Color(0xFF574235),
+        onSecondaryContainer = Color(0xFFFBDDCA),
+        tertiary = Color(0xFF98D3D0),
+        onTertiary = Color(0xFF003736),
+        tertiaryContainer = Color(0xFF004F4D),
+        onTertiaryContainer = Color(0xFFB4EFEC),
+        surface = Color(0xFF19120D),
+        onSurface = Color(0xFFEFE0D6),
+        surfaceVariant = Color(0xFF52443B),
+        onSurfaceVariant = Color(0xFFD7C3B7),
+        outline = Color(0xFF9F8D82),
+        surfaceContainerLow = Color(0xFF221A14),
+        surfaceContainer = Color(0xFF261E18),
+        surfaceContainerHigh = Color(0xFF312822),
+        surfaceContainerHighest = Color(0xFF3C332C),
+        background = Color(0xFF19120D), onBackground = Color(0xFFEFE0D6),
+        surfaceContainerLowest = Color(0xFF19120D))
+    else lightColorScheme(
+        primary = Color(0xFF7A4E2D),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFFFDCC4),
+        onPrimaryContainer = Color(0xFF2E1500),
+        secondary = Color(0xFF705B4D),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFFBDDCA),
+        onSecondaryContainer = Color(0xFF28180D),
+        tertiary = Color(0xFF2F7A78),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFB4EFEC),
+        onTertiaryContainer = Color(0xFF002020),
+        surface = Color(0xFFFFF8F1),
+        onSurface = Color(0xFF221A14),
+        surfaceVariant = Color(0xFFF3DFD3),
+        onSurfaceVariant = Color(0xFF52443B),
+        outline = Color(0xFF85746A),
+        surfaceContainerLow = Color(0xFFFFF1E7),
+        surfaceContainer = Color(0xFFFAEBE0),
+        surfaceContainerHigh = Color(0xFFF4E5DA),
+        surfaceContainerHighest = Color(0xFFEEDFD4),
+        background = Color(0xFFFFF8F1), onBackground = Color(0xFF221A14),
+        surfaceContainerLowest = Color(0xFFFFF8F1))
+    Palette.ROSE -> if (dark) darkColorScheme(
+        primary = Color(0xFFFFB1C3),
+        onPrimary = Color(0xFF561D2E),
+        primaryContainer = Color(0xFF72333F),
+        onPrimaryContainer = Color(0xFFFFD9E0),
+        secondary = Color(0xFFE4BDC4),
+        onSecondary = Color(0xFF43292F),
+        secondaryContainer = Color(0xFF5C3F45),
+        onSecondaryContainer = Color(0xFFFFD9E0),
+        tertiary = Color(0xFFEFBD93),
+        onTertiary = Color(0xFF462A09),
+        tertiaryContainer = Color(0xFF61401E),
+        onTertiaryContainer = Color(0xFFFFDDBA),
+        surface = Color(0xFF191113),
+        onSurface = Color(0xFFF0DEE0),
+        surfaceVariant = Color(0xFF524346),
+        onSurfaceVariant = Color(0xFFD6C2C5),
+        outline = Color(0xFF9F8C8F),
+        surfaceContainerLow = Color(0xFF22191B),
+        surfaceContainer = Color(0xFF261D1F),
+        surfaceContainerHigh = Color(0xFF312829),
+        surfaceContainerHighest = Color(0xFF3C3234),
+        background = Color(0xFF191113), onBackground = Color(0xFFF0DEE0),
+        surfaceContainerLowest = Color(0xFF191113))
+    else lightColorScheme(
+        primary = Color(0xFF8E4A5C),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFFFD9E0),
+        onPrimaryContainer = Color(0xFF3A0719),
+        secondary = Color(0xFF75565D),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFFFD9E0),
+        onSecondaryContainer = Color(0xFF2B151B),
+        tertiary = Color(0xFF7B5733),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFDDBA),
+        onTertiaryContainer = Color(0xFF2C1700),
+        surface = Color(0xFFFFF8F8),
+        onSurface = Color(0xFF22191B),
+        surfaceVariant = Color(0xFFF3DDE0),
+        onSurfaceVariant = Color(0xFF524346),
+        outline = Color(0xFF847376),
+        surfaceContainerLow = Color(0xFFFFF0F2),
+        surfaceContainer = Color(0xFFFAEAEC),
+        surfaceContainerHigh = Color(0xFFF4E4E6),
+        surfaceContainerHighest = Color(0xFFEEDEE0),
+        background = Color(0xFFFFF8F8), onBackground = Color(0xFF22191B),
+        surfaceContainerLowest = Color(0xFFFFF8F8))
+    Palette.LAVENDER -> if (dark) darkColorScheme(
+        primary = Color(0xFFCFBCFF),
+        onPrimary = Color(0xFF381E72),
+        primaryContainer = Color(0xFF4F378A),
+        onPrimaryContainer = Color(0xFFE9DDFF),
+        secondary = Color(0xFFCBC2DB),
+        onSecondary = Color(0xFF332D41),
+        secondaryContainer = Color(0xFF4A4458),
+        onSecondaryContainer = Color(0xFFE8DEF8),
+        tertiary = Color(0xFFEFB8C8),
+        onTertiary = Color(0xFF4A2532),
+        tertiaryContainer = Color(0xFF633B48),
+        onTertiaryContainer = Color(0xFFFFD9E3),
+        surface = Color(0xFF141218),
+        onSurface = Color(0xFFE6E0E9),
+        surfaceVariant = Color(0xFF49454E),
+        onSurfaceVariant = Color(0xFFCAC4CF),
+        outline = Color(0xFF948F99),
+        surfaceContainerLow = Color(0xFF1D1B20),
+        surfaceContainer = Color(0xFF211F24),
+        surfaceContainerHigh = Color(0xFF2B292F),
+        surfaceContainerHighest = Color(0xFF36343A),
+        background = Color(0xFF141218), onBackground = Color(0xFFE6E0E9),
+        surfaceContainerLowest = Color(0xFF141218))
+    else lightColorScheme(
+        primary = Color(0xFF6750A4),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFE9DDFF),
+        onPrimaryContainer = Color(0xFF22005D),
+        secondary = Color(0xFF625B71),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFE8DEF8),
+        onSecondaryContainer = Color(0xFF1E192B),
+        tertiary = Color(0xFF7E5260),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFD9E3),
+        onTertiaryContainer = Color(0xFF31101D),
+        surface = Color(0xFFFDF7FF),
+        onSurface = Color(0xFF1D1B20),
+        surfaceVariant = Color(0xFFE7E0EB),
+        onSurfaceVariant = Color(0xFF49454E),
+        outline = Color(0xFF7A757F),
+        surfaceContainerLow = Color(0xFFF7F2FA),
+        surfaceContainer = Color(0xFFF2ECF4),
+        surfaceContainerHigh = Color(0xFFECE6EE),
+        surfaceContainerHighest = Color(0xFFE6E0E9),
+        background = Color(0xFFFDF7FF), onBackground = Color(0xFF1D1B20),
+        surfaceContainerLowest = Color(0xFFFDF7FF))
+    Palette.OCEAN -> if (dark) darkColorScheme(
+        primary = Color(0xFF8CCFF5),
+        onPrimary = Color(0xFF00344B),
+        primaryContainer = Color(0xFF004C6C),
+        onPrimaryContainer = Color(0xFFC6E7FF),
+        secondary = Color(0xFFB5C9D7),
+        onSecondary = Color(0xFF20333E),
+        secondaryContainer = Color(0xFF364A55),
+        onSecondaryContainer = Color(0xFFD1E5F4),
+        tertiary = Color(0xFFB8C4FF),
+        onTertiary = Color(0xFF21305E),
+        tertiaryContainer = Color(0xFF384675),
+        onTertiaryContainer = Color(0xFFDCE1FF),
+        surface = Color(0xFF0F1417),
+        onSurface = Color(0xFFDEE3E7),
+        surfaceVariant = Color(0xFF41484D),
+        onSurfaceVariant = Color(0xFFC1C7CE),
+        outline = Color(0xFF8B9198),
+        surfaceContainerLow = Color(0xFF171C1F),
+        surfaceContainer = Color(0xFF1B2023),
+        surfaceContainerHigh = Color(0xFF252B2E),
+        surfaceContainerHighest = Color(0xFF303539),
+        background = Color(0xFF0F1417), onBackground = Color(0xFFDEE3E7),
+        surfaceContainerLowest = Color(0xFF0F1417))
+    else lightColorScheme(
+        primary = Color(0xFF1F6587),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFC6E7FF),
+        onPrimaryContainer = Color(0xFF001E2D),
+        secondary = Color(0xFF4E616D),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFD1E5F4),
+        onSecondaryContainer = Color(0xFF0A1E28),
+        tertiary = Color(0xFF4F5C8E),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFDCE1FF),
+        onTertiaryContainer = Color(0xFF0A1846),
+        surface = Color(0xFFF6FAFE),
+        onSurface = Color(0xFF171C1F),
+        surfaceVariant = Color(0xFFDDE3EA),
+        onSurfaceVariant = Color(0xFF41484D),
+        outline = Color(0xFF71787E),
+        surfaceContainerLow = Color(0xFFF0F4F8),
+        surfaceContainer = Color(0xFFEAEEF2),
+        surfaceContainerHigh = Color(0xFFE4E9ED),
+        surfaceContainerHighest = Color(0xFFDFE3E7),
+        background = Color(0xFFF6FAFE), onBackground = Color(0xFF171C1F),
+        surfaceContainerLowest = Color(0xFFF6FAFE))
+}
+
+/** M3 Expressive corner scale (May 2025): 12/16/20/32/48 dp. */
+val SnapShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(32.dp),
+)
+val XXL = RoundedCornerShape(48.dp)
+
+private val base = Typography()
+val SnapType = base.copy(
+    displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-1).sp),
+    displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    displaySmall = base.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+    headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Bold),
+    headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
+    headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+    titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+    titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    bodyLarge = base.bodyLarge.copy(fontSize = 16.sp),
+)
+
+/** Gentle mode: hide calories, weight and streak numbers. */
+val LocalGentle = staticCompositionLocalOf { false }
 
 @Composable
-fun SnapFastTheme(theme: String = "system", content: @Composable () -> Unit) {
+fun SnapFastTheme(theme: String = "system", palette: String = "sage", gentle: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
-    val ctx = LocalContext.current
-    val scheme = when {
-        Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        dark -> Dark
-        else -> Light
+    val scheme = schemeFor(Palette.of(palette), dark, LocalContext.current)
+    CompositionLocalProvider(LocalGentle provides gentle) {
+        MaterialTheme(colorScheme = scheme, shapes = SnapShapes, typography = SnapType, content = content)
     }
-    MaterialTheme(colorScheme = scheme, content = content)
 }

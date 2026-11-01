@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 — 2026-11-01 (UI redesign + themes)
+- New calm, body-positive look ("Sage & Clay" default palette): greeting header, bento tiles, a large spring-animated fasting ring, pill buttons with a light haptic tick, 28 dp tonal cards, bolder headline type.
+- **Themes:** picker in Settings and as an onboarding step, with a live preview. Sage & Clay, Rose Quartz, Date & Sand, Material You (dynamic colour on Android 12+, falls back to Sage) are free; Dusk Indigo, Lavender Mist and Ocean Calm are Premium. Light and dark variants of every theme pass WCAG AA (see docs/THEMES.md). System / light / dark switch kept. Palette choice is stored in DataStore (`appearance`).
+- **Gentle mode** (onboarding + Settings): hides calories, macros, weight and streak numbers and shows kind words instead.
+- Onboarding is now 3 short steps (what would feel good + gentle mode → theme → profile/targets).
+- Snap: full-bleed photo with the estimate in a bottom sheet; Timer: big ring, tonal "End fast" (no red), "ending early is okay" copy; Progress: tonal cards; Paywall: full-screen, "Not now" as visible as the main button, terms kept.
+- Leftover hard-coded strings (macro field labels, 5:2 weekday chips, streak text) are now localized. 34 new strings in all 13 locales (machine translated — needs native review).
+- M3 Expressive components are not in the Compose BOM in use (2024.10.01); spring motion and shapes are approximated by hand.
+
+## 0.3.1 — 2026-11-01
+- Bug fixes; full localization into 13 locales (en, ar, hi, es, pt-BR, fr, de, id, ja, tr, ru, zh-CN, ta — machine translated, needs native review) with an in-app language picker.
+- Medical disclaimer, subscription terms on the paywall; R8 with resource shrinking and locale filters.
+
 ## 0.3.0 — 2026-11-01
 - Barcode scanning (ML Kit) with Open Food Facts lookup; text food search; one-tap re-log of recent meals.
 - Glance home-screen widget and optional ongoing timer notification (refreshed by WorkManager every 15 min).
