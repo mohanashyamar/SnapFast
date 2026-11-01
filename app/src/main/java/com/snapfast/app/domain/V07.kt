@@ -52,8 +52,9 @@ data class PlannedMeal(val slot: Slot, val minuteOfDay: Int, val dish: Dish, val
 }
 object MealPlanner {
     /** Splits the day's calories over the eating window and picks dishes from [pool] closest to each slot,
-     *  preferring protein-dense ones. Portions are scaled 0.5–1.5× (rounded to 0.25). Deterministic per [seed]. */
-    fun plan(pool: List<Dish>, kcal: Int, proteinG: Int, windowStartMin: Int, windowHours: Int, seed: Int = 0): List<PlannedMeal> {
+     *  preferring protein-dense ones. Rich/fried/dessert dishes ("treat") and culturally avoided tags are skipped. Portions are scaled 0.5–1.5× (rounded to 0.25). Deterministic per [seed]. */
+    fun plan(pool: List<Dish>, kcal: Int, proteinG: Int, windowStartMin: Int, windowHours: Int, seed: Int = 0,
+             avoid: Set<String> = Diet.avoid()): List<PlannedMeal> {
         if (pool.isEmpty()) return emptyList()
         val slots = when {
             windowHours <= 2 -> listOf(Slot.FIRST to 1.0)
@@ -65,7 +66,7 @@ object MealPlanner {
         return slots.mapIndexed { i, (slot, share) ->
             val target = kcal * share
             val offset = when (slot) { Slot.FIRST -> 0; Slot.SECOND -> (windowHours * 60 * 0.6).toInt(); Slot.SNACK -> (windowHours * 60 * 0.3).toInt() }
-            val ranked = pool.filter { it.key !in used && it.kcal > 40 }
+            val ranked = pool.filter { it.key !in used && it.kcal > 40 && "treat" !in it.tags && it.tags.none { t -> t in avoid } }
                 .filter { if (slot == Slot.SNACK) it.kcal <= target * 1.6 else it.kcal >= 150 }
                 .sortedBy { d ->
                     val portion = portionFor(d, target)

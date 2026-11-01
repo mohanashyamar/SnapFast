@@ -60,7 +60,7 @@ object Coach {
 /** Break-fast suggestions from the regional dish DB: lighter, protein-forward, Ramadan staples first. */
 object BreakFast {
     fun suggest(cuisine: String?, ramadan: Boolean, n: Int = 5): List<Dish> {
-        val pool = CuisineDb.dishes.filter { cuisine == null || it.cuisine == cuisine }
+        val pool = CuisineDb.dishes.filter { (cuisine == null || it.cuisine == cuisine) && Diet.allowed(it) && "treat" !in it.tags }
         val ram = if (ramadan) Ramadan.foodKeys.mapNotNull { k -> CuisineDb.dishes.firstOrNull { it.key == k } } else emptyList()
         val light = pool.filter { it.kcal in 60..450 && it.key !in Ramadan.foodKeys }
             .sortedByDescending { (it.p * 4 + 1) / (it.kcal + 50) }

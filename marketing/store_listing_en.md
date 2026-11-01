@@ -24,7 +24,7 @@ FASTING YOUR WAY
 RAMADAN MODE
 • Suhoor and iftar times calculated on your phone for 23 cities, using Umm al-Qura for the Gulf.
 • An iftar and suhoor countdown, plus gentle break-fast ideas such as dates and laban.
-• "Does this break my fast?" quick check for common items.
+• "Does this break my fast?" quick check for common items — general information; for religious rulings, please ask a scholar.
 
 KIND BY DESIGN
 • Gentle mode hides calories, macros, weight and streak numbers.

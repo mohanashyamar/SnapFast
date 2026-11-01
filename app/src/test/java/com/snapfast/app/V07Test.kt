@@ -54,4 +54,19 @@ class V07Test {
         assertTrue(Backup.fastsCsv(d.fasts).lines()[1].contains("16"))
         assertFalse(Backup.PREF_KEYS.any { it.contains("gemini", true) })
     }
+    @Test fun culturalDietRules() {
+        val pool = CuisineDb.parse(java.io.File("src/main/assets/dishes.json").readText())
+        val ar = java.util.Locale("ar", "AE"); val hi = java.util.Locale("hi", "IN"); val us = java.util.Locale("en", "US")
+        assertTrue("pork" in Diet.avoid(ar) && "alcohol" in Diet.avoid(ar))
+        assertTrue("beef" in Diet.avoid(hi) && "pork" in Diet.avoid(hi))
+        assertFalse("pork" in Diet.avoid(us))
+        for (seed in 0..20) for ((loc, bad) in listOf(ar to setOf("pork", "alcohol"), hi to setOf("beef", "pork"), us to setOf("alcohol"))) {
+            val plan = MealPlanner.plan(pool, 2000, 100, 12 * 60, 8, seed, Diet.avoid(loc))
+            assertTrue(plan.isNotEmpty())
+            plan.forEach { m -> assertTrue("${m.dish.key} ${m.dish.tags}", m.dish.tags.none { it in bad || it == "treat" }) }
+        }
+        assertFalse(pool.filter { "treat" !in it.tags }.any { it.key == "burger" })
+        val ribs = pool.first { it.key == "bbqribs" }
+        assertTrue(Diet.note(ribs, "ar", ar).isNotEmpty()); assertEquals("", Diet.note(ribs, "en", us))
+    }
 }

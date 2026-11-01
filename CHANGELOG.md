@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 — 1 Nov 2026
+- Localization & cultural review (see docs/LOCALIZATION_REVIEW.md).
+- Removed 2,848 machine-translated dish names (many were wrong or offensive). Hand-checked local names kept.
+- Hand-rewrote the v0.7 strings in es, pt-BR, fr, de, id, tr, ru, ja, zh-CN and hi. Gender-neutral wording in es/pt/fr.
+- Diet rules: no pork/alcohol suggestions for Muslim-majority locales and no beef/pork for India; "contains pork/alcohol/beef" labels in search; no alcohol dishes auto-suggested anywhere; no halal claims.
+- Meal plans skip heavy/treat dishes (cheeseburger, pizza, fries, desserts…).
+- Ramadan notes mention Diyanet (tr) and Kemenag (id). Store listings: fasting-ruling disclaimer.
+
 ## 0.7.0 — 2026-11-01 (programs, stages, meal plans, backup, social, Wear)
 - **Settings toggles fixed**: the whole row (label included) now toggles reminders, ongoing notification, Health Connect, cycle-aware fasting and pregnant/breastfeeding. Protocol and analyzer radio rows are selectable as a whole too.
 - **Guided programs**: 7-day starter, 14-day steady 16:8, 30-day reset, each with a daily fast target that overrides the protocol while running, a progress strip and 14 offline daily lessons; a lesson tile on Today.
