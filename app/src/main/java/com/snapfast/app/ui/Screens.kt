@@ -1,5 +1,9 @@
 package com.snapfast.app.ui
 
+import androidx.compose.foundation.clickable
+
+import androidx.compose.foundation.selection.selectable
+
 import androidx.compose.foundation.selection.toggleable
 
 import android.Manifest
@@ -88,7 +92,7 @@ internal fun SectionCard(title: String, content: @Composable ColumnScope.() -> U
 @Composable
 private fun MacroBar(label: String, value: Float, target: Int, unit: String) {
     Column {
-        Row { Text(label, Modifier.weight(1f)); Text("${value.toInt()} / $target $unit  (${(target - value).toInt().coerceAtLeast(0)} left)") }
+        Row { Text(label, Modifier.weight(1f)); Text(stringResource(R.string.macro_row, value.toInt(), target, unit, (target - value).toInt().coerceAtLeast(0))) }
         LinearProgressIndicator(progress = { (value / target.coerceAtLeast(1)).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp))
     }
 }
@@ -101,21 +105,21 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit) 
     val st = FastingEngine.status(s, now)
     val today = vm.todayMeals(meals)
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("SnapFast", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
+        item { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
         item {
-            SectionCard(if (st.inEatingWindow) "Eating window open" else "Fasting") {
-                Text("Protocol: ${Protocol.of(s.protocolId).label}")
-                st.nextChange?.let { Text((if (st.inEatingWindow) "Window closes in " else "Window opens in ") + fmt(Duration.between(now, it))) }
-                if (st.isLowDay) Text("5:2 low-calorie day — target ${st.calorieTarget} kcal")
-                Text("🔥 Streak: ${FastingEngine.streak(s, meals)} day(s)")
+            SectionCard(stringResource(if (st.inEatingWindow) R.string.eating_window_open else R.string.fasting)) {
+                Text(stringResource(R.string.protocol_x, Protocol.of(s.protocolId).label))
+                st.nextChange?.let { Text(stringResource(if (st.inEatingWindow) R.string.window_closes_in else R.string.window_opens_in, fmt(Duration.between(now, it)))) }
+                if (st.isLowDay) Text(stringResource(R.string.low_day, st.calorieTarget))
+                Text(stringResource(R.string.streak_days, FastingEngine.streak(s, meals)))
             }
         }
         item {
             SectionCard(stringResource(R.string.s_remaining_today)) {
-                MacroBar("Calories", today.sumOf { it.calories }.toFloat(), st.calorieTarget, "kcal")
-                MacroBar("Protein", today.sumOf { it.proteinG.toDouble() }.toFloat(), s.proteinTarget, "g")
-                MacroBar("Carbs", today.sumOf { it.carbsG.toDouble() }.toFloat(), s.carbsTarget, "g")
-                MacroBar("Fat", today.sumOf { it.fatG.toDouble() }.toFloat(), s.fatTarget, "g")
+                MacroBar(stringResource(R.string.label_calories), today.sumOf { it.calories }.toFloat(), st.calorieTarget, stringResource(R.string.unit_kcal))
+                MacroBar(stringResource(R.string.label_protein), today.sumOf { it.proteinG.toDouble() }.toFloat(), s.proteinTarget, stringResource(R.string.unit_g))
+                MacroBar(stringResource(R.string.label_carbs), today.sumOf { it.carbsG.toDouble() }.toFloat(), s.carbsTarget, stringResource(R.string.unit_g))
+                MacroBar(stringResource(R.string.label_fat), today.sumOf { it.fatG.toDouble() }.toFloat(), s.fatTarget, stringResource(R.string.unit_g))
             }
         }
         item { Button(onClick = onSnap, Modifier.fillMaxWidth()) { Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_snap_a_meal)) } }
@@ -131,10 +135,10 @@ internal fun MealRow(m: MealEntity, onRelog: (() -> Unit)? = null, onDelete: (()
     val time = Instant.ofEpochMilli(m.timestamp).atZone(ZoneId.systemDefault()).format(hm)
     ListItem(
         headlineContent = { Text(m.name) },
-        supportingContent = { Text("$time · ${m.calories} kcal · P${m.proteinG.toInt()} C${m.carbsG.toInt()} F${m.fatG.toInt()}" + if (!m.withinWindow) " · outside window" else "") },
+        supportingContent = { Text(stringResource(R.string.meal_line, time, m.calories, m.proteinG.toInt(), m.carbsG.toInt(), m.fatG.toInt()) + if (!m.withinWindow) " · " + stringResource(R.string.outside_window_short) else "") },
         trailingContent = { Row {
-            onRelog?.let { IconButton(onClick = it) { Icon(Icons.Filled.Replay, "Log ${m.name} again") } }
-            onDelete?.let { IconButton(onClick = it) { Icon(Icons.Filled.Delete, "Delete ${m.name}") } }
+            onRelog?.let { IconButton(onClick = it) { Icon(Icons.Filled.Replay, stringResource(R.string.cd_log_again, m.name)) } }
+            onDelete?.let { IconButton(onClick = it) { Icon(Icons.Filled.Delete, stringResource(R.string.cd_delete_x, m.name)) } }
         } },
     )
 }
@@ -142,24 +146,25 @@ internal fun MealRow(m: MealEntity, onRelog: (() -> Unit)? = null, onDelete: (()
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EstimatePanel(vm: MainViewModel, est: MealEstimate) {
+    val pd = stringResource(R.string.cd_portion)
     var manual by remember { mutableStateOf(false) }
     val (lvlText, lvlColor) = when (est.level) {
-        Confidence.HIGH -> "High confidence" to MaterialTheme.colorScheme.primary
-        Confidence.MEDIUM -> "Medium confidence" to MaterialTheme.colorScheme.tertiary
-        Confidence.LOW -> "Low confidence — please check" to MaterialTheme.colorScheme.error
+        Confidence.HIGH -> stringResource(R.string.conf_high) to MaterialTheme.colorScheme.primary
+        Confidence.MEDIUM -> stringResource(R.string.conf_medium) to MaterialTheme.colorScheme.tertiary
+        Confidence.LOW -> stringResource(R.string.conf_low) to MaterialTheme.colorScheme.error
     }
     SectionCard(est.name) {
-        Text("${est.calories} kcal · P ${est.proteinG.toInt()} g · C ${est.carbsG.toInt()} g · F ${est.fatG.toInt()} g · ~${est.grams} g",
+        Text(stringResource(R.string.est_summary, est.calories, est.proteinG.toInt(), est.carbsG.toInt(), est.fatG.toInt(), est.grams),
             fontWeight = FontWeight.SemiBold)
         Text(lvlText, color = lvlColor, style = MaterialTheme.typography.labelLarge)
-        Text("Portion: ${"%.2f".format(est.portion)}×", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.portion, "%.2f".format(est.portion)), style = MaterialTheme.typography.bodyMedium)
         Slider(est.portion, { vm.setPortion((it * 4).roundToInt() / 4f) }, valueRange = 0.25f..3f, steps = 10,
-            modifier = Modifier.semantics { contentDescription = "Portion size multiplier" })
+            modifier = Modifier.semantics { contentDescription = pd })
         Text(stringResource(R.string.s_on_the_plate), style = MaterialTheme.typography.titleSmall)
         est.items.forEachIndexed { i, it ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${it.name} · ${(it.kcal * est.portion).roundToInt()} kcal", Modifier.weight(1f))
-                if (est.items.size > 1) IconButton(onClick = { vm.removeItem(i) }) { Icon(Icons.Filled.Close, "Remove ${it.name}") }
+                Text(stringResource(R.string.item_kcal, it.name, (it.kcal * est.portion).roundToInt()), Modifier.weight(1f))
+                if (est.items.size > 1) IconButton(onClick = { vm.removeItem(i) }) { Icon(Icons.Filled.Close, stringResource(R.string.cd_remove, it.name)) }
             }
         }
         if (est.suggestions.isNotEmpty()) {
@@ -169,10 +174,10 @@ internal fun EstimatePanel(vm: MainViewModel, est: MealEstimate) {
                 est.suggestions.forEach { f -> SuggestionChip(onClick = { vm.replaceItem(0, f) }, label = { Text(f.name) }) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                est.suggestions.forEach { f -> AssistChip(onClick = { vm.addItem(f) }, label = { Text("+ ${f.name}") }) }
+                est.suggestions.forEach { f -> AssistChip(onClick = { vm.addItem(f) }, label = { Text(stringResource(R.string.add_item, f.name)) }) }
             }
         }
-        TextButton(onClick = { manual = !manual }) { Text(if (manual) "Hide manual edit" else "Adjust values manually") }
+        TextButton(onClick = { manual = !manual }) { Text(stringResource(if (manual) R.string.hide_manual else R.string.adjust_manual)) }
         if (manual) EstimateEditor(est.name, est.calories, est.proteinG, est.carbsG, est.fatG) { n, k, p, c, f ->
             vm.updateEstimate(est.copy(items = listOf(MealItem(n, est.grams, k, p, c, f)), portion = 1f, nameOverride = n))
         }
@@ -183,7 +188,7 @@ internal fun EstimatePanel(vm: MainViewModel, est: MealEstimate) {
 private fun EstimateEditor(name: String, kcal: Int, p: Float, c: Float, f: Float, onChange: (String, Int, Float, Float, Float) -> Unit) {
     OutlinedTextField(name, { onChange(it, kcal, p, c, f) }, label = { Text(stringResource(R.string.s_meal)) }, modifier = Modifier.fillMaxWidth())
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        NumField("kcal", kcal.toFloat(), Modifier.weight(1f)) { onChange(name, it.toInt(), p, c, f) }
+        NumField(stringResource(R.string.unit_kcal), kcal.toFloat(), Modifier.weight(1f)) { onChange(name, it.toInt(), p, c, f) }
         NumField("P g", p, Modifier.weight(1f)) { onChange(name, kcal, it, c, f) }
         NumField("C g", c, Modifier.weight(1f)) { onChange(name, kcal, p, it, f) }
         NumField("F g", f, Modifier.weight(1f)) { onChange(name, kcal, p, c, it) }
@@ -205,7 +210,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
     val ring = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceVariant
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (st.inEatingWindow) "Eating window" else "Fasting", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(if (st.inEatingWindow) R.string.eating_window else R.string.fasting), style = MaterialTheme.typography.headlineSmall)
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(240.dp)) {
             Canvas(Modifier.fillMaxSize()) {
                 val sw = 22.dp.toPx()
@@ -214,16 +219,16 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 st.nextChange?.let { Text(fmt(Duration.between(now, it)), style = MaterialTheme.typography.headlineMedium) }
-                Text(if (st.inEatingWindow) "until fast" else "until eating", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating), style = MaterialTheme.typography.bodySmall)
             }
         }
         if (st.manualFast && st.fastStartedAt != null) {
-            Text("Manual fast · elapsed ${fmt(Duration.between(st.fastStartedAt, now))} of ${FastingEngine.manualTargetHours(s)} h")
+            Text(stringResource(R.string.manual_elapsed, fmt(Duration.between(st.fastStartedAt, now)), FastingEngine.manualTargetHours(s)))
             Button(onClick = { vm.endFast() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
                 Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_end_fast))
             }
         } else {
-            if (st.windowStart != null && st.windowEnd != null) Text("Scheduled window: ${st.windowStart.format(hm)} – ${st.windowEnd.format(hm)}")
+            if (st.windowStart != null && st.windowEnd != null) Text(stringResource(R.string.scheduled_window, st.windowStart.format(hm), st.windowEnd.format(hm)))
             Button(onClick = { vm.startFast() }) { Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_start_fast_now)) }
         }
         FastHistory(vm)
@@ -233,18 +238,18 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 RadioButton(selected = s.protocolId == p.id, onClick = {
                     if (p.premium && !s.premium) openPaywall() else vm.updateSettings { it.copy(protocolId = p.id) }
                 })
-                Text(p.label + if (p.premium && !s.premium) "  🔒 Premium" else "")
+                Text(p.label + if (p.premium && !s.premium) "  🔒 " + stringResource(R.string.s_premium) else "")
             }
         }
         if (Protocol.of(s.protocolId) == Protocol.CUSTOM) {
-            Text("Custom fast: ${s.customFastHours} h")
+            Text(stringResource(R.string.custom_fast, s.customFastHours))
             Slider(s.customFastHours.toFloat(), { v -> vm.updateSettings { it.copy(customFastHours = v.toInt()) } }, valueRange = 12f..23f, steps = 10)
         }
         if (Protocol.of(s.protocolId) != Protocol.P5_2) {
             Text(stringResource(R.string.s_eating_window_opens_at_02d_02d).format(s.eatingStartMinute / 60, s.eatingStartMinute % 60))
             Slider(s.eatingStartMinute / 30f, { v -> vm.updateSettings { it.copy(eatingStartMinute = v.toInt() * 30) } }, valueRange = 0f..47f, steps = 46)
         } else {
-            Text("Low-calorie days (${s.lowDayCalories} kcal)")
+            Text(stringResource(R.string.low_days, s.lowDayCalories))
             Row { DayOfWeek.entries.forEach { d ->
                 FilterChip(selected = d.value in s.lowDays, onClick = {
                     vm.updateSettings { st2 -> st2.copy(lowDays = if (d.value in st2.lowDays) st2.lowDays - d.value else st2.lowDays + d.value) }
@@ -259,15 +264,15 @@ private fun FastHistory(vm: MainViewModel) {
     val fasts by vm.fasts.collectAsStateWithLifecycle()
     val dt = DateTimeFormatter.ofPattern("EEE d MMM HH:mm")
     SectionCard(stringResource(R.string.s_fast_history)) {
-        if (fasts.isEmpty()) Text("No manual fasts yet. Tap \"Start fast now\" to begin one.")
+        if (fasts.isEmpty()) Text(stringResource(R.string.no_fasts))
         val done = fasts.count { it.completed }
-        if (fasts.isNotEmpty()) Text("$done of ${fasts.size} reached target · longest ${"%.1f".format(fasts.maxOf { it.hours })} h")
+        if (fasts.isNotEmpty()) Text(stringResource(R.string.fast_summary, done, fasts.size, "%.1f".format(fasts.maxOf { it.hours })))
         fasts.take(10).forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text((if (f.completed) "✅ " else "⏹ ") +
                     Instant.ofEpochMilli(f.startMs).atZone(ZoneId.systemDefault()).format(dt) +
-                    " · ${"%.1f".format(f.hours)} / ${f.targetHours} h", Modifier.weight(1f))
-                IconButton(onClick = { vm.deleteFast(f) }) { Icon(Icons.Filled.Delete, "Delete fast") }
+                    " · " + stringResource(R.string.fast_hours, "%.1f".format(f.hours), f.targetHours), Modifier.weight(1f))
+                IconButton(onClick = { vm.deleteFast(f) }) { Icon(Icons.Filled.Delete, stringResource(R.string.cd_delete_fast)) }
             }
         }
     }
@@ -312,8 +317,8 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         Text(stringResource(R.string.nav_progress), style = MaterialTheme.typography.headlineSmall)
         SectionCard(stringResource(R.string.s_calories_last_7_days)) {
             BarChart(week.map { it.second }, s.calorieTarget.toFloat(), Modifier.fillMaxWidth().height(160.dp))
-            Row { week.forEach { Text(it.first.dayOfWeek.name.take(2), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
-            Text("Line = daily target (${s.calorieTarget} kcal). Avg: ${week.map { it.second }.average().toInt()} kcal")
+            Row { week.forEach { Text(it.first.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
+            Text(stringResource(R.string.line_target, s.calorieTarget, week.map { it.second }.average().toInt()))
         }
         SectionCard(stringResource(R.string.s_streak)) { Text("${FastingEngine.streak(s, meals)} day(s) within window and target") }
         InsightsCard(vm, s.premium, openPaywall)
@@ -332,9 +337,9 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             }
             SectionCard(stringResource(R.string.s_advanced_window_adherence_30_days)) {
                 val inWin = meals.count { it.withinWindow }; val total = meals.size
-                Text(if (total == 0) "No data yet" else "${inWin * 100 / total}% of $total meals logged inside the eating window")
+                Text(if (total == 0) stringResource(R.string.no_data) else stringResource(R.string.in_window_pct, inWin * 100 / total, total))
                 val logged = cal30.filter { it.second > 0 }
-                Text("Days logged: ${logged.size}/30 · Avg on logged days: ${if (logged.isEmpty()) 0 else logged.map { it.second }.average().toInt()} kcal")
+                Text(stringResource(R.string.days_logged_30, logged.size, if (logged.isEmpty()) 0 else logged.map { it.second }.average().toInt()))
             }
         } else {
             OutlinedCard(onClick = openPaywall, modifier = Modifier.fillMaxWidth()) {
@@ -359,17 +364,17 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
         Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineSmall)
         SectionCard(stringResource(R.string.s_daily_targets)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumField("kcal", s.calorieTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(calorieTarget = v.toInt()) } }
-                NumField("Protein", s.proteinTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(proteinTarget = v.toInt()) } }
+                NumField(stringResource(R.string.unit_kcal), s.calorieTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(calorieTarget = v.toInt()) } }
+                NumField(stringResource(R.string.label_protein), s.proteinTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(proteinTarget = v.toInt()) } }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumField("Carbs", s.carbsTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(carbsTarget = v.toInt()) } }
-                NumField("Fat", s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
+                NumField(stringResource(R.string.label_carbs), s.carbsTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(carbsTarget = v.toInt()) } }
+                NumField(stringResource(R.string.label_fat), s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
             }
         }
         SectionCard(stringResource(R.string.s_profile)) {
             val pr = s.profile
-            Text("${pr.weightKg.toInt()} kg · ${pr.heightCm.toInt()} cm · ${pr.age} y · ${pr.goal.name.lowercase()} · ${pr.activity.name.lowercase().replace('_', ' ')}")
+            Text(stringResource(R.string.profile_line, pr.weightKg.toInt(), pr.heightCm.toInt(), pr.age, stringResource(goalRes(pr.goal)), stringResource(activityRes(pr.activity))))
             OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.s_edit_profile_recalculate_targets)) }
         }
         SectionCard(stringResource(R.string.s_reminders)) {
@@ -387,8 +392,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                     FilterChip(s.theme == id, { vm.updateSettings { it.copy(theme = id) } }, label = { Text(stringResource(l)) })
                 }
             }
-            Text(stringResource(R.string.s_language_follows_your_device_on_android_),
-                style = MaterialTheme.typography.bodySmall)
+            LanguagePicker()
         }
         SectionCard(stringResource(R.string.s_timer_notification)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -401,15 +405,15 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             Text(stringResource(R.string.s_add_the_snapfast_widget_from_your_home_s), style = MaterialTheme.typography.bodySmall)
         }
         SectionCard(stringResource(R.string.s_ai_analyzer)) {
-            listOf("on_device" to "On-device (ML Kit labels + food database)",
-                "cloud" to if (vm.cloudConfigured) "Cloud nutrition API (sends photo to configured endpoint)" else "Cloud nutrition API (not configured — falls back to on-device)").forEach { (id, label) ->
+            listOf("on_device" to stringResource(R.string.an_on_device),
+                "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(s.analyzer == id, { vm.updateSettings { it.copy(analyzer = id) } }); Text(label)
                 }
             }
         }
         SectionCard(stringResource(R.string.s_premium)) {
-            Text(if (s.premium) "Premium active ✨" else "Free plan: $FREE_SCANS_PER_DAY scans/day, basic timer")
+            Text(if (s.premium) stringResource(R.string.premium_active) else stringResource(R.string.free_plan, FREE_SCANS_PER_DAY))
             if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
             if (s.mockBilling) {
                 Text(stringResource(R.string.s_debug_mock_billing_is_on), style = MaterialTheme.typography.bodySmall)
@@ -420,6 +424,9 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                     Switch(s.premium, onCheckedChange = null)
                 }
             }
+        }
+        SectionCard(stringResource(R.string.s_about)) {
+            Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
         }
         SectionCard(stringResource(R.string.s_privacy)) {
             Text(stringResource(R.string.s_meals_and_photos_are_stored_only_on_this))
@@ -441,21 +448,60 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
     AlertDialog(onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Star, null) },
         title = { Text(stringResource(R.string.s_snapfast_premium)) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Unlimited meal scans", "Advanced analytics", "Custom fasting plans", "No ads").forEach { Text("• $it") }
-            if (plans.isEmpty()) Text(err ?: "Loading plans…", style = MaterialTheme.typography.bodySmall)
+        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(R.string.pw_unlimited, R.string.pw_analytics, R.string.pw_custom, R.string.pw_noads).forEach { Text("• " + stringResource(it)) }
+            if (plans.isEmpty()) Text(err ?: stringResource(R.string.loading_plans), style = MaterialTheme.typography.bodySmall)
             plans.forEach { p ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected == p.basePlanId, { selected = p.basePlanId })
-                    Column {
-                        Text("${p.title} — ${p.price}")
-                        if (p.hasTrial) Text("7-day free trial, then ${p.price}. Cancel anytime in Google Play.", style = MaterialTheme.typography.bodySmall)
+                val period = stringResource(if (p.basePlanId == com.snapfast.app.billing.BASE_PLAN_YEARLY) R.string.per_year else R.string.per_month)
+                val title = stringResource(if (p.basePlanId == com.snapfast.app.billing.BASE_PLAN_YEARLY) R.string.plan_yearly else R.string.plan_monthly)
+                Row(Modifier.fillMaxWidth().selectable(selected == p.basePlanId, role = androidx.compose.ui.semantics.Role.RadioButton) { selected = p.basePlanId },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected == p.basePlanId, onClick = null)
+                    Column(Modifier.padding(start = 8.dp)) {
+                        Text(stringResource(R.string.plan_price, title, p.price, period), fontWeight = FontWeight.SemiBold)
+                        Text(if (p.hasTrial) stringResource(R.string.trial_terms, p.price, period) else stringResource(R.string.renew_terms, p.price, period),
+                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
+            Text(stringResource(R.string.sub_terms), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { vm.billing.restore() }) { Text(stringResource(R.string.s_restore_purchases)) }
         } },
         confirmButton = { Button(onClick = { onBuy(selected) }, enabled = plans.isNotEmpty()) {
-            Text(if (plans.firstOrNull { it.basePlanId == selected }?.hasTrial == true) "Start free trial" else "Subscribe") } },
+            Text(stringResource(if (plans.firstOrNull { it.basePlanId == selected }?.hasTrial == true) R.string.start_trial else R.string.subscribe)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.s_not_now)) } })
+}
+
+internal fun goalRes(g: com.snapfast.app.data.Goal) = when (g) {
+    com.snapfast.app.data.Goal.LOSE -> R.string.goal_lose; com.snapfast.app.data.Goal.MAINTAIN -> R.string.goal_maintain; com.snapfast.app.data.Goal.GAIN -> R.string.goal_gain }
+internal fun activityRes(a: com.snapfast.app.data.Activity) = when (a) {
+    com.snapfast.app.data.Activity.SEDENTARY -> R.string.act_sedentary; com.snapfast.app.data.Activity.LIGHT -> R.string.act_light
+    com.snapfast.app.data.Activity.MODERATE -> R.string.act_moderate; com.snapfast.app.data.Activity.ACTIVE -> R.string.act_active
+    com.snapfast.app.data.Activity.VERY_ACTIVE -> R.string.act_very_active }
+
+@Composable
+internal fun LanguagePicker() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val cur = remember { com.snapfast.app.L10n.current(ctx) }
+    fun name(t: String) = if (t.isEmpty()) null else com.snapfast.app.L10n.displayName(t)
+    val sys = stringResource(R.string.lang_system)
+    Row(Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.s_language), Modifier.weight(1f))
+        Text(name(cur) ?: sys, color = MaterialTheme.colorScheme.primary)
+    }
+    if (open) AlertDialog(onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.s_language)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            com.snapfast.app.L10n.supported.forEach { t ->
+                Row(Modifier.fillMaxWidth().selectable(t == cur, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                        open = false; com.snapfast.app.L10n.set(ctx, t)
+                        if (android.os.Build.VERSION.SDK_INT < 33) (ctx as? android.app.Activity)?.recreate()
+                    }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(t == cur, onClick = null); Text(name(t) ?: sys, Modifier.padding(start = 8.dp))
+                }
+            }
+        } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.s_cancel)) } })
 }

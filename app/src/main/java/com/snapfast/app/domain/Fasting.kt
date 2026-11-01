@@ -1,15 +1,20 @@
 package com.snapfast.app.domain
 
+import com.snapfast.app.L10n
+import com.snapfast.app.R
+
 import com.snapfast.app.data.MealEntity
 import com.snapfast.app.data.Settings
 import java.time.*
 
-enum class Protocol(val id: String, val label: String, val fastHours: Int, val premium: Boolean = false) {
-    P16_8("16:8", "16:8 — 16h fast, 8h eating", 16),
-    P18_6("18:6", "18:6 — 18h fast, 6h eating", 18),
-    OMAD("OMAD", "OMAD — one meal (23:1)", 23),
-    P5_2("5:2", "5:2 — 2 low-calorie days/week", 0),
-    CUSTOM("custom", "Custom fasting hours", -1, premium = true);
+enum class Protocol(val id: String, private val en: String, val labelRes: Int, val fastHours: Int, val premium: Boolean = false) {
+    P16_8("16:8", "16:8 — 16h fast, 8h eating", R.string.proto_16_8, 16),
+    P18_6("18:6", "18:6 — 18h fast, 6h eating", R.string.proto_18_6, 18),
+    OMAD("OMAD", "OMAD — one meal (23:1)", R.string.proto_omad, 23),
+    P5_2("5:2", "5:2 — 2 low-calorie days/week", R.string.proto_5_2, 0),
+    CUSTOM("custom", "Custom fasting hours", R.string.proto_custom, -1, premium = true);
+
+    val label: String get() = L10n.f(labelRes, en)
 
     companion object { fun of(id: String) = entries.firstOrNull { it.id == id } ?: P16_8 }
 }

@@ -1,5 +1,8 @@
 package com.snapfast.app.billing
 
+import com.snapfast.app.L10n
+import com.snapfast.app.R
+
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.*
@@ -81,8 +84,8 @@ class BillingManager(
     fun connect() {
         if (mock) {
             _plans.value = listOf(
-                Plan(BASE_PLAN_MONTHLY, "Monthly", "Mock price / month", true, null),
-                Plan(BASE_PLAN_YEARLY, "Yearly", "Mock price / year", true, null))
+                Plan(BASE_PLAN_MONTHLY, "Monthly", "US$0.00 (mock)", true, null),
+                Plan(BASE_PLAN_YEARLY, "Yearly", "US$0.00 (mock)", true, null))
             return
         }
         if (client != null) return
@@ -92,7 +95,7 @@ class BillingManager(
         c.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(r: BillingResult) {
                 if (r.responseCode == BillingClient.BillingResponseCode.OK) { loadPlans(); refresh() }
-                else _error.value = "Billing unavailable: ${r.debugMessage}"
+                else _error.value = L10n.f(R.string.err_billing, "Billing unavailable: %1\$s", r.debugMessage)
             }
             override fun onBillingServiceDisconnected() { client = null }
         })
@@ -105,7 +108,7 @@ class BillingManager(
         client?.queryProductDetailsAsync(q) { r, list ->
             val d = list.firstOrNull()
             if (r.responseCode != BillingClient.BillingResponseCode.OK || d == null) {
-                _error.value = "Subscription not found (${r.debugMessage})"; return@queryProductDetailsAsync
+                _error.value = L10n.f(R.string.err_sub_missing, "Subscription not found (%1\$s)", r.debugMessage); return@queryProductDetailsAsync
             }
             details = d
             _plans.value = plansFrom(d.subscriptionOfferDetails.orEmpty())
@@ -132,7 +135,7 @@ class BillingManager(
         if (mock) { settings.update { it.copy(premium = true) }; return }
         val c = client; val d = details
         val plan = _plans.value.firstOrNull { it.basePlanId == basePlanId }
-        if (c == null || d == null || plan?.offerToken == null) { _error.value = "Plans not loaded yet"; connect(); return }
+        if (c == null || d == null || plan?.offerToken == null) { _error.value = L10n.f(R.string.err_plans, "Plans not loaded yet"); connect(); return }
         val params = BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(
             BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).setOfferToken(plan.offerToken).build())).build()
         c.launchBillingFlow(activity, params)

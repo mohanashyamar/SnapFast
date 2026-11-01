@@ -105,13 +105,13 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 val local = vm.localSearch(q)
                 if (local.isNotEmpty()) Text(stringResource(R.string.typical_servings), style = MaterialTheme.typography.titleSmall)
                 local.forEach { f ->
-                    ListItem(headlineContent = { Text(f.name) }, supportingContent = { Text("${f.grams} g · ${f.kcal} kcal") },
+                    ListItem(headlineContent = { Text(f.name) }, supportingContent = { Text(stringResource(R.string.food_serving, f.grams, f.kcal)) },
                         modifier = Modifier.fillMaxWidth(), trailingContent = { IconButton(onClick = { vm.showFood(f) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + f.name) } })
                 }
                 OutlinedButton(onClick = { vm.onlineSearch(q) }, enabled = q.length >= 2) { Text(stringResource(R.string.search_online)) }
                 products.forEach { p ->
                     ListItem(headlineContent = { Text(p.name + (p.brand?.let { " · $it" } ?: "")) },
-                        supportingContent = { Text("${p.kcal100.toInt()} kcal / 100 g" + (p.servingG?.let { " · serving ${it.toInt()} g" } ?: "")) },
+                        supportingContent = { Text(stringResource(R.string.off_per100, p.kcal100.toInt()) + (p.servingG?.let { " · " + stringResource(R.string.off_serving, it.toInt()) } ?: "")) },
                         trailingContent = { IconButton(onClick = { vm.showProduct(p) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + p.name) } })
                 }
             }

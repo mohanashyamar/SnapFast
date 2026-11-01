@@ -44,10 +44,14 @@ android {
             keyPassword = k.getProperty("keyPassword")
         }
     }
+    androidResources {
+        localeFilters += listOf("en", "ar", "hi", "es", "pt-rBR", "fr", "de", "in", "ja", "tr", "ru", "zh-rCN", "ta")
+    }
     buildTypes {
         debug { buildConfigField("boolean", "MOCK_BILLING", "true") }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "MOCK_BILLING", "false")
             signingConfigs.findByName("release")?.let { signingConfig = it }

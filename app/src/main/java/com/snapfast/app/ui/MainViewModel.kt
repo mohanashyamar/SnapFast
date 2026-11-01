@@ -1,5 +1,8 @@
 package com.snapfast.app.ui
 
+import com.snapfast.app.L10n
+import com.snapfast.app.R
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -145,15 +148,15 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         _busy.value = true
         val code = runCatching { BarcodeReader.read(app, uri) }.getOrNull()
         File(path).delete()
-        if (code == null) { _message.value = "No barcode found. Try again closer, in good light, or type the number."; _busy.value = false }
+        if (code == null) { _message.value = L10n.f(R.string.msg_no_barcode, "No barcode found. Try again closer, in good light, or type the number."); _busy.value = false }
         else lookupBarcode(code)
     }
 
     fun lookupBarcode(code: String) = viewModelScope.launch {
         _busy.value = true
         runCatching { OpenFoodFacts.byBarcode(code.trim()) }
-            .onSuccess { p -> if (p == null) _message.value = "Product $code not found in Open Food Facts." else showProduct(p) }
-            .onFailure { _message.value = "Lookup failed: ${it.message ?: it.javaClass.simpleName}" }
+            .onSuccess { p -> if (p == null) _message.value = L10n.f(R.string.msg_not_found, "Product %1\$s not found in Open Food Facts.", code) else showProduct(p) }
+            .onFailure { _message.value = L10n.f(R.string.msg_lookup_failed, "Lookup failed: %1\$s", it.message ?: it.javaClass.simpleName) }
         _busy.value = false
     }
 
@@ -162,8 +165,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         if (q.isBlank()) return@launch
         _busy.value = true
         runCatching { OpenFoodFacts.search(q) }
-            .onSuccess { _products.value = it; if (it.isEmpty()) _message.value = "No online results for \"$q\"." }
-            .onFailure { _message.value = "Search failed: ${it.message ?: it.javaClass.simpleName}" }
+            .onSuccess { _products.value = it; if (it.isEmpty()) _message.value = L10n.f(R.string.msg_no_results, "No online results for \"%1\$s\".", q) }
+            .onFailure { _message.value = L10n.f(R.string.msg_search_failed, "Search failed: %1\$s", it.message ?: it.javaClass.simpleName) }
         _busy.value = false
     }
 
@@ -176,7 +179,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         val e = m.copy(id = 0, timestamp = System.currentTimeMillis(), photoPath = null,
             withinWindow = FastingEngine.isWithinWindow(s, now), source = "relog")
         app.db.mealDao().insert(e); pushMeal(e)
-        _message.value = "Logged again: ${m.name}"
+        _message.value = L10n.f(R.string.msg_logged_again, "Logged again: %1\$s", m.name)
     }
 
     private fun pushMeal(m: MealEntity) {
@@ -199,8 +202,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun deleteWeight(w: WeightEntity) = viewModelScope.launch { app.db.bodyDao().deleteWeight(w) }
 
     fun syncHealth() = viewModelScope.launch {
-        if (!app.health.available) { _message.value = "Health Connect is not available on this device."; return@launch }
-        if (!app.health.hasAll()) { _message.value = "Health Connect permissions not granted."; return@launch }
+        if (!app.health.available) { _message.value = L10n.f(R.string.msg_hc_unavailable, "Health Connect is not available on this device."); return@launch }
+        if (!app.health.hasAll()) { _message.value = L10n.f(R.string.msg_hc_perms, "Health Connect permissions not granted."); return@launch }
         runCatching {
             _steps.value = app.health.stepsToday()
             var n = 0
@@ -209,8 +212,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
                     app.db.bodyDao().insertWeight(WeightEntity(timestamp = t.toEpochMilli(), kg = kg, source = "health_connect")); n++
                 }
             }
-            _message.value = "Synced: ${_steps.value} steps today, $n new weight entries imported."
-        }.onFailure { _message.value = "Sync failed: ${it.message ?: it.javaClass.simpleName}" }
+            _message.value = L10n.f(R.string.msg_synced, "Synced: %1\$s steps today, %2\$d new weight entries imported.", _steps.value ?: 0, n)
+        }.onFailure { _message.value = L10n.f(R.string.msg_sync_failed, "Sync failed: %1\$s", it.message ?: it.javaClass.simpleName) }
     }
 
     fun insights() = InsightsEngine.weekly(settings.value, meals.value, fasts.value, water.value, weights.value)
@@ -231,7 +234,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             app.db.bodyDao().insertWeight(WeightEntity(timestamp = day.atTime(7, 30).atZone(zone).toInstant().toEpochMilli(), kg = 78f + d * 0.12f + (d % 3) * 0.1f))
             repeat(6 + d % 4) { app.db.bodyDao().insertWater(WaterEntity(timestamp = day.atTime(9 + it, 0).atZone(zone).toInstant().toEpochMilli(), ml = 250)) }
         }
-        _message.value = "Demo data loaded"
+        _message.value = L10n.f(R.string.msg_demo, "Demo data loaded")
     }
 
     fun discardScan() { _scan.value.photoPath?.let { File(it).delete() }; _scan.value = ScanState() }

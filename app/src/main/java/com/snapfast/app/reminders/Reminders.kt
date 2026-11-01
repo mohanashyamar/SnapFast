@@ -25,9 +25,9 @@ class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val s = app.settings.state.value
         if (!s.remindersOn) return Result.success()
         val st = FastingEngine.status(s)
-        val text = if (st.inEatingWindow) "Your eating window is open. Snap your meal to log it."
-                   else "Fasting period has started. Stay hydrated!"
-        notify(applicationContext, "SnapFast", text)
+        val text = if (st.inEatingWindow) applicationContext.getString(R.string.notif_open)
+                   else applicationContext.getString(R.string.notif_fast)
+        notify(applicationContext, applicationContext.getString(R.string.app_name), text)
         Reminders.scheduleNext(applicationContext)
         return Result.success()
     }
@@ -37,7 +37,7 @@ object Reminders {
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Fasting reminders", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_DEFAULT))
         }
     }
 

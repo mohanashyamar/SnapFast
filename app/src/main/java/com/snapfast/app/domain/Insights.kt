@@ -1,5 +1,8 @@
 package com.snapfast.app.domain
 
+import com.snapfast.app.L10n
+import com.snapfast.app.R
+
 import com.snapfast.app.data.*
 import java.time.*
 import kotlin.math.roundToInt
@@ -39,16 +42,17 @@ object InsightsEngine {
         val recent = weights.filter { !day(it.timestamp).isBefore(today.minusDays(13)) }.sortedBy { it.timestamp }
         val change = if (recent.size >= 2) recent.last().kg - recent.first().kg else null
         val tips = buildList {
-            if (a.daysLogged < 5) add("You logged ${a.daysLogged} of 7 days. Logging most days makes the trends more reliable.")
-            if (a.avgProtein in 1 until s.proteinTarget) add("Average protein ${a.avgProtein} g is below your ${s.proteinTarget} g target.")
-            if (a.inWindowPct in 1..79) add("${100 - a.inWindowPct}% of meals were outside your eating window.")
-            if (a.avgWaterMl in 1 until s.waterTargetMl) add("Average water ${a.avgWaterMl} ml/day vs ${s.waterTargetMl} ml target.")
+            if (a.daysLogged < 5) add(L10n.f(R.string.tip_days, "You logged %1\$d of 7 days. Logging most days makes the trends more reliable.", a.daysLogged))
+            if (a.avgProtein in 1 until s.proteinTarget) add(L10n.f(R.string.tip_protein, "Average protein %1\$d g is below your %2\$d g target.", a.avgProtein, s.proteinTarget))
+            if (a.inWindowPct in 1..79) add(L10n.f(R.string.tip_window, "%1\$d%% of meals were outside your eating window.", 100 - a.inWindowPct))
+            if (a.avgWaterMl in 1 until s.waterTargetMl) add(L10n.f(R.string.tip_water, "Average water %1\$d ml/day vs %2\$d ml target.", a.avgWaterMl, s.waterTargetMl))
             if (b.daysLogged > 0 && a.avgKcal > 0) {
                 val d = a.avgKcal - b.avgKcal
-                add("Average calories ${if (d >= 0) "up" else "down"} ${kotlin.math.abs(d)} kcal vs the previous week.")
+                add(if (d >= 0) L10n.f(R.string.tip_kcal_up, "Average calories up %1\$d kcal vs the previous week.", d)
+                    else L10n.f(R.string.tip_kcal_down, "Average calories down %1\$d kcal vs the previous week.", -d))
             }
-            if (a.fastsCompleted > b.fastsCompleted) add("You completed more fasts than last week (${a.fastsCompleted} vs ${b.fastsCompleted}).")
-            if (isEmpty()) add("Keep logging. Insights appear as data builds up.")
+            if (a.fastsCompleted > b.fastsCompleted) add(L10n.f(R.string.tip_fasts, "You completed more fasts than last week (%1\$d vs %2\$d).", a.fastsCompleted, b.fastsCompleted))
+            if (isEmpty()) add(L10n.f(R.string.tip_keep, "Keep logging. Insights appear as data builds up."))
         }
         return WeeklyInsights(a, b, change, tips)
     }

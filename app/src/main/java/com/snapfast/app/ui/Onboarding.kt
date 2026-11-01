@@ -60,8 +60,8 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
         if (t != null) ElevatedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(stringResource(R.string.s_your_daily_targets), style = MaterialTheme.typography.titleMedium)
-                Text("${t.calories} kcal · protein ${t.proteinG} g · carbs ${t.carbsG} g · fat ${t.fatG} g")
-                Text("BMR ${t.bmr} kcal (Mifflin-St Jeor) · maintenance ≈ ${t.tdee} kcal", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.onb_targets, t.calories, t.proteinG, t.carbsG, t.fatG))
+                Text(stringResource(R.string.onb_bmr, t.bmr, t.tdee), style = MaterialTheme.typography.bodySmall)
                 Text(stringResource(R.string.s_general_guidance_only_not_medical_advice),
                     style = MaterialTheme.typography.bodySmall)
             }

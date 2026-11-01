@@ -1,5 +1,8 @@
 package com.snapfast.app.ai
 
+import com.snapfast.app.L10n
+import com.snapfast.app.R
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -33,7 +36,7 @@ data class MealEstimate(
     val suggestions: List<Food> = emptyList(),
     val nameOverride: String? = null,
 ) {
-    val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { "Meal" }
+    val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { L10n.f(R.string.meal_default, "Meal") }
     val calories: Int get() = (items.sumOf { it.kcal } * portion).roundToInt()
     val proteinG: Float get() = items.sumOf { it.p.toDouble() }.toFloat() * portion
     val carbsG: Float get() = items.sumOf { it.c.toDouble() }.toFloat() * portion
@@ -54,35 +57,36 @@ interface MealAnalyzer {
 }
 
 /** Typical single-serving values (approximate, for estimation only; not medical advice). */
-data class Food(val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>) {
+data class Food(val id: String, @androidx.annotation.StringRes val nameRes: Int, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>) {
+    val name: String get() = L10n.f(nameRes, id)
     fun item() = MealItem(name, grams, kcal, p, c, f)
 }
 
 object FoodDb {
     val foods = listOf(
-        Food("Salad", 150, 120, 3f, 10f, 8f, listOf("salad", "vegetable", "leaf", "lettuce", "produce")),
-        Food("Pizza (2 slices)", 220, 570, 24f, 70f, 21f, listOf("pizza")),
-        Food("Burger", 220, 540, 28f, 40f, 29f, listOf("burger", "hamburger")),
-        Food("Sandwich", 180, 400, 18f, 45f, 15f, listOf("sandwich", "wrap")),
-        Food("Pasta", 250, 400, 14f, 75f, 6f, listOf("pasta", "noodle", "spaghetti")),
-        Food("Rice", 180, 230, 4f, 50f, 0.5f, listOf("rice")),
-        Food("Curry", 200, 300, 15f, 15f, 18f, listOf("curry", "stew")),
-        Food("Grilled chicken", 150, 250, 45f, 0f, 7f, listOf("chicken", "poultry", "meat")),
-        Food("Steak", 200, 500, 50f, 0f, 32f, listOf("steak", "beef")),
-        Food("Fish", 150, 280, 35f, 0f, 14f, listOf("fish", "seafood", "salmon")),
-        Food("Sushi (8 pcs)", 240, 350, 14f, 60f, 6f, listOf("sushi")),
-        Food("Eggs (2)", 100, 155, 13f, 1f, 11f, listOf("egg")),
-        Food("Toast / bread", 60, 160, 6f, 28f, 2f, listOf("bread", "toast", "baked")),
-        Food("Fries", 120, 380, 4f, 48f, 19f, listOf("fries", "french fries", "potato")),
-        Food("Fruit", 150, 90, 1f, 23f, 0.3f, listOf("fruit", "banana", "apple", "berry", "orange")),
-        Food("Dessert", 120, 420, 5f, 55f, 20f, listOf("cake", "dessert", "cookie", "ice cream", "chocolate")),
-        Food("Soup", 300, 200, 9f, 22f, 8f, listOf("soup")),
-        Food("Smoothie / juice", 350, 220, 5f, 45f, 3f, listOf("drink", "juice", "smoothie")),
-        Food("Coffee with milk", 250, 70, 4f, 6f, 3f, listOf("coffee", "cup", "latte")),
-        Food("Hummus & pita", 150, 350, 11f, 45f, 15f, listOf("hummus", "pita")),
-        Food("Yogurt", 170, 150, 15f, 10f, 5f, listOf("yogurt", "dairy")),
+        Food("Salad", R.string.food_salad, 150, 120, 3f, 10f, 8f, listOf("salad", "vegetable", "leaf", "lettuce", "produce")),
+        Food("Pizza (2 slices)", R.string.food_pizza, 220, 570, 24f, 70f, 21f, listOf("pizza")),
+        Food("Burger", R.string.food_burger, 220, 540, 28f, 40f, 29f, listOf("burger", "hamburger")),
+        Food("Sandwich", R.string.food_sandwich, 180, 400, 18f, 45f, 15f, listOf("sandwich", "wrap")),
+        Food("Pasta", R.string.food_pasta, 250, 400, 14f, 75f, 6f, listOf("pasta", "noodle", "spaghetti")),
+        Food("Rice", R.string.food_rice, 180, 230, 4f, 50f, 0.5f, listOf("rice")),
+        Food("Curry", R.string.food_curry, 200, 300, 15f, 15f, 18f, listOf("curry", "stew")),
+        Food("Grilled chicken", R.string.food_grilled_chicken, 150, 250, 45f, 0f, 7f, listOf("chicken", "poultry", "meat")),
+        Food("Steak", R.string.food_steak, 200, 500, 50f, 0f, 32f, listOf("steak", "beef")),
+        Food("Fish", R.string.food_fish, 150, 280, 35f, 0f, 14f, listOf("fish", "seafood", "salmon")),
+        Food("Sushi (8 pcs)", R.string.food_sushi, 240, 350, 14f, 60f, 6f, listOf("sushi")),
+        Food("Eggs (2)", R.string.food_eggs, 100, 155, 13f, 1f, 11f, listOf("egg")),
+        Food("Toast / bread", R.string.food_bread, 60, 160, 6f, 28f, 2f, listOf("bread", "toast", "baked")),
+        Food("Fries", R.string.food_fries, 120, 380, 4f, 48f, 19f, listOf("fries", "french fries", "potato")),
+        Food("Fruit", R.string.food_fruit, 150, 90, 1f, 23f, 0.3f, listOf("fruit", "banana", "apple", "berry", "orange")),
+        Food("Dessert", R.string.food_dessert, 120, 420, 5f, 55f, 20f, listOf("cake", "dessert", "cookie", "ice cream", "chocolate")),
+        Food("Soup", R.string.food_soup, 300, 200, 9f, 22f, 8f, listOf("soup")),
+        Food("Smoothie / juice", R.string.food_smoothie, 350, 220, 5f, 45f, 3f, listOf("drink", "juice", "smoothie")),
+        Food("Coffee with milk", R.string.food_coffee, 250, 70, 4f, 6f, 3f, listOf("coffee", "cup", "latte")),
+        Food("Hummus & pita", R.string.food_hummus, 150, 350, 11f, 45f, 15f, listOf("hummus", "pita")),
+        Food("Yogurt", R.string.food_yogurt, 170, 150, 15f, 10f, 5f, listOf("yogurt", "dairy")),
     )
-    val default = Food("Mixed meal", 350, 500, 25f, 55f, 18f, emptyList())
+    val default = Food("Mixed meal", R.string.food_mixed, 350, 500, 25f, 55f, 18f, emptyList())
     private val popular = listOf("Grilled chicken", "Rice", "Salad", "Pasta", "Eggs (2)", "Sandwich")
 
     fun matchAll(terms: List<String>): List<Food> {
@@ -92,12 +96,12 @@ object FoodDb {
     fun match(terms: List<String>) = matchAll(terms).firstOrNull()
     fun search(q: String): List<Food> = if (q.isBlank()) emptyList() else
         foods.filter { it.name.contains(q, true) || it.keys.any { k -> k.contains(q.lowercase()) || q.lowercase().contains(k) } }
-    fun byName(n: String) = foods.firstOrNull { it.name == n }
+    fun byName(n: String) = foods.firstOrNull { it.id == n }
 
     fun suggestionsFor(current: List<String>, labels: List<String>): List<Food> {
         val fromLabels = matchAll(labels)
         val pop = popular.mapNotNull(::byName)
-        return (fromLabels + pop).distinct().filter { it.name !in current }.take(5)
+        return (fromLabels + pop).distinct().filter { it.name !in current && it.id !in current }.take(5)
     }
 }
 

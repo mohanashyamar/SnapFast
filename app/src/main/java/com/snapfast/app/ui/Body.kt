@@ -31,7 +31,7 @@ fun WaterCard(vm: MainViewModel) {
         LinearProgressIndicator(progress = { (today / s.waterTargetMl.toFloat()).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(250, 500).forEach { ml ->
-                FilledTonalButton(onClick = { vm.addWater(ml) }) { Icon(Icons.Filled.WaterDrop, null); Text("+$ml ml") }
+                FilledTonalButton(onClick = { vm.addWater(ml) }) { Icon(Icons.Filled.WaterDrop, null); Text(stringResource(R.string.water_btn, ml)) }
             }
             val last = water.firstOrNull()
             if (last != null && today > 0) TextButton(onClick = { vm.deleteWater(last) }) { Text(stringResource(R.string.undo)) }
@@ -60,7 +60,7 @@ fun WeightCard(vm: MainViewModel) {
             // Plot relative to the min so small changes are visible.
             LineChart(listOf(series.map { it.kg - min + 0.5f } to MaterialTheme.colorScheme.primary),
                 Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = desc })
-            Text("%.1f – %.1f kg · %s → %s".format(min, max,
+            Text(stringResource(R.string.weight_range, min, max,
                 Instant.ofEpochMilli(first.timestamp).atZone(ZoneId.systemDefault()).format(df),
                 Instant.ofEpochMilli(last.timestamp).atZone(ZoneId.systemDefault()).format(df)), style = MaterialTheme.typography.bodySmall)
             val d = last.kg - first.kg
@@ -68,7 +68,7 @@ fun WeightCard(vm: MainViewModel) {
         } else Text(stringResource(R.string.weight_need_two))
         weights.take(3).forEach { w ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${Instant.ofEpochMilli(w.timestamp).atZone(ZoneId.systemDefault()).format(df)} · %.1f kg".format(w.kg) +
+                Text(stringResource(R.string.weight_row, Instant.ofEpochMilli(w.timestamp).atZone(ZoneId.systemDefault()).format(df), w.kg) +
                     if (w.source == "health_connect") " · Health Connect" else "", Modifier.weight(1f))
                 IconButton(onClick = { vm.deleteWeight(w) }) { Icon(Icons.Filled.Delete, stringResource(R.string.delete)) }
             }

@@ -26,6 +26,7 @@ class SnapFastApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        L10n.ctx = L10n.wrap(this)
         db = SnapFastDb.create(this)
         settings = SettingsStore(this)
         if (!BuildConfig.MOCK_BILLING) settings.update { it.copy(mockBilling = false) }

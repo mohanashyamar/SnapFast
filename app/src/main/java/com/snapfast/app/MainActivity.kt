@@ -20,9 +20,12 @@ import com.snapfast.app.ui.*
 import com.snapfast.app.ui.theme.SnapFastTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(L10n.wrap(base))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        L10n.ctx = applicationContext.createConfigurationContext(resources.configuration)
         val app = application as SnapFastApp
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
