@@ -1,0 +1,70 @@
+# SnapFast: AI photo meal tracker for intermittent fasting (MVP)
+
+Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · Google Play Billing · ML Kit (on-device)
+`applicationId com.snapfast.app` · minSdk 26 · target/compileSdk 35 · version 0.1.0
+
+## Features
+| Area | What it does |
+|---|---|
+| Snap a meal | Uses the system camera through the `TakePicture` contract, so the app needs no CAMERA permission. The photo is saved to app-private storage. A `MealAnalyzer` produces a name, kcal and P/C/F, which you can edit before saving. The app shows whether the meal is **inside the eating window** and **fits today's calorie target**. |
+| Analyzer | `OnDeviceMealAnalyzer` runs ML Kit image labeling (bundled model, offline) and maps the labels to a small built-in `FoodDb` of typical per-serving values. An optional text hint takes priority. If nothing matches, it falls back to "Mixed meal". `CloudMealAnalyzerStub` is a placeholder for a real vision or nutrition API. **The estimates are rough heuristics, not real nutrition AI.** |
+| Fasting | Protocols 16:8, 18:6, OMAD (23:1), 5:2 (pick the low days, 500 kcal target) and Custom (12–23 h fast, Premium). You set when the eating window opens. The live ring timer shows the countdown to the next phase change. |
+| Today | Window status and countdown, remaining kcal and macros, streak, today's meals with a delete button. |
+| Streak | Consecutive days with at least 1 meal, all meals inside the window, and calories at or under the target. |
+| Progress | A 7-day calorie bar chart with a target line, drawn with Compose Canvas. Premium adds 30-day macro lines and window adherence. |
+| Reminders | Optional WorkManager notification at the next window open or close. It reschedules itself and asks for POST_NOTIFICATIONS on Android 13+. |
+| Freemium | Free: 3 scans per day and the standard protocols. Premium: unlimited scans, advanced analytics, custom plans, no ad placeholders. |
+| Billing | `BillingManager` wraps Play Billing 7 (subscription id `snapfast_premium`). In **mock mode** (debug builds, `BuildConfig.MOCK_BILLING`), Subscribe flips Premium locally, and Settings has a mock-premium switch. |
+| Privacy | Local-only data, no account, no analytics, `allowBackup=false`, and a "Delete all my data" button. Draft policy: `docs/PRIVACY_POLICY.md`. |
+
+## Project layout
+```
+snapfast/
+├─ app/src/main/java/com/snapfast/app/
+│  ├─ SnapFastApp.kt          # manual DI container
+│  ├─ MainActivity.kt         # nav scaffold (Today/Snap/Timer/Progress/Settings) + paywall
+│  ├─ ai/MealAnalyzer.kt      # interface, on-device analyzer, FoodDb, cloud stub
+│  ├─ data/Data.kt            # Room entity/DAO/DB + SettingsStore (SharedPreferences)
+│  ├─ domain/Fasting.kt       # protocols, window/phase math, streak
+│  ├─ billing/Billing.kt      # Play Billing wrapper + mock
+│  ├─ reminders/Reminders.kt  # WorkManager worker + notifications
+│  └─ ui/                     # MainViewModel, Screens.kt, theme/
+├─ app/src/main/res/          # adaptive vector launcher icon, FileProvider paths
+├─ app/src/test/...           # FastingEngine unit tests
+├─ docs/PRIVACY_POLICY.md
+└─ dist/SnapFast-0.1.0-debug.apk
+```
+
+## Build and run
+Requirements: JDK 17 and the Android SDK (platform 35, build-tools 35). Android Studio Ladybug or newer works.
+```bash
+echo "sdk.dir=/path/to/Android/sdk" > local.properties   # or set ANDROID_HOME
+./gradlew assembleDebug          # → app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest      # unit tests
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+Or open the folder in Android Studio and press Run. The emulator camera works with the virtual scene.
+
+Release build: create a keystore and add a `signingConfigs` block (not included), then run `./gradlew bundleRelease`. Release builds set `MOCK_BILLING=false`.
+
+## Known limitations
+- Calorie and macro values come from label matching against about 13 food categories. They can be wrong, so users should edit them. Portion size is not estimated.
+- The cloud analyzer is a stub. It calls the on-device analyzer and makes no network call.
+- The eating window follows a fixed daily schedule. There is no manual "start/stop fast now".
+- Real billing has not been tested. It needs a Play Console app and subscription product, and there is no server-side receipt verification.
+- Ads are placeholders. There are no onboarding, export, cloud sync or localization yet.
+- The debug APK is about 64 MB, mostly because of the bundled ML Kit model and the unminified debug build. A release AAB with R8 will be much smaller. Switching to the unbundled `play-services-mlkit-image-labeling` would shrink it further.
+
+## Next steps: monetization
+1. In Play Console, go to **Monetize → Subscriptions** and create `snapfast_premium` with base plans (for example monthly and yearly, with an optional free-trial offer). Set your own prices.
+2. Add server-side purchase verification (Play Developer API plus Real-time Developer Notifications) before relying on it for entitlements.
+3. Possible upsells: more scans, a real nutrition API (premium only, with disclosure), custom plans, CSV export.
+4. If you add ads, integrate AdMob for the free tier only, add a UMP consent flow, and update the privacy policy and Data safety form.
+
+## Next steps: Play publishing
+1. Create a developer account and app. Upload a signed **AAB** using Play App Signing.
+2. **Store listing:** title, short and full description, 512 px icon, 1024×500 feature graphic, phone screenshots. Avoid medical claims, and add a "not medical advice" note.
+3. **Data safety:** declare the on-device photos and meal data (not collected or shared if they never leave the device), purchase history through Play Billing, and anything ML Kit or other SDKs collect (check each SDK's data-safety guidance).
+4. **Privacy policy URL:** host `docs/PRIVACY_POLICY.md` after filling in the placeholders and getting a legal review.
+5. Content rating questionnaire, target audience (adults; fasting apps can face health-policy scrutiny), and the Health apps declaration if Play asks for it.
+6. Run an internal or closed test first. New personal developer accounts must run a closed test with testers before production; check the current Play requirements.
