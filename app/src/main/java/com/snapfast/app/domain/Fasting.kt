@@ -8,6 +8,8 @@ import com.snapfast.app.data.Settings
 import java.time.*
 
 enum class Protocol(val id: String, private val en: String, val labelRes: Int, val fastHours: Int, val premium: Boolean = false) {
+    P12_12("12:12", "12:12 — gentle start, 12h fast", R.string.proto_12_12, 12),
+    P14_10("14:10", "14:10 — 14h fast, 10h eating", R.string.proto_14_10, 14),
     P16_8("16:8", "16:8 — 16h fast, 8h eating", R.string.proto_16_8, 16),
     P18_6("18:6", "18:6 — 18h fast, 6h eating", R.string.proto_18_6, 18),
     OMAD("OMAD", "OMAD — one meal (23:1)", R.string.proto_omad, 23),

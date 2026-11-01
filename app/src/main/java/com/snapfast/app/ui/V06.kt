@@ -1,5 +1,6 @@
 package com.snapfast.app.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -155,7 +156,8 @@ private fun TimeChip(icon: ImageVector, text: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BreakFastIdeas(vm: MainViewModel, cuisine: String?, ramadan: Boolean, onPick: () -> Unit) {
-    val ideas = remember(cuisine, ramadan, CuisineDb.dishes.size) { BreakFast.suggest(cuisine, ramadan) }
+    val st by vm.settings.collectAsStateWithLifecycle()
+    val ideas = remember(cuisine, ramadan, CuisineDb.dishes.size, st.foodPrefs, st.foodPrefsSet, st.regions) { BreakFast.suggest(cuisine, ramadan) }
     if (ideas.isEmpty()) return
     val gentle = com.snapfast.app.ui.theme.LocalGentle.current
     SectionCard(stringResource(if (ramadan) R.string.iftar_ideas else R.string.breakfast_ideas)) {
@@ -166,6 +168,7 @@ internal fun BreakFastIdeas(vm: MainViewModel, cuisine: String?, ramadan: Boolea
                     label = { Text(if (gentle) d.name() else "${d.name()} · ${d.kcal}") })
             }
         }
+        WhyThis(buildList { if (ramadan) add(com.snapfast.app.domain.Why.RAMADAN_TIMES); if (st.foodPrefsSet && st.foodPrefs.isNotEmpty()) add(com.snapfast.app.domain.Why.FOOD); if (st.regions.isNotEmpty()) add(com.snapfast.app.domain.Why.REGION) })
     }
 }
 

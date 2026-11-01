@@ -52,3 +52,10 @@ Gulf includes dates (1 and 3 pieces), harees, thareed, luqaimat, plus laban, Ara
 - Search tab: cuisine chips (All + 13). The default comes from the device region (then language), e.g. AE/SA → Gulf, IN+ta → South India;
   choosing a chip is stored in DataStore. Blank query + cuisine = browse that cuisine.
 - Photo analysis: ML Kit labels are matched to English dish-name words in the selected cuisine and offered as suggestions.
+
+## v0.9 diet/allergen tags and regional dishes
+- `tools/tag_dishes.py` derives tags (meat, seafood, egg, dairy, gluten, nuts, soy, sesame, veg, vegan) from English dish names with keyword rules plus manual overrides. Run it on the v0.8 `dishes.json` (it does not strip existing tags). The pork/beef/alcohol/treat tags are kept.
+- **These tags are estimates.** Recipes vary, and the app says so (`fp_disclaimer`). Filtering is strict: vegetarian and Jain need an explicit `veg` tag, vegan needs `vegan`, Jain needs `jain`. Needs a nutritionist's/dietitian's review before launch.
+- No dish is ever labelled halal; with "halal preferred" the app shows "choose halal meat" on meat dishes.
+- `assets/regional_dishes.json`: the 147 dishes from `docs/data/regional_dishes_research.csv` that have a cited nutrition source (key `r_<cc>_<slug>`, fields `c`, `cc`, `rg`, `src`). Names are English only.
+- The vrat/iftar/suhoor flags come from the CSV. Vrat suitability there is unreliable (e.g. idli marked for Ekadashi), so vrat foods are not auto-suggested.

@@ -145,6 +145,16 @@ data class Settings(
     val observances: Set<String> = emptySet(),   // navratri | ekadashi | lent | orthodox_lent (Ramadan has its own mode)
     val periodStarts: List<Long> = emptyList(),  // epoch days of logged period starts (on-device only), newest last
     val arAddress: String = "m",                  // Arabic form of address: m | f
+    // v0.9 personalization (all on-device)
+    val foodPrefs: Set<String> = emptySet(),     // FoodPrefs.DIETS + ALLERGIES ids
+    val foodPrefsSet: Boolean = false,           // true once the user chose (else locale defaults apply)
+    val regions: Set<String> = emptySet(),       // "IN", "IN/Kerala", …
+    val customFoods: String = "[]",              // JSON, see CustomFoods
+    val quizDone: Boolean = false,
+    val medConds: Set<String> = emptySet(),   // self-reported conditions (HealthCheck.CONDITIONS); on-device only
+    val medAck: Boolean = false,              // consult-your-doctor note acknowledged
+    val quizGoal: String = "", val quizMain: String = "", val quizExp: String = "", val quizWake: Int = 420,
+    val adaptSnoozeDay: Long = 0L,               // epoch day an adaptive suggestion was dismissed
 )
 
 class SettingsStore(ctx: Context) {
@@ -186,6 +196,10 @@ class SettingsStore(ctx: Context) {
         observances = sp.getStringSet("observances", emptySet())!!.toSet(),
         periodStarts = sp.getString("periodStarts", "")!!.split(',').mapNotNull { it.toLongOrNull() },
         arAddress = sp.getString("arAddress", "m")!!,
+        foodPrefs = sp.getStringSet("foodPrefs", emptySet())!!.toSet(), foodPrefsSet = sp.getBoolean("foodPrefsSet", false),
+        regions = sp.getStringSet("regions", emptySet())!!.toSet(), customFoods = sp.getString("customFoods", "[]")!!,
+        quizDone = sp.getBoolean("quizDone", false), medConds = sp.getStringSet("medConds", emptySet())!!.toSet(), medAck = sp.getBoolean("medAck", false), quizGoal = sp.getString("quizGoal", "")!!, quizMain = sp.getString("quizMain", "")!!,
+        quizExp = sp.getString("quizExp", "")!!, quizWake = sp.getInt("quizWake", 420), adaptSnoozeDay = sp.getLong("adaptSnooze", 0L),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -208,6 +222,9 @@ class SettingsStore(ctx: Context) {
             .putString("geminiKey", s.geminiKey).putString("program", s.programId).putLong("programStart", s.programStart).putInt("programsDone", s.programsDone)
             .putStringSet("observances", s.observances).putString("periodStarts", s.periodStarts.takeLast(12).joinToString(","))
             .putString("arAddress", s.arAddress)
+            .putStringSet("foodPrefs", s.foodPrefs).putBoolean("foodPrefsSet", s.foodPrefsSet).putStringSet("regions", s.regions)
+            .putString("customFoods", s.customFoods).putBoolean("quizDone", s.quizDone).putStringSet("medConds", s.medConds).putBoolean("medAck", s.medAck).putString("quizGoal", s.quizGoal)
+            .putString("quizMain", s.quizMain).putString("quizExp", s.quizExp).putInt("quizWake", s.quizWake).putLong("adaptSnooze", s.adaptSnoozeDay)
             .apply()
         _state.value = s
     }
@@ -224,7 +241,7 @@ class SettingsStore(ctx: Context) {
         } }
         e.apply(); _state.value = load()
     }
-    private val LONG_KEYS = setOf("lastPeriod", "programStart")
+    private val LONG_KEYS = setOf("lastPeriod", "programStart", "adaptSnooze")
     private val FLOAT_KEYS = setOf("wKg", "hCm")
 
     fun scansToday(): Int =

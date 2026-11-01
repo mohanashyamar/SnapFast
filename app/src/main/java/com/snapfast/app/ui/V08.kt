@@ -108,9 +108,6 @@ internal fun ArabicAddressSettings(vm: MainViewModel, s: Settings) {
 internal fun CycleSettingsV8(vm: MainViewModel, s: Settings) {
     val ctx = LocalContext.current
     var picking by remember { mutableStateOf(false) }
-    val hcPerm = rememberLauncherForActivityResult(vm.health.permissionContract()) { granted ->
-        if (granted.containsAll(vm.health.cyclePermissions)) vm.importCycleFromHealth()
-    }
     SectionCard(stringResource(R.string.cy_title)) {
         SwitchRow(stringResource(R.string.cy_toggle), s.cycleOn) { on -> vm.updateSettings { it.copy(cycleOn = on) } }
         if (s.cycleOn) {
@@ -120,7 +117,6 @@ internal fun CycleSettingsV8(vm: MainViewModel, s: Settings) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(onClick = { vm.logPeriodStart(todayE) }) { Text(stringResource(R.string.cy_started_today)) }
                 OutlinedButton(onClick = { picking = true }) { Icon(Icons.Outlined.CalendarMonth, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.cy_log_date)) }
-                if (vm.health.available) OutlinedButton(onClick = { hcPerm.launch(vm.health.cyclePermissions) }) { Text(stringResource(R.string.cy_hc_import)) }
             }
             Cycle.averageLength(s.periodStarts)?.let { Text(stringResource(R.string.cy_avg, it), style = MaterialTheme.typography.bodySmall) }
             Cycle.nextStart(s.lastPeriodDay, s.cycleLength, todayE)?.let {

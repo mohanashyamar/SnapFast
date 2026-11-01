@@ -66,7 +66,7 @@ object MealPlanner {
         return slots.mapIndexed { i, (slot, share) ->
             val target = kcal * share
             val offset = when (slot) { Slot.FIRST -> 0; Slot.SECOND -> (windowHours * 60 * 0.6).toInt(); Slot.SNACK -> (windowHours * 60 * 0.3).toInt() }
-            val ranked = pool.filter { it.key !in used && it.kcal > 40 && "treat" !in it.tags && it.tags.none { t -> t in avoid } }
+            val ranked = pool.filter { it.key !in used && it.kcal > 40 && "treat" !in it.tags && it.tags.none { t -> t in avoid } && (!FoodPrefs.custom || FoodPrefs.allowed(it)) }
                 .filter { if (slot == Slot.SNACK) it.kcal <= target * 1.6 else it.kcal >= 150 }
                 .sortedBy { d ->
                     val portion = portionFor(d, target)

@@ -35,7 +35,11 @@ class SnapFastApp : Application() {
         settings = SettingsStore(this)
         appearance = com.snapfast.app.data.AppearanceStore(this, appScope)
         appScope.launch {
-            runCatching { com.snapfast.app.domain.CuisineDb.load(assets.open("dishes.json").bufferedReader().use { it.readText() }) }
+            runCatching { com.snapfast.app.domain.CuisineDb.load(assets.open("dishes.json").bufferedReader().use { it.readText() },
+                runCatching { assets.open("regional_dishes.json").bufferedReader().use { it.readText() } }.getOrNull()) }
+            launch { settings.state.collect { s ->
+                com.snapfast.app.domain.FoodPrefs.selected = s.foodPrefs; com.snapfast.app.domain.FoodPrefs.custom = s.foodPrefsSet
+                com.snapfast.app.domain.CuisineDb.regionPicks = s.regions } }
             appearance.state.collect { com.snapfast.app.ai.FoodDb.cuisine = effectiveCuisine(it.cuisine) }
         }
         if (!BuildConfig.MOCK_BILLING) settings.update { it.copy(mockBilling = false) }

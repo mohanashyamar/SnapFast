@@ -178,8 +178,9 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         _busy.value = false
     }
 
-    fun localSearch(q: String, cuisine: String?): List<Food> =
-        FoodDb.search(q) + com.snapfast.app.domain.CuisineDb.search(q, cuisine).take(60).map { it.toFood() }
+    fun localSearch(q: String, cuisine: String?): List<Food> { refreshLogFreq(); return customFoods().filter { q.isNotBlank() && it.name.contains(q.trim(), ignoreCase = true) }
+            .map { c -> Food("custom:${c.id}", 0, c.grams, c.kcal, c.p, c.c, c.f, emptyList(), label = "★ " + c.name) } +
+        FoodDb.search(q) + com.snapfast.app.domain.CuisineDb.search(q, cuisine).take(60).map { it.toFood() } }
     fun cuisineFor(pref: String) = app.effectiveCuisine(pref)
     fun setCuisine(id: String?) { app.appearance.setCuisine(id ?: "all") }
     fun onlineSearch(q: String) = viewModelScope.launch {
@@ -357,15 +358,6 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             cycleLength = com.snapfast.app.domain.Cycle.averageLength(starts) ?: s.cycleLength)
     }
     fun clearCycleData() = updateSettings { it.copy(lastPeriodDay = 0L, periodStarts = emptyList(), cycleLength = 28) }
-    fun importCycleFromHealth() = viewModelScope.launch {
-        runCatching {
-            if (!app.health.hasCycle()) { _message.value = L10n.f(R.string.msg_hc_perms, "Health Connect permissions not granted."); return@launch }
-            val days = app.health.periodStarts().map { it.toEpochDay() }
-            if (days.isEmpty()) { _message.value = L10n.f(R.string.cy_hc_none, "No period data found in Health Connect."); return@launch }
-            days.forEach { logPeriodStart(it) }
-            _message.value = L10n.f(R.string.cy_hc_ok, "Period start imported from Health Connect.")
-        }.onFailure { _message.value = it.message ?: it.javaClass.simpleName }
-    }
     fun bestStreak() = com.snapfast.app.domain.Achievements.bestStreak(fastDays())
 
     /** Calories per day for the last [days] days, oldest first. */
@@ -374,4 +366,53 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         val today = LocalDate.now()
         return (days - 1 downTo 0).map { i -> val d = today.minusDays(i.toLong()); d to (byDay[d]?.sumOf { pick(it).toDouble() }?.toFloat() ?: 0f) }
     }
+
+    // ---------- v0.9 personalization ----------
+    fun setFoodPref(id: String, on: Boolean) = updateSettings { it.copy(foodPrefs = if (on) it.foodPrefs + id else it.foodPrefs - id, foodPrefsSet = true) }
+    fun toggleRegion(id: String) = updateSettings { s ->
+        val cur = s.regions
+        val next = if (id in cur) cur - id else cur + id
+        // picking a state keeps its country picked; unpicking a country drops its states
+        val fixed = if ('/' in id && id !in cur) next + id.substringBefore('/') else if ('/' !in id && id in cur) next.filterNot { it.startsWith("$id/") }.toSet() else next
+        s.copy(regions = fixed)
+    }
+    fun customFoods() = com.snapfast.app.domain.CustomFoods.fromJson(settings.value.customFoods)
+    private fun logFreq(): Map<String, Int> = meals.value.groupingBy { it.name.lowercase().trim() }.eachCount()
+    fun customOrdered() = com.snapfast.app.domain.CustomFoods.ordered(customFoods(), logFreq())
+    fun saveCustom(c: com.snapfast.app.domain.CustomFood) = updateSettings { s ->
+        val l = com.snapfast.app.domain.CustomFoods.fromJson(s.customFoods)
+        s.copy(customFoods = com.snapfast.app.domain.CustomFoods.toJson(if (l.any { it.id == c.id }) l.map { if (it.id == c.id) c else it } else l + c))
+    }
+    fun deleteCustom(c: com.snapfast.app.domain.CustomFood) {
+        if (c.photo.isNotEmpty()) File(c.photo).delete()
+        updateSettings { s -> s.copy(customFoods = com.snapfast.app.domain.CustomFoods.toJson(com.snapfast.app.domain.CustomFoods.fromJson(s.customFoods).filterNot { it.id == c.id })) }
+    }
+    fun newCustomPhotoFile(): File = File(app.filesDir, "custom").apply { mkdirs() }.let { File(it, "cf_${System.currentTimeMillis()}.jpg") }
+    fun logCustom(c: com.snapfast.app.domain.CustomFood) = showFood(com.snapfast.app.ai.Food("custom:${c.id}", 0, c.grams, c.kcal, c.p, c.c, c.f, emptyList(), label = c.name))
+    /** Quick-add: most frequently logged meal names (at least twice), newest entry used for values. */
+    fun quickAdd(): List<MealEntity> = com.snapfast.app.domain.CustomFoods.frequent(meals.value.map { it.name })
+        .mapNotNull { n -> meals.value.firstOrNull { it.name.lowercase().trim() == n } }
+    fun refreshLogFreq() { com.snapfast.app.domain.CuisineDb.logFreq = logFreq() }
+
+    fun applyQuiz(conds: Set<String>, a: com.snapfast.app.domain.QuizAnswers): com.snapfast.app.domain.QuizPlan {
+        val plan = com.snapfast.app.domain.QuizPlanner.plan(a)
+        updateSettings { s -> s.copy(medConds = conds, pregnantOrBf = s.pregnantOrBf || "pregnant" in conds, protocolId = plan.protocolId, eatingStartMinute = plan.eatingStartMinute,
+            observances = a.faith - "ramadan", ramadanMode = if ("ramadan" in a.faith) "auto" else s.ramadanMode,
+            cycleOn = a.cycle, foodPrefs = a.food, foodPrefsSet = true, regions = a.regions,
+            quizGoal = a.goal, quizMain = a.mainMeal, quizExp = a.experience, quizWake = a.wakeMinute) }
+        return plan
+    }
+    fun quizPlan(): com.snapfast.app.domain.QuizPlan? = settings.value.takeIf { it.quizDone }?.let { s ->
+        com.snapfast.app.domain.QuizPlanner.plan(com.snapfast.app.domain.QuizAnswers(s.quizGoal, s.quizWake, s.quizMain, s.quizExp,
+            s.observances + (if (s.ramadanMode != "off") setOf("ramadan") else emptySet()), s.cycleOn, s.foodPrefs, s.regions)) }
+
+    fun adaptation(): com.snapfast.app.domain.Adaptation? {
+        val s = settings.value
+        if (s.adaptSnoozeDay >= LocalDate.now().toEpochDay() - 6) return null
+        val phase = if (s.cycleOn && s.lastPeriodDay > 0) com.snapfast.app.domain.Cycle.phase((LocalDate.now().toEpochDay() - s.lastPeriodDay).toInt() + 1, s.cycleLength) else null
+        val gentle = phase == com.snapfast.app.domain.CyclePhase.MENSTRUAL || phase == com.snapfast.app.domain.CyclePhase.LUTEAL
+        return com.snapfast.app.domain.Adaptive.suggest(s.protocolId, fasts.value.sortedBy { it.endMs }.map { com.snapfast.app.domain.FastResult(it.targetHours, it.hours) }, s.pregnantOrBf, gentle)
+    }
+    fun acceptAdaptation(a: com.snapfast.app.domain.Adaptation) = updateSettings { it.copy(protocolId = a.toProtocol ?: it.protocolId, adaptSnoozeDay = LocalDate.now().toEpochDay()) }
+    fun snoozeAdaptation() = updateSettings { it.copy(adaptSnoozeDay = LocalDate.now().toEpochDay()) }
 }

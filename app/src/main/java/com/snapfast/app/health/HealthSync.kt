@@ -38,16 +38,6 @@ class HealthSync(private val ctx: Context) {
 
     fun permissionContract() = PermissionController.createRequestPermissionResultContract()
 
-    /** Requested separately, only when the user taps "Import from Health Connect" in cycle settings. */
-    val cyclePermissions = setOf(HealthPermission.getReadPermission(androidx.health.connect.client.records.MenstruationPeriodRecord::class))
-    suspend fun hasCycle(): Boolean = available && client.permissionController.getGrantedPermissions().containsAll(cyclePermissions)
-    /** Start dates (local) of menstruation periods in the last 120 days, oldest first. Read-only; nothing is written back. */
-    suspend fun periodStarts(): List<java.time.LocalDate> {
-        val res = client.readRecords(ReadRecordsRequest(androidx.health.connect.client.records.MenstruationPeriodRecord::class,
-            TimeRangeFilter.between(Instant.now().minus(java.time.Duration.ofDays(120)), Instant.now())))
-        return res.records.map { it.startTime.atZone(ZoneId.systemDefault()).toLocalDate() }.distinct().sorted()
-    }
-
     suspend fun hasAll(): Boolean = available && client.permissionController.getGrantedPermissions().containsAll(permissions)
 
     private fun offset(i: Instant): ZoneOffset = ZoneId.systemDefault().rules.getOffset(i)

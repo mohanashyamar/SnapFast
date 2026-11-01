@@ -10,6 +10,8 @@ data class Dish(
     val p: Float, val c: Float, val f: Float, val source: String, val note: String,
     /** pork, beef, alcohol, treat (rich/fried/dessert; never auto-planned). */
     val tags: Set<String> = emptySet(),
+    /** v0.9 regional dishes: ISO country and state/region from docs/data/regional_dishes_research.csv ("" for national dishes). */
+    val country: String = "", val region: String = "",
 ) {
     companion object { const val LOCAL_DISH_NAMES = false }
     val approx: Boolean get() = note.contains("recipe") || note.contains("closest")
@@ -35,10 +37,14 @@ object CuisineDb {
             Dish(o.getString("c"), o.getString("k"), n.keys().asSequence().associateWith { n.getString(it) },
                 o.getInt("g"), o.getInt("kcal"), o.getDouble("p").toFloat(), o.getDouble("cb").toFloat(),
                 o.getDouble("f").toFloat(), o.getString("src"), o.optString("note"),
-                o.optJSONArray("t")?.let { t -> (0 until t.length()).map { t.getString(it) }.toSet() } ?: emptySet())
+                o.optJSONArray("t")?.let { t -> (0 until t.length()).map { t.getString(it) }.toSet() } ?: emptySet(),
+                o.optString("cc"), o.optString("rg"))
         }
     }
-    fun load(json: String) { dishes = parse(json) }
+    fun load(json: String, regional: String? = null) { dishes = parse(json) + (regional?.let(::parse) ?: emptyList()) }
+    /** v0.9 picked countries/regions (ids like "IN" or "IN/Kerala"); drives ranking. */
+    @Volatile var regionPicks: Set<String> = emptySet()
+    @Volatile var logFreq: Map<String, Int> = emptyMap()
 
     /** Default cuisine from the device region (then language). null = show all. */
     fun defaultFor(locale: Locale): String? {
@@ -61,9 +67,10 @@ object CuisineDb {
     /** Search every localized name. Blank query with a cuisine browses that cuisine. */
     fun search(q: String, cuisine: String?): List<Dish> {
         val pool = if (cuisine == null) dishes else dishes.filter { it.cuisine == cuisine }
-        if (q.isBlank()) return if (cuisine == null) emptyList() else pool
+        val picked = if (cuisine != null && regionPicks.isNotEmpty()) pool + dishes.filter { it.cuisine != cuisine && Regions.score(it, regionPicks) == 2 } else pool
+        if (q.isBlank()) return if (cuisine == null) emptyList() else Regions.rank(picked, regionPicks, logFreq)
         val t = norm(q).trim()
-        return pool.filter { d -> d.names.values.any { norm(it).contains(t) } || d.key.contains(t) }
+        return Regions.rank(picked.filter { d -> d.names.values.any { norm(it).contains(t) } || d.key.contains(t) }, regionPicks, logFreq)
     }
 
     private val generic = setOf("food", "dish", "cuisine", "meal", "tableware", "plate", "ingredient", "recipe", "produce", "baked goods", "fast food")
@@ -96,14 +103,17 @@ object CuisineDb {
  *  locales, and beef/pork are left out of suggestions for India (hi/ta, IN). Users can still log anything. */
 object Diet {
     private val muslimRegions = setOf("AE", "SA", "KW", "QA", "BH", "OM", "EG", "JO", "MA", "DZ", "TN", "IQ", "LY", "SD", "YE", "PS", "LB", "SY", "ID", "MY", "BN", "TR", "PK", "BD", "AZ", "KZ", "UZ", "SN", "ML", "NE", "MV")
-    fun avoid(locale: Locale = Locale.getDefault()): Set<String> {
+    fun avoid(locale: Locale = Locale.getDefault(), ignoreUser: Boolean = false): Set<String> {
+        if (!ignoreUser && FoodPrefs.custom) return FoodPrefs.selected.mapNotNull { when (it) {
+            "no_pork", "halal" -> "pork"; "no_beef" -> "beef"; "no_alcohol" -> "alcohol"; else -> null } }.toSet() +
+            (if ("halal" in FoodPrefs.selected) setOf("alcohol") else emptySet())
         val c = locale.country.uppercase(); val l = locale.language
         val out = mutableSetOf("alcohol")
         if (c in muslimRegions || l in setOf("ar", "in", "id", "tr", "ms", "ur", "fa")) out += "pork"
         if (c == "IN" || l in setOf("hi", "ta")) { out += "beef"; out += "pork" }
         return out
     }
-    fun allowed(d: Dish, locale: Locale = Locale.getDefault()) = d.tags.none { it in avoid(locale) }
+    fun allowed(d: Dish, locale: Locale = Locale.getDefault()) = d.tags.none { it in avoid(locale) } && (!FoodPrefs.custom || FoodPrefs.allowed(d))
     private val porkNote = mapOf("en" to "contains pork", "ar" to "يحتوي على لحم خنزير", "in" to "mengandung babi", "tr" to "domuz eti içerir",
         "hi" to "इसमें पोर्क है", "ta" to "பன்றி இறைச்சி உள்ளது")
     private val alcoholNote = mapOf("en" to "contains alcohol", "ar" to "يحتوي على كحول", "in" to "mengandung alkohol", "tr" to "alkol içerir",
@@ -111,6 +121,10 @@ object Diet {
     private val beefNote = mapOf("en" to "contains beef", "hi" to "इसमें बीफ़ है", "ta" to "மாட்டிறைச்சி உள்ளது")
     /** " · contains pork" etc. for the locales where it matters; empty otherwise. */
     fun note(d: Dish, lang: String, locale: Locale = Locale.getDefault()): String {
+        if (FoodPrefs.custom) {
+            val ls = FoodPrefs.labels(d); if (ls.isEmpty()) return ""
+            return " (" + ls.joinToString(", ") { com.snapfast.app.L10n.f(tagLabel(it), it) } + ")"
+        }
         val l = if (lang == "id") "in" else lang
         val a = avoid(locale) - (if (locale.language in setOf("ar", "in", "id", "tr", "hi", "ta") || locale.country.uppercase() in muslimRegions || locale.country.uppercase() == "IN") emptySet() else setOf("alcohol"))
         val parts = listOfNotNull(
@@ -119,4 +133,13 @@ object Diet {
             if ("alcohol" in d.tags && "alcohol" in a) alcoholNote[l] ?: alcoholNote["en"] else null)
         return if (parts.isEmpty()) "" else " (" + parts.joinToString(", ") + ")"
     }
+}
+
+/** "contains …" label strings for dish tags. */
+fun tagLabel(tag: String): Int = when (tag) {
+    "pork" -> com.snapfast.app.R.string.fp_c_pork; "beef" -> com.snapfast.app.R.string.fp_c_beef; "alcohol" -> com.snapfast.app.R.string.fp_c_alcohol
+    "meat" -> com.snapfast.app.R.string.fp_c_meat; "seafood" -> com.snapfast.app.R.string.fp_c_seafood; "egg" -> com.snapfast.app.R.string.fp_c_egg
+    "dairy" -> com.snapfast.app.R.string.fp_c_dairy; "gluten" -> com.snapfast.app.R.string.fp_c_gluten; "nuts" -> com.snapfast.app.R.string.fp_c_nuts
+    "soy" -> com.snapfast.app.R.string.fp_c_soy; "sesame" -> com.snapfast.app.R.string.fp_c_sesame; "jain" -> com.snapfast.app.R.string.fp_c_jain
+    else -> com.snapfast.app.R.string.fp_c_halal_meat
 }

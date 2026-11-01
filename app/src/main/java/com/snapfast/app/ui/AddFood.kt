@@ -89,8 +89,8 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineLarge)
         val tabs = listOf(R.string.tab_photo to Icons.Filled.CameraAlt, R.string.tab_barcode to Icons.Filled.QrCodeScanner,
-            R.string.tab_search to Icons.Filled.Search, R.string.tab_recent to Icons.Filled.History)
-        TabRow(tab) { tabs.forEachIndexed { i, (l, ic) -> Tab(tab == i, { tab = i }, text = { Text(stringResource(l), maxLines = 1) }, icon = { Icon(ic, null) }) } }
+            R.string.tab_search to Icons.Filled.Search, R.string.tab_my_foods to Icons.Filled.Star, R.string.tab_recent to Icons.Filled.History)
+        ScrollableTabRow(tab, edgePadding = 0.dp) { tabs.forEachIndexed { i, (l, ic) -> Tab(tab == i, { tab = i }, text = { Text(stringResource(l), maxLines = 1) }, icon = { Icon(ic, null) }) } }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         when (tab) {
             0 -> {
@@ -136,6 +136,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                         trailingContent = { IconButton(onClick = { vm.showProduct(p) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + p.name) } })
                 }
             }
+            3 -> MyFoodsTab(vm)
             else -> {
                 val meals by vm.meals.collectAsStateWithLifecycle()
                 val recent = vm.recentDistinct(meals)

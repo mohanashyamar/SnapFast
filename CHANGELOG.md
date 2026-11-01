@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0 — 2026-11-01
+### New
+- **Personalization quiz (8 short questions, skippable):** experience, wake time, main meal, fasting traditions, foods you don't eat, regions, cycle. It builds a plan: 12:12 / 14:10 / 16:8 and an eating window around your main meal. New free protocols 12:12 and 14:10. Retake it in Settings → Personal plan. Existing users see it once.
+- **"Why am I seeing this?"** on the plan card and break-fast ideas, computed on the device.
+- **On-device adaptive suggestions:** after 3 fasts in a row well short of the target it suggests a gentler protocol; after 5 on target it suggests one step longer (never while pregnant/breastfeeding or in the menstrual/luteal phase). Change or snooze.
+- **Food preferences and exclusions:** vegetarian, vegan, Jain, halal preferred, no pork, no beef, no alcohol, no egg; allergies (nuts, gluten, dairy, egg, seafood, soy, sesame). Applied to break-fast ideas, meal plans and suggestions, with "contains" labels in search. Tags are estimates (a disclaimer is shown).
+- **My foods:** add your own dishes (any language or script, portion, kcal and macros, optional photo); edit, delete, favourite and log them. Quick-add learns what you log often. Included in the encrypted backup (photos are not).
+- **Regions:** pick countries and states/regions; 147 regional dishes with cited nutrition are ranked first. Dish and region names are in English.
+- **Positioning:** a new welcome screen with three original promise cards. The paywall says Ramadan features are always free. Regional pricing tiers are in code and docs (Play Console not set up).
+- **Consult-your-doctor health check:** a required acknowledgement screen before the first fast, shown once to everyone (including existing users). An optional, private question asks about diabetes, pregnancy or breastfeeding, heart or kidney conditions, low blood pressure, eating disorder history, regular medication, or being under 18. If any apply, a gentle note suggests talking to a doctor. There is no risk score, nothing is blocked and no medical advice is given. Choosing pregnancy or breastfeeding also switches on the existing pregnancy mode. The same question appears in the quiz (now 8 steps). A persistent note sits in Settings → About, and a long-fast note shows on OMAD, on custom fasts of 20 h or more, and on any running fast past 24 h.
+### Removed
+- Health Connect menstruation import and the READ_MENSTRUATION permission. Cycle data is user-entered only.
+### Notes
+- All new strings are in 13 languages and are flagged for human review (docs/LOCALIZATION_REVIEW.md).
+
 ## 0.8.0 — 2026-11-01
 
 ### QA fixes (emulator pass on v0.7.1)

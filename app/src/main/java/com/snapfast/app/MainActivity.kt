@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,6 +63,15 @@ private val tabs = listOf(
 fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     val settings by vm.settings.collectAsState()
     var editingProfile by remember { mutableStateOf(false) }
+    var quizOpen by rememberSaveable { mutableStateOf(false) }
+    if (settings.onboarded && !editingProfile && !settings.medAck) {
+        Surface { com.snapfast.app.ui.HealthCheckScreen(vm) }
+        return
+    }
+    if (settings.onboarded && !editingProfile && (!settings.quizDone || quizOpen)) {
+        Surface { com.snapfast.app.ui.QuizScreen(vm) { quizOpen = false; vm.updateSettings { it.copy(quizDone = true) } } }
+        return
+    }
     if (!settings.onboarded || editingProfile) {
         Surface {
             OnboardingScreen(settings.profile,
@@ -100,7 +110,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
             composable("timer") { TimerScreen(vm, openPaywall) }
             composable("progress") { ProgressScreen(vm, openPaywall) { nav.navigate("journey") } }
             composable("journey") { JourneyScreen(vm, openPaywall) }
-            composable("settings") { SettingsScreen(vm, openPaywall) { editingProfile = true } }
+            composable("settings") { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) }
         }
     }
     if (showPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(it); showPaywall = false }, onDismiss = { showPaywall = false })

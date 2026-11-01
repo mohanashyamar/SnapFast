@@ -5,6 +5,11 @@ _Last updated: [DATE]_ · Contact: [YOUR SUPPORT EMAIL]
 ## What SnapFast stores
 - Meal photos you take, meal names, calorie/macro estimates and timestamps.
 - Your settings: fasting protocol, eating-window time, daily targets, reminder on/off.
+- Your answers to the optional personalization questions (fasting experience, usual wake time, main meal, fasting traditions, food preferences, regions), used only on the device to build your plan.
+- Food preferences and exclusions you choose (e.g. vegetarian, Jain, no pork, allergies). These can reveal religious beliefs or health information; they never leave the device except in a backup file you create yourself.
+- Custom foods you add (name, portion, nutrition values and an optional photo). Photos are stored in app-private storage and are not included in the encrypted backup.
+- Health conditions you choose to tell us (e.g. diabetes, pregnancy, medication), used only to show a reminder to consult your doctor. Optional, on-device only, never shared.
+- Cycle data (period start dates) only if you turn on cycle-aware fasting. You enter it yourself. Since 0.9.0 SnapFast does **not** read menstruation data from Health Connect and does not request that permission.
 
 All of this is stored **only on your device** (app-private storage and a local database). SnapFast has no account system and does not upload your photos or meal log to any server in this version.
 

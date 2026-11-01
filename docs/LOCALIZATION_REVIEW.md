@@ -42,3 +42,10 @@ None in the UI; the copy is deliberately plain so it translates well.
 
 ## Website (website/i18n.py)
 Reviewed spot checks: id, tr, ta, ja, hi, es, pt read naturally, and "not a fatwa" disclaimers are present. Still flagged on-page as machine translation pending native review. No changes needed in 0.7.1.
+
+## v0.9 strings — NEEDS HUMAN REVIEW
+137 new keys (block `<!-- v0.9 -->` in every strings.xml, plus 31 Arabic feminine overrides in `assets/ar_feminine.json`), written by hand without machine translation. Please check in particular:
+- Religious and diet terms: halal/Jain/vrat wording; ar/in/tr Ramadan terms (sahur, iftar); "no religious rulings" phrasing.
+- Gender: hi/ru use slash forms (करता/करती, Пробовал(а)); es/pt/fr use neutral wording where possible.
+- Cycle wording (quiz_cycle_*) needs a culturally sensitive review, especially in ar, hi, ta, in and tr.
+- 19 health-check keys (`hc_*`) plus 6 Arabic feminine overrides: please have a clinician or native speaker check the condition names (e.g. hi मधुमेह, ta நீரிழிவு, the eating-disorder wording) and make sure the tone stays gentle and non-diagnostic.

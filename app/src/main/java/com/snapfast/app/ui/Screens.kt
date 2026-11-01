@@ -168,6 +168,7 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
         }
         if (s.observances.isNotEmpty()) item { ObservanceTile(s) }
         if (s.cycleOn && !s.pregnantOrBf) item { CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s)) }
+        if (s.quizDone && s.quizExp.isNotEmpty() && !s.pregnantOrBf && !ramadan) item { PlanCard(vm, s) }
         if (!gentle) item {
             BentoTile(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -301,6 +302,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         FastCheckCard(ramadanActive(s.ramadanMode, LocalDate.now()))
         if (s.pregnantOrBf) { } else if (st.manualFast && st.fastStartedAt != null) {
             Text(stringResource(R.string.manual_elapsed, fmt(Duration.between(st.fastStartedAt, now)), FastingEngine.manualTargetHours(s)))
+            if (Duration.between(st.fastStartedAt, now).toHours() >= 24) DoctorNote(R.string.hc_long)
             FilledTonalButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.endFast() }, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_end_fast))
             }
@@ -324,7 +326,9 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         if (Protocol.of(s.protocolId) == Protocol.CUSTOM) {
             Text(stringResource(R.string.custom_fast, s.customFastHours))
             Slider(s.customFastHours.toFloat(), { v -> vm.updateSettings { it.copy(customFastHours = v.toInt()) } }, valueRange = 12f..23f, steps = 10)
+            if (com.snapfast.app.domain.HealthCheck.isLongFast(s.customFastHours)) DoctorNote(R.string.hc_long)
         }
+        if (Protocol.of(s.protocolId) == Protocol.OMAD) DoctorNote(R.string.hc_long)
         if (Protocol.of(s.protocolId) != Protocol.P5_2) {
             Text(stringResource(R.string.s_eating_window_opens_at_02d_02d).format(s.eatingStartMinute / 60, s.eatingStartMinute % 60))
             Slider(s.eatingStartMinute / 30f, { v -> vm.updateSettings { it.copy(eatingStartMinute = v.toInt() * 30) } }, valueRange = 0f..47f, steps = 46)
@@ -420,7 +424,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
 }
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: () -> Unit) {
+fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: () -> Unit, onQuiz: () -> Unit = {}) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val ongoingPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -442,6 +446,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
         }
         RamadanSettings(vm, s)
+        PersonalizeSettings(vm, s, onQuiz)
         CycleSettingsV8(vm, s)
         ObservanceSettings(vm, s)
         SectionCard(stringResource(R.string.s_profile)) {
@@ -509,6 +514,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
         }
         SectionCard(stringResource(R.string.s_about)) {
+            DoctorNote(R.string.hc_about)
             Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
         }
         SectionCard(stringResource(R.string.s_privacy)) {
@@ -544,6 +550,12 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.CheckCircle, null, tint = c.primary); Spacer(Modifier.width(12.dp))
                             Text(stringResource(it), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = c.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.NightsStay, null, tint = c.onSecondaryContainer); Spacer(Modifier.width(10.dp))
+                            Text(stringResource(R.string.pw_always_free), style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer)
                         }
                     }
                     if (plans.isEmpty()) Text(err ?: stringResource(R.string.loading_plans), style = MaterialTheme.typography.bodySmall)

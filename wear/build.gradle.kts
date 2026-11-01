@@ -13,8 +13,8 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 30
         targetSdk = 34
-        versionCode = 80010
-        versionName = "0.8.0-wear"
+        versionCode = 80011
+        versionName = "0.9.0-wear"
     }
     val ksFile = rootProject.file("keystore.properties")
     signingConfigs {
