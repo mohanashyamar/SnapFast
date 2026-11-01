@@ -36,6 +36,25 @@ data class FastEntity(
     val completed: Boolean get() = hours >= targetHours
 }
 
+@Entity(tableName = "water")
+data class WaterEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val timestamp: Long, val ml: Int)
+
+@Entity(tableName = "weights")
+data class WeightEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val timestamp: Long, val kg: Float, val source: String = "manual")
+
+@Dao
+interface BodyDao {
+    @Query("SELECT * FROM water WHERE timestamp >= :from ORDER BY timestamp DESC") fun waterSince(from: Long): Flow<List<WaterEntity>>
+    @Insert suspend fun insertWater(w: WaterEntity): Long
+    @Delete suspend fun deleteWater(w: WaterEntity)
+    @Query("SELECT * FROM weights ORDER BY timestamp DESC LIMIT 365") fun weights(): Flow<List<WeightEntity>>
+    @Query("SELECT COUNT(*) FROM weights WHERE timestamp = :ts") suspend fun weightCountAt(ts: Long): Int
+    @Insert suspend fun insertWeight(w: WeightEntity): Long
+    @Delete suspend fun deleteWeight(w: WeightEntity)
+    @Query("DELETE FROM water") suspend fun deleteAllWater()
+    @Query("DELETE FROM weights") suspend fun deleteAllWeights()
+}
+
 @Dao
 interface MealDao {
     @Query("SELECT * FROM meals WHERE timestamp >= :from ORDER BY timestamp DESC")
@@ -53,18 +72,25 @@ interface FastDao {
     @Query("DELETE FROM fasts") suspend fun deleteAll()
 }
 
-@Database(entities = [MealEntity::class, FastEntity::class], version = 2, exportSchema = true)
+@Database(entities = [MealEntity::class, FastEntity::class, WaterEntity::class, WeightEntity::class], version = 3, exportSchema = true)
 abstract class SnapFastDb : RoomDatabase() {
     abstract fun mealDao(): MealDao
     abstract fun fastDao(): FastDao
+    abstract fun bodyDao(): BodyDao
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `fasts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startMs` INTEGER NOT NULL, `endMs` INTEGER NOT NULL, `targetHours` INTEGER NOT NULL, `protocolId` TEXT NOT NULL)")
             }
         }
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `water` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `ml` INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `weights` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `kg` REAL NOT NULL, `source` TEXT NOT NULL)")
+            }
+        }
         fun create(ctx: Context) = Room.databaseBuilder(ctx, SnapFastDb::class.java, "snapfast.db")
-            .addMigrations(MIGRATION_1_2).build()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 }
 
@@ -95,6 +121,10 @@ data class Settings(
     val onboarded: Boolean = false,
     val profile: Profile = Profile(),
     val activeFastStart: Long = 0L,           // >0 while a manual fast is running
+    val waterTargetMl: Int = 2500,
+    val theme: String = "system",             // system | light | dark
+    val ongoingNotification: Boolean = false,
+    val healthSync: Boolean = false,
 )
 
 class SettingsStore(ctx: Context) {
@@ -124,6 +154,10 @@ class SettingsStore(ctx: Context) {
             activity = runCatching { Activity.valueOf(sp.getString("act", "LIGHT")!!) }.getOrDefault(Activity.LIGHT),
         ),
         activeFastStart = sp.getLong("fastStart", 0L),
+        waterTargetMl = sp.getInt("waterTarget", 2500),
+        theme = sp.getString("theme", "system")!!,
+        ongoingNotification = sp.getBoolean("ongoing", false),
+        healthSync = sp.getBoolean("health", false),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -139,6 +173,8 @@ class SettingsStore(ctx: Context) {
             .putFloat("wKg", s.profile.weightKg).putFloat("hCm", s.profile.heightCm).putInt("age", s.profile.age)
             .putString("sex", s.profile.sex.name).putString("goal", s.profile.goal.name).putString("act", s.profile.activity.name)
             .putLong("fastStart", s.activeFastStart)
+            .putInt("waterTarget", s.waterTargetMl).putString("theme", s.theme)
+            .putBoolean("ongoing", s.ongoingNotification).putBoolean("health", s.healthSync)
             .apply()
         _state.value = s
     }

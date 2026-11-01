@@ -16,13 +16,13 @@ plugins {
 
 android {
     namespace = "com.snapfast.app"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
@@ -32,12 +32,25 @@ android {
         buildConfigField("String", "VERIFY_URL", "\"${secret("VERIFY_URL")}\"")
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
     }
+    // Release signing: create keystore.properties (git-ignored) with storeFile, storePassword,
+    // keyAlias, keyPassword. Without it, release builds are unsigned. See README.
+    val ksFile = rootProject.file("keystore.properties")
+    signingConfigs {
+        if (ksFile.exists()) create("release") {
+            val k = Properties().apply { ksFile.inputStream().use { load(it) } }
+            storeFile = rootProject.file(k.getProperty("storeFile"))
+            storePassword = k.getProperty("storePassword")
+            keyAlias = k.getProperty("keyAlias")
+            keyPassword = k.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         debug { buildConfigField("boolean", "MOCK_BILLING", "true") }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "MOCK_BILLING", "false")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {
@@ -69,6 +82,10 @@ dependencies {
     // On-device image labeling (bundled model, no network needed)
     implementation("com.google.mlkit:image-labeling:17.0.9")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")          // bundled, on-device
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
+    implementation("androidx.health.connect:connect-client:1.1.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // real org.json for JVM tests
 }

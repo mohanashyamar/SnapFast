@@ -19,6 +19,7 @@ class SnapFastApp : Application() {
     private lateinit var onDevice: OnDeviceMealAnalyzer
 
     lateinit var cloud: CloudNutritionAnalyzer; private set
+    val health by lazy { com.snapfast.app.health.HealthSync(this) }
 
     val analyzer: MealAnalyzer
         get() = if (settings.state.value.analyzer == "cloud") cloud else onDevice
@@ -33,5 +34,7 @@ class SnapFastApp : Application() {
         onDevice = OnDeviceMealAnalyzer(this)
         cloud = CloudNutritionAnalyzer(this, BuildConfig.NUTRITION_API_URL, BuildConfig.NUTRITION_API_KEY, onDevice)
         Reminders.ensureChannel(this)
+        com.snapfast.app.reminders.RefreshWorker.schedule(this)
+        com.snapfast.app.reminders.OngoingTimer.refresh(this)
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -28,21 +29,22 @@ class MainActivity : ComponentActivity() {
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MainViewModel(app) as T
         }
         setContent {
-            SnapFastTheme {
-                val vm: MainViewModel = viewModel(factory = factory)
+            val vm: MainViewModel = viewModel(factory = factory)
+            val settings by vm.settings.collectAsState()
+            SnapFastTheme(settings.theme) {
                 AppScaffold(vm) { plan -> app.billing.purchase(this, plan) }
             }
         }
     }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 private val tabs = listOf(
-    Tab("today", "Today", Icons.Filled.Today),
-    Tab("snap", "Snap", Icons.Filled.CameraAlt),
-    Tab("timer", "Timer", Icons.Filled.Timer),
-    Tab("progress", "Progress", Icons.Filled.BarChart),
-    Tab("settings", "Settings", Icons.Filled.Settings),
+    Tab("today", R.string.nav_today, Icons.Filled.Today),
+    Tab("snap", R.string.nav_add, Icons.Filled.AddAPhoto),
+    Tab("timer", R.string.nav_timer, Icons.Filled.Timer),
+    Tab("progress", R.string.nav_progress, Icons.Filled.BarChart),
+    Tab("settings", R.string.nav_settings, Icons.Filled.Settings),
 )
 
 @Composable
@@ -61,12 +63,15 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     val current by nav.currentBackStackEntryAsState()
     var showPaywall by remember { mutableStateOf(false) }
     val openPaywall = { showPaywall = true }
-    Scaffold(bottomBar = {
+    val snack = remember { SnackbarHostState() }
+    val msg by vm.message.collectAsState()
+    LaunchedEffect(msg) { msg?.let { snack.showSnackbar(it); vm.clearMessage() } }
+    Scaffold(snackbarHost = { SnackbarHost(snack) }, bottomBar = {
         NavigationBar {
             tabs.forEach { t ->
                 NavigationBarItem(selected = current?.destination?.route == t.route,
                     onClick = { nav.navigate(t.route) { launchSingleTop = true; popUpTo("today") } },
-                    icon = { Icon(t.icon, null) }, label = { Text(t.label) })
+                    icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) })
             }
         }
     }) { pad ->

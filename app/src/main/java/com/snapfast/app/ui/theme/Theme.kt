@@ -11,8 +11,8 @@ private val Light = lightColorScheme(primary = Color(0xFF0E7C66), secondary = Co
 private val Dark = darkColorScheme(primary = Color(0xFF5FD8B8), secondary = Color(0xFFFFB74D), tertiary = Color(0xFF9FA8DA))
 
 @Composable
-fun SnapFastTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun SnapFastTheme(theme: String = "system", content: @Composable () -> Unit) {
+    val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val ctx = LocalContext.current
     val scheme = when {
         Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)

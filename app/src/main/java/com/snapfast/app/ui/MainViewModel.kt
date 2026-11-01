@@ -6,7 +6,18 @@ import androidx.lifecycle.viewModelScope
 import com.snapfast.app.SnapFastApp
 import com.snapfast.app.ai.MealEstimate
 import com.snapfast.app.billing.FREE_SCANS_PER_DAY
+import com.snapfast.app.ai.BarcodeReader
 import com.snapfast.app.ai.Food
+import com.snapfast.app.ai.FoodDb
+import com.snapfast.app.ai.MealItem
+import com.snapfast.app.data.OpenFoodFacts
+import com.snapfast.app.data.Product
+import com.snapfast.app.data.WaterEntity
+import com.snapfast.app.data.WeightEntity
+import com.snapfast.app.domain.InsightsEngine
+import com.snapfast.app.reminders.OngoingTimer
+import com.snapfast.app.widget.FastingWidget
+import androidx.glance.appwidget.updateAll
 import com.snapfast.app.data.FastEntity
 import com.snapfast.app.data.MealEntity
 import com.snapfast.app.data.Profile
@@ -35,6 +46,21 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val billing get() = app.billing
     val cloudConfigured get() = app.cloud.configured
+
+    val water: StateFlow<List<WaterEntity>> = app.db.bodyDao().waterSince(since)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val weights: StateFlow<List<WeightEntity>> = app.db.bodyDao().weights()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val health get() = app.health
+    private val _steps = MutableStateFlow<Long?>(null)
+    val steps: StateFlow<Long?> = _steps
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message
+    fun clearMessage() { _message.value = null }
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
+    val products: StateFlow<List<Product>> = _products
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy
 
     private val _scan = MutableStateFlow(ScanState())
     val scan: StateFlow<ScanState> = _scan
@@ -97,11 +123,115 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun saveScan() {
         val sc = _scan.value; val e = sc.estimate ?: return
         viewModelScope.launch {
-            app.db.mealDao().insert(MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
+            val m = MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
                 calories = e.calories, proteinG = e.proteinG, carbsG = e.carbsG, fatG = e.fatG,
-                photoPath = sc.photoPath, withinWindow = sc.fitsWindow, source = e.source))
+                photoPath = sc.photoPath, withinWindow = sc.fitsWindow, source = e.source)
+            app.db.mealDao().insert(m); pushMeal(m)
             _scan.value = ScanState()
         }
+    }
+
+    // ---- Barcode / search / re-log ----
+    private fun showItem(item: MealItem, source: String, conf: Float) {
+        val st = FastingEngine.status(settings.value)
+        val e = MealEstimate(listOf(item), 1f, conf, emptyList(), source)
+        _scan.value = ScanState(estimate = e, fitsWindow = st.inEatingWindow,
+            fitsCalories = todayMeals().sumOf { it.calories } + e.calories <= st.calorieTarget)
+    }
+    fun showProduct(p: Product) = showItem(p.item(), "barcode", 0.9f)
+    fun showFood(f: Food) = showItem(f.item(), "search", 0.6f)
+
+    fun onBarcodePhoto(uri: Uri, path: String) = viewModelScope.launch {
+        _busy.value = true
+        val code = runCatching { BarcodeReader.read(app, uri) }.getOrNull()
+        File(path).delete()
+        if (code == null) { _message.value = "No barcode found. Try again closer, in good light, or type the number."; _busy.value = false }
+        else lookupBarcode(code)
+    }
+
+    fun lookupBarcode(code: String) = viewModelScope.launch {
+        _busy.value = true
+        runCatching { OpenFoodFacts.byBarcode(code.trim()) }
+            .onSuccess { p -> if (p == null) _message.value = "Product $code not found in Open Food Facts." else showProduct(p) }
+            .onFailure { _message.value = "Lookup failed: ${it.message ?: it.javaClass.simpleName}" }
+        _busy.value = false
+    }
+
+    fun localSearch(q: String): List<Food> = FoodDb.search(q)
+    fun onlineSearch(q: String) = viewModelScope.launch {
+        if (q.isBlank()) return@launch
+        _busy.value = true
+        runCatching { OpenFoodFacts.search(q) }
+            .onSuccess { _products.value = it; if (it.isEmpty()) _message.value = "No online results for \"$q\"." }
+            .onFailure { _message.value = "Search failed: ${it.message ?: it.javaClass.simpleName}" }
+        _busy.value = false
+    }
+
+    /** Distinct recent meals (by name) for one-tap re-logging. */
+    fun recentDistinct(list: List<MealEntity> = meals.value) = list.distinctBy { it.name.lowercase() }.take(20)
+
+    fun relog(m: MealEntity) = viewModelScope.launch {
+        val s = settings.value
+        val now = LocalDateTime.now()
+        val e = m.copy(id = 0, timestamp = System.currentTimeMillis(), photoPath = null,
+            withinWindow = FastingEngine.isWithinWindow(s, now), source = "relog")
+        app.db.mealDao().insert(e); pushMeal(e)
+        _message.value = "Logged again: ${m.name}"
+    }
+
+    private fun pushMeal(m: MealEntity) {
+        if (!settings.value.healthSync) return
+        viewModelScope.launch { runCatching { if (app.health.hasAll()) app.health.writeMeal(m) } }
+    }
+
+    // ---- Water / weight / Health Connect ----
+    fun addWater(ml: Int) = viewModelScope.launch { app.db.bodyDao().insertWater(WaterEntity(timestamp = System.currentTimeMillis(), ml = ml)) }
+    fun deleteWater(w: WaterEntity) = viewModelScope.launch { app.db.bodyDao().deleteWater(w) }
+    fun waterToday(list: List<WaterEntity> = water.value): Int {
+        val d = LocalDate.now()
+        return list.filter { Instant.ofEpochMilli(it.timestamp).atZone(ZoneId.systemDefault()).toLocalDate() == d }.sumOf { it.ml }
+    }
+    fun addWeight(kg: Float) = viewModelScope.launch {
+        val now = Instant.now()
+        app.db.bodyDao().insertWeight(WeightEntity(timestamp = now.toEpochMilli(), kg = kg))
+        if (settings.value.healthSync) runCatching { if (app.health.hasAll()) app.health.writeWeight(kg, now) }
+    }
+    fun deleteWeight(w: WeightEntity) = viewModelScope.launch { app.db.bodyDao().deleteWeight(w) }
+
+    fun syncHealth() = viewModelScope.launch {
+        if (!app.health.available) { _message.value = "Health Connect is not available on this device."; return@launch }
+        if (!app.health.hasAll()) { _message.value = "Health Connect permissions not granted."; return@launch }
+        runCatching {
+            _steps.value = app.health.stepsToday()
+            var n = 0
+            app.health.recentWeights().forEach { (t, kg) ->
+                if (app.db.bodyDao().weightCountAt(t.toEpochMilli()) == 0) {
+                    app.db.bodyDao().insertWeight(WeightEntity(timestamp = t.toEpochMilli(), kg = kg, source = "health_connect")); n++
+                }
+            }
+            _message.value = "Synced: ${_steps.value} steps today, $n new weight entries imported."
+        }.onFailure { _message.value = "Sync failed: ${it.message ?: it.javaClass.simpleName}" }
+    }
+
+    fun insights() = InsightsEngine.weekly(settings.value, meals.value, fasts.value, water.value, weights.value)
+
+    /** Debug builds only: fills two weeks of sample data (used for screenshots). */
+    fun loadDemoData() = viewModelScope.launch {
+        val names = listOf(FoodDb.byName("Grilled chicken")!!, FoodDb.byName("Rice")!!, FoodDb.byName("Salad")!!, FoodDb.byName("Eggs (2)")!!, FoodDb.byName("Yogurt")!!)
+        val zone = ZoneId.systemDefault()
+        for (d in 1..13) {
+            val day = LocalDate.now().minusDays(d.toLong())
+            listOf(12 to 0, 15 to 1, 19 to 2).forEach { (h, i) ->
+                val f = names[(d + i) % names.size]
+                app.db.mealDao().insert(MealEntity(timestamp = day.atTime(h, 15).atZone(zone).toInstant().toEpochMilli(), name = f.name,
+                    calories = f.kcal * (2 + d % 2), proteinG = f.p * 2, carbsG = f.c * 2, fatG = f.f * 2, photoPath = null, withinWindow = d % 5 != 0, source = "demo"))
+            }
+            app.db.fastDao().insert(FastEntity(startMs = day.minusDays(1).atTime(20, 0).atZone(zone).toInstant().toEpochMilli(),
+                endMs = day.atTime(12, 0).atZone(zone).toInstant().toEpochMilli() - (d % 3) * 3_600_000L, targetHours = 16, protocolId = "16:8"))
+            app.db.bodyDao().insertWeight(WeightEntity(timestamp = day.atTime(7, 30).atZone(zone).toInstant().toEpochMilli(), kg = 78f + d * 0.12f + (d % 3) * 0.1f))
+            repeat(6 + d % 4) { app.db.bodyDao().insertWater(WaterEntity(timestamp = day.atTime(9 + it, 0).atZone(zone).toInstant().toEpochMilli(), ml = 250)) }
+        }
+        _message.value = "Demo data loaded"
     }
 
     fun discardScan() { _scan.value.photoPath?.let { File(it).delete() }; _scan.value = ScanState() }
@@ -109,10 +239,13 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun deleteMeal(m: MealEntity) = viewModelScope.launch { m.photoPath?.let { File(it).delete() }; app.db.mealDao().delete(m) }
 
     fun deleteAllData() = viewModelScope.launch {
-        app.db.mealDao().deleteAll(); app.db.fastDao().deleteAll(); File(app.filesDir, "meals").deleteRecursively()
+        app.db.mealDao().deleteAll(); app.db.fastDao().deleteAll(); app.db.bodyDao().deleteAllWater(); app.db.bodyDao().deleteAllWeights(); File(app.filesDir, "meals").deleteRecursively()
     }
 
-    fun updateSettings(f: (Settings) -> Settings) { app.settings.update(f); Reminders.scheduleNext(app) }
+    fun updateSettings(f: (Settings) -> Settings) {
+        app.settings.update(f); Reminders.scheduleNext(app); OngoingTimer.refresh(app)
+        viewModelScope.launch { runCatching { FastingWidget().updateAll(app) } }
+    }
 
     fun streak() = FastingEngine.streak(settings.value, meals.value)
 

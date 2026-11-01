@@ -76,3 +76,23 @@ Release build: create a keystore and add a `signingConfigs` block (not included)
 4. **Privacy policy URL:** host `docs/PRIVACY_POLICY.md` after filling in the placeholders and getting a legal review.
 5. Content rating questionnaire, target audience (adults; fasting apps can face health-policy scrutiny), and the Health apps declaration if Play asks for it.
 6. Run an internal or closed test first. New personal developer accounts must run a closed test with testers before production; check the current Play requirements.
+
+## v0.3 additions
+- **Add food tabs:** Photo, Barcode (ML Kit + Open Food Facts, crowd-sourced data — verify labels), Search, Recent (one-tap re-log).
+- **Widget & notification:** add the SnapFast widget from the launcher. Widgets cannot tick every second; it refreshes on app changes and every ~15 min. The ongoing notification uses a system chronometer countdown.
+- **Health Connect:** Settings/Progress → enable sync. Requires the Health Connect app (built in on Android 14+). Untested against real Health Connect data on the emulator.
+- **Water / weight / insights:** in Progress. Weekly insights are Premium.
+- **Languages:** English, Arabic (RTL), Hindi. Translations are machine-drafted and need native review; some dynamic strings (insight tips, food names, some units) are still English.
+
+### Release signing
+Create `keystore.properties` in the project root (git-ignored):
+```
+storeFile=/abs/path/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+Generate a key with `keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias snapfast`, then `./gradlew bundleRelease`. No keystore is committed; without the file, release builds are unsigned.
+
+### Screenshots
+`docs/screenshots/v0.3-*.png` — 1080x2160, captured on the emulator with **demo data** (Settings → Debug: load demo data).

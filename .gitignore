@@ -6,3 +6,6 @@ local.properties
 .idea/
 .kotlin/
 dist/*.apk
+keystore.properties
+*.jks
+*.keystore

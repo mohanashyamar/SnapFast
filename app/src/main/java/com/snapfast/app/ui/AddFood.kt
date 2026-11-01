@@ -1,0 +1,126 @@
+package com.snapfast.app.ui
+
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.snapfast.app.R
+import com.snapfast.app.billing.FREE_SCANS_PER_DAY
+import java.io.File
+
+/** "Add food": photo AI estimate, barcode, search, or re-log a recent meal. */
+@Composable
+fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
+    val ctx = LocalContext.current
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val scan by vm.scan.collectAsStateWithLifecycle()
+    val used by vm.scansToday.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var pending by remember { mutableStateOf<File?>(null) }
+    var barcodeMode by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf("") }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val f = pending
+        if (ok && f != null) {
+            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
+            if (barcodeMode) vm.onBarcodePhoto(uri, f.absolutePath) else vm.onPhotoTaken(uri, f.absolutePath, hint)
+        } else f?.delete()
+    }
+    fun capture(barcode: Boolean) {
+        barcodeMode = barcode
+        val f = vm.newPhotoFile(); pending = f
+        launcher.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f))
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineSmall)
+        val est = scan.estimate
+        if (est != null || scan.analyzing) {
+            scan.photoPath?.let { p ->
+                val bmp = remember(p) { BitmapFactory.decodeFile(p, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() }
+                bmp?.let { Image(it, stringResource(R.string.meal_photo), Modifier.fillMaxWidth().height(200.dp), contentScale = ContentScale.Crop) }
+            }
+            if (scan.analyzing || est == null) {
+                Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.estimating)) }
+            } else {
+                EstimatePanel(vm, est)
+                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
+                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
+                Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { vm.saveScan(); hint = "" }) { Text(stringResource(R.string.save_meal)) }
+                    OutlinedButton(onClick = { vm.discardScan() }) { Text(stringResource(R.string.discard)) }
+                }
+            }
+            return@Column
+        }
+        val tabs = listOf(R.string.tab_photo to Icons.Filled.CameraAlt, R.string.tab_barcode to Icons.Filled.QrCodeScanner,
+            R.string.tab_search to Icons.Filled.Search, R.string.tab_recent to Icons.Filled.History)
+        TabRow(tab) { tabs.forEachIndexed { i, (l, ic) -> Tab(tab == i, { tab = i }, text = { Text(stringResource(l), maxLines = 1) }, icon = { Icon(ic, null) }) } }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        when (tab) {
+            0 -> {
+                if (!s.premium) Text(stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY))
+                OutlinedTextField(hint, { hint = it }, label = { Text(stringResource(R.string.hint_label)) }, modifier = Modifier.fillMaxWidth())
+                Button(onClick = { if (!vm.canScan()) openPaywall() else capture(false) }, Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.CameraAlt, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.open_camera))
+                }
+                Text(stringResource(R.string.photo_privacy), style = MaterialTheme.typography.bodySmall)
+            }
+            1 -> {
+                var code by rememberSaveable { mutableStateOf("") }
+                Button(onClick = { capture(true) }, Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.QrCodeScanner, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.scan_barcode))
+                }
+                OutlinedTextField(code, { code = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.barcode_number)) },
+                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+                OutlinedButton(onClick = { vm.lookupBarcode(code) }, enabled = code.length >= 6) { Text(stringResource(R.string.look_up)) }
+                Text(stringResource(R.string.off_note), style = MaterialTheme.typography.bodySmall)
+            }
+            2 -> {
+                var q by rememberSaveable { mutableStateOf("") }
+                val products by vm.products.collectAsStateWithLifecycle()
+                OutlinedTextField(q, { q = it }, label = { Text(stringResource(R.string.search_food)) }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
+                val local = vm.localSearch(q)
+                if (local.isNotEmpty()) Text(stringResource(R.string.typical_servings), style = MaterialTheme.typography.titleSmall)
+                local.forEach { f ->
+                    ListItem(headlineContent = { Text(f.name) }, supportingContent = { Text("${f.grams} g · ${f.kcal} kcal") },
+                        modifier = Modifier.fillMaxWidth(), trailingContent = { IconButton(onClick = { vm.showFood(f) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + f.name) } })
+                }
+                OutlinedButton(onClick = { vm.onlineSearch(q) }, enabled = q.length >= 2) { Text(stringResource(R.string.search_online)) }
+                products.forEach { p ->
+                    ListItem(headlineContent = { Text(p.name + (p.brand?.let { " · $it" } ?: "")) },
+                        supportingContent = { Text("${p.kcal100.toInt()} kcal / 100 g" + (p.servingG?.let { " · serving ${it.toInt()} g" } ?: "")) },
+                        trailingContent = { IconButton(onClick = { vm.showProduct(p) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + p.name) } })
+                }
+            }
+            else -> {
+                val meals by vm.meals.collectAsStateWithLifecycle()
+                val recent = vm.recentDistinct(meals)
+                if (recent.isEmpty()) Text(stringResource(R.string.no_recent))
+                recent.forEach { m -> MealRow(m, onRelog = { vm.relog(m) }) }
+            }
+        }
+    }
+}
