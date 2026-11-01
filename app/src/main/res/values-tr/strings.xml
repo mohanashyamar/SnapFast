@@ -292,4 +292,18 @@
     <string name="widget_until">%1$s\'e kadar</string>
     <string name="window_closes_in">Pencere %1$s sonra kapanıyor</string>
     <string name="window_opens_in">Pencere %1$s sonra açılıyor</string>
+    <string name="cuisine_all">Tümü</string>
+    <string name="cuisine_gulf">Körfez</string>
+    <string name="cuisine_us">Amerikan</string>
+    <string name="cuisine_uk">İngiliz</string>
+    <string name="cuisine_de">Alman</string>
+    <string name="cuisine_fr">Fransız</string>
+    <string name="cuisine_es">İspanyol</string>
+    <string name="cuisine_br">Brezilya</string>
+    <string name="cuisine_mx">Meksika</string>
+    <string name="cuisine_tr">Türk</string>
+    <string name="cuisine_id">Endonezya</string>
+    <string name="cuisine_in_n">Kuzey Hint</string>
+    <string name="cuisine_in_s">Güney Hint</string>
+    <string name="cuisine_jp">Japon</string>
 </resources>

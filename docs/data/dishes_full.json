@@ -1,0 +1,7526 @@
+[
+ {
+  "cuisine": "gulf",
+  "key": "dates",
+  "en": "Dates (Medjool)",
+  "native": "تمر",
+  "grams": 24.0,
+  "kcal": 66,
+  "protein": 0.4,
+  "carbs": 18.0,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 277.0,
+   "p": 1.8,
+   "c": 75.0,
+   "f": 0.1
+  },
+  "source": "SR 168191 Dates, medjool",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "dates3",
+  "en": "Dates, 3 pieces (iftar)",
+  "native": "تمر (٣ حبات)",
+  "grams": 72.0,
+  "kcal": 199,
+  "protein": 1.3,
+  "carbs": 54.0,
+  "fat": 0.1,
+  "per100": {
+   "kcal": 277.0,
+   "p": 1.8,
+   "c": 75.0,
+   "f": 0.1
+  },
+  "source": "SR 168191 Dates, medjool",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "harees",
+  "en": "Harees (wheat & chicken porridge)",
+  "native": "هريس",
+  "grams": 250.0,
+  "kcal": 297,
+  "protein": 22.6,
+  "carbs": 30.7,
+  "fat": 10.0,
+  "per100": {
+   "kcal": 118.6,
+   "p": 9.0,
+   "c": 12.3,
+   "f": 4.0
+  },
+  "source": "SR 169721 Wheat, durum (60 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (80 g); SR 173410 Butter, salted (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "thareed",
+  "en": "Thareed (bread in meat stew)",
+  "native": "ثريد",
+  "grams": 300.0,
+  "kcal": 397,
+  "protein": 23.5,
+  "carbs": 41.5,
+  "fat": 14.6,
+  "per100": {
+   "kcal": 132.4,
+   "p": 7.8,
+   "c": 13.8,
+   "f": 4.9
+  },
+  "source": "SR 172816 Bread, pita, white, unenriched (60 g); SR 172544 Lamb, ground, cooked, broiled (80 g); SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (60 g); SR 170457 Tomatoes, red, ripe, raw, year round average (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "luqaimat",
+  "en": "Luqaimat (sweet dumplings)",
+  "native": "لقيمات",
+  "grams": 80.0,
+  "kcal": 380,
+  "protein": 4.5,
+  "carbs": 47.5,
+  "fat": 19.6,
+  "per100": {
+   "kcal": 475.3,
+   "p": 5.7,
+   "c": 59.4,
+   "f": 24.4
+  },
+  "source": "SR 168894 Wheat flour, white, all-purpose, enriched, bleached (50 g); SR 171413 Oil, olive, salad or cooking (12 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (10 g); FNDDS 2710281 Honey (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "kabsa",
+  "en": "Chicken kabsa",
+  "native": "كبسة دجاج",
+  "grams": 340.0,
+  "kcal": 544,
+  "protein": 34.6,
+  "carbs": 57.5,
+  "fat": 18.0,
+  "per100": {
+   "kcal": 159.9,
+   "p": 10.2,
+   "c": 16.9,
+   "f": 5.3
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (200 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (100 g); SR 171413 Oil, olive, salad or cooking (10 g); SR 170457 Tomatoes, red, ripe, raw, year round average (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "machboos",
+  "en": "Machboos (spiced rice with lamb)",
+  "native": "مجبوس",
+  "grams": 310.0,
+  "kcal": 631,
+  "protein": 30.1,
+  "carbs": 56.3,
+  "fat": 30.2,
+  "per100": {
+   "kcal": 203.7,
+   "p": 9.7,
+   "c": 18.2,
+   "f": 9.7
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (200 g); SR 172544 Lamb, ground, cooked, broiled (100 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "mandi",
+  "en": "Lamb mandi",
+  "native": "مندي لحم",
+  "grams": 330.0,
+  "kcal": 674,
+  "protein": 35.3,
+  "carbs": 56.7,
+  "fat": 32.3,
+  "per100": {
+   "kcal": 204.4,
+   "p": 10.7,
+   "c": 17.2,
+   "f": 9.8
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (200 g); SR 172544 Lamb, ground, cooked, broiled (120 g); SR 171413 Oil, olive, salad or cooking (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "hummus",
+  "en": "Hummus",
+  "native": "حمص",
+  "grams": 60.0,
+  "kcal": 142,
+  "protein": 4.7,
+  "carbs": 9.0,
+  "fat": 10.7,
+  "per100": {
+   "kcal": 237.0,
+   "p": 7.8,
+   "c": 15.0,
+   "f": 17.8
+  },
+  "source": "SR 174289 Hummus, commercial",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "falafel",
+  "en": "Falafel (4 pieces)",
+  "native": "فلافل",
+  "grams": 68.0,
+  "kcal": 350,
+  "protein": 5.6,
+  "carbs": 19.7,
+  "fat": 28.0,
+  "per100": {
+   "kcal": 514.0,
+   "p": 8.3,
+   "c": 29.0,
+   "f": 41.2
+  },
+  "source": "FNDDS 2707408 Falafel",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "falafelsw",
+  "en": "Falafel sandwich",
+  "native": "ساندويتش فلافل",
+  "grams": 200.0,
+  "kcal": 530,
+  "protein": 12.4,
+  "carbs": 54.1,
+  "fat": 29.5,
+  "per100": {
+   "kcal": 265.0,
+   "p": 6.2,
+   "c": 27.0,
+   "f": 14.8
+  },
+  "source": "FNDDS 2707483 Falafel sandwich",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "shawarma",
+  "en": "Chicken shawarma wrap",
+  "native": "شاورما دجاج",
+  "grams": 240.0,
+  "kcal": 503,
+  "protein": 37.5,
+  "carbs": 47.1,
+  "fat": 17.2,
+  "per100": {
+   "kcal": 209.4,
+   "p": 15.6,
+   "c": 19.6,
+   "f": 7.2
+  },
+  "source": "SR 172816 Bread, pita, white, unenriched (80 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (100 g); SR 171284 Yogurt, plain, whole milk (20 g); SR 170457 Tomatoes, red, ripe, raw, year round average (30 g); SR 171413 Oil, olive, salad or cooking (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "gyro",
+  "en": "Meat shawarma / gyro sandwich",
+  "native": "شاورما لحم",
+  "grams": 220.0,
+  "kcal": 405,
+  "protein": 24.7,
+  "carbs": 41.3,
+  "fat": 14.9,
+  "per100": {
+   "kcal": 184.0,
+   "p": 11.2,
+   "c": 18.8,
+   "f": 6.8
+  },
+  "source": "FNDDS 2706962 Gyro sandwich",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "tabbouleh",
+  "en": "Tabbouleh",
+  "native": "تبولة",
+  "grams": 160.0,
+  "kcal": 203,
+  "protein": 2.6,
+  "carbs": 15.4,
+  "fat": 15.5,
+  "per100": {
+   "kcal": 127.0,
+   "p": 1.6,
+   "c": 9.7,
+   "f": 9.7
+  },
+  "source": "FNDDS 2709131 Tabbouleh",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "grape",
+  "en": "Stuffed vine leaves (warak enab)",
+  "native": "ورق عنب",
+  "grams": 150.0,
+  "kcal": 406,
+  "protein": 12.3,
+  "carbs": 17.8,
+  "fat": 32.3,
+  "per100": {
+   "kcal": 271.0,
+   "p": 8.2,
+   "c": 11.9,
+   "f": 21.5
+  },
+  "source": "FNDDS 2706659 Stuffed grape leaves with lamb and rice",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "foul",
+  "en": "Foul medames",
+  "native": "فول مدمس",
+  "grams": 210.0,
+  "kcal": 410,
+  "protein": 14.1,
+  "carbs": 36.5,
+  "fat": 23.8,
+  "per100": {
+   "kcal": 195.4,
+   "p": 6.7,
+   "c": 17.4,
+   "f": 11.3
+  },
+  "source": "FNDDS 2707367 Fava beans, cooked (200 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "lentilsoup",
+  "en": "Lentil soup (shorbat adas)",
+  "native": "شوربة عدس",
+  "grams": 245.0,
+  "kcal": 147,
+  "protein": 9.4,
+  "carbs": 25.0,
+  "fat": 1.7,
+  "per100": {
+   "kcal": 60.0,
+   "p": 3.8,
+   "c": 10.2,
+   "f": 0.7
+  },
+  "source": "FNDDS 2707462 Soup, lentil",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "basbousa",
+  "en": "Basbousa",
+  "native": "بسبوسة",
+  "grams": 80.0,
+  "kcal": 226,
+  "protein": 3.8,
+  "carbs": 35.0,
+  "fat": 8.0,
+  "per100": {
+   "kcal": 282.0,
+   "p": 4.8,
+   "c": 43.8,
+   "f": 9.9
+  },
+  "source": "FNDDS 2708045 Basbousa",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "baklava",
+  "en": "Baklava",
+  "native": "بقلاوة",
+  "grams": 60.0,
+  "kcal": 264,
+  "protein": 3.9,
+  "carbs": 22.5,
+  "fat": 17.6,
+  "per100": {
+   "kcal": 440.0,
+   "p": 6.6,
+   "c": 37.5,
+   "f": 29.3
+  },
+  "source": "FNDDS 2708044 Baklava",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "pita",
+  "en": "Arabic bread (khubz)",
+  "native": "خبز عربي",
+  "grams": 60.0,
+  "kcal": 165,
+  "protein": 5.5,
+  "carbs": 33.4,
+  "fat": 0.7,
+  "per100": {
+   "kcal": 275.0,
+   "p": 9.1,
+   "c": 55.7,
+   "f": 1.2
+  },
+  "source": "FNDDS 2707616 Bread, pita",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "labneh",
+  "en": "Labneh with olive oil",
+  "native": "لبنة",
+  "grams": 87.0,
+  "kcal": 111,
+  "protein": 2.8,
+  "carbs": 3.7,
+  "fat": 9.6,
+  "per100": {
+   "kcal": 127.2,
+   "p": 3.2,
+   "c": 4.3,
+   "f": 11.0
+  },
+  "source": "SR 171284 Yogurt, plain, whole milk (80 g); SR 171413 Oil, olive, salad or cooking (7 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "kofta",
+  "en": "Kofta kebab",
+  "native": "كفتة",
+  "grams": 150.0,
+  "kcal": 416,
+  "protein": 35.7,
+  "carbs": 14.6,
+  "fat": 24.0,
+  "per100": {
+   "kcal": 277.0,
+   "p": 23.8,
+   "c": 9.7,
+   "f": 16.0
+  },
+  "source": "CoFID CoFID:19-594 Kofta, lamb, coated with breadcrumbs, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "kebab",
+  "en": "Lamb kebab (grilled)",
+  "native": "كباب لحم",
+  "grams": 150.0,
+  "kcal": 432,
+  "protein": 42.8,
+  "carbs": 0.0,
+  "fat": 28.9,
+  "per100": {
+   "kcal": 288.0,
+   "p": 28.5,
+   "c": 0.0,
+   "f": 19.3
+  },
+  "source": "CoFID CoFID:18-172 Lamb, shoulder, diced, kebabs, grilled, lean and fat",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "grilledchicken",
+  "en": "Grilled chicken (shish tawook)",
+  "native": "شيش طاووق",
+  "grams": 150.0,
+  "kcal": 303,
+  "protein": 31.7,
+  "carbs": 11.0,
+  "fat": 13.7,
+  "per100": {
+   "kcal": 202.0,
+   "p": 21.1,
+   "c": 7.3,
+   "f": 9.2
+  },
+  "source": "FNDDS 2705969 Chicken breast, grilled with sauce, skin eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "rice",
+  "en": "White rice",
+  "native": "أرز أبيض",
+  "grams": 180.0,
+  "kcal": 234,
+  "protein": 4.8,
+  "carbs": 50.7,
+  "fat": 0.5,
+  "per100": {
+   "kcal": 130.0,
+   "p": 2.7,
+   "c": 28.2,
+   "f": 0.3
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "laban",
+  "en": "Laban (buttermilk)",
+  "native": "لبن",
+  "grams": 245.0,
+  "kcal": 98,
+  "protein": 8.1,
+  "carbs": 11.7,
+  "fat": 2.6,
+  "per100": {
+   "kcal": 40.0,
+   "p": 3.3,
+   "c": 4.8,
+   "f": 1.1
+  },
+  "source": "SR 170874 Milk, buttermilk, fluid, cultured, lowfat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "arabiccoffee",
+  "en": "Arabic coffee (gahwa)",
+  "native": "قهوة عربية",
+  "grams": 60.0,
+  "kcal": 1,
+  "protein": 0.1,
+  "carbs": 0.0,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 1.0,
+   "p": 0.1,
+   "c": 0.0,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710375 Coffee, brewed",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "karak",
+  "en": "Karak chai",
+  "native": "شاي كرك",
+  "grams": 240.0,
+  "kcal": 162,
+  "protein": 3.6,
+  "carbs": 31.8,
+  "fat": 2.4,
+  "per100": {
+   "kcal": 67.7,
+   "p": 1.5,
+   "c": 13.3,
+   "f": 1.0
+  },
+  "source": "FNDDS 2710506 Tea, hot, with milk (200 g); FNDDS 2710258 Sugar, white, granulated or lump (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "fattoush",
+  "en": "Fattoush salad",
+  "native": "فتوش",
+  "grams": 130.0,
+  "kcal": 165,
+  "protein": 2.7,
+  "carbs": 15.9,
+  "fat": 10.4,
+  "per100": {
+   "kcal": 127.2,
+   "p": 2.1,
+   "c": 12.3,
+   "f": 8.0
+  },
+  "source": "SR 170457 Tomatoes, red, ripe, raw, year round average (80 g); FNDDS 2709795 Onions, raw (20 g); SR 172816 Bread, pita, white, unenriched (20 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "qatayef",
+  "en": "Qatayef",
+  "native": "قطايف",
+  "grams": 80.0,
+  "kcal": 217,
+  "protein": 4.1,
+  "carbs": 36.7,
+  "fat": 6.3,
+  "per100": {
+   "kcal": 271.6,
+   "p": 5.1,
+   "c": 45.9,
+   "f": 7.8
+  },
+  "source": "SR 168894 Wheat flour, white, all-purpose, enriched, bleached (30 g); SR 171265 Milk, whole, 3.25% milkfat, with added vitamin D (30 g); FNDDS 2710281 Honey (15 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "samboosa",
+  "en": "Samboosa (meat)",
+  "native": "سمبوسة",
+  "grams": 75.0,
+  "kcal": 204,
+  "protein": 8.6,
+  "carbs": 14.2,
+  "fat": 13.0,
+  "per100": {
+   "kcal": 272.0,
+   "p": 11.4,
+   "c": 18.9,
+   "f": 17.3
+  },
+  "source": "CoFID CoFID:19-326 Meat samosas, takeaway",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "gulf",
+  "key": "mutabbal",
+  "en": "Mutabbal (baba ghanoush)",
+  "native": "متبل",
+  "grams": 120.0,
+  "kcal": 160,
+  "protein": 3.7,
+  "carbs": 9.5,
+  "fat": 13.1,
+  "per100": {
+   "kcal": 133.3,
+   "p": 3.1,
+   "c": 7.9,
+   "f": 11.0
+  },
+  "source": "FNDDS 2709929 Eggplant, cooked, no added fat (100 g); SR 168604 Seeds, sesame butter, tahini, type of kernels unspecified (15 g); SR 171413 Oil, olive, salad or cooking (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "burger",
+  "en": "Cheeseburger",
+  "native": "Cheeseburger",
+  "grams": 200.0,
+  "kcal": 592,
+  "protein": 35.7,
+  "carbs": 37.4,
+  "fat": 32.3,
+  "per100": {
+   "kcal": 296.0,
+   "p": 17.9,
+   "c": 18.7,
+   "f": 16.1
+  },
+  "source": "FNDDS 2706901 Cheeseburger, on white bun, 1 medium patty",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "hotdog",
+  "en": "Hot dog on bun",
+  "native": "Hot dog",
+  "grams": 100.0,
+  "kcal": 295,
+  "protein": 10.8,
+  "carbs": 25.3,
+  "fat": 16.6,
+  "per100": {
+   "kcal": 295.3,
+   "p": 10.8,
+   "c": 25.3,
+   "f": 16.6
+  },
+  "source": "FNDDS 2706167 Hot dog, beef (50 g); FNDDS 2707654 Roll, white, soft (45 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "pizza",
+  "en": "Pepperoni pizza (1 slice)",
+  "native": "Pizza",
+  "grams": 110.0,
+  "kcal": 310,
+  "protein": 12.9,
+  "carbs": 35.2,
+  "fat": 13.1,
+  "per100": {
+   "kcal": 282.0,
+   "p": 11.7,
+   "c": 32.0,
+   "f": 11.9
+  },
+  "source": "FNDDS 2708640 Pizza with pepperoni, from restaurant or fast food,  medium crust",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "mac",
+  "en": "Mac and cheese",
+  "native": "Mac and cheese",
+  "grams": 200.0,
+  "kcal": 446,
+  "protein": 17.4,
+  "carbs": 46.2,
+  "fat": 21.0,
+  "per100": {
+   "kcal": 223.0,
+   "p": 8.7,
+   "c": 23.1,
+   "f": 10.5
+  },
+  "source": "FNDDS 2708811 Macaroni or noodles with cheese",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "bbqribs",
+  "en": "BBQ pork ribs",
+  "native": "BBQ ribs",
+  "grams": 150.0,
+  "kcal": 453,
+  "protein": 31.2,
+  "carbs": 7.3,
+  "fat": 33.5,
+  "per100": {
+   "kcal": 302.0,
+   "p": 20.8,
+   "c": 4.9,
+   "f": 22.3
+  },
+  "source": "CoFID CoFID:19-670 Pork, spare ribs, 'barbecue style', homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "friedchicken",
+  "en": "Fried chicken (breast)",
+  "native": "Fried chicken",
+  "grams": 160.0,
+  "kcal": 389,
+  "protein": 34.3,
+  "carbs": 9.6,
+  "fat": 22.6,
+  "per100": {
+   "kcal": 243.0,
+   "p": 21.5,
+   "c": 6.0,
+   "f": 14.1
+  },
+  "source": "FNDDS 2705973 Chicken breast, fried, coated, skin / coating eaten, from raw",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "wings",
+  "en": "Buffalo wings (6)",
+  "native": "Buffalo wings",
+  "grams": 180.0,
+  "kcal": 581,
+  "protein": 32.0,
+  "carbs": 27.0,
+  "fat": 38.3,
+  "per100": {
+   "kcal": 323.0,
+   "p": 17.8,
+   "c": 15.0,
+   "f": 21.3
+  },
+  "source": "FNDDS 2706067 Chicken wing, fried, coated, from fast food",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "fries",
+  "en": "French fries (medium)",
+  "native": "French fries",
+  "grams": 117.0,
+  "kcal": 365,
+  "protein": 4.0,
+  "carbs": 48.5,
+  "fat": 17.2,
+  "per100": {
+   "kcal": 312.0,
+   "p": 3.4,
+   "c": 41.4,
+   "f": 14.7
+  },
+  "source": "FNDDS 2709461 Potato, french fries, fast food",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "pancakes",
+  "en": "Pancakes (3) with syrup",
+  "native": "Pancakes",
+  "grams": 150.0,
+  "kcal": 423,
+  "protein": 11.1,
+  "carbs": 53.0,
+  "fat": 18.1,
+  "per100": {
+   "kcal": 282.0,
+   "p": 7.4,
+   "c": 35.3,
+   "f": 12.1
+  },
+  "source": "FNDDS 2708304 Pancakes, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "waffle",
+  "en": "Waffle",
+  "native": "Waffle",
+  "grams": 75.0,
+  "kcal": 280,
+  "protein": 6.5,
+  "carbs": 31.1,
+  "fat": 14.1,
+  "per100": {
+   "kcal": 373.0,
+   "p": 8.7,
+   "c": 41.5,
+   "f": 18.8
+  },
+  "source": "FNDDS 2708325 Waffle, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "bagel",
+  "en": "Bagel with cream cheese",
+  "native": "Bagel",
+  "grams": 130.0,
+  "kcal": 367,
+  "protein": 12.3,
+  "carbs": 53.7,
+  "fat": 11.4,
+  "per100": {
+   "kcal": 282.2,
+   "p": 9.5,
+   "c": 41.3,
+   "f": 8.7
+  },
+  "source": "FNDDS 2707684 Bagel (100 g); FNDDS 2705760 Cream cheese, regular, plain (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "clam",
+  "en": "Clam chowder",
+  "native": "Clam chowder",
+  "grams": 245.0,
+  "kcal": 228,
+  "protein": 7.6,
+  "carbs": 22.7,
+  "fat": 11.8,
+  "per100": {
+   "kcal": 93.0,
+   "p": 3.1,
+   "c": 9.2,
+   "f": 4.8
+  },
+  "source": "FNDDS 2707139 Soup, New England clam chowder",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "chili",
+  "en": "Chili con carne",
+  "native": "Chili",
+  "grams": 250.0,
+  "kcal": 268,
+  "protein": 14.5,
+  "carbs": 32.8,
+  "fat": 8.7,
+  "per100": {
+   "kcal": 107.0,
+   "p": 5.8,
+   "c": 13.1,
+   "f": 3.5
+  },
+  "source": "SR 172097 Chili con carne with beans, canned entree",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "cobb",
+  "en": "Cobb salad",
+  "native": "Cobb salad",
+  "grams": 300.0,
+  "kcal": 279,
+  "protein": 34.0,
+  "carbs": 8.0,
+  "fat": 13.0,
+  "per100": {
+   "kcal": 93.0,
+   "p": 11.3,
+   "c": 2.6,
+   "f": 4.3
+  },
+  "source": "FNDDS 2709832 Cobb salad, no dressing",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "caesar",
+  "en": "Chicken Caesar salad",
+  "native": "Caesar salad",
+  "grams": 280.0,
+  "kcal": 419,
+  "protein": 31.3,
+  "carbs": 13.2,
+  "fat": 25.8,
+  "per100": {
+   "kcal": 149.5,
+   "p": 11.2,
+   "c": 4.7,
+   "f": 9.2
+  },
+  "source": "FNDDS 2709789 Lettuce, raw (150 g); FNDDS 2705968 Chicken breast, grilled without sauce, skin not eaten (90 g); FNDDS 2710199 Caesar dressing (30 g); FNDDS 2707697 Croutons (10 g); FNDDS 2705730 Cheese, Parmesan, hard (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "pbj",
+  "en": "Peanut butter & jelly sandwich",
+  "native": "PB&J",
+  "grams": 100.0,
+  "kcal": 361,
+  "protein": 11.4,
+  "carbs": 45.2,
+  "fat": 16.6,
+  "per100": {
+   "kcal": 361.0,
+   "p": 11.4,
+   "c": 45.2,
+   "f": 16.6
+  },
+  "source": "FNDDS 2707555 Peanut butter and jelly sandwich, with regular peanut butter, regular jelly, on white bread",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "grilledcheese",
+  "en": "Grilled cheese sandwich",
+  "native": "Grilled cheese",
+  "grams": 120.0,
+  "kcal": 412,
+  "protein": 13.2,
+  "carbs": 33.7,
+  "fat": 24.9,
+  "per100": {
+   "kcal": 343.0,
+   "p": 11.0,
+   "c": 28.1,
+   "f": 20.8
+  },
+  "source": "FNDDS 2705802 Grilled cheese sandwich, American cheese, on white bread",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "blt",
+  "en": "BLT sandwich",
+  "native": "BLT",
+  "grams": 150.0,
+  "kcal": 345,
+  "protein": 12.3,
+  "carbs": 36.1,
+  "fat": 17.9,
+  "per100": {
+   "kcal": 230.0,
+   "p": 8.2,
+   "c": 24.1,
+   "f": 11.9
+  },
+  "source": "CoFID CoFID:11-955 Sandwich, white bread, bacon, lettuce and tomato",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "turkeysw",
+  "en": "Turkey sandwich",
+  "native": "Turkey sandwich",
+  "grams": 180.0,
+  "kcal": 340,
+  "protein": 21.7,
+  "carbs": 47.7,
+  "fat": 6.6,
+  "per100": {
+   "kcal": 189.0,
+   "p": 12.0,
+   "c": 26.5,
+   "f": 3.7
+  },
+  "source": "FNDDS 2706981 Turkey sandwich on white",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "burrito",
+  "en": "Bean & beef burrito",
+  "native": "Burrito",
+  "grams": 220.0,
+  "kcal": 495,
+  "protein": 23.7,
+  "carbs": 57.3,
+  "fat": 18.2,
+  "per100": {
+   "kcal": 225.0,
+   "p": 10.8,
+   "c": 26.1,
+   "f": 8.3
+  },
+  "source": "FNDDS 2708538 Burrito, beef, with beans and rice, cheese",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "meatloaf",
+  "en": "Meatloaf",
+  "native": "Meatloaf",
+  "grams": 150.0,
+  "kcal": 303,
+  "protein": 26.2,
+  "carbs": 10.8,
+  "fat": 16.6,
+  "per100": {
+   "kcal": 202.0,
+   "p": 17.5,
+   "c": 7.2,
+   "f": 11.0
+  },
+  "source": "FNDDS 2706579 Meat loaf, NS as to type of meat",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "mashed",
+  "en": "Mashed potatoes",
+  "native": "Mashed potatoes",
+  "grams": 210.0,
+  "kcal": 239,
+  "protein": 4.5,
+  "carbs": 37.0,
+  "fat": 8.5,
+  "per100": {
+   "kcal": 114.0,
+   "p": 2.1,
+   "c": 17.6,
+   "f": 4.1
+  },
+  "source": "FNDDS 2709496 Potato, mashed, from fresh, made with milk",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "cornbread",
+  "en": "Cornbread",
+  "native": "Cornbread",
+  "grams": 60.0,
+  "kcal": 198,
+  "protein": 4.0,
+  "carbs": 32.7,
+  "fat": 5.7,
+  "per100": {
+   "kcal": 330.0,
+   "p": 6.6,
+   "c": 54.5,
+   "f": 9.6
+  },
+  "source": "FNDDS 2707810 Cornbread, prepared from mix",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "applepie",
+  "en": "Apple pie (1 slice)",
+  "native": "Apple pie",
+  "grams": 125.0,
+  "kcal": 370,
+  "protein": 3.4,
+  "carbs": 46.9,
+  "fat": 19.1,
+  "per100": {
+   "kcal": 296.0,
+   "p": 2.7,
+   "c": 37.5,
+   "f": 15.3
+  },
+  "source": "FNDDS 2707995 Pie, apple",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "cheesecake",
+  "en": "Cheesecake",
+  "native": "Cheesecake",
+  "grams": 110.0,
+  "kcal": 439,
+  "protein": 5.8,
+  "carbs": 38.3,
+  "fat": 29.2,
+  "per100": {
+   "kcal": 399.0,
+   "p": 5.3,
+   "c": 34.8,
+   "f": 26.5
+  },
+  "source": "FNDDS 2707861 Cheesecake, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "brownie",
+  "en": "Brownie",
+  "native": "Brownie",
+  "grams": 60.0,
+  "kcal": 304,
+  "protein": 3.7,
+  "carbs": 32.6,
+  "fat": 18.5,
+  "per100": {
+   "kcal": 506.0,
+   "p": 6.2,
+   "c": 54.3,
+   "f": 30.8
+  },
+  "source": "CoFID CoFID:11-1127 Brownies, chocolate, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "donut",
+  "en": "Glazed doughnut",
+  "native": "Donut",
+  "grams": 60.0,
+  "kcal": 256,
+  "protein": 3.3,
+  "carbs": 29.7,
+  "fat": 13.7,
+  "per100": {
+   "kcal": 426.0,
+   "p": 5.5,
+   "c": 49.5,
+   "f": 22.9
+  },
+  "source": "FNDDS 2708062 Doughnut, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "oatmeal",
+  "en": "Oatmeal",
+  "native": "Oatmeal",
+  "grams": 240.0,
+  "kcal": 154,
+  "protein": 5.3,
+  "carbs": 27.3,
+  "fat": 2.6,
+  "per100": {
+   "kcal": 64.0,
+   "p": 2.2,
+   "c": 11.4,
+   "f": 1.1
+  },
+  "source": "FNDDS 2708381 Oatmeal, regular or quick, made with water, no added fat",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "scrambled",
+  "en": "Scrambled eggs (2)",
+  "native": "Scrambled eggs",
+  "grams": 110.0,
+  "kcal": 200,
+  "protein": 12.8,
+  "carbs": 1.0,
+  "fat": 16.1,
+  "per100": {
+   "kcal": 182.0,
+   "p": 11.6,
+   "c": 0.9,
+   "f": 14.6
+  },
+  "source": "FNDDS 2707201 Egg omelet or scrambled egg, made with butter",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "smoothie",
+  "en": "Fruit smoothie",
+  "native": "Smoothie",
+  "grams": 300.0,
+  "kcal": 198,
+  "protein": 7.0,
+  "carbs": 35.9,
+  "fat": 3.3,
+  "per100": {
+   "kcal": 66.0,
+   "p": 2.3,
+   "c": 12.0,
+   "f": 1.1
+  },
+  "source": "FNDDS 2705514 Fruit smoothie, with whole fruit and dairy",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "bowl",
+  "en": "Poke bowl",
+  "native": "Poke bowl",
+  "grams": 350.0,
+  "kcal": 442,
+  "protein": 33.4,
+  "carbs": 55.6,
+  "fat": 8.9,
+  "per100": {
+   "kcal": 126.2,
+   "p": 9.5,
+   "c": 15.9,
+   "f": 2.6
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (180 g); SR 175159 Fish, tuna, fresh, yellowfin, raw (100 g); FNDDS 2709223 Avocado, raw (40 g); FNDDS 2707436 Edamame, cooked (30 g); FNDDS 2707442 Soy sauce (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "us",
+  "key": "steak",
+  "en": "Sirloin steak",
+  "native": "Steak",
+  "grams": 170.0,
+  "kcal": 389,
+  "protein": 45.9,
+  "carbs": 0.0,
+  "fat": 21.9,
+  "per100": {
+   "kcal": 229.0,
+   "p": 27.0,
+   "c": 0.0,
+   "f": 12.9
+  },
+  "source": "FNDDS 2705824 Beef, steak, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "fishchips",
+  "en": "Fish and chips",
+  "native": "Fish and chips",
+  "grams": 380.0,
+  "kcal": 860,
+  "protein": 37.2,
+  "carbs": 85.7,
+  "fat": 43.3,
+  "per100": {
+   "kcal": 226.3,
+   "p": 9.8,
+   "c": 22.5,
+   "f": 11.4
+  },
+  "source": "CoFID CoFID:16-368 Cod, in batter, fried, takeaway (180 g); CoFID CoFID:13-612 Potato chips, fried in palm oil, from takeaway fish and chip shops (200 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "fishbattered",
+  "en": "Battered cod",
+  "native": "Battered cod",
+  "grams": 180.0,
+  "kcal": 432,
+  "protein": 30.2,
+  "carbs": 19.3,
+  "fat": 26.5,
+  "per100": {
+   "kcal": 240.0,
+   "p": 16.8,
+   "c": 10.7,
+   "f": 14.7
+  },
+  "source": "CoFID CoFID:16-368 Cod, in batter, fried, takeaway",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "chips",
+  "en": "Chip shop chips",
+  "native": "Chips",
+  "grams": 200.0,
+  "kcal": 428,
+  "protein": 7.0,
+  "carbs": 66.4,
+  "fat": 16.8,
+  "per100": {
+   "kcal": 214.0,
+   "p": 3.5,
+   "c": 33.2,
+   "f": 8.4
+  },
+  "source": "CoFID CoFID:13-612 Potato chips, fried in palm oil, from takeaway fish and chip shops",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "shepherd",
+  "en": "Shepherd's pie",
+  "native": "Shepherd's pie",
+  "grams": 300.0,
+  "kcal": 321,
+  "protein": 17.7,
+  "carbs": 28.5,
+  "fat": 16.2,
+  "per100": {
+   "kcal": 107.0,
+   "p": 5.9,
+   "c": 9.5,
+   "f": 5.4
+  },
+  "source": "CoFID CoFID:19-626 Shepherd's pie, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "cottage",
+  "en": "Cottage pie",
+  "native": "Cottage pie",
+  "grams": 300.0,
+  "kcal": 378,
+  "protein": 18.9,
+  "carbs": 31.2,
+  "fat": 18.9,
+  "per100": {
+   "kcal": 126.0,
+   "p": 6.3,
+   "c": 10.4,
+   "f": 6.3
+  },
+  "source": "CoFID CoFID:19-575 Pie, Cottage, homemade",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "cornish",
+  "en": "Cornish pasty",
+  "native": "Cornish pasty",
+  "grams": 200.0,
+  "kcal": 556,
+  "protein": 14.0,
+  "carbs": 48.0,
+  "fat": 35.6,
+  "per100": {
+   "kcal": 278.0,
+   "p": 7.0,
+   "c": 24.0,
+   "f": 17.8
+  },
+  "source": "CoFID CoFID:19-466 Cornish pasty, retail",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "sausageroll",
+  "en": "Sausage roll",
+  "native": "Sausage roll",
+  "grams": 65.0,
+  "kcal": 229,
+  "protein": 5.5,
+  "carbs": 17.6,
+  "fat": 15.7,
+  "per100": {
+   "kcal": 352.0,
+   "p": 8.4,
+   "c": 27.0,
+   "f": 24.1
+  },
+  "source": "CoFID CoFID:19-468 Sausage roll, flaky pastry, ready-to-eat, retail",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "beansontoast",
+  "en": "Beans on toast",
+  "native": "Beans on toast",
+  "grams": 270.0,
+  "kcal": 367,
+  "protein": 17.3,
+  "carbs": 67.8,
+  "fat": 3.8,
+  "per100": {
+   "kcal": 136.0,
+   "p": 6.4,
+   "c": 25.1,
+   "f": 1.4
+  },
+  "source": "CoFID CoFID:13-532 Baked beans, canned in tomato sauce (200 g); FNDDS 2707599 Bread, white, toasted (70 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "fullenglish",
+  "en": "Full English breakfast",
+  "native": "Full English",
+  "grams": 315.0,
+  "kcal": 724,
+  "protein": 42.4,
+  "carbs": 43.6,
+  "fat": 42.6,
+  "per100": {
+   "kcal": 229.7,
+   "p": 13.4,
+   "c": 13.8,
+   "f": 13.5
+  },
+  "source": "CoFID CoFID:19-655 Sausages, pork, frozen, grilled (80 g); FNDDS 2705885 Bacon, NS as to type of meat, cooked (40 g); FNDDS 2707158 Egg, whole, fried with oil (60 g); CoFID CoFID:13-532 Baked beans, canned in tomato sauce (100 g); FNDDS 2707599 Bread, white, toasted (35 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "tikka",
+  "en": "Chicken tikka masala",
+  "native": "Chicken tikka masala",
+  "grams": 350.0,
+  "kcal": 546,
+  "protein": 43.4,
+  "carbs": 17.2,
+  "fat": 34.3,
+  "per100": {
+   "kcal": 156.0,
+   "p": 12.4,
+   "c": 4.9,
+   "f": 9.8
+  },
+  "source": "CoFID CoFID:19-296 Curry, chicken tikka masala, retail, reheated",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "roastbeef",
+  "en": "Roast beef dinner",
+  "native": "Sunday roast",
+  "grams": 360.0,
+  "kcal": 531,
+  "protein": 42.0,
+  "carbs": 41.3,
+  "fat": 22.4,
+  "per100": {
+   "kcal": 147.6,
+   "p": 11.7,
+   "c": 11.5,
+   "f": 6.2
+  },
+  "source": "FNDDS 2705847 Beef, roast (120 g); FNDDS 2709402 Potato, roasted, NFS (150 g); CoFID CoFID:11-1146 Yorkshire pudding, made with whole milk (30 g); FNDDS 2707145 Gravy, beef (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "yorkshire",
+  "en": "Yorkshire pudding",
+  "native": "Yorkshire pudding",
+  "grams": 30.0,
+  "kcal": 63,
+  "protein": 2.0,
+  "carbs": 7.7,
+  "fat": 2.9,
+  "per100": {
+   "kcal": 211.0,
+   "p": 6.7,
+   "c": 25.8,
+   "f": 9.8
+  },
+  "source": "CoFID CoFID:11-1146 Yorkshire pudding, made with whole milk",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "scone",
+  "en": "Scone with jam & cream",
+  "native": "Cream tea scone",
+  "grams": 120.0,
+  "kcal": 499,
+  "protein": 5.2,
+  "carbs": 48.1,
+  "fat": 31.9,
+  "per100": {
+   "kcal": 415.7,
+   "p": 4.4,
+   "c": 40.1,
+   "f": 26.6
+  },
+  "source": "FNDDS 2707808 Scone (70 g); SR 169641 Jams and preserves (20 g); CoFID CoFID:12-592 Cream, fresh, clotted (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "crumpet",
+  "en": "Crumpet, toasted",
+  "native": "Crumpet",
+  "grams": 55.0,
+  "kcal": 114,
+  "protein": 3.8,
+  "carbs": 25.0,
+  "fat": 0.6,
+  "per100": {
+   "kcal": 207.0,
+   "p": 6.9,
+   "c": 45.4,
+   "f": 1.0
+  },
+  "source": "CoFID CoFID:11-989 Crumpets, toasted",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "porridge",
+  "en": "Porridge with milk",
+  "native": "Porridge",
+  "grams": 250.0,
+  "kcal": 210,
+  "protein": 11.5,
+  "carbs": 30.2,
+  "fat": 5.8,
+  "per100": {
+   "kcal": 84.0,
+   "p": 4.6,
+   "c": 12.1,
+   "f": 2.3
+  },
+  "source": "CoFID CoFID:11-789 Porridge oats, unfortified, cooked, made up with semi-skimmed milk",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "toadhole",
+  "en": "Toad in the hole",
+  "native": "Toad in the hole",
+  "grams": 200.0,
+  "kcal": 570,
+  "protein": 24.0,
+  "carbs": 40.4,
+  "fat": 35.8,
+  "per100": {
+   "kcal": 285.0,
+   "p": 12.0,
+   "c": 20.2,
+   "f": 17.9
+  },
+  "source": "CoFID CoFID:19-635 Toad in the hole, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "bangers",
+  "en": "Bangers and mash",
+  "native": "Bangers and mash",
+  "grams": 380.0,
+  "kcal": 607,
+  "protein": 24.3,
+  "carbs": 50.7,
+  "fat": 35.0,
+  "per100": {
+   "kcal": 159.6,
+   "p": 6.4,
+   "c": 13.3,
+   "f": 9.2
+  },
+  "source": "CoFID CoFID:19-655 Sausages, pork, frozen, grilled (120 g); FNDDS 2709496 Potato, mashed, from fresh, made with milk (200 g); FNDDS 2707145 Gravy, beef (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "ploughman",
+  "en": "Ploughman's lunch",
+  "native": "Ploughman's",
+  "grams": 240.0,
+  "kcal": 510,
+  "protein": 20.5,
+  "carbs": 65.1,
+  "fat": 19.2,
+  "per100": {
+   "kcal": 212.5,
+   "p": 8.5,
+   "c": 27.1,
+   "f": 8.0
+  },
+  "source": "FNDDS 2705709 Cheese, Cheddar (50 g); FNDDS 2707610 Bread, French or Vienna (80 g); SR 168561 Pickle relish, sweet (30 g); FNDDS 2709215 Apple, raw (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "trifle",
+  "en": "Trifle",
+  "native": "Trifle",
+  "grams": 150.0,
+  "kcal": 254,
+  "protein": 5.3,
+  "carbs": 34.9,
+  "fat": 10.7,
+  "per100": {
+   "kcal": 169.0,
+   "p": 3.5,
+   "c": 23.2,
+   "f": 7.2
+  },
+  "source": "FNDDS 2705701 Trifle",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "sticky",
+  "en": "Sticky toffee pudding",
+  "native": "Sticky toffee pudding",
+  "grams": 120.0,
+  "kcal": 348,
+  "protein": 5.0,
+  "carbs": 59.8,
+  "fat": 11.7,
+  "per100": {
+   "kcal": 290.0,
+   "p": 4.2,
+   "c": 49.8,
+   "f": 9.7
+  },
+  "source": "CoFID CoFID:11-1119 Pudding, sponge, homemade (80 g); FNDDS 2710284 Topping, butterscotch or caramel (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "crumble",
+  "en": "Apple crumble",
+  "native": "Apple crumble",
+  "grams": 170.0,
+  "kcal": 372,
+  "protein": 4.1,
+  "carbs": 61.2,
+  "fat": 14.1,
+  "per100": {
+   "kcal": 219.0,
+   "p": 2.4,
+   "c": 36.0,
+   "f": 8.3
+  },
+  "source": "CoFID CoFID:11-1020 Crumble, fruit, retail",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "jacket",
+  "en": "Jacket potato with cheese",
+  "native": "Jacket potato",
+  "grams": 290.0,
+  "kcal": 396,
+  "protein": 15.5,
+  "carbs": 53.6,
+  "fat": 13.9,
+  "per100": {
+   "kcal": 136.6,
+   "p": 5.4,
+   "c": 18.5,
+   "f": 4.8
+  },
+  "source": "FNDDS 2709524 Potato, baked, peel eaten (250 g); FNDDS 2705709 Cheese, Cheddar (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "soup",
+  "en": "Tomato soup",
+  "native": "Tomato soup",
+  "grams": 300.0,
+  "kcal": 153,
+  "protein": 2.7,
+  "carbs": 23.4,
+  "fat": 6.0,
+  "per100": {
+   "kcal": 51.0,
+   "p": 0.9,
+   "c": 7.8,
+   "f": 2.0
+  },
+  "source": "CoFID CoFID:17-652 Soup, cream of tomato, canned",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "pieandmash",
+  "en": "Steak pie",
+  "native": "Steak pie",
+  "grams": 200.0,
+  "kcal": 486,
+  "protein": 34.0,
+  "carbs": 30.6,
+  "fat": 26.2,
+  "per100": {
+   "kcal": 243.0,
+   "p": 17.0,
+   "c": 15.3,
+   "f": 13.1
+  },
+  "source": "CoFID CoFID:19-557 Pie, steak and kidney, single crust, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "kedgeree",
+  "en": "Kedgeree",
+  "native": "Kedgeree",
+  "grams": 250.0,
+  "kcal": 418,
+  "protein": 39.8,
+  "carbs": 22.8,
+  "fat": 19.2,
+  "per100": {
+   "kcal": 167.0,
+   "p": 15.9,
+   "c": 9.1,
+   "f": 7.7
+  },
+  "source": "CoFID CoFID:16-447 Kedgeree, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "eggsandwich",
+  "en": "Egg mayo sandwich",
+  "native": "Egg sandwich",
+  "grams": 160.0,
+  "kcal": 389,
+  "protein": 14.1,
+  "carbs": 45.6,
+  "fat": 17.9,
+  "per100": {
+   "kcal": 243.0,
+   "p": 8.8,
+   "c": 28.5,
+   "f": 11.2
+  },
+  "source": "CoFID CoFID:11-966 Sandwich, white bread, egg mayonnaise",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "tea",
+  "en": "Tea with milk",
+  "native": "Cuppa",
+  "grams": 260.0,
+  "kcal": 16,
+  "protein": 1.1,
+  "carbs": 2.1,
+  "fat": 0.5,
+  "per100": {
+   "kcal": 6.2,
+   "p": 0.4,
+   "c": 0.8,
+   "f": 0.2
+  },
+  "source": "FNDDS 2710488 Tea, hot, leaf, black (230 g); CoFID CoFID:12-313 Milk, semi-skimmed, pasteurised, average (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "lasagne",
+  "en": "Lasagne",
+  "native": "Lasagne",
+  "grams": 300.0,
+  "kcal": 540,
+  "protein": 28.8,
+  "carbs": 45.6,
+  "fat": 28.8,
+  "per100": {
+   "kcal": 180.0,
+   "p": 9.6,
+   "c": 15.2,
+   "f": 9.6
+  },
+  "source": "CoFID CoFID:19-481 Lasagne, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "curryrice",
+  "en": "Chicken korma",
+  "native": "Chicken korma",
+  "grams": 300.0,
+  "kcal": 381,
+  "protein": 43.8,
+  "carbs": 13.8,
+  "fat": 15.3,
+  "per100": {
+   "kcal": 127.0,
+   "p": 14.6,
+   "c": 4.6,
+   "f": 5.1
+  },
+  "source": "CoFID CoFID:19-565 Curry, chicken korma, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "uk",
+  "key": "doner",
+  "en": "Doner kebab in pitta",
+  "native": "Doner kebab",
+  "grams": 330.0,
+  "kcal": 818,
+  "protein": 46.5,
+  "carbs": 41.2,
+  "fat": 52.8,
+  "per100": {
+   "kcal": 248.0,
+   "p": 14.1,
+   "c": 12.5,
+   "f": 16.0
+  },
+  "source": "CoFID CoFID:19-526 Doner kebab in pitta bread with salad",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "bratwurst",
+  "en": "Bratwurst",
+  "native": "Bratwurst",
+  "grams": 85.0,
+  "kcal": 283,
+  "protein": 11.7,
+  "carbs": 2.4,
+  "fat": 24.8,
+  "per100": {
+   "kcal": 333.0,
+   "p": 13.7,
+   "c": 2.9,
+   "f": 29.2
+  },
+  "source": "SR 171620 Bratwurst, pork, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "currywurst",
+  "en": "Currywurst",
+  "native": "Currywurst",
+  "grams": 150.0,
+  "kcal": 410,
+  "protein": 15.5,
+  "carbs": 14.0,
+  "fat": 32.2,
+  "per100": {
+   "kcal": 273.3,
+   "p": 10.3,
+   "c": 9.3,
+   "f": 21.5
+  },
+  "source": "SR 171620 Bratwurst, pork, cooked (110 g); FNDDS 2709733 Ketchup (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "schnitzel",
+  "en": "Wiener schnitzel (pork)",
+  "native": "Schnitzel",
+  "grams": 150.0,
+  "kcal": 320,
+  "protein": 31.8,
+  "carbs": 20.1,
+  "fat": 12.8,
+  "per100": {
+   "kcal": 213.0,
+   "p": 21.2,
+   "c": 13.4,
+   "f": 8.5
+  },
+  "source": "CoFID CoFID:19-641 Wiener schnitzel, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "sauerbraten",
+  "en": "Sauerbraten",
+  "native": "Sauerbraten",
+  "grams": 150.0,
+  "kcal": 376,
+  "protein": 42.6,
+  "carbs": 0.0,
+  "fat": 23.0,
+  "per100": {
+   "kcal": 251.0,
+   "p": 28.4,
+   "c": 0.0,
+   "f": 15.3
+  },
+  "source": "FNDDS 2705848 Beef, pot roast",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "sauerkraut",
+  "en": "Sauerkraut",
+  "native": "Sauerkraut",
+  "grams": 140.0,
+  "kcal": 56,
+  "protein": 1.3,
+  "carbs": 5.8,
+  "fat": 3.5,
+  "per100": {
+   "kcal": 40.0,
+   "p": 0.9,
+   "c": 4.2,
+   "f": 2.5
+  },
+  "source": "FNDDS 2709982 Sauerkraut",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "kartoffelsalat",
+  "en": "Potato salad",
+  "native": "Kartoffelsalat",
+  "grams": 200.0,
+  "kcal": 216,
+  "protein": 5.8,
+  "carbs": 34.3,
+  "fat": 6.4,
+  "per100": {
+   "kcal": 108.0,
+   "p": 2.9,
+   "c": 17.2,
+   "f": 3.2
+  },
+  "source": "FNDDS 2709541 Potato salad, German style",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "spaetzle",
+  "en": "Spätzle with cheese (Käsespätzle)",
+  "native": "Käsespätzle",
+  "grams": 245.0,
+  "kcal": 469,
+  "protein": 19.9,
+  "carbs": 50.9,
+  "fat": 20.6,
+  "per100": {
+   "kcal": 191.4,
+   "p": 8.1,
+   "c": 20.8,
+   "f": 8.4
+  },
+  "source": "SR 168919 Noodles, egg, cooked, enriched, with added salt (200 g); FNDDS 2705735 Cheese, Swiss (40 g); SR 173410 Butter, salted (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "knodel",
+  "en": "Potato dumplings (Knödel)",
+  "native": "Kartoffelknödel",
+  "grams": 120.0,
+  "kcal": 234,
+  "protein": 6.3,
+  "carbs": 35.6,
+  "fat": 7.4,
+  "per100": {
+   "kcal": 195.0,
+   "p": 5.3,
+   "c": 29.6,
+   "f": 6.1
+  },
+  "source": "SR 169779 Dumpling, potato- or cheese-filled, frozen",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "pretzel",
+  "en": "Soft pretzel (Brezel)",
+  "native": "Brezel",
+  "grams": 90.0,
+  "kcal": 310,
+  "protein": 7.2,
+  "carbs": 62.4,
+  "fat": 3.6,
+  "per100": {
+   "kcal": 345.0,
+   "p": 8.0,
+   "c": 69.4,
+   "f": 4.0
+  },
+  "source": "FNDDS 2708267 Pretzels, soft, NFS",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "brotchen",
+  "en": "Bread roll (Brötchen)",
+  "native": "Brötchen",
+  "grams": 60.0,
+  "kcal": 176,
+  "protein": 5.9,
+  "carbs": 31.6,
+  "fat": 2.6,
+  "per100": {
+   "kcal": 293.0,
+   "p": 9.9,
+   "c": 52.7,
+   "f": 4.3
+  },
+  "source": "FNDDS 2707655 Roll, white, hard",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "vollkorn",
+  "en": "Wholegrain rye bread",
+  "native": "Vollkornbrot",
+  "grams": 35.0,
+  "kcal": 91,
+  "protein": 3.0,
+  "carbs": 16.9,
+  "fat": 1.2,
+  "per100": {
+   "kcal": 259.0,
+   "p": 8.5,
+   "c": 48.3,
+   "f": 3.3
+  },
+  "source": "FNDDS 2707755 Bread, rye",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "leberkase",
+  "en": "Leberkäse in a roll",
+  "native": "Leberkäse",
+  "grams": 160.0,
+  "kcal": 484,
+  "protein": 21.1,
+  "carbs": 37.1,
+  "fat": 27.2,
+  "per100": {
+   "kcal": 302.4,
+   "p": 13.2,
+   "c": 23.2,
+   "f": 17.0
+  },
+  "source": "SR 172013 Bologna, beef and pork (100 g); FNDDS 2707655 Roll, white, hard (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "gulasch",
+  "en": "Goulash",
+  "native": "Gulasch",
+  "grams": 250.0,
+  "kcal": 198,
+  "protein": 17.2,
+  "carbs": 16.2,
+  "fat": 7.5,
+  "per100": {
+   "kcal": 79.0,
+   "p": 6.9,
+   "c": 6.5,
+   "f": 3.0
+  },
+  "source": "CoFID CoFID:19-583 Goulash, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "eintopf",
+  "en": "Lentil stew",
+  "native": "Linseneintopf",
+  "grams": 300.0,
+  "kcal": 180,
+  "protein": 11.5,
+  "carbs": 30.6,
+  "fat": 2.1,
+  "per100": {
+   "kcal": 60.0,
+   "p": 3.8,
+   "c": 10.2,
+   "f": 0.7
+  },
+  "source": "FNDDS 2707462 Soup, lentil",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "rouladen",
+  "en": "Beef rolls (Rouladen)",
+  "native": "Rinderrouladen",
+  "grams": 180.0,
+  "kcal": 452,
+  "protein": 51.1,
+  "carbs": 0.0,
+  "fat": 27.6,
+  "per100": {
+   "kcal": 251.0,
+   "p": 28.4,
+   "c": 0.0,
+   "f": 15.3
+  },
+  "source": "FNDDS 2705848 Beef, pot roast",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "kohlroulade",
+  "en": "Stuffed cabbage rolls",
+  "native": "Kohlrouladen",
+  "grams": 250.0,
+  "kcal": 285,
+  "protein": 20.8,
+  "carbs": 22.1,
+  "fat": 12.7,
+  "per100": {
+   "kcal": 114.0,
+   "p": 8.3,
+   "c": 8.8,
+   "f": 5.1
+  },
+  "source": "FNDDS 2706620 Stuffed cabbage rolls with beef and rice",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "flammkuchen",
+  "en": "Flammkuchen",
+  "native": "Flammkuchen",
+  "grams": 150.0,
+  "kcal": 399,
+  "protein": 17.1,
+  "carbs": 50.0,
+  "fat": 14.5,
+  "per100": {
+   "kcal": 266.0,
+   "p": 11.4,
+   "c": 33.3,
+   "f": 9.7
+  },
+  "source": "FNDDS 2708615 Pizza, cheese, from restaurant or fast food, thin crust",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "apfelstrudel",
+  "en": "Apple strudel",
+  "native": "Apfelstrudel",
+  "grams": 100.0,
+  "kcal": 281,
+  "protein": 2.0,
+  "carbs": 37.2,
+  "fat": 14.1,
+  "per100": {
+   "kcal": 281.0,
+   "p": 2.0,
+   "c": 37.2,
+   "f": 14.1
+  },
+  "source": "FNDDS 2708039 Strudel, apple",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "blackforest",
+  "en": "Black Forest cake",
+  "native": "Schwarzwälder Kirschtorte",
+  "grams": 100.0,
+  "kcal": 355,
+  "protein": 2.8,
+  "carbs": 54.4,
+  "fat": 14.6,
+  "per100": {
+   "kcal": 355.0,
+   "p": 2.8,
+   "c": 54.4,
+   "f": 14.6
+  },
+  "source": "FNDDS 2707864 Cake or cupcake, chocolate with white icing, bakery",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "kasekuchen",
+  "en": "Cheesecake (Käsekuchen)",
+  "native": "Käsekuchen",
+  "grams": 110.0,
+  "kcal": 439,
+  "protein": 5.8,
+  "carbs": 38.3,
+  "fat": 29.2,
+  "per100": {
+   "kcal": 399.0,
+   "p": 5.3,
+   "c": 34.8,
+   "f": 26.5
+  },
+  "source": "FNDDS 2707861 Cheesecake, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "muesli",
+  "en": "Muesli with yogurt",
+  "native": "Müsli",
+  "grams": 210.0,
+  "kcal": 311,
+  "protein": 10.7,
+  "carbs": 50.5,
+  "fat": 8.7,
+  "per100": {
+   "kcal": 148.1,
+   "p": 5.1,
+   "c": 24.1,
+   "f": 4.1
+  },
+  "source": "CoFID CoFID:11-780 Muesli, Swiss style, unfortified (60 g); SR 171284 Yogurt, plain, whole milk (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "quark",
+  "en": "Quark with fruit",
+  "native": "Quark mit Obst",
+  "grams": 230.0,
+  "kcal": 176,
+  "protein": 11.1,
+  "carbs": 27.3,
+  "fat": 2.5,
+  "per100": {
+   "kcal": 76.7,
+   "p": 4.8,
+   "c": 11.9,
+   "f": 1.1
+  },
+  "source": "FNDDS 2705757 Cheese, cottage, lowfat, with fruit (150 g); FNDDS 2709215 Apple, raw (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "doner",
+  "en": "Döner kebab",
+  "native": "Döner",
+  "grams": 330.0,
+  "kcal": 818,
+  "protein": 46.5,
+  "carbs": 41.2,
+  "fat": 52.8,
+  "per100": {
+   "kcal": 248.0,
+   "p": 14.1,
+   "c": 12.5,
+   "f": 16.0
+  },
+  "source": "CoFID CoFID:19-526 Doner kebab in pitta bread with salad",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "fischbrotchen",
+  "en": "Fish roll (Fischbrötchen)",
+  "native": "Fischbrötchen",
+  "grams": 120.0,
+  "kcal": 301,
+  "protein": 16.0,
+  "carbs": 37.6,
+  "fat": 9.2,
+  "per100": {
+   "kcal": 251.0,
+   "p": 13.3,
+   "c": 31.4,
+   "f": 7.7
+  },
+  "source": "CoFID CoFID:16-183 Herring, pickled (60 g); FNDDS 2707655 Roll, white, hard (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "spargel",
+  "en": "White asparagus with hollandaise",
+  "native": "Spargel",
+  "grams": 390.0,
+  "kcal": 389,
+  "protein": 9.4,
+  "carbs": 38.7,
+  "fat": 23.6,
+  "per100": {
+   "kcal": 99.8,
+   "p": 2.4,
+   "c": 9.9,
+   "f": 6.1
+  },
+  "source": "FNDDS 2709834 Asparagus, fresh, cooked, no added fat (200 g); FNDDS 2710171 Hollandaise sauce (40 g); SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "maultaschen",
+  "en": "Maultaschen",
+  "native": "Maultaschen",
+  "grams": 200.0,
+  "kcal": 296,
+  "protein": 17.5,
+  "carbs": 28.9,
+  "fat": 12.5,
+  "per100": {
+   "kcal": 148.0,
+   "p": 8.7,
+   "c": 14.5,
+   "f": 6.2
+  },
+  "source": "FNDDS 2708764 Ravioli, meat-filled, with tomato sauce or meat sauce",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "pfannkuchen",
+  "en": "Pancake (Pfannkuchen)",
+  "native": "Pfannkuchen",
+  "grams": 120.0,
+  "kcal": 269,
+  "protein": 10.6,
+  "carbs": 26.4,
+  "fat": 13.5,
+  "per100": {
+   "kcal": 224.0,
+   "p": 8.8,
+   "c": 22.0,
+   "f": 11.3
+  },
+  "source": "FNDDS 2708342 Crepe, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "bienenstich",
+  "en": "Plum cake (Zwetschgenkuchen)",
+  "native": "Zwetschgenkuchen",
+  "grams": 100.0,
+  "kcal": 322,
+  "protein": 4.2,
+  "carbs": 50.2,
+  "fat": 11.8,
+  "per100": {
+   "kcal": 322.0,
+   "p": 4.2,
+   "c": 50.2,
+   "f": 11.8
+  },
+  "source": "FNDDS 2708080 Coffee cake, crumb or quick-bread type, with fruit",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "weisswurst",
+  "en": "Weißwurst",
+  "native": "Weißwurst",
+  "grams": 80.0,
+  "kcal": 273,
+  "protein": 11.2,
+  "carbs": 0.0,
+  "fat": 25.4,
+  "per100": {
+   "kcal": 341.0,
+   "p": 14.0,
+   "c": 0.0,
+   "f": 31.7
+  },
+  "source": "SR 174595 Bratwurst, veal, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "de",
+  "key": "reibekuchen",
+  "en": "Potato pancakes (Reibekuchen)",
+  "native": "Reibekuchen",
+  "grams": 120.0,
+  "kcal": 235,
+  "protein": 5.4,
+  "carbs": 24.8,
+  "fat": 13.0,
+  "per100": {
+   "kcal": 196.0,
+   "p": 4.5,
+   "c": 20.6,
+   "f": 10.8
+  },
+  "source": "FNDDS 2709552 Potato pancake",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "croissant",
+  "en": "Croissant",
+  "native": "Croissant",
+  "grams": 57.0,
+  "kcal": 231,
+  "protein": 4.7,
+  "carbs": 26.1,
+  "fat": 12.0,
+  "per100": {
+   "kcal": 406.0,
+   "p": 8.2,
+   "c": 45.8,
+   "f": 21.0
+  },
+  "source": "SR 174987 Croissants, butter",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "painchoc",
+  "en": "Pain au chocolat",
+  "native": "Pain au chocolat",
+  "grams": 70.0,
+  "kcal": 295,
+  "protein": 5.2,
+  "carbs": 34.6,
+  "fat": 16.0,
+  "per100": {
+   "kcal": 421.0,
+   "p": 7.4,
+   "c": 49.4,
+   "f": 22.8
+  },
+  "source": "FNDDS 2707680 Croissant, chocolate",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "baguette",
+  "en": "Baguette (1/4)",
+  "native": "Baguette",
+  "grams": 60.0,
+  "kcal": 163,
+  "protein": 6.5,
+  "carbs": 31.1,
+  "fat": 1.5,
+  "per100": {
+   "kcal": 272.0,
+   "p": 10.8,
+   "c": 51.9,
+   "f": 2.4
+  },
+  "source": "FNDDS 2707610 Bread, French or Vienna",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "quiche",
+  "en": "Quiche Lorraine",
+  "native": "Quiche lorraine",
+  "grams": 150.0,
+  "kcal": 580,
+  "protein": 23.2,
+  "carbs": 18.2,
+  "fat": 45.9,
+  "per100": {
+   "kcal": 387.0,
+   "p": 15.5,
+   "c": 12.1,
+   "f": 30.6
+  },
+  "source": "FNDDS 2708731 Quiche with meat, poultry or fish",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "croque",
+  "en": "Croque monsieur",
+  "native": "Croque-monsieur",
+  "grams": 150.0,
+  "kcal": 320,
+  "protein": 21.1,
+  "carbs": 33.6,
+  "fat": 11.2,
+  "per100": {
+   "kcal": 213.0,
+   "p": 14.1,
+   "c": 22.4,
+   "f": 7.5
+  },
+  "source": "FNDDS 2706965 Ham sandwich on white, with cheese",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "ratatouille",
+  "en": "Ratatouille",
+  "native": "Ratatouille",
+  "grams": 200.0,
+  "kcal": 134,
+  "protein": 2.2,
+  "carbs": 11.5,
+  "fat": 9.5,
+  "per100": {
+   "kcal": 67.0,
+   "p": 1.1,
+   "c": 5.8,
+   "f": 4.7
+  },
+  "source": "FNDDS 2710028 Ratatouille",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "boeuf",
+  "en": "Beef bourguignon",
+  "native": "Bœuf bourguignon",
+  "grams": 300.0,
+  "kcal": 297,
+  "protein": 13.2,
+  "carbs": 23.6,
+  "fat": 16.6,
+  "per100": {
+   "kcal": 99.0,
+   "p": 4.4,
+   "c": 7.8,
+   "f": 5.5
+  },
+  "source": "SR 173330 Beef stew, canned entree",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "coqauvin",
+  "en": "Coq au vin",
+  "native": "Coq au vin",
+  "grams": 300.0,
+  "kcal": 432,
+  "protein": 38.3,
+  "carbs": 15.5,
+  "fat": 24.3,
+  "per100": {
+   "kcal": 144.0,
+   "p": 12.8,
+   "c": 5.2,
+   "f": 8.1
+  },
+  "source": "FNDDS 2706037 Chicken thigh, stewed, skin eaten (150 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (100 g); FNDDS 2707145 Gravy, beef (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "onion",
+  "en": "French onion soup",
+  "native": "Soupe à l'oignon",
+  "grams": 245.0,
+  "kcal": 718,
+  "protein": 18.3,
+  "carbs": 159.4,
+  "fat": 0.8,
+  "per100": {
+   "kcal": 293.0,
+   "p": 7.5,
+   "c": 65.1,
+   "f": 0.3
+  },
+  "source": "SR 171165 Soup, onion, dry, mix",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "nicoise",
+  "en": "Salade niçoise",
+  "native": "Salade niçoise",
+  "grams": 200.0,
+  "kcal": 380,
+  "protein": 20.6,
+  "carbs": 5.5,
+  "fat": 30.8,
+  "per100": {
+   "kcal": 190.0,
+   "p": 10.3,
+   "c": 2.7,
+   "f": 15.4
+  },
+  "source": "FNDDS 2706840 Tuna salad with egg",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "crepe",
+  "en": "Crêpe (sweet)",
+  "native": "Crêpe",
+  "grams": 100.0,
+  "kcal": 224,
+  "protein": 8.8,
+  "carbs": 22.0,
+  "fat": 11.3,
+  "per100": {
+   "kcal": 224.0,
+   "p": 8.8,
+   "c": 22.0,
+   "f": 11.3
+  },
+  "source": "FNDDS 2708342 Crepe, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "galette",
+  "en": "Galette complète",
+  "native": "Galette complète",
+  "grams": 165.0,
+  "kcal": 420,
+  "protein": 25.5,
+  "carbs": 44.3,
+  "fat": 17.2,
+  "per100": {
+   "kcal": 254.5,
+   "p": 15.5,
+   "c": 26.8,
+   "f": 10.4
+  },
+  "source": "SR 170687 Buckwheat flour, whole-groat (60 g); SR 173864 Ham, sliced, regular (approximately 11% fat) (30 g); FNDDS 2705735 Cheese, Swiss (25 g); FNDDS 2707154 Egg, whole, boiled or poached (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "steakfrites",
+  "en": "Steak frites",
+  "native": "Steak-frites",
+  "grams": 320.0,
+  "kcal": 686,
+  "protein": 48.8,
+  "carbs": 27.8,
+  "fat": 41.5,
+  "per100": {
+   "kcal": 214.5,
+   "p": 15.2,
+   "c": 8.7,
+   "f": 13.0
+  },
+  "source": "FNDDS 2705824 Beef, steak, NFS (170 g); FNDDS 2709458 Potato, french fries, from fresh, fried (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "moules",
+  "en": "Moules-frites",
+  "native": "Moules-frites",
+  "grams": 300.0,
+  "kcal": 453,
+  "protein": 29.4,
+  "carbs": 33.0,
+  "fat": 22.9,
+  "per100": {
+   "kcal": 151.0,
+   "p": 9.8,
+   "c": 11.0,
+   "f": 7.6
+  },
+  "source": "CoFID CoFID:16-390 Mussels, purchased cooked (150 g); FNDDS 2709458 Potato, french fries, from fresh, fried (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "cassoulet",
+  "en": "Cassoulet",
+  "native": "Cassoulet",
+  "grams": 300.0,
+  "kcal": 315,
+  "protein": 13.6,
+  "carbs": 64.7,
+  "fat": 2.7,
+  "per100": {
+   "kcal": 105.0,
+   "p": 4.5,
+   "c": 21.6,
+   "f": 0.9
+  },
+  "source": "FNDDS 2707406 Pork and beans",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "gratin",
+  "en": "Gratin dauphinois",
+  "native": "Gratin dauphinois",
+  "grams": 200.0,
+  "kcal": 336,
+  "protein": 14.3,
+  "carbs": 27.0,
+  "fat": 19.3,
+  "per100": {
+   "kcal": 168.0,
+   "p": 7.1,
+   "c": 13.5,
+   "f": 9.6
+  },
+  "source": "FNDDS 2709448 Potato, scalloped, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "brie",
+  "en": "Brie with bread",
+  "native": "Brie et pain",
+  "grams": 90.0,
+  "kcal": 270,
+  "protein": 13.7,
+  "carbs": 26.1,
+  "fat": 12.3,
+  "per100": {
+   "kcal": 299.6,
+   "p": 15.2,
+   "c": 29.0,
+   "f": 13.6
+  },
+  "source": "FNDDS 2705708 Cheese, Brie (40 g); FNDDS 2707610 Bread, French or Vienna (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "omelette",
+  "en": "Cheese omelette",
+  "native": "Omelette au fromage",
+  "grams": 130.0,
+  "kcal": 264,
+  "protein": 16.5,
+  "carbs": 1.8,
+  "fat": 21.2,
+  "per100": {
+   "kcal": 203.0,
+   "p": 12.7,
+   "c": 1.4,
+   "f": 16.3
+  },
+  "source": "FNDDS 2707209 Egg omelet or scrambled egg, with cheese, made with butter",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "tarte",
+  "en": "Fruit tart",
+  "native": "Tarte aux fruits",
+  "grams": 120.0,
+  "kcal": 433,
+  "protein": 3.7,
+  "carbs": 72.0,
+  "fat": 16.4,
+  "per100": {
+   "kcal": 361.0,
+   "p": 3.1,
+   "c": 60.0,
+   "f": 13.7
+  },
+  "source": "CoFID CoFID:11-847 Pie, fruit, individual, retail",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "eclair",
+  "en": "Éclair",
+  "native": "Éclair",
+  "grams": 80.0,
+  "kcal": 267,
+  "protein": 3.5,
+  "carbs": 29.9,
+  "fat": 14.8,
+  "per100": {
+   "kcal": 334.0,
+   "p": 4.4,
+   "c": 37.4,
+   "f": 18.5
+  },
+  "source": "FNDDS 2708031 Cream puff, eclair, custard or cream filled, iced",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "macaron",
+  "en": "Macarons (2)",
+  "native": "Macarons",
+  "grams": 30.0,
+  "kcal": 133,
+  "protein": 3.0,
+  "carbs": 19.2,
+  "fat": 5.3,
+  "per100": {
+   "kcal": 442.0,
+   "p": 9.9,
+   "c": 64.0,
+   "f": 17.8
+  },
+  "source": "CoFID CoFID:12-951 Macaroon, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "cremebrulee",
+  "en": "Crème brûlée",
+  "native": "Crème brûlée",
+  "grams": 130.0,
+  "kcal": 126,
+  "protein": 6.6,
+  "carbs": 14.3,
+  "fat": 4.7,
+  "per100": {
+   "kcal": 97.0,
+   "p": 5.1,
+   "c": 11.0,
+   "f": 3.6
+  },
+  "source": "FNDDS 2705682 Custard",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "mousse",
+  "en": "Chocolate mousse",
+  "native": "Mousse au chocolat",
+  "grams": 100.0,
+  "kcal": 123,
+  "protein": 5.5,
+  "carbs": 18.0,
+  "fat": 3.7,
+  "per100": {
+   "kcal": 123.0,
+   "p": 5.5,
+   "c": 18.0,
+   "f": 3.7
+  },
+  "source": "CoFID CoFID:12-401 Mousse, chocolate, low fat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "yaourt",
+  "en": "Yogurt with fruit",
+  "native": "Yaourt aux fruits",
+  "grams": 125.0,
+  "kcal": 131,
+  "protein": 6.1,
+  "carbs": 23.2,
+  "fat": 1.8,
+  "per100": {
+   "kcal": 105.0,
+   "p": 4.9,
+   "c": 18.6,
+   "f": 1.4
+  },
+  "source": "SR 171286 Yogurt, fruit, low fat, 11g protein/8 oz",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "salmon",
+  "en": "Salmon with vegetables",
+  "native": "Saumon et légumes",
+  "grams": 300.0,
+  "kcal": 406,
+  "protein": 37.4,
+  "carbs": 19.6,
+  "fat": 18.8,
+  "per100": {
+   "kcal": 135.5,
+   "p": 12.5,
+   "c": 6.5,
+   "f": 6.2
+  },
+  "source": "SR 175168 Fish, salmon, Atlantic, farmed, cooked, dry heat (150 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "confit",
+  "en": "Duck confit",
+  "native": "Confit de canard",
+  "grams": 150.0,
+  "kcal": 504,
+  "protein": 28.4,
+  "carbs": 0.0,
+  "fat": 42.3,
+  "per100": {
+   "kcal": 336.0,
+   "p": 18.9,
+   "c": 0.0,
+   "f": 28.2
+  },
+  "source": "FNDDS 2706139 Duck, roasted, skin eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "tartine",
+  "en": "Tartine with butter & jam",
+  "native": "Tartine",
+  "grams": 90.0,
+  "kcal": 290,
+  "protein": 6.6,
+  "carbs": 44.9,
+  "fat": 9.6,
+  "per100": {
+   "kcal": 322.8,
+   "p": 7.3,
+   "c": 49.9,
+   "f": 10.6
+  },
+  "source": "FNDDS 2707610 Bread, French or Vienna (60 g); SR 173410 Butter, salted (10 g); SR 169641 Jams and preserves (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "soupe",
+  "en": "Vegetable soup",
+  "native": "Soupe de légumes",
+  "grams": 245.0,
+  "kcal": 81,
+  "protein": 2.7,
+  "carbs": 14.8,
+  "fat": 1.1,
+  "per100": {
+   "kcal": 33.0,
+   "p": 1.1,
+   "c": 6.1,
+   "f": 0.5
+  },
+  "source": "SR 171594 Soup, vegetable soup, condensed, low sodium, prepared with equal volume water",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "madeleine",
+  "en": "Madeleines (2)",
+  "native": "Madeleines",
+  "grams": 50.0,
+  "kcal": 176,
+  "protein": 2.5,
+  "carbs": 26.8,
+  "fat": 7.0,
+  "per100": {
+   "kcal": 353.0,
+   "p": 5.0,
+   "c": 53.6,
+   "f": 14.0
+  },
+  "source": "FNDDS 2707882 Cake, pound",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "fr",
+  "key": "cafe",
+  "en": "Café au lait",
+  "native": "Café au lait",
+  "grams": 240.0,
+  "kcal": 103,
+  "protein": 6.7,
+  "carbs": 10.4,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 43.0,
+   "p": 2.8,
+   "c": 4.3,
+   "f": 1.6
+  },
+  "source": "FNDDS 2710386 Coffee, Latte",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "paella",
+  "en": "Paella (seafood)",
+  "native": "Paella de marisco",
+  "grams": 300.0,
+  "kcal": 429,
+  "protein": 24.1,
+  "carbs": 49.3,
+  "fat": 14.3,
+  "per100": {
+   "kcal": 143.0,
+   "p": 8.0,
+   "c": 16.4,
+   "f": 4.8
+  },
+  "source": "FNDDS 2706711 Paella with seafood",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "paellanfs",
+  "en": "Paella (mixed)",
+  "native": "Paella mixta",
+  "grams": 300.0,
+  "kcal": 507,
+  "protein": 28.6,
+  "carbs": 47.3,
+  "fat": 21.5,
+  "per100": {
+   "kcal": 169.0,
+   "p": 9.5,
+   "c": 15.8,
+   "f": 7.2
+  },
+  "source": "FNDDS 2706723 Paella, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "tortilla",
+  "en": "Spanish omelette (tortilla)",
+  "native": "Tortilla de patatas",
+  "grams": 150.0,
+  "kcal": 258,
+  "protein": 15.6,
+  "carbs": 4.5,
+  "fat": 19.8,
+  "per100": {
+   "kcal": 172.0,
+   "p": 10.4,
+   "c": 3.0,
+   "f": 13.2
+  },
+  "source": "FNDDS 2707277 Egg omelet or scrambled egg, with potatoes and/or onions, fat added",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "gazpacho",
+  "en": "Gazpacho",
+  "native": "Gazpacho",
+  "grams": 245.0,
+  "kcal": 64,
+  "protein": 2.0,
+  "carbs": 11.0,
+  "fat": 1.5,
+  "per100": {
+   "kcal": 26.0,
+   "p": 0.8,
+   "c": 4.5,
+   "f": 0.6
+  },
+  "source": "FNDDS 2710106 Soup, gazpacho",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "jamon",
+  "en": "Iberian ham (jamón)",
+  "native": "Jamón ibérico",
+  "grams": 40.0,
+  "kcal": 78,
+  "protein": 11.1,
+  "carbs": 0.1,
+  "fat": 3.3,
+  "per100": {
+   "kcal": 195.0,
+   "p": 27.8,
+   "c": 0.3,
+   "f": 8.3
+  },
+  "source": "FNDDS 2705879 Ham, prosciutto",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "patatas",
+  "en": "Patatas bravas",
+  "native": "Patatas bravas",
+  "grams": 180.0,
+  "kcal": 330,
+  "protein": 3.2,
+  "carbs": 35.9,
+  "fat": 19.7,
+  "per100": {
+   "kcal": 183.2,
+   "p": 1.8,
+   "c": 19.9,
+   "f": 11.0
+  },
+  "source": "FNDDS 2709458 Potato, french fries, from fresh, fried (150 g); FNDDS 2709733 Ketchup (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "croquetas",
+  "en": "Croquetas (4)",
+  "native": "Croquetas",
+  "grams": 100.0,
+  "kcal": 273,
+  "protein": 18.0,
+  "carbs": 2.6,
+  "fat": 20.7,
+  "per100": {
+   "kcal": 273.0,
+   "p": 18.0,
+   "c": 2.6,
+   "f": 20.7
+  },
+  "source": "FNDDS 2706508 Ham croquette",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "chorizo",
+  "en": "Chorizo",
+  "native": "Chorizo",
+  "grams": 50.0,
+  "kcal": 170,
+  "protein": 9.7,
+  "carbs": 1.3,
+  "fat": 14.1,
+  "per100": {
+   "kcal": 341.0,
+   "p": 19.3,
+   "c": 2.6,
+   "f": 28.1
+  },
+  "source": "FNDDS 2706179 Chorizo",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "albondigas",
+  "en": "Meatballs in sauce",
+  "native": "Albóndigas",
+  "grams": 200.0,
+  "kcal": 383,
+  "protein": 31.5,
+  "carbs": 9.7,
+  "fat": 23.4,
+  "per100": {
+   "kcal": 191.6,
+   "p": 15.8,
+   "c": 4.8,
+   "f": 11.7
+  },
+  "source": "SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (120 g); FNDDS 2710247 Tomato sauce, for use with vegetables (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "gambas",
+  "en": "Garlic prawns",
+  "native": "Gambas al ajillo",
+  "grams": 120.0,
+  "kcal": 230,
+  "protein": 18.6,
+  "carbs": 1.3,
+  "fat": 16.4,
+  "per100": {
+   "kcal": 191.9,
+   "p": 15.5,
+   "c": 1.0,
+   "f": 13.6
+  },
+  "source": "FNDDS 2706361 Shrimp, baked or broiled (110 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "pulpo",
+  "en": "Octopus (pulpo a la gallega)",
+  "native": "Pulpo a la gallega",
+  "grams": 260.0,
+  "kcal": 420,
+  "protein": 46.4,
+  "carbs": 26.6,
+  "fat": 13.2,
+  "per100": {
+   "kcal": 161.7,
+   "p": 17.9,
+   "c": 10.2,
+   "f": 5.1
+  },
+  "source": "SR 174249 Mollusks, octopus, common, cooked, moist heat (150 g); SR 171413 Oil, olive, salad or cooking (10 g); SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (100 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "calamares",
+  "en": "Fried calamari",
+  "native": "Calamares fritos",
+  "grams": 120.0,
+  "kcal": 281,
+  "protein": 16.5,
+  "carbs": 16.9,
+  "fat": 15.9,
+  "per100": {
+   "kcal": 234.0,
+   "p": 13.8,
+   "c": 14.1,
+   "f": 13.2
+  },
+  "source": "FNDDS 2706334 Calamari, fried",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "fabada",
+  "en": "Fabada asturiana",
+  "native": "Fabada asturiana",
+  "grams": 300.0,
+  "kcal": 315,
+  "protein": 13.6,
+  "carbs": 64.7,
+  "fat": 2.7,
+  "per100": {
+   "kcal": 105.0,
+   "p": 4.5,
+   "c": 21.6,
+   "f": 0.9
+  },
+  "source": "FNDDS 2707406 Pork and beans",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "lentejas",
+  "en": "Lentil stew",
+  "native": "Lentejas",
+  "grams": 300.0,
+  "kcal": 180,
+  "protein": 11.5,
+  "carbs": 30.6,
+  "fat": 2.1,
+  "per100": {
+   "kcal": 60.0,
+   "p": 3.8,
+   "c": 10.2,
+   "f": 0.7
+  },
+  "source": "FNDDS 2707462 Soup, lentil",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "cocido",
+  "en": "Chickpea stew (cocido)",
+  "native": "Cocido",
+  "grams": 330.0,
+  "kcal": 533,
+  "protein": 37.7,
+  "carbs": 61.1,
+  "fat": 16.3,
+  "per100": {
+   "kcal": 161.5,
+   "p": 11.4,
+   "c": 18.5,
+   "f": 4.9
+  },
+  "source": "SR 173757 Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt (150 g); FNDDS 2705848 Beef, pot roast (80 g); SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (100 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "pantomate",
+  "en": "Pan con tomate",
+  "native": "Pan con tomate",
+  "grams": 107.0,
+  "kcal": 232,
+  "protein": 6.8,
+  "carbs": 32.7,
+  "fat": 8.5,
+  "per100": {
+   "kcal": 217.1,
+   "p": 6.4,
+   "c": 30.5,
+   "f": 8.0
+  },
+  "source": "FNDDS 2707610 Bread, French or Vienna (60 g); SR 170457 Tomatoes, red, ripe, raw, year round average (40 g); SR 171413 Oil, olive, salad or cooking (7 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "bocadillo",
+  "en": "Bocadillo de jamón",
+  "native": "Bocadillo",
+  "grams": 150.0,
+  "kcal": 354,
+  "protein": 19.1,
+  "carbs": 53.7,
+  "fat": 6.8,
+  "per100": {
+   "kcal": 236.0,
+   "p": 12.7,
+   "c": 35.8,
+   "f": 4.5
+  },
+  "source": "FNDDS 2707610 Bread, French or Vienna (100 g); SR 173864 Ham, sliced, regular (approximately 11% fat) (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "churros",
+  "en": "Churros (4) with chocolate",
+  "native": "Churros con chocolate",
+  "grams": 230.0,
+  "kcal": 472,
+  "protein": 8.9,
+  "carbs": 63.9,
+  "fat": 20.1,
+  "per100": {
+   "kcal": 205.1,
+   "p": 3.9,
+   "c": 27.8,
+   "f": 8.7
+  },
+  "source": "FNDDS 2708070 Churros (80 g); FNDDS 2705473 Hot chocolate / cocoa, made with whole or reduced fat (2%) milk (150 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "flan",
+  "en": "Flan",
+  "native": "Flan",
+  "grams": 130.0,
+  "kcal": 231,
+  "protein": 6.8,
+  "carbs": 36.7,
+  "fat": 6.4,
+  "per100": {
+   "kcal": 178.0,
+   "p": 5.2,
+   "c": 28.2,
+   "f": 4.9
+  },
+  "source": "FNDDS 2705683 Flan",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "crema",
+  "en": "Crema catalana",
+  "native": "Crema catalana",
+  "grams": 130.0,
+  "kcal": 126,
+  "protein": 6.6,
+  "carbs": 14.3,
+  "fat": 4.7,
+  "per100": {
+   "kcal": 97.0,
+   "p": 5.1,
+   "c": 11.0,
+   "f": 3.6
+  },
+  "source": "FNDDS 2705682 Custard",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "ensaladilla",
+  "en": "Ensaladilla rusa",
+  "native": "Ensaladilla rusa",
+  "grams": 200.0,
+  "kcal": 314,
+  "protein": 3.9,
+  "carbs": 32.4,
+  "fat": 18.8,
+  "per100": {
+   "kcal": 157.0,
+   "p": 2.0,
+   "c": 16.2,
+   "f": 9.4
+  },
+  "source": "SR 173343 Potato salad with egg",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "pisto",
+  "en": "Pisto",
+  "native": "Pisto",
+  "grams": 200.0,
+  "kcal": 134,
+  "protein": 2.2,
+  "carbs": 11.5,
+  "fat": 9.5,
+  "per100": {
+   "kcal": 67.0,
+   "p": 1.1,
+   "c": 5.8,
+   "f": 4.7
+  },
+  "source": "FNDDS 2710028 Ratatouille",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "merluza",
+  "en": "Hake a la plancha",
+  "native": "Merluza a la plancha",
+  "grams": 150.0,
+  "kcal": 312,
+  "protein": 34.5,
+  "carbs": 0.0,
+  "fat": 18.6,
+  "per100": {
+   "kcal": 208.0,
+   "p": 23.0,
+   "c": 0.0,
+   "f": 12.4
+  },
+  "source": "FNDDS 2706225 Fish, NS as to type, baked or broiled",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "salmorejo",
+  "en": "Salmorejo",
+  "native": "Salmorejo",
+  "grams": 255.0,
+  "kcal": 277,
+  "protein": 6.1,
+  "carbs": 28.5,
+  "fat": 16.4,
+  "per100": {
+   "kcal": 108.8,
+   "p": 2.4,
+   "c": 11.2,
+   "f": 6.4
+  },
+  "source": "SR 170457 Tomatoes, red, ripe, raw, year round average (200 g); FNDDS 2707610 Bread, French or Vienna (40 g); SR 171413 Oil, olive, salad or cooking (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "empanada",
+  "en": "Empanada gallega",
+  "native": "Empanada gallega",
+  "grams": 130.0,
+  "kcal": 433,
+  "protein": 15.7,
+  "carbs": 35.7,
+  "fat": 25.0,
+  "per100": {
+   "kcal": 333.0,
+   "p": 12.1,
+   "c": 27.4,
+   "f": 19.2
+  },
+  "source": "FNDDS 2708711 Empanada, beef",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "aceitunas",
+  "en": "Olives",
+  "native": "Aceitunas",
+  "grams": 30.0,
+  "kcal": 44,
+  "protein": 0.3,
+  "carbs": 1.2,
+  "fat": 4.6,
+  "per100": {
+   "kcal": 145.0,
+   "p": 1.0,
+   "c": 3.8,
+   "f": 15.3
+  },
+  "source": "FNDDS 2710089 Olives, green",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "manchego",
+  "en": "Manchego cheese",
+  "native": "Queso manchego",
+  "grams": 30.0,
+  "kcal": 123,
+  "protein": 7.5,
+  "carbs": 0.0,
+  "fat": 10.3,
+  "per100": {
+   "kcal": 411.0,
+   "p": 24.9,
+   "c": 0.1,
+   "f": 34.5
+  },
+  "source": "CoFID CoFID:12-604 Cheese, hard, average",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "turron",
+  "en": "Turrón",
+  "native": "Turrón",
+  "grams": 30.0,
+  "kcal": 124,
+  "protein": 1.6,
+  "carbs": 24.0,
+  "fat": 3.1,
+  "per100": {
+   "kcal": 413.0,
+   "p": 5.2,
+   "c": 80.0,
+   "f": 10.2
+  },
+  "source": "CoFID CoFID:17-814 Nougat, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "sangria",
+  "en": "Sangria (glass)",
+  "native": "Sangría",
+  "grams": 200.0,
+  "kcal": 170,
+  "protein": 0.1,
+  "carbs": 14.5,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 85.0,
+   "p": 0.0,
+   "c": 7.2,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710695 Sangria, red",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "es",
+  "key": "cafeconleche",
+  "en": "Café con leche",
+  "native": "Café con leche",
+  "grams": 240.0,
+  "kcal": 103,
+  "protein": 6.7,
+  "carbs": 10.4,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 43.0,
+   "p": 2.8,
+   "c": 4.3,
+   "f": 1.6
+  },
+  "source": "FNDDS 2710386 Coffee, Latte",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "feijoada",
+  "en": "Feijoada",
+  "native": "Feijoada",
+  "grams": 320.0,
+  "kcal": 546,
+  "protein": 42.6,
+  "carbs": 53.7,
+  "fat": 18.3,
+  "per100": {
+   "kcal": 170.6,
+   "p": 13.3,
+   "c": 16.8,
+   "f": 5.7
+  },
+  "source": "SR 173735 Beans, black, mature seeds, cooked, boiled, without salt (200 g); CoFID CoFID:19-655 Sausages, pork, frozen, grilled (60 g); FNDDS 2705882 Pork, roast (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "arroz",
+  "en": "Rice and beans",
+  "native": "Arroz com feijão",
+  "grams": 250.0,
+  "kcal": 405,
+  "protein": 18.7,
+  "carbs": 58.9,
+  "fat": 10.6,
+  "per100": {
+   "kcal": 162.0,
+   "p": 7.5,
+   "c": 23.5,
+   "f": 4.2
+  },
+  "source": "FNDDS 2708992 Beans and rice, with meat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "paodequeijo",
+  "en": "Cheese bread (pão de queijo, 3)",
+  "native": "Pão de queijo",
+  "grams": 90.0,
+  "kcal": 295,
+  "protein": 7.4,
+  "carbs": 40.2,
+  "fat": 11.6,
+  "per100": {
+   "kcal": 327.5,
+   "p": 8.2,
+   "c": 44.6,
+   "f": 12.9
+  },
+  "source": "SR 169717 Tapioca, pearl, dry (45 g); FNDDS 2705730 Cheese, Parmesan, hard (20 g); FNDDS 2707154 Egg, whole, boiled or poached (10 g); SR 171265 Milk, whole, 3.25% milkfat, with added vitamin D (15 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "coxinha",
+  "en": "Coxinha",
+  "native": "Coxinha",
+  "grams": 90.0,
+  "kcal": 236,
+  "protein": 18.7,
+  "carbs": 2.3,
+  "fat": 16.9,
+  "per100": {
+   "kcal": 262.0,
+   "p": 20.8,
+   "c": 2.6,
+   "f": 18.8
+  },
+  "source": "FNDDS 2706545 Chicken or turkey cake, patty, or croquette",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "pastel",
+  "en": "Pastel (fried pastry)",
+  "native": "Pastel",
+  "grams": 90.0,
+  "kcal": 238,
+  "protein": 5.2,
+  "carbs": 28.4,
+  "fat": 11.8,
+  "per100": {
+   "kcal": 265.0,
+   "p": 5.8,
+   "c": 31.5,
+   "f": 13.2
+  },
+  "source": "FNDDS 2708710 Empanada, no meat",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "picanha",
+  "en": "Picanha (grilled)",
+  "native": "Picanha",
+  "grams": 170.0,
+  "kcal": 389,
+  "protein": 45.9,
+  "carbs": 0.0,
+  "fat": 21.9,
+  "per100": {
+   "kcal": 229.0,
+   "p": 27.0,
+   "c": 0.0,
+   "f": 12.9
+  },
+  "source": "FNDDS 2705824 Beef, steak, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "churrasco",
+  "en": "Churrasco mixed grill",
+  "native": "Churrasco",
+  "grams": 230.0,
+  "kcal": 533,
+  "protein": 57.2,
+  "carbs": 5.2,
+  "fat": 30.5,
+  "per100": {
+   "kcal": 231.9,
+   "p": 24.9,
+   "c": 2.3,
+   "f": 13.3
+  },
+  "source": "FNDDS 2705824 Beef, steak, NFS (120 g); CoFID CoFID:19-655 Sausages, pork, frozen, grilled (50 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "farofa",
+  "en": "Farofa",
+  "native": "Farofa",
+  "grams": 38.0,
+  "kcal": 166,
+  "protein": 0.3,
+  "carbs": 28.5,
+  "fat": 6.5,
+  "per100": {
+   "kcal": 435.9,
+   "p": 0.7,
+   "c": 75.1,
+   "f": 17.2
+  },
+  "source": "CoFID CoFID:11-899 Flour, gari (cassava flour) (30 g); SR 173410 Butter, salted (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "moqueca",
+  "en": "Moqueca (fish stew)",
+  "native": "Moqueca",
+  "grams": 300.0,
+  "kcal": 138,
+  "protein": 22.9,
+  "carbs": 8.2,
+  "fat": 1.3,
+  "per100": {
+   "kcal": 46.0,
+   "p": 7.6,
+   "c": 2.8,
+   "f": 0.4
+  },
+  "source": "FNDDS 2706466 Stew, fish",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "acai",
+  "en": "Açaí bowl",
+  "native": "Açaí na tigela",
+  "grams": 300.0,
+  "kcal": 350,
+  "protein": 6.0,
+  "carbs": 66.2,
+  "fat": 7.0,
+  "per100": {
+   "kcal": 116.7,
+   "p": 2.0,
+   "c": 22.1,
+   "f": 2.3
+  },
+  "source": "FNDDS 2710777 Fruit juice, acai blend (200 g); FNDDS 2709224 Banana, raw (60 g); FNDDS 2708461 Cereal, granola (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "brigadeiro",
+  "en": "Brigadeiro (2)",
+  "native": "Brigadeiro",
+  "grams": 30.0,
+  "kcal": 130,
+  "protein": 1.0,
+  "carbs": 24.2,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 435.0,
+   "p": 3.4,
+   "c": 80.8,
+   "f": 13.1
+  },
+  "source": "CoFID CoFID:17-683 Fudge, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "pudim",
+  "en": "Pudim (flan)",
+  "native": "Pudim de leite",
+  "grams": 130.0,
+  "kcal": 231,
+  "protein": 6.8,
+  "carbs": 36.7,
+  "fat": 6.4,
+  "per100": {
+   "kcal": 178.0,
+   "p": 5.2,
+   "c": 28.2,
+   "f": 4.9
+  },
+  "source": "FNDDS 2705683 Flan",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "tapioca",
+  "en": "Tapioca crepe with cheese",
+  "native": "Tapioca",
+  "grams": 80.0,
+  "kcal": 269,
+  "protein": 6.7,
+  "carbs": 45.1,
+  "fat": 6.7,
+  "per100": {
+   "kcal": 335.9,
+   "p": 8.4,
+   "c": 56.3,
+   "f": 8.3
+  },
+  "source": "SR 169717 Tapioca, pearl, dry (50 g); SR 170845 Cheese, mozzarella, whole milk (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "escondidinho",
+  "en": "Escondidinho",
+  "native": "Escondidinho",
+  "grams": 300.0,
+  "kcal": 642,
+  "protein": 28.0,
+  "carbs": 79.7,
+  "fat": 22.8,
+  "per100": {
+   "kcal": 213.9,
+   "p": 9.3,
+   "c": 26.6,
+   "f": 7.6
+  },
+  "source": "FNDDS 2709564 Cassava, cooked (200 g); SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (80 g); SR 170845 Cheese, mozzarella, whole milk (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "strogonoff",
+  "en": "Chicken stroganoff",
+  "native": "Strogonoff de frango",
+  "grams": 250.0,
+  "kcal": 375,
+  "protein": 25.1,
+  "carbs": 15.5,
+  "fat": 23.3,
+  "per100": {
+   "kcal": 150.0,
+   "p": 10.1,
+   "c": 6.2,
+   "f": 9.3
+  },
+  "source": "FNDDS 2706382 Beef stroganoff (250 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "baiao",
+  "en": "Baião de dois",
+  "native": "Baião de dois",
+  "grams": 250.0,
+  "kcal": 405,
+  "protein": 18.7,
+  "carbs": 58.9,
+  "fat": 10.6,
+  "per100": {
+   "kcal": 162.0,
+   "p": 7.5,
+   "c": 23.5,
+   "f": 4.2
+  },
+  "source": "FNDDS 2708992 Beans and rice, with meat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "virado",
+  "en": "Feijão tropeiro",
+  "native": "Feijão tropeiro",
+  "grams": 225.0,
+  "kcal": 439,
+  "protein": 24.1,
+  "carbs": 64.7,
+  "fat": 10.5,
+  "per100": {
+   "kcal": 195.0,
+   "p": 10.7,
+   "c": 28.8,
+   "f": 4.7
+  },
+  "source": "SR 173735 Beans, black, mature seeds, cooked, boiled, without salt (150 g); CoFID CoFID:11-899 Flour, gari (cassava flour) (30 g); FNDDS 2705885 Bacon, NS as to type of meat, cooked (20 g); FNDDS 2707154 Egg, whole, boiled or poached (25 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "frangoass",
+  "en": "Grilled chicken with salad",
+  "native": "Frango grelhado",
+  "grams": 150.0,
+  "kcal": 303,
+  "protein": 31.7,
+  "carbs": 11.0,
+  "fat": 13.7,
+  "per100": {
+   "kcal": 202.0,
+   "p": 21.1,
+   "c": 7.3,
+   "f": 9.2
+  },
+  "source": "FNDDS 2705969 Chicken breast, grilled with sauce, skin eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "prato",
+  "en": "Prato feito (rice, beans, meat, salad)",
+  "native": "Prato feito",
+  "grams": 400.0,
+  "kcal": 565,
+  "protein": 40.3,
+  "carbs": 67.9,
+  "fat": 13.9,
+  "per100": {
+   "kcal": 141.2,
+   "p": 10.1,
+   "c": 17.0,
+   "f": 3.5
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (150 g); SR 173735 Beans, black, mature seeds, cooked, boiled, without salt (100 g); FNDDS 2705824 Beef, steak, NFS (100 g); SR 170457 Tomatoes, red, ripe, raw, year round average (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "pao",
+  "en": "French roll (pão francês)",
+  "native": "Pão francês",
+  "grams": 50.0,
+  "kcal": 146,
+  "protein": 5.0,
+  "carbs": 26.4,
+  "fat": 2.1,
+  "per100": {
+   "kcal": 293.0,
+   "p": 9.9,
+   "c": 52.7,
+   "f": 4.3
+  },
+  "source": "FNDDS 2707655 Roll, white, hard",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "misto",
+  "en": "Misto quente",
+  "native": "Misto quente",
+  "grams": 120.0,
+  "kcal": 256,
+  "protein": 16.9,
+  "carbs": 26.9,
+  "fat": 9.0,
+  "per100": {
+   "kcal": 213.0,
+   "p": 14.1,
+   "c": 22.4,
+   "f": 7.5
+  },
+  "source": "FNDDS 2706965 Ham sandwich on white, with cheese",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "mandioca",
+  "en": "Fried cassava",
+  "native": "Mandioca frita",
+  "grams": 130.0,
+  "kcal": 318,
+  "protein": 1.7,
+  "carbs": 47.5,
+  "fat": 13.6,
+  "per100": {
+   "kcal": 244.3,
+   "p": 1.3,
+   "c": 36.6,
+   "f": 10.5
+  },
+  "source": "FNDDS 2709564 Cassava, cooked (120 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "caldo",
+  "en": "Caldo verde",
+  "native": "Caldo verde",
+  "grams": 215.0,
+  "kcal": 274,
+  "protein": 7.9,
+  "carbs": 34.6,
+  "fat": 12.0,
+  "per100": {
+   "kcal": 127.3,
+   "p": 3.7,
+   "c": 16.1,
+   "f": 5.6
+  },
+  "source": "SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (150 g); FNDDS 2709600 Kale, fresh, cooked, no added fat (30 g); CoFID CoFID:19-655 Sausages, pork, frozen, grilled (30 g); SR 171413 Oil, olive, salad or cooking (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "esfiha",
+  "en": "Esfiha",
+  "native": "Esfiha",
+  "grams": 80.0,
+  "kcal": 212,
+  "protein": 12.3,
+  "carbs": 27.9,
+  "fat": 5.2,
+  "per100": {
+   "kcal": 265.6,
+   "p": 15.4,
+   "c": 34.8,
+   "f": 6.5
+  },
+  "source": "SR 172816 Bread, pita, white, unenriched (50 g); SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "quindim",
+  "en": "Quindim",
+  "native": "Quindim",
+  "grams": 60.0,
+  "kcal": 58,
+  "protein": 3.0,
+  "carbs": 6.6,
+  "fat": 2.2,
+  "per100": {
+   "kcal": 97.0,
+   "p": 5.1,
+   "c": 11.0,
+   "f": 3.6
+  },
+  "source": "FNDDS 2705682 Custard",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "cafezinho",
+  "en": "Cafezinho",
+  "native": "Cafezinho",
+  "grams": 50.0,
+  "kcal": 0,
+  "protein": 0.1,
+  "carbs": 0.0,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 1.0,
+   "p": 0.1,
+   "c": 0.0,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710375 Coffee, brewed",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "guarana",
+  "en": "Guaraná soda",
+  "native": "Guaraná",
+  "grams": 350.0,
+  "kcal": 140,
+  "protein": 0.2,
+  "carbs": 35.5,
+  "fat": 0.1,
+  "per100": {
+   "kcal": 40.0,
+   "p": 0.1,
+   "c": 10.1,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710551 Soft drink, fruit flavored, caffeine free",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "salada",
+  "en": "Mixed salad",
+  "native": "Salada mista",
+  "grams": 150.0,
+  "kcal": 36,
+  "protein": 1.6,
+  "carbs": 6.9,
+  "fat": 0.3,
+  "per100": {
+   "kcal": 24.0,
+   "p": 1.1,
+   "c": 4.6,
+   "f": 0.2
+  },
+  "source": "FNDDS 2709822 Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "cuscuz",
+  "en": "Cuscuz nordestino",
+  "native": "Cuscuz",
+  "grams": 150.0,
+  "kcal": 106,
+  "protein": 1.7,
+  "carbs": 18.4,
+  "fat": 2.8,
+  "per100": {
+   "kcal": 71.0,
+   "p": 1.1,
+   "c": 12.2,
+   "f": 1.8
+  },
+  "source": "FNDDS 2708375 Cornmeal mush, fat added",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "br",
+  "key": "banana",
+  "en": "Fried banana",
+  "native": "Banana frita",
+  "grams": 100.0,
+  "kcal": 267,
+  "protein": 1.5,
+  "carbs": 47.5,
+  "fat": 9.2,
+  "per100": {
+   "kcal": 267.0,
+   "p": 1.5,
+   "c": 47.5,
+   "f": 9.2
+  },
+  "source": "CoFID CoFID:13-569 Plantain, ripe, fried in rapeseed oil",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "tacoal",
+  "en": "Tacos al pastor (3)",
+  "native": "Tacos al pastor",
+  "grams": 240.0,
+  "kcal": 514,
+  "protein": 24.7,
+  "carbs": 45.9,
+  "fat": 26.1,
+  "per100": {
+   "kcal": 214.0,
+   "p": 10.3,
+   "c": 19.1,
+   "f": 10.9
+  },
+  "source": "FNDDS 2708518 Taco, corn tortilla, pork, with beans, cheese",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "tacopollo",
+  "en": "Chicken tacos (3)",
+  "native": "Tacos de pollo",
+  "grams": 240.0,
+  "kcal": 463,
+  "protein": 26.4,
+  "carbs": 45.9,
+  "fat": 20.3,
+  "per100": {
+   "kcal": 193.0,
+   "p": 11.0,
+   "c": 19.1,
+   "f": 8.4
+  },
+  "source": "FNDDS 2708520 Taco, corn tortilla, chicken, with beans, cheese",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "enchiladas",
+  "en": "Cheese enchiladas (2)",
+  "native": "Enchiladas",
+  "grams": 240.0,
+  "kcal": 655,
+  "protein": 27.0,
+  "carbs": 37.1,
+  "fat": 44.3,
+  "per100": {
+   "kcal": 273.0,
+   "p": 11.2,
+   "c": 15.4,
+   "f": 18.5
+  },
+  "source": "SR 169855 Restaurant, Mexican, cheese enchilada",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "tamal",
+  "en": "Pork tamal",
+  "native": "Tamal",
+  "grams": 142.0,
+  "kcal": 247,
+  "protein": 10.4,
+  "carbs": 22.4,
+  "fat": 12.8,
+  "per100": {
+   "kcal": 174.0,
+   "p": 7.3,
+   "c": 15.8,
+   "f": 9.0
+  },
+  "source": "SR 168067 Restaurant, Latino, tamale, pork",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "quesadilla",
+  "en": "Quesadilla",
+  "native": "Quesadilla",
+  "grams": 130.0,
+  "kcal": 411,
+  "protein": 17.4,
+  "carbs": 37.2,
+  "fat": 21.1,
+  "per100": {
+   "kcal": 316.0,
+   "p": 13.4,
+   "c": 28.6,
+   "f": 16.2
+  },
+  "source": "FNDDS 2708591 Quesadilla, cheese only",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "burrito",
+  "en": "Burrito",
+  "native": "Burrito",
+  "grams": 220.0,
+  "kcal": 495,
+  "protein": 23.7,
+  "carbs": 57.3,
+  "fat": 18.2,
+  "per100": {
+   "kcal": 225.0,
+   "p": 10.8,
+   "c": 26.1,
+   "f": 8.3
+  },
+  "source": "FNDDS 2708538 Burrito, beef, with beans and rice, cheese",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "pozole",
+  "en": "Pozole",
+  "native": "Pozole",
+  "grams": 300.0,
+  "kcal": 129,
+  "protein": 10.1,
+  "carbs": 13.8,
+  "fat": 3.7,
+  "per100": {
+   "kcal": 43.0,
+   "p": 3.4,
+   "c": 4.6,
+   "f": 1.2
+  },
+  "source": "FNDDS 2707129 Soup, pozole",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "chilaquiles",
+  "en": "Chilaquiles",
+  "native": "Chilaquiles",
+  "grams": 250.0,
+  "kcal": 488,
+  "protein": 26.6,
+  "carbs": 37.2,
+  "fat": 26.7,
+  "per100": {
+   "kcal": 195.0,
+   "p": 10.6,
+   "c": 14.9,
+   "f": 10.7
+  },
+  "source": "FNDDS 2708505 Chilaquiles",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "molepollo",
+  "en": "Chicken mole",
+  "native": "Mole poblano",
+  "grams": 250.0,
+  "kcal": 342,
+  "protein": 47.4,
+  "carbs": 8.1,
+  "fat": 13.9,
+  "per100": {
+   "kcal": 137.0,
+   "p": 19.0,
+   "c": 3.2,
+   "f": 5.6
+  },
+  "source": "FNDDS 2706439 Chicken with mole sauce",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "guacamole",
+  "en": "Guacamole with chips",
+  "native": "Guacamole",
+  "grams": 130.0,
+  "kcal": 297,
+  "protein": 4.1,
+  "carbs": 28.8,
+  "fat": 20.4,
+  "per100": {
+   "kcal": 228.2,
+   "p": 3.1,
+   "c": 22.1,
+   "f": 15.7
+  },
+  "source": "FNDDS 2709307 Guacamole, NFS (100 g); FNDDS 2708202 Tortilla chips, plain (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "frijoles",
+  "en": "Refried beans",
+  "native": "Frijoles refritos",
+  "grams": 130.0,
+  "kcal": 117,
+  "protein": 6.5,
+  "carbs": 17.6,
+  "fat": 2.6,
+  "per100": {
+   "kcal": 90.0,
+   "p": 5.0,
+   "c": 13.6,
+   "f": 2.0
+  },
+  "source": "FNDDS 2707396 Refried beans",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "arroz",
+  "en": "Mexican rice",
+  "native": "Arroz rojo",
+  "grams": 150.0,
+  "kcal": 172,
+  "protein": 4.3,
+  "carbs": 29.5,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 115.0,
+   "p": 2.9,
+   "c": 19.6,
+   "f": 2.6
+  },
+  "source": "FNDDS 2709085 Spanish rice, fat added",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "huevos",
+  "en": "Huevos rancheros",
+  "native": "Huevos rancheros",
+  "grams": 250.0,
+  "kcal": 302,
+  "protein": 16.7,
+  "carbs": 22.1,
+  "fat": 16.6,
+  "per100": {
+   "kcal": 121.0,
+   "p": 6.7,
+   "c": 8.8,
+   "f": 6.7
+  },
+  "source": "FNDDS 2707191 Huevos rancheros",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "elote",
+  "en": "Elote (corn on the cob)",
+  "native": "Elote",
+  "grams": 120.0,
+  "kcal": 115,
+  "protein": 4.1,
+  "carbs": 25.2,
+  "fat": 1.8,
+  "per100": {
+   "kcal": 96.0,
+   "p": 3.4,
+   "c": 21.0,
+   "f": 1.5
+  },
+  "source": "SR 168525 Corn, sweet, yellow, cooked, boiled, drained, with salt",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "tostada",
+  "en": "Tostada with beans",
+  "native": "Tostada",
+  "grams": 130.0,
+  "kcal": 260,
+  "protein": 10.4,
+  "carbs": 28.5,
+  "fat": 12.4,
+  "per100": {
+   "kcal": 200.2,
+   "p": 8.0,
+   "c": 21.9,
+   "f": 9.5
+  },
+  "source": "SR 167525 Tostada shells, corn (25 g); FNDDS 2707396 Refried beans (80 g); SR 170845 Cheese, mozzarella, whole milk (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "sope",
+  "en": "Sopes",
+  "native": "Sopes",
+  "grams": 130.0,
+  "kcal": 244,
+  "protein": 13.2,
+  "carbs": 33.4,
+  "fat": 6.9,
+  "per100": {
+   "kcal": 187.8,
+   "p": 10.1,
+   "c": 25.7,
+   "f": 5.3
+  },
+  "source": "SR 173241 Tortillas, ready-to-bake or -fry, corn, without added salt (60 g); SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (30 g); FNDDS 2707396 Refried beans (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "flauta",
+  "en": "Flautas (3)",
+  "native": "Flautas",
+  "grams": 180.0,
+  "kcal": 484,
+  "protein": 22.6,
+  "carbs": 56.9,
+  "fat": 18.7,
+  "per100": {
+   "kcal": 269.0,
+   "p": 12.5,
+   "c": 31.6,
+   "f": 10.4
+  },
+  "source": "FNDDS 2708601 Taquito, chicken",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "carne",
+  "en": "Carne asada",
+  "native": "Carne asada",
+  "grams": 150.0,
+  "kcal": 364,
+  "protein": 43.7,
+  "carbs": 0.0,
+  "fat": 21.1,
+  "per100": {
+   "kcal": 243.0,
+   "p": 29.1,
+   "c": 0.0,
+   "f": 14.1
+  },
+  "source": "FNDDS 2705827 Beef, steak, flank",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "ceviche",
+  "en": "Ceviche",
+  "native": "Ceviche",
+  "grams": 150.0,
+  "kcal": 94,
+  "protein": 15.8,
+  "carbs": 5.4,
+  "fat": 1.1,
+  "per100": {
+   "kcal": 63.0,
+   "p": 10.5,
+   "c": 3.6,
+   "f": 0.8
+  },
+  "source": "FNDDS 2706463 Ceviche",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "menudo",
+  "en": "Menudo",
+  "native": "Menudo",
+  "grams": 300.0,
+  "kcal": 170,
+  "protein": 15.2,
+  "carbs": 13.8,
+  "fat": 5.6,
+  "per100": {
+   "kcal": 56.8,
+   "p": 5.1,
+   "c": 4.6,
+   "f": 1.9
+  },
+  "source": "SR 174769 Beef, variety meats and by-products, tripe, cooked, simmered (120 g); SR 169701 Hominy, canned, white (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "torta",
+  "en": "Torta",
+  "native": "Torta",
+  "grams": 250.0,
+  "kcal": 445,
+  "protein": 33.4,
+  "carbs": 57.1,
+  "fat": 9.2,
+  "per100": {
+   "kcal": 178.0,
+   "p": 13.3,
+   "c": 22.9,
+   "f": 3.7
+  },
+  "source": "FNDDS 2706968 Ham sandwich or sub, restaurant",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "gordita",
+  "en": "Gordita",
+  "native": "Gordita",
+  "grams": 150.0,
+  "kcal": 444,
+  "protein": 25.5,
+  "carbs": 19.7,
+  "fat": 29.0,
+  "per100": {
+   "kcal": 296.0,
+   "p": 17.0,
+   "c": 13.1,
+   "f": 19.4
+  },
+  "source": "FNDDS 2708585 Gordita, meat",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "tortilla",
+  "en": "Corn tortillas (3)",
+  "native": "Tortillas de maíz",
+  "grams": 78.0,
+  "kcal": 134,
+  "protein": 8.1,
+  "carbs": 2.3,
+  "fat": 10.3,
+  "per100": {
+   "kcal": 172.0,
+   "p": 10.4,
+   "c": 3.0,
+   "f": 13.2
+  },
+  "source": "FNDDS 2707277 Egg omelet or scrambled egg, with potatoes and/or onions, fat added",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "churros",
+  "en": "Churros (2)",
+  "native": "Churros",
+  "grams": 60.0,
+  "kcal": 251,
+  "protein": 3.6,
+  "carbs": 29.3,
+  "fat": 13.3,
+  "per100": {
+   "kcal": 419.0,
+   "p": 6.0,
+   "c": 48.9,
+   "f": 22.2
+  },
+  "source": "FNDDS 2708070 Churros",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "flan",
+  "en": "Flan",
+  "native": "Flan",
+  "grams": 130.0,
+  "kcal": 231,
+  "protein": 6.8,
+  "carbs": 36.7,
+  "fat": 6.4,
+  "per100": {
+   "kcal": 178.0,
+   "p": 5.2,
+   "c": 28.2,
+   "f": 4.9
+  },
+  "source": "FNDDS 2705683 Flan",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "horchata",
+  "en": "Horchata",
+  "native": "Horchata",
+  "grams": 240.0,
+  "kcal": 218,
+  "protein": 3.4,
+  "carbs": 47.2,
+  "fat": 1.5,
+  "per100": {
+   "kcal": 91.0,
+   "p": 1.4,
+   "c": 19.6,
+   "f": 0.6
+  },
+  "source": "FNDDS 2710603 Horchata, made with milk",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "chileres",
+  "en": "Chile relleno",
+  "native": "Chile relleno",
+  "grams": 200.0,
+  "kcal": 456,
+  "protein": 15.7,
+  "carbs": 20.8,
+  "fat": 34.4,
+  "per100": {
+   "kcal": 228.0,
+   "p": 7.8,
+   "c": 10.4,
+   "f": 17.2
+  },
+  "source": "FNDDS 2710043 Chiles rellenos, cheese-filled",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "caldo",
+  "en": "Caldo de pollo",
+  "native": "Caldo de pollo",
+  "grams": 300.0,
+  "kcal": 120,
+  "protein": 10.3,
+  "carbs": 12.1,
+  "fat": 3.4,
+  "per100": {
+   "kcal": 40.0,
+   "p": 3.4,
+   "c": 4.0,
+   "f": 1.1
+  },
+  "source": "FNDDS 2707134 Soup, chicken",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "pan",
+  "en": "Pan dulce (concha)",
+  "native": "Concha",
+  "grams": 80.0,
+  "kcal": 297,
+  "protein": 7.3,
+  "carbs": 45.1,
+  "fat": 9.8,
+  "per100": {
+   "kcal": 371.0,
+   "p": 9.1,
+   "c": 56.4,
+   "f": 12.2
+  },
+  "source": "FNDDS 2707669 Pan dulce, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "mx",
+  "key": "nachos",
+  "en": "Nachos with cheese",
+  "native": "Nachos",
+  "grams": 110.0,
+  "kcal": 377,
+  "protein": 4.8,
+  "carbs": 38.4,
+  "fat": 23.6,
+  "per100": {
+   "kcal": 343.0,
+   "p": 4.3,
+   "c": 34.9,
+   "f": 21.5
+  },
+  "source": "SR 170291 Fast foods, nachos, with cheese",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "doner",
+  "en": "Döner kebab (dürüm)",
+  "native": "Döner dürüm",
+  "grams": 330.0,
+  "kcal": 818,
+  "protein": 46.5,
+  "carbs": 41.2,
+  "fat": 52.8,
+  "per100": {
+   "kcal": 248.0,
+   "p": 14.1,
+   "c": 12.5,
+   "f": 16.0
+  },
+  "source": "CoFID CoFID:19-526 Doner kebab in pitta bread with salad",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "iskender",
+  "en": "İskender kebab",
+  "native": "İskender",
+  "grams": 310.0,
+  "kcal": 809,
+  "protein": 43.0,
+  "carbs": 41.0,
+  "fat": 52.2,
+  "per100": {
+   "kcal": 260.9,
+   "p": 13.9,
+   "c": 13.2,
+   "f": 16.8
+  },
+  "source": "CoFID CoFID:19-539 Doner kebabs, meat only (150 g); SR 172816 Bread, pita, white, unenriched (60 g); SR 171284 Yogurt, plain, whole milk (60 g); FNDDS 2710247 Tomato sauce, for use with vegetables (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "adana",
+  "en": "Adana kebab",
+  "native": "Adana kebap",
+  "grams": 150.0,
+  "kcal": 416,
+  "protein": 35.7,
+  "carbs": 14.6,
+  "fat": 24.0,
+  "per100": {
+   "kcal": 277.0,
+   "p": 23.8,
+   "c": 9.7,
+   "f": 16.0
+  },
+  "source": "CoFID CoFID:19-594 Kofta, lamb, coated with breadcrumbs, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "kofte",
+  "en": "Köfte",
+  "native": "Köfte",
+  "grams": 150.0,
+  "kcal": 435,
+  "protein": 38.0,
+  "carbs": 1.9,
+  "fat": 30.8,
+  "per100": {
+   "kcal": 290.0,
+   "p": 25.3,
+   "c": 1.3,
+   "f": 20.5
+  },
+  "source": "CoFID CoFID:19-642 Kofta, beef, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "lahmacun",
+  "en": "Lahmacun",
+  "native": "Lahmacun",
+  "grams": 150.0,
+  "kcal": 325,
+  "protein": 17.9,
+  "carbs": 45.7,
+  "fat": 7.2,
+  "per100": {
+   "kcal": 216.9,
+   "p": 11.9,
+   "c": 30.5,
+   "f": 4.8
+  },
+  "source": "SR 172816 Bread, pita, white, unenriched (80 g); SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (40 g); SR 170457 Tomatoes, red, ripe, raw, year round average (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "pide",
+  "en": "Pide with cheese",
+  "native": "Kaşarlı pide",
+  "grams": 200.0,
+  "kcal": 532,
+  "protein": 22.8,
+  "carbs": 66.7,
+  "fat": 19.4,
+  "per100": {
+   "kcal": 266.0,
+   "p": 11.4,
+   "c": 33.3,
+   "f": 9.7
+  },
+  "source": "FNDDS 2708616 Pizza, cheese, from restaurant or fast food, medium crust",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "borek",
+  "en": "Börek (spinach)",
+  "native": "Ispanaklı börek",
+  "grams": 130.0,
+  "kcal": 276,
+  "protein": 10.8,
+  "carbs": 13.5,
+  "fat": 19.7,
+  "per100": {
+   "kcal": 212.0,
+   "p": 8.3,
+   "c": 10.3,
+   "f": 15.2
+  },
+  "source": "FNDDS 2708729 Spanakopita",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "manti",
+  "en": "Mantı",
+  "native": "Mantı",
+  "grams": 260.0,
+  "kcal": 417,
+  "protein": 27.3,
+  "carbs": 38.2,
+  "fat": 16.8,
+  "per100": {
+   "kcal": 160.2,
+   "p": 10.5,
+   "c": 14.7,
+   "f": 6.5
+  },
+  "source": "FNDDS 2708763 Ravioli, meat-filled, no sauce (200 g); SR 171284 Yogurt, plain, whole milk (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "mercimek",
+  "en": "Red lentil soup",
+  "native": "Mercimek çorbası",
+  "grams": 245.0,
+  "kcal": 147,
+  "protein": 9.4,
+  "carbs": 25.0,
+  "fat": 1.7,
+  "per100": {
+   "kcal": 60.0,
+   "p": 3.8,
+   "c": 10.2,
+   "f": 0.7
+  },
+  "source": "FNDDS 2707462 Soup, lentil",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "menemen",
+  "en": "Menemen",
+  "native": "Menemen",
+  "grams": 210.0,
+  "kcal": 249,
+  "protein": 13.3,
+  "carbs": 4.8,
+  "fat": 20.2,
+  "per100": {
+   "kcal": 118.8,
+   "p": 6.3,
+   "c": 2.3,
+   "f": 9.6
+  },
+  "source": "FNDDS 2707154 Egg, whole, boiled or poached (100 g); SR 170457 Tomatoes, red, ripe, raw, year round average (100 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "simit",
+  "en": "Simit",
+  "native": "Simit",
+  "grams": 100.0,
+  "kcal": 264,
+  "protein": 10.6,
+  "carbs": 52.4,
+  "fat": 1.3,
+  "per100": {
+   "kcal": 264.0,
+   "p": 10.6,
+   "c": 52.4,
+   "f": 1.3
+  },
+  "source": "FNDDS 2707684 Bagel",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "kahvalti",
+  "en": "Turkish breakfast plate",
+  "native": "Serpme kahvaltı",
+  "grams": 220.0,
+  "kcal": 387,
+  "protein": 20.1,
+  "carbs": 38.6,
+  "fat": 17.3,
+  "per100": {
+   "kcal": 175.9,
+   "p": 9.1,
+   "c": 17.5,
+   "f": 7.9
+  },
+  "source": "FNDDS 2705714 Cheese, Feta (40 g); FNDDS 2710090 Olives, black (20 g); FNDDS 2707154 Egg, whole, boiled or poached (50 g); SR 170457 Tomatoes, red, ripe, raw, year round average (50 g); SR 174925 Bread, white, commercially prepared, toasted (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "imam",
+  "en": "İmam bayıldı",
+  "native": "İmam bayıldı",
+  "grams": 255.0,
+  "kcal": 202,
+  "protein": 2.4,
+  "carbs": 16.0,
+  "fat": 15.4,
+  "per100": {
+   "kcal": 79.1,
+   "p": 1.0,
+   "c": 6.3,
+   "f": 6.0
+  },
+  "source": "FNDDS 2709929 Eggplant, cooked, no added fat (200 g); FNDDS 2709795 Onions, raw (40 g); SR 171413 Oil, olive, salad or cooking (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "dolma",
+  "en": "Stuffed vine leaves (yaprak sarma)",
+  "native": "Yaprak sarma",
+  "grams": 150.0,
+  "kcal": 252,
+  "protein": 3.4,
+  "carbs": 20.8,
+  "fat": 17.9,
+  "per100": {
+   "kcal": 168.0,
+   "p": 2.3,
+   "c": 13.9,
+   "f": 11.9
+  },
+  "source": "FNDDS 2709064 Grape leaves stuffed with rice",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "karniyarik",
+  "en": "Karnıyarık",
+  "native": "Karnıyarık",
+  "grams": 272.0,
+  "kcal": 310,
+  "protein": 17.7,
+  "carbs": 12.6,
+  "fat": 21.6,
+  "per100": {
+   "kcal": 114.0,
+   "p": 6.5,
+   "c": 4.6,
+   "f": 8.0
+  },
+  "source": "FNDDS 2709929 Eggplant, cooked, no added fat (200 g); SR 174032 Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled (60 g); SR 171413 Oil, olive, salad or cooking (12 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "pilav",
+  "en": "Rice pilaf",
+  "native": "Pilav",
+  "grams": 150.0,
+  "kcal": 206,
+  "protein": 4.9,
+  "carbs": 36.1,
+  "fat": 4.5,
+  "per100": {
+   "kcal": 137.0,
+   "p": 3.3,
+   "c": 24.1,
+   "f": 3.0
+  },
+  "source": "FNDDS 2709077 Rice pilaf",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "bulgur",
+  "en": "Bulgur pilaf",
+  "native": "Bulgur pilavı",
+  "grams": 187.0,
+  "kcal": 200,
+  "protein": 5.6,
+  "carbs": 33.4,
+  "fat": 6.1,
+  "per100": {
+   "kcal": 106.7,
+   "p": 3.0,
+   "c": 17.9,
+   "f": 3.3
+  },
+  "source": "SR 170287 Bulgur, cooked (180 g); SR 173410 Butter, salted (7 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "cacik",
+  "en": "Cacık",
+  "native": "Cacık",
+  "grams": 180.0,
+  "kcal": 83,
+  "protein": 4.5,
+  "carbs": 7.4,
+  "fat": 4.0,
+  "per100": {
+   "kcal": 46.0,
+   "p": 2.5,
+   "c": 4.1,
+   "f": 2.2
+  },
+  "source": "SR 171284 Yogurt, plain, whole milk (120 g); FNDDS 2709784 Cucumber, raw (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "ayran",
+  "en": "Ayran",
+  "native": "Ayran",
+  "grams": 200.0,
+  "kcal": 61,
+  "protein": 3.5,
+  "carbs": 4.7,
+  "fat": 3.2,
+  "per100": {
+   "kcal": 30.5,
+   "p": 1.7,
+   "c": 2.3,
+   "f": 1.6
+  },
+  "source": "SR 171284 Yogurt, plain, whole milk (100 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "baklava",
+  "en": "Baklava",
+  "native": "Baklava",
+  "grams": 60.0,
+  "kcal": 264,
+  "protein": 3.9,
+  "carbs": 22.5,
+  "fat": 17.6,
+  "per100": {
+   "kcal": 440.0,
+   "p": 6.6,
+   "c": 37.5,
+   "f": 29.3
+  },
+  "source": "FNDDS 2708044 Baklava",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "kunefe",
+  "en": "Künefe",
+  "native": "Künefe",
+  "grams": 155.0,
+  "kcal": 507,
+  "protein": 15.5,
+  "carbs": 51.2,
+  "fat": 26.8,
+  "per100": {
+   "kcal": 326.9,
+   "p": 10.0,
+   "c": 33.0,
+   "f": 17.3
+  },
+  "source": "SR 172791 Phyllo dough (60 g); SR 170845 Cheese, mozzarella, whole milk (50 g); SR 173410 Butter, salted (15 g); SR 169578 Syrups, table blends, pancake (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "sutlac",
+  "en": "Rice pudding (sütlaç)",
+  "native": "Sütlaç",
+  "grams": 150.0,
+  "kcal": 162,
+  "protein": 4.8,
+  "carbs": 27.6,
+  "fat": 3.2,
+  "per100": {
+   "kcal": 108.0,
+   "p": 3.2,
+   "c": 18.4,
+   "f": 2.1
+  },
+  "source": "FNDDS 2705685 Pudding, rice",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "lokum",
+  "en": "Turkish delight (2)",
+  "native": "Lokum",
+  "grams": 25.0,
+  "kcal": 99,
+  "protein": 0.0,
+  "carbs": 24.7,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 396.0,
+   "p": 0.0,
+   "c": 98.9,
+   "f": 0.0
+  },
+  "source": "SR 167989 Candies, gumdrops, starch jelly pieces",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "cay",
+  "en": "Turkish tea",
+  "native": "Çay",
+  "grams": 100.0,
+  "kcal": 1,
+  "protein": 0.0,
+  "carbs": 0.3,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 1.0,
+   "p": 0.0,
+   "c": 0.3,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710488 Tea, hot, leaf, black",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "kahve",
+  "en": "Turkish coffee",
+  "native": "Türk kahvesi",
+  "grams": 60.0,
+  "kcal": 1,
+  "protein": 0.1,
+  "carbs": 0.0,
+  "fat": 0.0,
+  "per100": {
+   "kcal": 1.0,
+   "p": 0.1,
+   "c": 0.0,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710375 Coffee, brewed",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "gozleme",
+  "en": "Gözleme",
+  "native": "Gözleme",
+  "grams": 150.0,
+  "kcal": 449,
+  "protein": 16.2,
+  "carbs": 57.1,
+  "fat": 16.7,
+  "per100": {
+   "kcal": 299.2,
+   "p": 10.8,
+   "c": 38.1,
+   "f": 11.2
+  },
+  "source": "SR 168894 Wheat flour, white, all-purpose, enriched, bleached (70 g); FNDDS 2705714 Cheese, Feta (40 g); FNDDS 2709614 Spinach, raw (30 g); SR 171413 Oil, olive, salad or cooking (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "kumpir",
+  "en": "Kumpir",
+  "native": "Kumpir",
+  "grams": 355.0,
+  "kcal": 506,
+  "protein": 16.5,
+  "carbs": 64.1,
+  "fat": 21.4,
+  "per100": {
+   "kcal": 142.6,
+   "p": 4.6,
+   "c": 18.1,
+   "f": 6.0
+  },
+  "source": "FNDDS 2709524 Potato, baked, peel eaten (300 g); SR 173410 Butter, salted (15 g); SR 170845 Cheese, mozzarella, whole milk (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "tavuksis",
+  "en": "Chicken şiş",
+  "native": "Tavuk şiş",
+  "grams": 150.0,
+  "kcal": 303,
+  "protein": 31.7,
+  "carbs": 11.0,
+  "fat": 13.7,
+  "per100": {
+   "kcal": 202.0,
+   "p": 21.1,
+   "c": 7.3,
+   "f": 9.2
+  },
+  "source": "FNDDS 2705969 Chicken breast, grilled with sauce, skin eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "midye",
+  "en": "Stuffed mussels (4)",
+  "native": "Midye dolma",
+  "grams": 106.0,
+  "kcal": 173,
+  "protein": 8.7,
+  "carbs": 18.3,
+  "fat": 7.0,
+  "per100": {
+   "kcal": 162.9,
+   "p": 8.2,
+   "c": 17.3,
+   "f": 6.6
+  },
+  "source": "CoFID CoFID:16-390 Mussels, purchased cooked (40 g); SR 168878 Rice, white, long-grain, regular, enriched, cooked (60 g); SR 171413 Oil, olive, salad or cooking (6 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "tr",
+  "key": "ezogelin",
+  "en": "Ezogelin soup",
+  "native": "Ezogelin çorbası",
+  "grams": 245.0,
+  "kcal": 147,
+  "protein": 9.4,
+  "carbs": 25.0,
+  "fat": 1.7,
+  "per100": {
+   "kcal": 60.0,
+   "p": 3.8,
+   "c": 10.2,
+   "f": 0.7
+  },
+  "source": "FNDDS 2707462 Soup, lentil",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "nasigoreng",
+  "en": "Nasi goreng",
+  "native": "Nasi goreng",
+  "grams": 300.0,
+  "kcal": 519,
+  "protein": 21.8,
+  "carbs": 82.9,
+  "fat": 11.0,
+  "per100": {
+   "kcal": 173.0,
+   "p": 7.3,
+   "c": 27.6,
+   "f": 3.7
+  },
+  "source": "FNDDS 2708953 Rice, fried, with chicken",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "miegoreng",
+  "en": "Mie goreng",
+  "native": "Mie goreng",
+  "grams": 300.0,
+  "kcal": 390,
+  "protein": 27.4,
+  "carbs": 48.5,
+  "fat": 9.4,
+  "per100": {
+   "kcal": 130.0,
+   "p": 9.2,
+   "c": 16.1,
+   "f": 3.1
+  },
+  "source": "FNDDS 2708803 Lo mein, with chicken",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "satay",
+  "en": "Chicken satay (5) with peanut sauce",
+  "native": "Sate ayam",
+  "grams": 140.0,
+  "kcal": 293,
+  "protein": 31.5,
+  "carbs": 8.8,
+  "fat": 13.8,
+  "per100": {
+   "kcal": 209.1,
+   "p": 22.5,
+   "c": 6.3,
+   "f": 9.9
+  },
+  "source": "SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (100 g); FNDDS 2707546 Peanut sauce (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "rendang",
+  "en": "Beef rendang",
+  "native": "Rendang",
+  "grams": 170.0,
+  "kcal": 400,
+  "protein": 35.1,
+  "carbs": 1.4,
+  "fat": 29.1,
+  "per100": {
+   "kcal": 235.1,
+   "p": 20.6,
+   "c": 0.8,
+   "f": 17.1
+  },
+  "source": "FNDDS 2705848 Beef, pot roast (120 g); SR 170173 Nuts, coconut milk, canned (liquid expressed from grated meat and water) (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "gadogado",
+  "en": "Gado-gado",
+  "native": "Gado-gado",
+  "grams": 270.0,
+  "kcal": 282,
+  "protein": 15.0,
+  "carbs": 30.1,
+  "fat": 11.7,
+  "per100": {
+   "kcal": 104.5,
+   "p": 5.6,
+   "c": 11.1,
+   "f": 4.3
+  },
+  "source": "FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (150 g); SR 172448 Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari) (50 g); FNDDS 2707154 Egg, whole, boiled or poached (30 g); FNDDS 2707546 Peanut sauce (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "soto",
+  "en": "Soto ayam",
+  "native": "Soto ayam",
+  "grams": 300.0,
+  "kcal": 159,
+  "protein": 11.5,
+  "carbs": 18.6,
+  "fat": 4.2,
+  "per100": {
+   "kcal": 53.0,
+   "p": 3.8,
+   "c": 6.2,
+   "f": 1.4
+  },
+  "source": "FNDDS 2709149 Soup, chicken noodle",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "bakso",
+  "en": "Bakso (meatball soup)",
+  "native": "Bakso",
+  "grams": 350.0,
+  "kcal": 182,
+  "protein": 9.3,
+  "carbs": 19.4,
+  "fat": 7.6,
+  "per100": {
+   "kcal": 52.0,
+   "p": 2.6,
+   "c": 5.5,
+   "f": 2.2
+  },
+  "source": "FNDDS 2707123 Soup, meatball",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "ayamgoreng",
+  "en": "Fried chicken (ayam goreng)",
+  "native": "Ayam goreng",
+  "grams": 130.0,
+  "kcal": 355,
+  "protein": 24.7,
+  "carbs": 7.8,
+  "fat": 24.2,
+  "per100": {
+   "kcal": 273.0,
+   "p": 19.0,
+   "c": 6.0,
+   "f": 18.6
+  },
+  "source": "FNDDS 2706045 Chicken thigh, fried, coated, skin / coating eaten, from raw",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "nasiputih",
+  "en": "Steamed rice",
+  "native": "Nasi putih",
+  "grams": 180.0,
+  "kcal": 234,
+  "protein": 4.8,
+  "carbs": 50.7,
+  "fat": 0.5,
+  "per100": {
+   "kcal": 130.0,
+   "p": 2.7,
+   "c": 28.2,
+   "f": 0.3
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "tempe",
+  "en": "Fried tempeh",
+  "native": "Tempe goreng",
+  "grams": 88.0,
+  "kcal": 204,
+  "protein": 16.6,
+  "carbs": 5.1,
+  "fat": 13.1,
+  "per100": {
+   "kcal": 231.3,
+   "p": 18.8,
+   "c": 5.8,
+   "f": 14.9
+  },
+  "source": "CoFID CoFID:13-118 Tempeh (80 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "tahu",
+  "en": "Fried tofu",
+  "native": "Tahu goreng",
+  "grams": 80.0,
+  "kcal": 216,
+  "protein": 15.1,
+  "carbs": 7.1,
+  "fat": 16.1,
+  "per100": {
+   "kcal": 270.0,
+   "p": 18.8,
+   "c": 8.9,
+   "f": 20.2
+  },
+  "source": "SR 172451 Tofu, fried",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "nasiuduk",
+  "en": "Nasi uduk",
+  "native": "Nasi uduk",
+  "grams": 200.0,
+  "kcal": 273,
+  "protein": 5.2,
+  "carbs": 51.3,
+  "fat": 4.8,
+  "per100": {
+   "kcal": 136.7,
+   "p": 2.6,
+   "c": 25.6,
+   "f": 2.4
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (180 g); SR 170173 Nuts, coconut milk, canned (liquid expressed from grated meat and water) (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "nasipadang",
+  "en": "Nasi Padang plate",
+  "native": "Nasi Padang",
+  "grams": 350.0,
+  "kcal": 533,
+  "protein": 29.9,
+  "carbs": 59.4,
+  "fat": 19.3,
+  "per100": {
+   "kcal": 152.3,
+   "p": 8.5,
+   "c": 17.0,
+   "f": 5.5
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (180 g); FNDDS 2705848 Beef, pot roast (80 g); SR 170173 Nuts, coconut milk, canned (liquid expressed from grated meat and water) (30 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "pecel",
+  "en": "Pecel lele (fried catfish)",
+  "native": "Pecel lele",
+  "grams": 150.0,
+  "kcal": 382,
+  "protein": 20.2,
+  "carbs": 17.6,
+  "fat": 25.0,
+  "per100": {
+   "kcal": 255.0,
+   "p": 13.5,
+   "c": 11.7,
+   "f": 16.7
+  },
+  "source": "FNDDS 2706238 Fish, catfish, fried",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "martabak",
+  "en": "Martabak manis",
+  "native": "Martabak manis",
+  "grams": 150.0,
+  "kcal": 423,
+  "protein": 11.1,
+  "carbs": 53.0,
+  "fat": 18.1,
+  "per100": {
+   "kcal": 282.0,
+   "p": 7.4,
+   "c": 35.3,
+   "f": 12.1
+  },
+  "source": "FNDDS 2708304 Pancakes, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "pisang",
+  "en": "Fried banana (pisang goreng)",
+  "native": "Pisang goreng",
+  "grams": 100.0,
+  "kcal": 309,
+  "protein": 1.5,
+  "carbs": 49.2,
+  "fat": 11.8,
+  "per100": {
+   "kcal": 309.0,
+   "p": 1.5,
+   "c": 49.2,
+   "f": 11.8
+  },
+  "source": "SR 168199 Plantains, green, fried",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "bubur",
+  "en": "Chicken rice porridge",
+  "native": "Bubur ayam",
+  "grams": 300.0,
+  "kcal": 174,
+  "protein": 13.0,
+  "carbs": 21.0,
+  "fat": 3.8,
+  "per100": {
+   "kcal": 58.0,
+   "p": 4.3,
+   "c": 7.0,
+   "f": 1.3
+  },
+  "source": "FNDDS 2708981 Congee, with meat, poultry, and/or seafood",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "ikanbakar",
+  "en": "Grilled fish",
+  "native": "Ikan bakar",
+  "grams": 150.0,
+  "kcal": 312,
+  "protein": 34.5,
+  "carbs": 0.0,
+  "fat": 18.6,
+  "per100": {
+   "kcal": 208.0,
+   "p": 23.0,
+   "c": 0.0,
+   "f": 12.4
+  },
+  "source": "FNDDS 2706225 Fish, NS as to type, baked or broiled",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "kangkung",
+  "en": "Stir-fried water spinach",
+  "native": "Cah kangkung",
+  "grams": 120.0,
+  "kcal": 40,
+  "protein": 4.1,
+  "carbs": 3.7,
+  "fat": 0.8,
+  "per100": {
+   "kcal": 33.0,
+   "p": 3.4,
+   "c": 3.1,
+   "f": 0.7
+  },
+  "source": "FNDDS 2709615 Spinach, fresh, cooked, no added fat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "capcay",
+  "en": "Cap cay",
+  "native": "Cap cay",
+  "grams": 250.0,
+  "kcal": 328,
+  "protein": 24.8,
+  "carbs": 27.9,
+  "fat": 13.6,
+  "per100": {
+   "kcal": 131.0,
+   "p": 9.9,
+   "c": 11.2,
+   "f": 5.4
+  },
+  "source": "FNDDS 2706687 Chicken or turkey chow mein or chop suey with noodles",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "sopbuntut",
+  "en": "Oxtail soup",
+  "native": "Sop buntut",
+  "grams": 350.0,
+  "kcal": 164,
+  "protein": 11.5,
+  "carbs": 14.1,
+  "fat": 7.2,
+  "per100": {
+   "kcal": 47.0,
+   "p": 3.3,
+   "c": 4.0,
+   "f": 2.0
+  },
+  "source": "FNDDS 2710115 Soup, beef",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "lontong",
+  "en": "Lontong sayur",
+  "native": "Lontong sayur",
+  "grams": 270.0,
+  "kcal": 326,
+  "protein": 7.1,
+  "carbs": 53.8,
+  "fat": 9.1,
+  "per100": {
+   "kcal": 120.7,
+   "p": 2.6,
+   "c": 19.9,
+   "f": 3.4
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (150 g); SR 170173 Nuts, coconut milk, canned (liquid expressed from grated meat and water) (40 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "gulai",
+  "en": "Gulai ayam",
+  "native": "Gulai ayam",
+  "grams": 250.0,
+  "kcal": 268,
+  "protein": 16.2,
+  "carbs": 16.4,
+  "fat": 16.2,
+  "per100": {
+   "kcal": 107.0,
+   "p": 6.5,
+   "c": 6.5,
+   "f": 6.5
+  },
+  "source": "FNDDS 2706437 Chicken curry",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "perkedel",
+  "en": "Perkedel (potato fritter)",
+  "native": "Perkedel",
+  "grams": 60.0,
+  "kcal": 118,
+  "protein": 2.7,
+  "carbs": 12.4,
+  "fat": 6.5,
+  "per100": {
+   "kcal": 196.0,
+   "p": 4.5,
+   "c": 20.6,
+   "f": 10.8
+  },
+  "source": "FNDDS 2709552 Potato pancake",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "kerupuk",
+  "en": "Prawn crackers",
+  "native": "Kerupuk udang",
+  "grams": 20.0,
+  "kcal": 85,
+  "protein": 1.4,
+  "carbs": 11.8,
+  "fat": 3.6,
+  "per100": {
+   "kcal": 426.0,
+   "p": 7.1,
+   "c": 59.1,
+   "f": 17.9
+  },
+  "source": "FNDDS 2708246 Shrimp chips",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "es",
+  "en": "Es teh manis",
+  "native": "Es teh manis",
+  "grams": 300.0,
+  "kcal": 80,
+  "protein": 0.0,
+  "carbs": 20.1,
+  "fat": 0.1,
+  "per100": {
+   "kcal": 26.8,
+   "p": 0.0,
+   "c": 6.7,
+   "f": 0.0
+  },
+  "source": "FNDDS 2710517 Tea, iced, brewed, black, unsweetened (290 g); FNDDS 2710258 Sugar, white, granulated or lump (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "kopi",
+  "en": "Kopi susu",
+  "native": "Kopi susu",
+  "grams": 240.0,
+  "kcal": 103,
+  "protein": 6.7,
+  "carbs": 10.4,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 43.0,
+   "p": 2.8,
+   "c": 4.3,
+   "f": 1.6
+  },
+  "source": "FNDDS 2710386 Coffee, Latte",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "klepon",
+  "en": "Klepon (3)",
+  "native": "Klepon",
+  "grams": 60.0,
+  "kcal": 255,
+  "protein": 2.9,
+  "carbs": 44.2,
+  "fat": 7.5,
+  "per100": {
+   "kcal": 424.8,
+   "p": 4.9,
+   "c": 73.6,
+   "f": 12.5
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (40 g); FNDDS 2710258 Sugar, white, granulated or lump (10 g); SR 168585 Nuts, coconut meat, dried (desiccated), creamed (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "rujak",
+  "en": "Fruit salad (rujak)",
+  "native": "Rujak",
+  "grams": 200.0,
+  "kcal": 118,
+  "protein": 1.3,
+  "carbs": 27.9,
+  "fat": 0.4,
+  "per100": {
+   "kcal": 59.0,
+   "p": 0.6,
+   "c": 13.9,
+   "f": 0.2
+  },
+  "source": "FNDDS 2709287 Fruit salad, fresh or raw, excluding citrus fruits, no dressing",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "id",
+  "key": "indomie",
+  "en": "Instant fried noodles",
+  "native": "Mi instan goreng",
+  "grams": 85.0,
+  "kcal": 374,
+  "protein": 8.6,
+  "carbs": 51.2,
+  "fat": 15.0,
+  "per100": {
+   "kcal": 440.0,
+   "p": 10.2,
+   "c": 60.3,
+   "f": 17.6
+  },
+  "source": "SR 171177 Soup, ramen noodle, any flavor, dry (85 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "butterchicken",
+  "en": "Butter chicken",
+  "native": "बटर चिकन",
+  "grams": 300.0,
+  "kcal": 468,
+  "protein": 37.2,
+  "carbs": 14.7,
+  "fat": 29.4,
+  "per100": {
+   "kcal": 156.0,
+   "p": 12.4,
+   "c": 4.9,
+   "f": 9.8
+  },
+  "source": "CoFID CoFID:19-296 Curry, chicken tikka masala, retail, reheated",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "chickencurry",
+  "en": "Chicken curry",
+  "native": "चिकन करी",
+  "grams": 250.0,
+  "kcal": 268,
+  "protein": 16.2,
+  "carbs": 16.4,
+  "fat": 16.2,
+  "per100": {
+   "kcal": 107.0,
+   "p": 6.5,
+   "c": 6.5,
+   "f": 6.5
+  },
+  "source": "FNDDS 2706437 Chicken curry",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "biryani",
+  "en": "Chicken biryani",
+  "native": "चिकन बिरयानी",
+  "grams": 300.0,
+  "kcal": 489,
+  "protein": 25.5,
+  "carbs": 49.8,
+  "fat": 22.2,
+  "per100": {
+   "kcal": 163.0,
+   "p": 8.5,
+   "c": 16.6,
+   "f": 7.4
+  },
+  "source": "CoFID CoFID:19-454 Biryani, chicken, takeaway",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "muttonbiryani",
+  "en": "Mutton biryani",
+  "native": "मटन बिरयानी",
+  "grams": 300.0,
+  "kcal": 585,
+  "protein": 21.3,
+  "carbs": 62.7,
+  "fat": 27.6,
+  "per100": {
+   "kcal": 195.0,
+   "p": 7.1,
+   "c": 20.9,
+   "f": 9.2
+  },
+  "source": "CoFID CoFID:19-591 Curry, lamb biryani, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "vegbiryani",
+  "en": "Veg biryani",
+  "native": "वेज बिरयानी",
+  "grams": 300.0,
+  "kcal": 327,
+  "protein": 5.8,
+  "carbs": 53.7,
+  "fat": 9.6,
+  "per100": {
+   "kcal": 109.0,
+   "p": 1.9,
+   "c": 17.9,
+   "f": 3.2
+  },
+  "source": "FNDDS 2708985 Biryani with vegetables",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "dal",
+  "en": "Dal",
+  "native": "दाल",
+  "grams": 200.0,
+  "kcal": 290,
+  "protein": 17.2,
+  "carbs": 38.3,
+  "fat": 8.6,
+  "per100": {
+   "kcal": 145.0,
+   "p": 8.6,
+   "c": 19.2,
+   "f": 4.3
+  },
+  "source": "FNDDS 2707427 Dal",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "chole",
+  "en": "Chole (chickpea curry)",
+  "native": "छोले",
+  "grams": 200.0,
+  "kcal": 304,
+  "protein": 15.8,
+  "carbs": 35.6,
+  "fat": 12.2,
+  "per100": {
+   "kcal": 152.0,
+   "p": 7.9,
+   "c": 17.8,
+   "f": 6.1
+  },
+  "source": "CoFID CoFID:15-641 Curry, chick pea dhal, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "rajma",
+  "en": "Rajma",
+  "native": "राजमा",
+  "grams": 200.0,
+  "kcal": 278,
+  "protein": 16.2,
+  "carbs": 36.8,
+  "fat": 8.8,
+  "per100": {
+   "kcal": 139.0,
+   "p": 8.1,
+   "c": 18.4,
+   "f": 4.4
+  },
+  "source": "CoFID CoFID:15-738 Curry, black-eye bean, homemade",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "palakpaneer",
+  "en": "Palak paneer",
+  "native": "पालक पनीर",
+  "grams": 200.0,
+  "kcal": 202,
+  "protein": 10.8,
+  "carbs": 8.6,
+  "fat": 14.0,
+  "per100": {
+   "kcal": 101.0,
+   "p": 5.4,
+   "c": 4.3,
+   "f": 7.0
+  },
+  "source": "FNDDS 2709631 Palak Paneer",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "paneertikka",
+  "en": "Paneer tikka",
+  "native": "पनीर टिक्का",
+  "grams": 125.0,
+  "kcal": 355,
+  "protein": 16.6,
+  "carbs": 23.4,
+  "fat": 21.2,
+  "per100": {
+   "kcal": 284.3,
+   "p": 13.2,
+   "c": 18.7,
+   "f": 16.9
+  },
+  "source": "FNDDS 2705740 Cheese, paneer (100 g); SR 171284 Yogurt, plain, whole milk (20 g); SR 171413 Oil, olive, salad or cooking (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "aloogobi",
+  "en": "Aloo gobi",
+  "native": "आलू गोभी",
+  "grams": 180.0,
+  "kcal": 191,
+  "protein": 5.9,
+  "carbs": 18.2,
+  "fat": 12.2,
+  "per100": {
+   "kcal": 106.0,
+   "p": 3.3,
+   "c": 10.1,
+   "f": 6.8
+  },
+  "source": "CoFID CoFID:15-679 Bhaji, cauliflower and potato, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "bombayaloo",
+  "en": "Bombay aloo",
+  "native": "बॉम्बे आलू",
+  "grams": 180.0,
+  "kcal": 212,
+  "protein": 3.2,
+  "carbs": 24.8,
+  "fat": 12.1,
+  "per100": {
+   "kcal": 118.0,
+   "p": 1.8,
+   "c": 13.8,
+   "f": 6.7
+  },
+  "source": "CoFID CoFID:15-739 Curry, Bombay potato, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "naan",
+  "en": "Naan",
+  "native": "नान",
+  "grams": 90.0,
+  "kcal": 280,
+  "protein": 10.0,
+  "carbs": 45.2,
+  "fat": 6.6,
+  "per100": {
+   "kcal": 311.0,
+   "p": 11.1,
+   "c": 50.2,
+   "f": 7.3
+  },
+  "source": "FNDDS 2707613 Bread, naan",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "roti",
+  "en": "Roti / chapati",
+  "native": "रोटी",
+  "grams": 40.0,
+  "kcal": 120,
+  "protein": 3.1,
+  "carbs": 18.5,
+  "fat": 3.7,
+  "per100": {
+   "kcal": 299.0,
+   "p": 7.8,
+   "c": 46.1,
+   "f": 9.2
+  },
+  "source": "FNDDS 2707713 Bread, chappatti or roti",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "paratha",
+  "en": "Paratha",
+  "native": "पराठा",
+  "grams": 80.0,
+  "kcal": 261,
+  "protein": 5.1,
+  "carbs": 36.3,
+  "fat": 10.6,
+  "per100": {
+   "kcal": 326.0,
+   "p": 6.4,
+   "c": 45.4,
+   "f": 13.2
+  },
+  "source": "FNDDS 2707715 Bread, paratha",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "aloopar",
+  "en": "Aloo paratha",
+  "native": "आलू पराठा",
+  "grams": 130.0,
+  "kcal": 304,
+  "protein": 5.9,
+  "carbs": 46.3,
+  "fat": 10.6,
+  "per100": {
+   "kcal": 233.7,
+   "p": 4.6,
+   "c": 35.6,
+   "f": 8.2
+  },
+  "source": "FNDDS 2707715 Bread, paratha (80 g); SR 170440 Potatoes, boiled, cooked without skin, flesh, without salt (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "samosa",
+  "en": "Samosa",
+  "native": "समोसा",
+  "grams": 100.0,
+  "kcal": 310,
+  "protein": 5.1,
+  "carbs": 33.2,
+  "fat": 17.5,
+  "per100": {
+   "kcal": 310.0,
+   "p": 5.1,
+   "c": 33.2,
+   "f": 17.5
+  },
+  "source": "FNDDS 2708730 Samosa",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "pakora",
+  "en": "Onion pakora (bhaji)",
+  "native": "प्याज़ पकोड़ा",
+  "grams": 80.0,
+  "kcal": 216,
+  "protein": 9.0,
+  "carbs": 19.7,
+  "fat": 11.8,
+  "per100": {
+   "kcal": 270.0,
+   "p": 11.2,
+   "c": 24.6,
+   "f": 14.7
+  },
+  "source": "CoFID CoFID:15-828 Pakora/bhajia, onion, fried in vegetable oil, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "tandoori",
+  "en": "Tandoori chicken (leg)",
+  "native": "तंदूरी चिकन",
+  "grams": 180.0,
+  "kcal": 333,
+  "protein": 46.0,
+  "carbs": 0.0,
+  "fat": 16.5,
+  "per100": {
+   "kcal": 185.0,
+   "p": 25.5,
+   "c": 0.0,
+   "f": 9.2
+  },
+  "source": "FNDDS 2705987 Chicken leg, drumstick and thigh, rotisserie, skin not eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "kofta",
+  "en": "Malai kofta",
+  "native": "मलाई कोफ़्ता",
+  "grams": 200.0,
+  "kcal": 222,
+  "protein": 5.2,
+  "carbs": 18.6,
+  "fat": 13.8,
+  "per100": {
+   "kcal": 111.0,
+   "p": 2.6,
+   "c": 9.3,
+   "f": 6.9
+  },
+  "source": "CoFID CoFID:15-774 Curry, dudhi, kofta, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "keema",
+  "en": "Keema",
+  "native": "कीमा",
+  "grams": 178.0,
+  "kcal": 372,
+  "protein": 25.4,
+  "carbs": 4.1,
+  "fat": 27.8,
+  "per100": {
+   "kcal": 209.2,
+   "p": 14.2,
+   "c": 2.3,
+   "f": 15.6
+  },
+  "source": "SR 172544 Lamb, ground, cooked, broiled (100 g); SR 170457 Tomatoes, red, ripe, raw, year round average (40 g); FNDDS 2709795 Onions, raw (30 g); SR 171413 Oil, olive, salad or cooking (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "korma",
+  "en": "Chicken korma",
+  "native": "चिकन कोरमा",
+  "grams": 250.0,
+  "kcal": 318,
+  "protein": 36.5,
+  "carbs": 11.5,
+  "fat": 12.8,
+  "per100": {
+   "kcal": 127.0,
+   "p": 14.6,
+   "c": 4.6,
+   "f": 5.1
+  },
+  "source": "CoFID CoFID:19-565 Curry, chicken korma, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "raita",
+  "en": "Raita",
+  "native": "रायता",
+  "grams": 160.0,
+  "kcal": 80,
+  "protein": 4.4,
+  "carbs": 6.8,
+  "fat": 4.0,
+  "per100": {
+   "kcal": 49.8,
+   "p": 2.8,
+   "c": 4.2,
+   "f": 2.5
+  },
+  "source": "SR 171284 Yogurt, plain, whole milk (120 g); FNDDS 2709784 Cucumber, raw (40 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "lassi",
+  "en": "Sweet lassi",
+  "native": "मीठी लस्सी",
+  "grams": 250.0,
+  "kcal": 162,
+  "protein": 6.5,
+  "carbs": 30.8,
+  "fat": 2.2,
+  "per100": {
+   "kcal": 65.0,
+   "p": 2.6,
+   "c": 12.3,
+   "f": 0.9
+  },
+  "source": "CoFID CoFID:12-373 Lassi, sweetened",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "chai",
+  "en": "Masala chai",
+  "native": "मसाला चाय",
+  "grams": 150.0,
+  "kcal": 105,
+  "protein": 2.2,
+  "carbs": 20.8,
+  "fat": 1.5,
+  "per100": {
+   "kcal": 69.9,
+   "p": 1.5,
+   "c": 13.8,
+   "f": 1.0
+  },
+  "source": "FNDDS 2710506 Tea, hot, with milk (140 g); FNDDS 2710258 Sugar, white, granulated or lump (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "gulabjamun",
+  "en": "Gulab jamun (2)",
+  "native": "गुलाब जामुन",
+  "grams": 80.0,
+  "kcal": 218,
+  "protein": 5.2,
+  "carbs": 39.9,
+  "fat": 5.3,
+  "per100": {
+   "kcal": 273.0,
+   "p": 6.5,
+   "c": 49.9,
+   "f": 6.6
+  },
+  "source": "CoFID CoFID:11-1081 Gulab jamen/jambu, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "kheer",
+  "en": "Kheer",
+  "native": "खीर",
+  "grams": 150.0,
+  "kcal": 162,
+  "protein": 4.8,
+  "carbs": 27.6,
+  "fat": 3.2,
+  "per100": {
+   "kcal": 108.0,
+   "p": 3.2,
+   "c": 18.4,
+   "f": 2.1
+  },
+  "source": "FNDDS 2705685 Pudding, rice",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "ladoo",
+  "en": "Ladoo",
+  "native": "लड्डू",
+  "grams": 40.0,
+  "kcal": 164,
+  "protein": 2.8,
+  "carbs": 18.7,
+  "fat": 8.9,
+  "per100": {
+   "kcal": 411.0,
+   "p": 6.9,
+   "c": 46.7,
+   "f": 22.2
+  },
+  "source": "FNDDS 2710351 Ladoo, round ball",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "jalebi",
+  "en": "Jalebi (3)",
+  "native": "जलेबी",
+  "grams": 60.0,
+  "kcal": 212,
+  "protein": 4.7,
+  "carbs": 26.1,
+  "fat": 9.9,
+  "per100": {
+   "kcal": 353.0,
+   "p": 7.9,
+   "c": 43.5,
+   "f": 16.6
+  },
+  "source": "FNDDS 2708349 Funnel cake with sugar",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "poha",
+  "en": "Poha",
+  "native": "पोहा",
+  "grams": 177.0,
+  "kcal": 308,
+  "protein": 6.7,
+  "carbs": 42.6,
+  "fat": 12.3,
+  "per100": {
+   "kcal": 174.0,
+   "p": 3.8,
+   "c": 24.1,
+   "f": 7.0
+  },
+  "source": "FNDDS 2708408 Rice, white, cooked, no added fat (140 g); SR 171413 Oil, olive, salad or cooking (7 g); FNDDS 2709795 Onions, raw (20 g); SR 173807 Peanuts, spanish, oil-roasted, without salt (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "khichdi",
+  "en": "Khichdi",
+  "native": "खिचड़ी",
+  "grams": 205.0,
+  "kcal": 293,
+  "protein": 10.5,
+  "carbs": 49.9,
+  "fat": 5.6,
+  "per100": {
+   "kcal": 142.7,
+   "p": 5.1,
+   "c": 24.3,
+   "f": 2.7
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (120 g); SR 172421 Lentils, mature seeds, cooked, boiled, without salt (80 g); FNDDS 2710168 Ghee, clarified butter (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_n",
+  "key": "vindaloo",
+  "en": "Lamb vindaloo",
+  "native": "विंदालू",
+  "grams": 250.0,
+  "kcal": 498,
+  "protein": 49.5,
+  "carbs": 6.8,
+  "fat": 32.2,
+  "per100": {
+   "kcal": 199.0,
+   "p": 19.8,
+   "c": 2.7,
+   "f": 12.9
+  },
+  "source": "CoFID CoFID:19-599 Curry, lamb vindaloo, homemade",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "idli",
+  "en": "Idli (2)",
+  "native": "இட்லி",
+  "grams": 76.0,
+  "kcal": 97,
+  "protein": 4.8,
+  "carbs": 19.0,
+  "fat": 0.3,
+  "per100": {
+   "kcal": 128.0,
+   "p": 6.4,
+   "c": 25.0,
+   "f": 0.3
+  },
+  "source": "FNDDS 2708346 Idli",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "dosa",
+  "en": "Plain dosa",
+  "native": "தோசை",
+  "grams": 80.0,
+  "kcal": 168,
+  "protein": 4.6,
+  "carbs": 29.6,
+  "fat": 3.2,
+  "per100": {
+   "kcal": 210.0,
+   "p": 5.7,
+   "c": 37.0,
+   "f": 4.0
+  },
+  "source": "FNDDS 2708347 Dosa, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "masaladosa",
+  "en": "Masala dosa",
+  "native": "மசாலா தோசை",
+  "grams": 267.0,
+  "kcal": 491,
+  "protein": 14.6,
+  "carbs": 82.2,
+  "fat": 11.4,
+  "per100": {
+   "kcal": 184.0,
+   "p": 5.5,
+   "c": 30.8,
+   "f": 4.3
+  },
+  "source": "FNDDS 2709129 Dosa, with filling",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "sambar",
+  "en": "Sambar",
+  "native": "சாம்பார்",
+  "grams": 200.0,
+  "kcal": 172,
+  "protein": 8.7,
+  "carbs": 23.5,
+  "fat": 5.4,
+  "per100": {
+   "kcal": 86.0,
+   "p": 4.3,
+   "c": 11.8,
+   "f": 2.7
+  },
+  "source": "FNDDS 2707430 Sambar, vegetable stew",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "rasam",
+  "en": "Rasam",
+  "native": "ரசம்",
+  "grams": 230.0,
+  "kcal": 49,
+  "protein": 3.4,
+  "carbs": 9.2,
+  "fat": 0.3,
+  "per100": {
+   "kcal": 21.4,
+   "p": 1.5,
+   "c": 4.0,
+   "f": 0.1
+  },
+  "source": "SR 172421 Lentils, mature seeds, cooked, boiled, without salt (30 g); SR 170457 Tomatoes, red, ripe, raw, year round average (80 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "vada",
+  "en": "Medu vada (2)",
+  "native": "மெது வடை",
+  "grams": 80.0,
+  "kcal": 213,
+  "protein": 10.2,
+  "carbs": 26.6,
+  "fat": 7.8,
+  "per100": {
+   "kcal": 266.0,
+   "p": 12.8,
+   "c": 33.2,
+   "f": 9.7
+  },
+  "source": "FNDDS 2709130 Vada",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "upma",
+  "en": "Upma",
+  "native": "உப்புமா",
+  "grams": 200.0,
+  "kcal": 174,
+  "protein": 4.0,
+  "carbs": 27.6,
+  "fat": 5.3,
+  "per100": {
+   "kcal": 87.0,
+   "p": 2.0,
+   "c": 13.8,
+   "f": 2.6
+  },
+  "source": "FNDDS 2709128 Upma",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "pongal",
+  "en": "Ven pongal",
+  "native": "வெண் பொங்கல்",
+  "grams": 178.0,
+  "kcal": 284,
+  "protein": 7.8,
+  "carbs": 43.9,
+  "fat": 8.5,
+  "per100": {
+   "kcal": 159.6,
+   "p": 4.4,
+   "c": 24.6,
+   "f": 4.8
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (120 g); SR 172421 Lentils, mature seeds, cooked, boiled, without salt (50 g); FNDDS 2710168 Ghee, clarified butter (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "uttapam",
+  "en": "Uttapam",
+  "native": "ஊத்தப்பம்",
+  "grams": 120.0,
+  "kcal": 252,
+  "protein": 6.8,
+  "carbs": 44.4,
+  "fat": 4.9,
+  "per100": {
+   "kcal": 210.0,
+   "p": 5.7,
+   "c": 37.0,
+   "f": 4.0
+  },
+  "source": "FNDDS 2708347 Dosa, plain",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "chutney",
+  "en": "Coconut chutney",
+  "native": "தேங்காய் சட்னி",
+  "grams": 50.0,
+  "kcal": 125,
+  "protein": 2.0,
+  "carbs": 7.7,
+  "fat": 10.3,
+  "per100": {
+   "kcal": 250.2,
+   "p": 4.0,
+   "c": 15.4,
+   "f": 20.7
+  },
+  "source": "SR 170169 Nuts, coconut meat, raw (30 g); SR 173756 Chickpeas (garbanzo beans, bengal gram), mature seeds, raw (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "curdrice",
+  "en": "Curd rice",
+  "native": "தயிர் சாதம்",
+  "grams": 250.0,
+  "kcal": 256,
+  "protein": 7.5,
+  "carbs": 46.9,
+  "fat": 3.7,
+  "per100": {
+   "kcal": 102.4,
+   "p": 3.0,
+   "c": 18.8,
+   "f": 1.5
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (150 g); SR 171284 Yogurt, plain, whole milk (100 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "lemonrice",
+  "en": "Lemon rice",
+  "native": "எலுமிச்சை சாதம்",
+  "grams": 196.0,
+  "kcal": 351,
+  "protein": 7.1,
+  "carbs": 52.1,
+  "fat": 12.4,
+  "per100": {
+   "kcal": 179.1,
+   "p": 3.6,
+   "c": 26.6,
+   "f": 6.3
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (180 g); SR 171413 Oil, olive, salad or cooking (8 g); SR 173807 Peanuts, spanish, oil-roasted, without salt (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "biryani",
+  "en": "Chettinad chicken biryani",
+  "native": "செட்டிநாடு பிரியாணி",
+  "grams": 300.0,
+  "kcal": 312,
+  "protein": 21.4,
+  "carbs": 40.6,
+  "fat": 7.1,
+  "per100": {
+   "kcal": 104.0,
+   "p": 7.2,
+   "c": 13.6,
+   "f": 2.4
+  },
+  "source": "FNDDS 2706538 Biryani with chicken",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "chettinad",
+  "en": "Chettinad chicken curry",
+  "native": "செட்டிநாடு சிக்கன்",
+  "grams": 250.0,
+  "kcal": 268,
+  "protein": 16.2,
+  "carbs": 16.4,
+  "fat": 16.2,
+  "per100": {
+   "kcal": 107.0,
+   "p": 6.5,
+   "c": 6.5,
+   "f": 6.5
+  },
+  "source": "FNDDS 2706437 Chicken curry",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "fishcurry",
+  "en": "Fish curry",
+  "native": "மீன் குழம்பு",
+  "grams": 250.0,
+  "kcal": 232,
+  "protein": 12.3,
+  "carbs": 16.6,
+  "fat": 13.6,
+  "per100": {
+   "kcal": 93.0,
+   "p": 4.9,
+   "c": 6.7,
+   "f": 5.4
+  },
+  "source": "FNDDS 2706460 Fish curry",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "avial",
+  "en": "Avial",
+  "native": "அவியல்",
+  "grams": 195.0,
+  "kcal": 225,
+  "protein": 5.6,
+  "carbs": 23.6,
+  "fat": 12.6,
+  "per100": {
+   "kcal": 115.6,
+   "p": 2.9,
+   "c": 12.1,
+   "f": 6.4
+  },
+  "source": "FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (150 g); SR 170169 Nuts, coconut meat, raw (20 g); SR 171284 Yogurt, plain, whole milk (20 g); CoFID CoFID:17-031 Oil, coconut (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "poriyal",
+  "en": "Vegetable poriyal",
+  "native": "பொரியல்",
+  "grams": 120.0,
+  "kcal": 109,
+  "protein": 2.6,
+  "carbs": 6.0,
+  "fat": 9.1,
+  "per100": {
+   "kcal": 91.0,
+   "p": 2.2,
+   "c": 5.0,
+   "f": 7.6
+  },
+  "source": "CoFID CoFID:15-024 Bhaji, green bean",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "kootu",
+  "en": "Kootu",
+  "native": "கூட்டு",
+  "grams": 175.0,
+  "kcal": 188,
+  "protein": 8.8,
+  "carbs": 27.4,
+  "fat": 5.4,
+  "per100": {
+   "kcal": 107.3,
+   "p": 5.0,
+   "c": 15.7,
+   "f": 3.1
+  },
+  "source": "SR 172421 Lentils, mature seeds, cooked, boiled, without salt (60 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (100 g); SR 170169 Nuts, coconut meat, raw (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "appam",
+  "en": "Appam (2)",
+  "native": "ஆப்பம்",
+  "grams": 120.0,
+  "kcal": 375,
+  "protein": 5.4,
+  "carbs": 67.0,
+  "fat": 9.4,
+  "per100": {
+   "kcal": 312.6,
+   "p": 4.5,
+   "c": 55.8,
+   "f": 7.8
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (60 g); SR 170173 Nuts, coconut milk, canned (liquid expressed from grated meat and water) (30 g); FNDDS 2710258 Sugar, white, granulated or lump (3 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "parotta",
+  "en": "Kerala parotta",
+  "native": "பரோட்டா",
+  "grams": 90.0,
+  "kcal": 293,
+  "protein": 5.7,
+  "carbs": 40.8,
+  "fat": 11.9,
+  "per100": {
+   "kcal": 326.0,
+   "p": 6.4,
+   "c": 45.4,
+   "f": 13.2
+  },
+  "source": "FNDDS 2707715 Bread, paratha",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "puttu",
+  "en": "Puttu",
+  "native": "புட்டு",
+  "grams": 115.0,
+  "kcal": 273,
+  "protein": 4.1,
+  "carbs": 50.4,
+  "fat": 5.9,
+  "per100": {
+   "kcal": 237.1,
+   "p": 3.5,
+   "c": 43.8,
+   "f": 5.1
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (60 g); SR 170169 Nuts, coconut meat, raw (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "kozhukattai",
+  "en": "Kozhukattai (3)",
+  "native": "கொழுக்கட்டை",
+  "grams": 90.0,
+  "kcal": 329,
+  "protein": 3.8,
+  "carbs": 60.5,
+  "fat": 8.3,
+  "per100": {
+   "kcal": 365.6,
+   "p": 4.2,
+   "c": 67.3,
+   "f": 9.2
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (45 g); SR 170169 Nuts, coconut meat, raw (20 g); FNDDS 2710260 Sugar, brown (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "payasam",
+  "en": "Payasam",
+  "native": "பாயசம்",
+  "grams": 150.0,
+  "kcal": 162,
+  "protein": 4.8,
+  "carbs": 27.6,
+  "fat": 3.2,
+  "per100": {
+   "kcal": 108.0,
+   "p": 3.2,
+   "c": 18.4,
+   "f": 2.1
+  },
+  "source": "FNDDS 2705685 Pudding, rice",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "filtercoffee",
+  "en": "Filter coffee",
+  "native": "ஃபில்டர் காபி",
+  "grams": 150.0,
+  "kcal": 64,
+  "protein": 4.2,
+  "carbs": 6.5,
+  "fat": 2.4,
+  "per100": {
+   "kcal": 43.0,
+   "p": 2.8,
+   "c": 4.3,
+   "f": 1.6
+  },
+  "source": "FNDDS 2710386 Coffee, Latte",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "buttermilk",
+  "en": "Spiced buttermilk (mor)",
+  "native": "மோர்",
+  "grams": 200.0,
+  "kcal": 80,
+  "protein": 6.6,
+  "carbs": 9.6,
+  "fat": 2.1,
+  "per100": {
+   "kcal": 40.0,
+   "p": 3.3,
+   "c": 4.8,
+   "f": 1.1
+  },
+  "source": "SR 170874 Milk, buttermilk, fluid, cultured, lowfat",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "bonda",
+  "en": "Potato bonda (2)",
+  "native": "போண்டா",
+  "grams": 80.0,
+  "kcal": 100,
+  "protein": 3.9,
+  "carbs": 13.0,
+  "fat": 3.8,
+  "per100": {
+   "kcal": 125.0,
+   "p": 4.9,
+   "c": 16.2,
+   "f": 4.8
+  },
+  "source": "FNDDS 2710066 Pakora",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "egg",
+  "en": "Egg curry",
+  "native": "முட்டை குழம்பு",
+  "grams": 200.0,
+  "kcal": 254,
+  "protein": 13.2,
+  "carbs": 5.8,
+  "fat": 20.1,
+  "per100": {
+   "kcal": 126.8,
+   "p": 6.6,
+   "c": 2.9,
+   "f": 10.1
+  },
+  "source": "FNDDS 2707154 Egg, whole, boiled or poached (100 g); SR 170457 Tomatoes, red, ripe, raw, year round average (60 g); FNDDS 2709795 Onions, raw (30 g); SR 171413 Oil, olive, salad or cooking (10 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "kesari",
+  "en": "Rava kesari",
+  "native": "ரவா கேசரி",
+  "grams": 95.0,
+  "kcal": 314,
+  "protein": 4.8,
+  "carbs": 48.2,
+  "fat": 11.3,
+  "per100": {
+   "kcal": 330.7,
+   "p": 5.0,
+   "c": 50.7,
+   "f": 11.9
+  },
+  "source": "SR 168933 Semolina, unenriched (30 g); FNDDS 2710168 Ghee, clarified butter (10 g); FNDDS 2710258 Sugar, white, granulated or lump (25 g); SR 171265 Milk, whole, 3.25% milkfat, with added vitamin D (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "murukku",
+  "en": "Murukku",
+  "native": "முறுக்கு",
+  "grams": 28.0,
+  "kcal": 144,
+  "protein": 1.2,
+  "carbs": 16.0,
+  "fat": 8.3,
+  "per100": {
+   "kcal": 514.0,
+   "p": 4.2,
+   "c": 57.2,
+   "f": 29.6
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (20 g); SR 171033 Oil, vegetable, Natreon canola, high stability, non trans, high oleic (70%) (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "in_s",
+  "key": "vegpulao",
+  "en": "Vegetable pulao",
+  "native": "காய்கறி புலாவ்",
+  "grams": 250.0,
+  "kcal": 272,
+  "protein": 4.8,
+  "carbs": 44.8,
+  "fat": 8.0,
+  "per100": {
+   "kcal": 109.0,
+   "p": 1.9,
+   "c": 17.9,
+   "f": 3.2
+  },
+  "source": "FNDDS 2708985 Biryani with vegetables",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "sushi",
+  "en": "Sushi (6 pieces)",
+  "native": "寿司",
+  "grams": 180.0,
+  "kcal": 169,
+  "protein": 5.3,
+  "carbs": 33.1,
+  "fat": 1.2,
+  "per100": {
+   "kcal": 94.0,
+   "p": 2.9,
+   "c": 18.4,
+   "f": 0.7
+  },
+  "source": "FNDDS 2708959 Sushi, NFS",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "salmonsushi",
+  "en": "Salmon nigiri (2)",
+  "native": "サーモン握り",
+  "grams": 60.0,
+  "kcal": 62,
+  "protein": 4.1,
+  "carbs": 9.2,
+  "fat": 0.8,
+  "per100": {
+   "kcal": 103.0,
+   "p": 6.9,
+   "c": 15.3,
+   "f": 1.3
+  },
+  "source": "FNDDS 2708963 Sushi roll, salmon",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "ramen",
+  "en": "Ramen (tonkotsu)",
+  "native": "ラーメン",
+  "grams": 500.0,
+  "kcal": 685,
+  "protein": 34.0,
+  "carbs": 77.0,
+  "fat": 25.9,
+  "per100": {
+   "kcal": 137.0,
+   "p": 6.8,
+   "c": 15.4,
+   "f": 5.2
+  },
+  "source": "FNDDS 2709154 Ramen bowl with beef",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "udon",
+  "en": "Udon soup",
+  "native": "うどん",
+  "grams": 450.0,
+  "kcal": 400,
+  "protein": 16.4,
+  "carbs": 71.1,
+  "fat": 5.0,
+  "per100": {
+   "kcal": 89.0,
+   "p": 3.6,
+   "c": 15.8,
+   "f": 1.1
+  },
+  "source": "SR 168909 Noodles, japanese, somen, cooked (250 g); FNDDS 2710115 Soup, beef (250 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "soba",
+  "en": "Soba (cold)",
+  "native": "そば",
+  "grams": 200.0,
+  "kcal": 198,
+  "protein": 10.1,
+  "carbs": 42.9,
+  "fat": 0.2,
+  "per100": {
+   "kcal": 99.0,
+   "p": 5.1,
+   "c": 21.4,
+   "f": 0.1
+  },
+  "source": "SR 168907 Noodles, japanese, soba, cooked",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "tempura",
+  "en": "Shrimp tempura (3)",
+  "native": "天ぷら",
+  "grams": 90.0,
+  "kcal": 196,
+  "protein": 11.0,
+  "carbs": 11.2,
+  "fat": 11.6,
+  "per100": {
+   "kcal": 218.0,
+   "p": 12.3,
+   "c": 12.4,
+   "f": 12.9
+  },
+  "source": "FNDDS 2706364 Shrimp, fried (90 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "vegtemp",
+  "en": "Vegetable tempura",
+  "native": "野菜天ぷら",
+  "grams": 90.0,
+  "kcal": 215,
+  "protein": 3.4,
+  "carbs": 18.4,
+  "fat": 14.2,
+  "per100": {
+   "kcal": 239.0,
+   "p": 3.8,
+   "c": 20.4,
+   "f": 15.8
+  },
+  "source": "FNDDS 2710065 Vegetable tempura",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "katsu",
+  "en": "Tonkatsu",
+  "native": "とんかつ",
+  "grams": 150.0,
+  "kcal": 312,
+  "protein": 39.0,
+  "carbs": 10.7,
+  "fat": 11.6,
+  "per100": {
+   "kcal": 208.0,
+   "p": 26.0,
+   "c": 7.2,
+   "f": 7.7
+  },
+  "source": "FNDDS 2705871 Pork, chop, coated, lean only eaten",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "katsucurry",
+  "en": "Katsu curry with rice",
+  "native": "カツカレー",
+  "grams": 440.0,
+  "kcal": 624,
+  "protein": 38.2,
+  "carbs": 71.0,
+  "fat": 19.7,
+  "per100": {
+   "kcal": 141.7,
+   "p": 8.7,
+   "c": 16.1,
+   "f": 4.5
+  },
+  "source": "FNDDS 2705871 Pork, chop, coated, lean only eaten (120 g); SR 168878 Rice, white, long-grain, regular, enriched, cooked (200 g); FNDDS 2710178 Curry sauce (120 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "gyudon",
+  "en": "Gyudon (beef bowl)",
+  "native": "牛丼",
+  "grams": 400.0,
+  "kcal": 584,
+  "protein": 29.1,
+  "carbs": 68.9,
+  "fat": 20.0,
+  "per100": {
+   "kcal": 146.0,
+   "p": 7.3,
+   "c": 17.2,
+   "f": 5.0
+  },
+  "source": "FNDDS 2706489 Beef and rice, no sauce",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "oyakodon",
+  "en": "Oyakodon",
+  "native": "親子丼",
+  "grams": 320.0,
+  "kcal": 464,
+  "protein": 31.8,
+  "carbs": 56.8,
+  "fat": 10.7,
+  "per100": {
+   "kcal": 145.2,
+   "p": 9.9,
+   "c": 17.8,
+   "f": 3.4
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (200 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (70 g); FNDDS 2707154 Egg, whole, boiled or poached (50 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "onigiri",
+  "en": "Onigiri (salmon)",
+  "native": "おにぎり",
+  "grams": 115.0,
+  "kcal": 161,
+  "protein": 6.0,
+  "carbs": 28.2,
+  "fat": 2.1,
+  "per100": {
+   "kcal": 139.9,
+   "p": 5.2,
+   "c": 24.5,
+   "f": 1.9
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (100 g); SR 175168 Fish, salmon, Atlantic, farmed, cooked, dry heat (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "miso",
+  "en": "Miso soup",
+  "native": "味噌汁",
+  "grams": 240.0,
+  "kcal": 58,
+  "protein": 5.3,
+  "carbs": 5.5,
+  "fat": 2.0,
+  "per100": {
+   "kcal": 24.0,
+   "p": 2.2,
+   "c": 2.3,
+   "f": 0.8
+  },
+  "source": "FNDDS 2707455 Soup, miso or tofu",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "teriyaki",
+  "en": "Chicken teriyaki",
+  "native": "照り焼きチキン",
+  "grams": 150.0,
+  "kcal": 244,
+  "protein": 38.6,
+  "carbs": 2.4,
+  "fat": 8.9,
+  "per100": {
+   "kcal": 163.0,
+   "p": 25.7,
+   "c": 1.6,
+   "f": 6.0
+  },
+  "source": "FNDDS 2706433 Chicken or turkey with teriyaki",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "yakitori",
+  "en": "Yakitori (3 skewers)",
+  "native": "焼き鳥",
+  "grams": 105.0,
+  "kcal": 184,
+  "protein": 26.9,
+  "carbs": 2.3,
+  "fat": 6.7,
+  "per100": {
+   "kcal": 175.6,
+   "p": 25.6,
+   "c": 2.2,
+   "f": 6.4
+  },
+  "source": "SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (90 g); FNDDS 2707445 Teriyaki sauce (15 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "gyoza",
+  "en": "Gyoza (6)",
+  "native": "餃子",
+  "grams": 130.0,
+  "kcal": 250,
+  "protein": 11.4,
+  "carbs": 18.3,
+  "fat": 14.5,
+  "per100": {
+   "kcal": 192.0,
+   "p": 8.8,
+   "c": 14.1,
+   "f": 11.1
+  },
+  "source": "FNDDS 2708705 Wonton, dumpling or pot sticker, fried",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "okonomiyaki",
+  "en": "Okonomiyaki",
+  "native": "お好み焼き",
+  "grams": 238.0,
+  "kcal": 494,
+  "protein": 23.9,
+  "carbs": 45.0,
+  "fat": 24.3,
+  "per100": {
+   "kcal": 207.7,
+   "p": 10.0,
+   "c": 18.9,
+   "f": 10.2
+  },
+  "source": "SR 168894 Wheat flour, white, all-purpose, enriched, bleached (50 g); FNDDS 2707154 Egg, whole, boiled or poached (50 g); SR 169975 Cabbage, raw (100 g); FNDDS 2705885 Bacon, NS as to type of meat, cooked (30 g); SR 171413 Oil, olive, salad or cooking (8 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "takoyaki",
+  "en": "Takoyaki (6)",
+  "native": "たこ焼き",
+  "grams": 145.0,
+  "kcal": 214,
+  "protein": 13.2,
+  "carbs": 31.6,
+  "fat": 3.3,
+  "per100": {
+   "kcal": 147.7,
+   "p": 9.1,
+   "c": 21.8,
+   "f": 2.3
+  },
+  "source": "SR 168894 Wheat flour, white, all-purpose, enriched, bleached (40 g); FNDDS 2707154 Egg, whole, boiled or poached (25 g); SR 174249 Mollusks, octopus, common, cooked, moist heat (20 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "edamame",
+  "en": "Edamame",
+  "native": "枝豆",
+  "grams": 80.0,
+  "kcal": 112,
+  "protein": 9.2,
+  "carbs": 6.9,
+  "fat": 6.1,
+  "per100": {
+   "kcal": 140.0,
+   "p": 11.5,
+   "c": 8.6,
+   "f": 7.6
+  },
+  "source": "FNDDS 2707436 Edamame, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "tofu",
+  "en": "Hiyayakko (chilled tofu)",
+  "native": "冷奴",
+  "grams": 150.0,
+  "kcal": 117,
+  "protein": 13.6,
+  "carbs": 4.3,
+  "fat": 6.3,
+  "per100": {
+   "kcal": 78.0,
+   "p": 9.0,
+   "c": 2.9,
+   "f": 4.2
+  },
+  "source": "SR 172448 Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "sashimi",
+  "en": "Salmon sashimi",
+  "native": "刺身",
+  "grams": 80.0,
+  "kcal": 150,
+  "protein": 16.4,
+  "carbs": 0.0,
+  "fat": 8.9,
+  "per100": {
+   "kcal": 188.0,
+   "p": 20.4,
+   "c": 0.0,
+   "f": 11.2
+  },
+  "source": "FNDDS 2706284 Fish, salmon, raw",
+  "note": "approx: closest match; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "tamagoyaki",
+  "en": "Tamagoyaki",
+  "native": "卵焼き",
+  "grams": 80.0,
+  "kcal": 154,
+  "protein": 9.2,
+  "carbs": 0.7,
+  "fat": 12.6,
+  "per100": {
+   "kcal": 192.0,
+   "p": 11.6,
+   "c": 0.9,
+   "f": 15.8
+  },
+  "source": "FNDDS 2707200 Egg omelet or scrambled egg, made with oil",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "karaage",
+  "en": "Karaage",
+  "native": "唐揚げ",
+  "grams": 120.0,
+  "kcal": 328,
+  "protein": 22.8,
+  "carbs": 7.2,
+  "fat": 22.3,
+  "per100": {
+   "kcal": 273.0,
+   "p": 19.0,
+   "c": 6.0,
+   "f": 18.6
+  },
+  "source": "FNDDS 2706045 Chicken thigh, fried, coated, skin / coating eaten, from raw",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "curry",
+  "en": "Japanese curry rice",
+  "native": "カレーライス",
+  "grams": 400.0,
+  "kcal": 476,
+  "protein": 22.4,
+  "carbs": 60.5,
+  "fat": 16.2,
+  "per100": {
+   "kcal": 119.0,
+   "p": 5.6,
+   "c": 15.1,
+   "f": 4.0
+  },
+  "source": "FNDDS 2706389 Beef curry with rice",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "natto",
+  "en": "Natto",
+  "native": "納豆",
+  "grams": 45.0,
+  "kcal": 95,
+  "protein": 8.7,
+  "carbs": 5.7,
+  "fat": 5.0,
+  "per100": {
+   "kcal": 211.0,
+   "p": 19.4,
+   "c": 12.7,
+   "f": 11.0
+  },
+  "source": "FNDDS 2707440 Natto",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "rice",
+  "en": "Steamed rice",
+  "native": "ご飯",
+  "grams": 150.0,
+  "kcal": 195,
+  "protein": 4.0,
+  "carbs": 42.3,
+  "fat": 0.4,
+  "per100": {
+   "kcal": 130.0,
+   "p": 2.7,
+   "c": 28.2,
+   "f": 0.3
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "mochi",
+  "en": "Mochi (2)",
+  "native": "餅",
+  "grams": 60.0,
+  "kcal": 130,
+  "protein": 1.8,
+  "carbs": 29.0,
+  "fat": 0.4,
+  "per100": {
+   "kcal": 216.4,
+   "p": 3.0,
+   "c": 48.4,
+   "f": 0.7
+  },
+  "source": "SR 169714 Rice flour, white, unenriched (30 g); FNDDS 2710258 Sugar, white, granulated or lump (5 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "dorayaki",
+  "en": "Dorayaki",
+  "native": "どら焼き",
+  "grams": 80.0,
+  "kcal": 179,
+  "protein": 6.0,
+  "carbs": 25.1,
+  "fat": 6.1,
+  "per100": {
+   "kcal": 224.3,
+   "p": 7.5,
+   "c": 31.4,
+   "f": 7.6
+  },
+  "source": "FNDDS 2708304 Pancakes, plain (50 g); SR 173789 Beans, adzuki, mature seed, cooked, boiled, with salt (30 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "matcha",
+  "en": "Matcha latte",
+  "native": "抹茶ラテ",
+  "grams": 240.0,
+  "kcal": 103,
+  "protein": 6.7,
+  "carbs": 10.4,
+  "fat": 3.9,
+  "per100": {
+   "kcal": 43.0,
+   "p": 2.8,
+   "c": 4.3,
+   "f": 1.6
+  },
+  "source": "FNDDS 2710386 Coffee, Latte",
+  "note": "portion: typical serving (approx)"
+ },
+ {
+  "cuisine": "jp",
+  "key": "bento",
+  "en": "Bento box (mixed)",
+  "native": "弁当",
+  "grams": 350.0,
+  "kcal": 468,
+  "protein": 33.4,
+  "carbs": 58.8,
+  "fat": 9.5,
+  "per100": {
+   "kcal": 133.7,
+   "p": 9.5,
+   "c": 16.8,
+   "f": 2.7
+  },
+  "source": "SR 168878 Rice, white, long-grain, regular, enriched, cooked (180 g); SR 171054 Chicken, broilers or fryers, meat only, cooked, roasted (80 g); FNDDS 2707154 Egg, whole, boiled or poached (30 g); FNDDS 2710013 Classic mixed vegetables, frozen, cooked, no added fat (60 g)",
+  "note": "approx: recipe estimate from listed ingredients; portion: typical serving (approx)"
+ }
+]

@@ -292,4 +292,18 @@
     <string name="widget_until">hingga %1$s</string>
     <string name="window_closes_in">Jendela ditutup dalam %1$s</string>
     <string name="window_opens_in">Jendela dibuka dalam %1$s</string>
+    <string name="cuisine_all">Semua</string>
+    <string name="cuisine_gulf">Teluk</string>
+    <string name="cuisine_us">Amerika</string>
+    <string name="cuisine_uk">Inggris</string>
+    <string name="cuisine_de">Jerman</string>
+    <string name="cuisine_fr">Prancis</string>
+    <string name="cuisine_es">Spanyol</string>
+    <string name="cuisine_br">Brasil</string>
+    <string name="cuisine_mx">Meksiko</string>
+    <string name="cuisine_tr">Turki</string>
+    <string name="cuisine_id">Indonesia</string>
+    <string name="cuisine_in_n">India Utara</string>
+    <string name="cuisine_in_s">India Selatan</string>
+    <string name="cuisine_jp">Jepang</string>
 </resources>

@@ -292,4 +292,18 @@
     <string name="widget_until">%1$s まで</string>
     <string name="window_closes_in">食事時間終了まで %1$s</string>
     <string name="window_opens_in">食事時間開始まで %1$s</string>
+    <string name="cuisine_all">すべて</string>
+    <string name="cuisine_gulf">湾岸</string>
+    <string name="cuisine_us">アメリカ</string>
+    <string name="cuisine_uk">イギリス</string>
+    <string name="cuisine_de">ドイツ</string>
+    <string name="cuisine_fr">フランス</string>
+    <string name="cuisine_es">スペイン</string>
+    <string name="cuisine_br">ブラジル</string>
+    <string name="cuisine_mx">メキシコ</string>
+    <string name="cuisine_tr">トルコ</string>
+    <string name="cuisine_id">インドネシア</string>
+    <string name="cuisine_in_n">北インド</string>
+    <string name="cuisine_in_s">南インド</string>
+    <string name="cuisine_jp">日本</string>
 </resources>

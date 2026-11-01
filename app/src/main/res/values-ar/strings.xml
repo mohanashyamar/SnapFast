@@ -292,4 +292,18 @@
     <string name="widget_until">حتى %1$s</string>
     <string name="window_closes_in">تُغلق النافذة خلال %1$s</string>
     <string name="window_opens_in">تُفتح النافذة خلال %1$s</string>
+    <string name="cuisine_all">الكل</string>
+    <string name="cuisine_gulf">خليجي</string>
+    <string name="cuisine_us">أمريكي</string>
+    <string name="cuisine_uk">بريطاني</string>
+    <string name="cuisine_de">ألماني</string>
+    <string name="cuisine_fr">فرنسي</string>
+    <string name="cuisine_es">إسباني</string>
+    <string name="cuisine_br">برازيلي</string>
+    <string name="cuisine_mx">مكسيكي</string>
+    <string name="cuisine_tr">تركي</string>
+    <string name="cuisine_id">إندونيسي</string>
+    <string name="cuisine_in_n">شمال هندي</string>
+    <string name="cuisine_in_s">جنوب هندي</string>
+    <string name="cuisine_jp">ياباني</string>
 </resources>

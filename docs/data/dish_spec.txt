@@ -1,0 +1,397 @@
+# cuisine|key|en|native|source query (q:words / id:ID / r:ID*g;ID*g)|portion g
+gulf|dates|Dates (Medjool)|تمر|id:168191|24
+gulf|dates3|Dates, 3 pieces (iftar)|تمر (٣ حبات)|id:168191|72
+gulf|harees|Harees (wheat & chicken porridge)|هريس|r:169721*60;171054*80;173410*8;WATER*200|250
+gulf|thareed|Thareed (bread in meat stew)|ثريد|r:172816*60;172544*80;170440*60;170457*40;WATER*100|300
+gulf|luqaimat|Luqaimat (sweet dumplings)|لقيمات|r:168894*50;171413*12;FRYOIL*10;HONEY*20|80
+gulf|kabsa|Chicken kabsa|كبسة دجاج|r:168878*200;171054*100;171413*10;170457*30|340
+gulf|machboos|Machboos (spiced rice with lamb)|مجبوس|r:168878*200;172544*100;171413*10|310
+gulf|mandi|Lamb mandi|مندي لحم|r:168878*200;172544*120;171413*8|330
+gulf|hummus|Hummus|حمص|q:Hummus, commercial|60
+gulf|falafel|Falafel (4 pieces)|فلافل|q:Falafel|68
+gulf|falafelsw|Falafel sandwich|ساندويتش فلافل|q:Falafel sandwich|200
+gulf|shawarma|Chicken shawarma wrap|شاورما دجاج|r:172816*80;171054*100;171284*20;170457*30;171413*8|240
+gulf|gyro|Meat shawarma / gyro sandwich|شاورما لحم|q:Gyro sandwich|220
+gulf|tabbouleh|Tabbouleh|تبولة|q:Tabbouleh|160
+gulf|grape|Stuffed vine leaves (warak enab)|ورق عنب|q:Stuffed grape leaves with lamb and rice|150
+gulf|foul|Foul medames|فول مدمس|r:2707367*200;171413*10|210
+gulf|lentilsoup|Lentil soup (shorbat adas)|شوربة عدس|q:Soup, lentil|245
+gulf|basbousa|Basbousa|بسبوسة|q:Basbousa|80
+gulf|baklava|Baklava|بقلاوة|q:Baklava|60
+gulf|pita|Arabic bread (khubz)|خبز عربي|q:Bread, pita|60
+gulf|labneh|Labneh with olive oil|لبنة|r:171284*80;171413*7|87
+gulf|kofta|Kofta kebab|كفتة|q:Kofta, lamb|150
+gulf|kebab|Lamb kebab (grilled)|كباب لحم|q:Lamb, shoulder, diced, kebabs, grilled|150
+gulf|grilledchicken|Grilled chicken (shish tawook)|شيش طاووق|q:Chicken breast, grilled|150
+gulf|rice|White rice|أرز أبيض|id:168878|180
+gulf|laban|Laban (buttermilk)|لبن|q:Buttermilk, low fat|245
+gulf|arabiccoffee|Arabic coffee (gahwa)|قهوة عربية|q:Coffee, brewed|60
+gulf|karak|Karak chai|شاي كرك|r:2710506*200;SUGARP*10|240
+gulf|fattoush|Fattoush salad|فتوش|r:170457*80;2709795*20;172816*20;171413*10|130
+gulf|qatayef|Qatayef|قطايف|r:168894*30;171265*30;HONEY*15;FRYOIL*5|80
+gulf|samboosa|Samboosa (meat)|سمبوسة|q:Meat samosas, takeaway|75
+gulf|mutabbal|Mutabbal (baba ghanoush)|متبل|r:2709929*100;TAHINI*15;171413*5|120
+us|burger|Cheeseburger|Cheeseburger|q:Cheeseburger, 1 medium patty, on bun|200
+us|hotdog|Hot dog on bun|Hot dog|r:2706167*50;BUN*45|100
+us|pizza|Pepperoni pizza (1 slice)|Pizza|q:Pizza with pepperoni, from restaurant or fast food, medium crust|110
+us|mac|Mac and cheese|Mac and cheese|q:Macaroni or noodles with cheese|200
+us|bbqribs|BBQ pork ribs|BBQ ribs|q:Pork, spare ribs, 'barbecue style', homemade|150
+us|friedchicken|Fried chicken (breast)|Fried chicken|q:Chicken breast, fried, coated, skin / coating eaten, from raw|160
+us|wings|Buffalo wings (6)|Buffalo wings|q:Chicken wing, coated, fried, from fast food|180
+us|fries|French fries (medium)|French fries|q:Potato, french fries, fast food|117
+us|pancakes|Pancakes (3) with syrup|Pancakes|q:Pancakes, plain|150
+us|waffle|Waffle|Waffle|q:Waffle, plain|75
+us|bagel|Bagel with cream cheese|Bagel|r:BAGEL*100;CREAMCHEESE*30|130
+us|clam|Clam chowder|Clam chowder|q:Clam chowder, New England|245
+us|chili|Chili con carne|Chili|q:Chili con carne with beans|250
+us|cobb|Cobb salad|Cobb salad|q:Cobb salad, no dressing|300
+us|caesar|Chicken Caesar salad|Caesar salad|r:LETTUCE*150;2705968*90;CAESAR*30;CROUTON*10;CHEESEPARM*8|280
+us|pbj|Peanut butter & jelly sandwich|PB&J|q:Peanut butter and jelly sandwich, regular, on white bread|100
+us|grilledcheese|Grilled cheese sandwich|Grilled cheese|q:Grilled cheese sandwich, American cheese, on white bread|120
+us|blt|BLT sandwich|BLT|q:Bacon, lettuce, and tomato sandwich on white bread|150
+us|turkeysw|Turkey sandwich|Turkey sandwich|q:Turkey sandwich on white|180
+us|burrito|Bean & beef burrito|Burrito|q:Burrito with beef and beans|220
+us|meatloaf|Meatloaf|Meatloaf|q:Meat loaf, NS as to type of meat|150
+us|mashed|Mashed potatoes|Mashed potatoes|q:Potato, mashed, from fresh, made with milk|210
+us|cornbread|Cornbread|Cornbread|q:Cornbread, prepared from mix|60
+us|applepie|Apple pie (1 slice)|Apple pie|q:Pie, apple|125
+us|cheesecake|Cheesecake|Cheesecake|q:Cheesecake|110
+us|brownie|Brownie|Brownie|q:Brownie|60
+us|donut|Glazed doughnut|Donut|q:Doughnut, NFS|60
+us|oatmeal|Oatmeal|Oatmeal|q:Oatmeal, regular or quick, made with water, no added fat|240
+us|scrambled|Scrambled eggs (2)|Scrambled eggs|q:Egg, scrambled, made with butter|110
+us|smoothie|Fruit smoothie|Smoothie|q:Fruit smoothie, with whole fruit and dairy|300
+us|bowl|Poke bowl|Poke bowl|r:168878*180;TUNARAW*100;AVOCADO*40;EDAM*30;SOY*10|350
+us|steak|Sirloin steak|Steak|q:Beef, steak, NFS|170
+uk|fishchips|Fish and chips|Fish and chips|r:FISHBATTERED*180;CHIPS*200|380
+uk|fishbattered|Battered cod|Battered cod|q:Cod, in batter, fried, takeaway|180
+uk|chips|Chip shop chips|Chips|q:Chips, from fish and chip shop|200
+uk|shepherd|Shepherd's pie|Shepherd's pie|q:Shepherd's pie, homemade|300
+uk|cottage|Cottage pie|Cottage pie|q:Cottage pie|300
+uk|cornish|Cornish pasty|Cornish pasty|q:Cornish pasty, retail|200
+uk|sausageroll|Sausage roll|Sausage roll|q:Sausage roll, flaky pastry, ready-to-eat, retail|65
+uk|beansontoast|Beans on toast|Beans on toast|r:BAKEDBEANS*200;TOAST*70|270
+uk|fullenglish|Full English breakfast|Full English|r:SAUSAGE*80;BACON*40;FRIEDEGG*60;BAKEDBEANS*100;TOAST*35|315
+uk|tikka|Chicken tikka masala|Chicken tikka masala|q:Curry, chicken tikka masala, retail, reheated|350
+uk|roastbeef|Roast beef dinner|Sunday roast|r:ROASTBEEF*120;ROASTPOT*150;YORKSHIRE*30;GRAVY*60|360
+uk|yorkshire|Yorkshire pudding|Yorkshire pudding|q:Yorkshire pudding|30
+uk|scone|Scone with jam & cream|Cream tea scone|r:SCONE*70;JAM*20;CLOTTED*30|120
+uk|crumpet|Crumpet, toasted|Crumpet|q:Crumpets, toasted|55
+uk|porridge|Porridge with milk|Porridge|q:Porridge, made with semi-skimmed milk|250
+uk|toadhole|Toad in the hole|Toad in the hole|q:Toad in the hole|200
+uk|bangers|Bangers and mash|Bangers and mash|r:SAUSAGE*120;MASH*200;GRAVY*60|380
+uk|ploughman|Ploughman's lunch|Ploughman's|r:CHEDDAR*50;CRUSTY*80;PICKLE*30;APPLE*80|240
+uk|trifle|Trifle|Trifle|q:Trifle|150
+uk|sticky|Sticky toffee pudding|Sticky toffee pudding|r:SPONGE*80;TOFFEESAUCE*40|120
+uk|crumble|Apple crumble|Apple crumble|q:Fruit crumble|170
+uk|jacket|Jacket potato with cheese|Jacket potato|r:BAKEDPOT*250;CHEDDAR*40|290
+uk|soup|Tomato soup|Tomato soup|q:Soup, cream of tomato, canned|300
+uk|pieandmash|Steak pie|Steak pie|q:Pie, steak and kidney, single crust, homemade|200
+uk|kedgeree|Kedgeree|Kedgeree|q:Kedgeree|250
+uk|eggsandwich|Egg mayo sandwich|Egg sandwich|q:Sandwich, egg mayonnaise, white bread|160
+uk|tea|Tea with milk|Cuppa|r:2710488*230;SEMISKIM*30|260
+uk|lasagne|Lasagne|Lasagne|q:Lasagne, homemade|300
+uk|curryrice|Chicken korma|Chicken korma|q:Curry, chicken korma, homemade|300
+uk|doner|Doner kebab in pitta|Doner kebab|q:Doner kebab in pitta bread with salad|330
+de|bratwurst|Bratwurst|Bratwurst|q:Bratwurst, pork, cooked|85
+de|currywurst|Currywurst|Currywurst|r:171620*110;KETCHUP*40|150
+de|schnitzel|Wiener schnitzel (pork)|Schnitzel|q:Wiener schnitzel, homemade|150
+de|sauerbraten|Sauerbraten|Sauerbraten|q:Beef pot roast|150
+de|sauerkraut|Sauerkraut|Sauerkraut|q:Sauerkraut|140
+de|kartoffelsalat|Potato salad|Kartoffelsalat|q:Potato salad, German style|200
+de|spaetzle|Spätzle with cheese (Käsespätzle)|Käsespätzle|r:168919*200;CHEESESWISS*40;173410*5|245
+de|knodel|Potato dumplings (Knödel)|Kartoffelknödel|q:Potato dumpling|120
+de|pretzel|Soft pretzel (Brezel)|Brezel|q:Pretzel, soft|90
+de|brotchen|Bread roll (Brötchen)|Brötchen|q:Roll, white, hard|60
+de|vollkorn|Wholegrain rye bread|Vollkornbrot|q:Bread, rye|35
+de|leberkase|Leberkäse in a roll|Leberkäse|r:BOLOGNA*100;ROLL*60|160
+de|gulasch|Goulash|Gulasch|q:Goulash, homemade|250
+de|eintopf|Lentil stew|Linseneintopf|q:Lentil soup|300
+de|rouladen|Beef rolls (Rouladen)|Rinderrouladen|q:Beef pot roast|180
+de|kohlroulade|Stuffed cabbage rolls|Kohlrouladen|q:Stuffed cabbage rolls|250
+de|flammkuchen|Flammkuchen|Flammkuchen|q:Pizza, cheese, from restaurant or fast food, thin crust|150
+de|apfelstrudel|Apple strudel|Apfelstrudel|q:Strudel, apple|100
+de|blackforest|Black Forest cake|Schwarzwälder Kirschtorte|q:Cake, chocolate, with icing|100
+de|kasekuchen|Cheesecake (Käsekuchen)|Käsekuchen|q:Cheesecake|110
+de|muesli|Muesli with yogurt|Müsli|r:MUESLI*60;171284*150|210
+de|quark|Quark with fruit|Quark mit Obst|r:QUARK*150;APPLE*80|230
+de|doner|Döner kebab|Döner|q:Doner kebab in pitta bread with salad|330
+de|fischbrotchen|Fish roll (Fischbrötchen)|Fischbrötchen|r:HERRING*60;ROLL*60|120
+de|spargel|White asparagus with hollandaise|Spargel|r:ASPARAGUS*200;HOLLANDAISE*40;170440*150|390
+de|maultaschen|Maultaschen|Maultaschen|q:Ravioli, meat-filled, with tomato sauce|200
+de|pfannkuchen|Pancake (Pfannkuchen)|Pfannkuchen|q:Crepe, plain|120
+de|bienenstich|Plum cake (Zwetschgenkuchen)|Zwetschgenkuchen|q:Cake, coffee, fruit|100
+de|weisswurst|Weißwurst|Weißwurst|q:Bratwurst, veal, cooked|80
+de|reibekuchen|Potato pancakes (Reibekuchen)|Reibekuchen|q:Potato pancake|120
+fr|croissant|Croissant|Croissant|id:174987|57
+fr|painchoc|Pain au chocolat|Pain au chocolat|q:Croissant, chocolate|70
+fr|baguette|Baguette (1/4)|Baguette|q:Bread, French or Vienna|60
+fr|quiche|Quiche Lorraine|Quiche lorraine|q:Quiche with meat, poultry or fish|150
+fr|croque|Croque monsieur|Croque-monsieur|q:Ham sandwich on white, with cheese|150
+fr|ratatouille|Ratatouille|Ratatouille|q:Ratatouille|200
+fr|boeuf|Beef bourguignon|Bœuf bourguignon|q:Beef stew, canned entree|300
+fr|coqauvin|Coq au vin|Coq au vin|r:2706037*150;MIXVEG*100;GRAVY*50|300
+fr|onion|French onion soup|Soupe à l'oignon|q:Soup, onion|245
+fr|nicoise|Salade niçoise|Salade niçoise|q:Tuna salad|200
+fr|crepe|Crêpe (sweet)|Crêpe|q:Crepe, plain|100
+fr|galette|Galette complète|Galette complète|r:BUCKWHEAT*60;HAM*30;CHEESESWISS*25;EGG*50|165
+fr|steakfrites|Steak frites|Steak-frites|r:STEAK*170;FRIESHOME*150|320
+fr|moules|Moules-frites|Moules-frites|r:MUSSELS*150;FRIESHOME*150|300
+fr|cassoulet|Cassoulet|Cassoulet|q:Pork and beans|300
+fr|gratin|Gratin dauphinois|Gratin dauphinois|q:Potato, scalloped|200
+fr|brie|Brie with bread|Brie et pain|r:BRIE*40;BAGUETTE*50|90
+fr|omelette|Cheese omelette|Omelette au fromage|q:Egg omelet or scrambled egg, with cheese, made with butter|130
+fr|tarte|Fruit tart|Tarte aux fruits|q:Pie, fruit|120
+fr|eclair|Éclair|Éclair|q:Eclair|80
+fr|macaron|Macarons (2)|Macarons|q:Macaroon|30
+fr|cremebrulee|Crème brûlée|Crème brûlée|q:Custard|130
+fr|mousse|Chocolate mousse|Mousse au chocolat|q:Chocolate mousse|100
+fr|yaourt|Yogurt with fruit|Yaourt aux fruits|q:Yogurt, fruit, low fat, 11g protein/8 oz|125
+fr|salmon|Salmon with vegetables|Saumon et légumes|r:175168*150;MIXVEG*150|300
+fr|confit|Duck confit|Confit de canard|q:Duck, roasted|150
+fr|tartine|Tartine with butter & jam|Tartine|r:BAGUETTE*60;173410*10;JAM*20|90
+fr|soupe|Vegetable soup|Soupe de légumes|q:Soup, vegetable soup, condensed, low sodium, prepared with equal volume water|245
+fr|madeleine|Madeleines (2)|Madeleines|q:Cake, pound|50
+fr|cafe|Café au lait|Café au lait|q:Coffee, latte|240
+es|paella|Paella (seafood)|Paella de marisco|q:Paella with seafood|300
+es|paellanfs|Paella (mixed)|Paella mixta|q:Paella, NFS|300
+es|tortilla|Spanish omelette (tortilla)|Tortilla de patatas|q:Egg omelet or scrambled egg, with potatoes and/or onions, fat added|150
+es|gazpacho|Gazpacho|Gazpacho|q:Soup, gazpacho|245
+es|jamon|Iberian ham (jamón)|Jamón ibérico|q:Prosciutto|40
+es|patatas|Patatas bravas|Patatas bravas|r:FRIESHOME*150;KETCHUP*30|180
+es|croquetas|Croquetas (4)|Croquetas|q:Ham croquette|100
+es|chorizo|Chorizo|Chorizo|q:Chorizo|50
+es|albondigas|Meatballs in sauce|Albóndigas|r:BEEFGROUND*120;TOMATOSAUCE*80|200
+es|gambas|Garlic prawns|Gambas al ajillo|r:2706361*110;171413*10|120
+es|pulpo|Octopus (pulpo a la gallega)|Pulpo a la gallega|r:OCTOPUS*150;171413*10;170440*100|260
+es|calamares|Fried calamari|Calamares fritos|q:Calamari, fried|120
+es|fabada|Fabada asturiana|Fabada asturiana|q:Pork and beans|300
+es|lentejas|Lentil stew|Lentejas|q:Lentil soup|300
+es|cocido|Chickpea stew (cocido)|Cocido|r:173757*150;CHUCK*80;170440*100|330
+es|pantomate|Pan con tomate|Pan con tomate|r:BAGUETTE*60;170457*40;171413*7|107
+es|bocadillo|Bocadillo de jamón|Bocadillo|r:BAGUETTE*100;HAM*50|150
+es|churros|Churros (4) with chocolate|Churros con chocolate|r:CHURRO*80;HOTCOCOA*150|230
+es|flan|Flan|Flan|q:Flan|130
+es|crema|Crema catalana|Crema catalana|q:Custard|130
+es|ensaladilla|Ensaladilla rusa|Ensaladilla rusa|q:Potato salad with egg|200
+es|pisto|Pisto|Pisto|q:Ratatouille|200
+es|merluza|Hake a la plancha|Merluza a la plancha|q:Fish, NS as to type, baked or broiled|150
+es|salmorejo|Salmorejo|Salmorejo|r:170457*200;BAGUETTE*40;171413*15|255
+es|empanada|Empanada gallega|Empanada gallega|q:Empanada, beef|130
+es|aceitunas|Olives|Aceitunas|q:Olives, green|30
+es|manchego|Manchego cheese|Queso manchego|q:Cheese, hard, average|30
+es|turron|Turrón|Turrón|q:Nougat|30
+es|sangria|Sangria (glass)|Sangría|q:Sangria|200
+es|cafeconleche|Café con leche|Café con leche|q:Coffee, latte|240
+br|feijoada|Feijoada|Feijoada|r:173735*200;PORKSAUS*60;PORKSHOULDERC*60|320
+br|arroz|Rice and beans|Arroz com feijão|q:Rice with beans|250
+br|paodequeijo|Cheese bread (pão de queijo, 3)|Pão de queijo|r:TAPIOCAFLOUR*45;CHEESEPARM*20;EGG*10;171265*15;OIL*5|90
+br|coxinha|Coxinha|Coxinha|q:Croquette, chicken|90
+br|pastel|Pastel (fried pastry)|Pastel|q:Empanada, no meat|90
+br|picanha|Picanha (grilled)|Picanha|q:Beef, steak, NFS|170
+br|churrasco|Churrasco mixed grill|Churrasco|r:STEAK*120;PORKSAUS*50;171054*60|230
+br|farofa|Farofa|Farofa|r:CASSAVAFLOUR*30;173410*8|38
+br|moqueca|Moqueca (fish stew)|Moqueca|q:Fish stew|300
+br|acai|Açaí bowl|Açaí na tigela|r:ACAIPULP*200;BANANA*60;GRANOLA*40|300
+br|brigadeiro|Brigadeiro (2)|Brigadeiro|q:Fudge, homemade|30
+br|pudim|Pudim (flan)|Pudim de leite|q:Flan|130
+br|tapioca|Tapioca crepe with cheese|Tapioca|r:TAPIOCAFLOUR*50;CHEESEMOZ*30|80
+br|escondidinho|Escondidinho|Escondidinho|r:CASSAVABOIL*200;BEEFGROUND*80;CHEESEMOZ*20|300
+br|strogonoff|Chicken stroganoff|Strogonoff de frango|r:2706382*250|250
+br|baiao|Baião de dois|Baião de dois|q:Rice with beans|250
+br|virado|Feijão tropeiro|Feijão tropeiro|r:173735*150;CASSAVAFLOUR*30;BACON*20;EGG*25|225
+br|frangoass|Grilled chicken with salad|Frango grelhado|q:Chicken breast, grilled|150
+br|prato|Prato feito (rice, beans, meat, salad)|Prato feito|r:168878*150;173735*100;STEAK*100;170457*50|400
+br|pao|French roll (pão francês)|Pão francês|q:Roll, white, hard|50
+br|misto|Misto quente|Misto quente|q:Ham sandwich on white, with cheese|120
+br|mandioca|Fried cassava|Mandioca frita|r:2709564*120;FRYOIL*10|130
+br|caldo|Caldo verde|Caldo verde|r:170440*150;KALE*30;PORKSAUS*30;171413*5|215
+br|esfiha|Esfiha|Esfiha|r:172816*50;BEEFGROUND*30|80
+br|quindim|Quindim|Quindim|q:Custard|60
+br|cafezinho|Cafezinho|Cafezinho|q:Coffee, brewed|50
+br|guarana|Guaraná soda|Guaraná|q:Soft drink, fruit flavored, caffeine free|350
+br|salada|Mixed salad|Salada mista|q:Lettuce salad with assorted vegetables including tomatoes and/or carrots, no dressing|150
+br|cuscuz|Cuscuz nordestino|Cuscuz|q:Cornmeal mush, fat added|150
+br|banana|Fried banana|Banana frita|q:Plantain, fried|100
+mx|tacoal|Tacos al pastor (3)|Tacos al pastor|q:Taco, corn tortilla, with pork|240
+mx|tacopollo|Chicken tacos (3)|Tacos de pollo|q:Taco, corn tortilla, with chicken|240
+mx|enchiladas|Cheese enchiladas (2)|Enchiladas|q:Restaurant, Mexican, cheese enchilada|240
+mx|tamal|Pork tamal|Tamal|q:Restaurant, Latino, tamale, pork|142
+mx|quesadilla|Quesadilla|Quesadilla|q:Quesadilla, cheese only|130
+mx|burrito|Burrito|Burrito|q:Burrito with beef and beans|220
+mx|pozole|Pozole|Pozole|q:Pozole|300
+mx|chilaquiles|Chilaquiles|Chilaquiles|q:Chilaquiles|250
+mx|molepollo|Chicken mole|Mole poblano|q:Chicken with mole sauce|250
+mx|guacamole|Guacamole with chips|Guacamole|r:GUAC*100;TORTCHIPS*30|130
+mx|frijoles|Refried beans|Frijoles refritos|q:Refried beans|130
+mx|arroz|Mexican rice|Arroz rojo|q:Spanish rice, fat added|150
+mx|huevos|Huevos rancheros|Huevos rancheros|q:Huevos rancheros|250
+mx|elote|Elote (corn on the cob)|Elote|q:Corn, yellow, cooked|120
+mx|tostada|Tostada with beans|Tostada|r:167525*25;BEANREF*80;CHEESEMOZ*20|130
+mx|sope|Sopes|Sopes|r:173241*60;GROUNDBEEF*30;BEANREF*40|130
+mx|flauta|Flautas (3)|Flautas|q:Taquito, chicken|180
+mx|carne|Carne asada|Carne asada|q:Beef, steak, flank|150
+mx|ceviche|Ceviche|Ceviche|q:Ceviche|150
+mx|menudo|Menudo|Menudo|r:TRIPE*120;HOMINY*80;WATER*100|300
+mx|torta|Torta|Torta|q:Ham sandwich or sub, restaurant|250
+mx|gordita|Gordita|Gordita|q:Gordita, meat|150
+mx|tortilla|Corn tortillas (3)|Tortillas de maíz|q:Egg omelet or scrambled egg, with potatoes and/or onions, fat added|78
+mx|churros|Churros (2)|Churros|q:Churros|60
+mx|flan|Flan|Flan|q:Flan|130
+mx|horchata|Horchata|Horchata|q:Horchata|240
+mx|chileres|Chile relleno|Chile relleno|q:Chiles rellenos, cheese-filled|200
+mx|caldo|Caldo de pollo|Caldo de pollo|q:Soup, chicken|300
+mx|pan|Pan dulce (concha)|Concha|q:Pan dulce|80
+mx|nachos|Nachos with cheese|Nachos|q:Nachos with cheese|110
+tr|doner|Döner kebab (dürüm)|Döner dürüm|q:Doner kebab in pitta bread with salad|330
+tr|iskender|İskender kebab|İskender|r:DONERMEAT*150;172816*60;171284*60;TOMATOSAUCE*40|310
+tr|adana|Adana kebab|Adana kebap|q:Kofta, lamb|150
+tr|kofte|Köfte|Köfte|q:Kofta, beef, homemade|150
+tr|lahmacun|Lahmacun|Lahmacun|r:172816*80;BEEFGROUND*40;170457*30|150
+tr|pide|Pide with cheese|Kaşarlı pide|q:Pizza, cheese, from restaurant or fast food, medium crust|200
+tr|borek|Börek (spinach)|Ispanaklı börek|q:Spanakopita|130
+tr|manti|Mantı|Mantı|r:RAVIOLI*200;171284*60|260
+tr|mercimek|Red lentil soup|Mercimek çorbası|q:Soup, lentil|245
+tr|menemen|Menemen|Menemen|r:EGG*100;170457*100;171413*10|210
+tr|simit|Simit|Simit|q:Bagel|100
+tr|kahvalti|Turkish breakfast plate|Serpme kahvaltı|r:FETA*40;OLIVES*20;EGG*50;170457*50;BREAD*60|220
+tr|imam|İmam bayıldı|İmam bayıldı|r:2709929*200;2709795*40;171413*15|255
+tr|dolma|Stuffed vine leaves (yaprak sarma)|Yaprak sarma|q:Stuffed grape leaves with rice|150
+tr|karniyarik|Karnıyarık|Karnıyarık|r:2709929*200;BEEFGROUND*60;171413*12|272
+tr|pilav|Rice pilaf|Pilav|q:Rice pilaf|150
+tr|bulgur|Bulgur pilaf|Bulgur pilavı|r:170287*180;173410*7|187
+tr|cacik|Cacık|Cacık|r:171284*120;CUCUMBER*60|180
+tr|ayran|Ayran|Ayran|r:171284*100;WATER*100|200
+tr|baklava|Baklava|Baklava|q:Baklava|60
+tr|kunefe|Künefe|Künefe|r:SHREDPHYLLO*60;CHEESEMOZ*50;173410*15;SYRUP*30|155
+tr|sutlac|Rice pudding (sütlaç)|Sütlaç|q:Rice pudding|150
+tr|lokum|Turkish delight (2)|Lokum|q:Gumdrops|25
+tr|cay|Turkish tea|Çay|q:Tea, hot, leaf, black|100
+tr|kahve|Turkish coffee|Türk kahvesi|q:Coffee, brewed|60
+tr|gozleme|Gözleme|Gözleme|r:168894*70;FETA*40;2709614*30;171413*8|150
+tr|kumpir|Kumpir|Kumpir|r:BAKEDPOT*300;173410*15;CHEESEMOZ*40|355
+tr|tavuksis|Chicken şiş|Tavuk şiş|q:Chicken breast, grilled|150
+tr|midye|Stuffed mussels (4)|Midye dolma|r:MUSSELS*40;168878*60;171413*6|106
+tr|ezogelin|Ezogelin soup|Ezogelin çorbası|q:Soup, lentil|245
+id|nasigoreng|Nasi goreng|Nasi goreng|q:Rice, fried, with chicken|300
+id|miegoreng|Mie goreng|Mie goreng|q:Lo mein, with chicken|300
+id|satay|Chicken satay (5) with peanut sauce|Sate ayam|r:171054*100;PEANUTSAUCE*40|140
+id|rendang|Beef rendang|Rendang|r:CHUCK*120;COCONUTMILK*50|170
+id|gadogado|Gado-gado|Gado-gado|r:MIXVEG*150;172448*50;EGG*30;PEANUTSAUCE*40|270
+id|soto|Soto ayam|Soto ayam|q:Soup, chicken noodle|300
+id|bakso|Bakso (meatball soup)|Bakso|q:Meatball soup|350
+id|ayamgoreng|Fried chicken (ayam goreng)|Ayam goreng|q:Chicken thigh, fried, coated, skin / coating eaten, from raw|130
+id|nasiputih|Steamed rice|Nasi putih|id:168878|180
+id|tempe|Fried tempeh|Tempe goreng|r:TEMPEH*80;FRYOIL*8|88
+id|tahu|Fried tofu|Tahu goreng|q:Tofu, fried|80
+id|nasiuduk|Nasi uduk|Nasi uduk|r:168878*180;COCONUTMILK*20|200
+id|nasipadang|Nasi Padang plate|Nasi Padang|r:168878*180;CHUCK*80;COCONUTMILK*30;MIXVEG*60|350
+id|pecel|Pecel lele (fried catfish)|Pecel lele|q:Fish, catfish, fried|150
+id|martabak|Martabak manis|Martabak manis|q:Pancakes, plain|150
+id|pisang|Fried banana (pisang goreng)|Pisang goreng|q:Plantains, green, fried|100
+id|bubur|Chicken rice porridge|Bubur ayam|q:Congee, with meat, poultry, and/or seafood|300
+id|ikanbakar|Grilled fish|Ikan bakar|q:Fish, NS as to type, baked or broiled|150
+id|kangkung|Stir-fried water spinach|Cah kangkung|q:Spinach, cooked, fat added|120
+id|capcay|Cap cay|Cap cay|q:Chop suey with chicken|250
+id|sopbuntut|Oxtail soup|Sop buntut|q:Soup, beef|350
+id|lontong|Lontong sayur|Lontong sayur|r:168878*150;COCONUTMILK*40;MIXVEG*80|270
+id|gulai|Gulai ayam|Gulai ayam|q:Chicken curry|250
+id|perkedel|Perkedel (potato fritter)|Perkedel|q:Potato pancake|60
+id|kerupuk|Prawn crackers|Kerupuk udang|q:Shrimp chips|20
+id|es|Es teh manis|Es teh manis|r:2710517*290;SUGARP*20|300
+id|kopi|Kopi susu|Kopi susu|q:Coffee, latte|240
+id|klepon|Klepon (3)|Klepon|r:GLUTINOUS*40;SUGARP*10;COCONUTDES*10|60
+id|rujak|Fruit salad (rujak)|Rujak|q:Fruit salad, excluding citrus fruits, no dressing|200
+id|indomie|Instant fried noodles|Mi instan goreng|r:INSTNOODLE*85|85
+in_n|butterchicken|Butter chicken|बटर चिकन|q:Curry, chicken tikka masala, retail, reheated|300
+in_n|chickencurry|Chicken curry|चिकन करी|q:Chicken curry|250
+in_n|biryani|Chicken biryani|चिकन बिरयानी|q:Biryani, chicken, takeaway|300
+in_n|muttonbiryani|Mutton biryani|मटन बिरयानी|q:Curry, lamb biryani, homemade|300
+in_n|vegbiryani|Veg biryani|वेज बिरयानी|q:Biryani with vegetables|300
+in_n|dal|Dal|दाल|q:Dal|200
+in_n|chole|Chole (chickpea curry)|छोले|q:Curry, chick pea dhal, homemade|200
+in_n|rajma|Rajma|राजमा|q:Bean curry|200
+in_n|palakpaneer|Palak paneer|पालक पनीर|q:Palak Paneer|200
+in_n|paneertikka|Paneer tikka|पनीर टिक्का|r:2705740*100;171284*20;171413*5|125
+in_n|aloogobi|Aloo gobi|आलू गोभी|q:Bhaji, cauliflower and potato, homemade|180
+in_n|bombayaloo|Bombay aloo|बॉम्बे आलू|q:Curry, Bombay potato, homemade|180
+in_n|naan|Naan|नान|q:Bread, naan|90
+in_n|roti|Roti / chapati|रोटी|q:Bread, chappatti or roti|40
+in_n|paratha|Paratha|पराठा|q:Bread, paratha|80
+in_n|aloopar|Aloo paratha|आलू पराठा|r:2707715*80;170440*50|130
+in_n|samosa|Samosa|समोसा|q:Samosa|100
+in_n|pakora|Onion pakora (bhaji)|प्याज़ पकोड़ा|q:Pakora/bhajia, onion, fried in vegetable oil, homemade|80
+in_n|tandoori|Tandoori chicken (leg)|तंदूरी चिकन|q:Chicken leg, drumstick and thigh, rotisserie, skin not eaten|180
+in_n|kofta|Malai kofta|मलाई कोफ़्ता|q:Curry, dudhi, kofta, homemade|200
+in_n|keema|Keema|कीमा|r:172544*100;170457*40;2709795*30;171413*8|178
+in_n|korma|Chicken korma|चिकन कोरमा|q:Curry, chicken korma, homemade|250
+in_n|raita|Raita|रायता|r:171284*120;CUCUMBER*40|160
+in_n|lassi|Sweet lassi|मीठी लस्सी|q:Lassi, sweetened|250
+in_n|chai|Masala chai|मसाला चाय|r:2710506*140;SUGARP*8|150
+in_n|gulabjamun|Gulab jamun (2)|गुलाब जामुन|q:Gulab jamen/jambu, homemade|80
+in_n|kheer|Kheer|खीर|q:Rice pudding|150
+in_n|ladoo|Ladoo|लड्डू|q:Ladoo, round ball|40
+in_n|jalebi|Jalebi (3)|जलेबी|q:Funnel cake with sugar|60
+in_n|poha|Poha|पोहा|r:FLATRICE*140;171413*7;2709795*20;PEANUTS*10|177
+in_n|khichdi|Khichdi|खिचड़ी|r:168878*120;172421*80;2710168*5|205
+in_n|vindaloo|Lamb vindaloo|विंदालू|q:Curry, lamb vindaloo, homemade|250
+in_s|idli|Idli (2)|இட்லி|q:Idli|76
+in_s|dosa|Plain dosa|தோசை|q:Dosa, plain|80
+in_s|masaladosa|Masala dosa|மசாலா தோசை|q:Dosa, with filling|267
+in_s|sambar|Sambar|சாம்பார்|q:Sambar, vegetable stew|200
+in_s|rasam|Rasam|ரசம்|r:172421*30;170457*80;WATER*120|230
+in_s|vada|Medu vada (2)|மெது வடை|q:Vada|80
+in_s|upma|Upma|உப்புமா|q:Upma|200
+in_s|pongal|Ven pongal|வெண் பொங்கல்|r:168878*120;172421*50;2710168*8|178
+in_s|uttapam|Uttapam|ஊத்தப்பம்|q:Dosa, plain|120
+in_s|chutney|Coconut chutney|தேங்காய் சட்னி|r:COCONUTRAW*30;CHANA*5;WATER*15|50
+in_s|curdrice|Curd rice|தயிர் சாதம்|r:168878*150;171284*100|250
+in_s|lemonrice|Lemon rice|எலுமிச்சை சாதம்|r:168878*180;171413*8;PEANUTS*8|196
+in_s|biryani|Chettinad chicken biryani|செட்டிநாடு பிரியாணி|q:Biryani with chicken|300
+in_s|chettinad|Chettinad chicken curry|செட்டிநாடு சிக்கன்|q:Chicken curry|250
+in_s|fishcurry|Fish curry|மீன் குழம்பு|q:Fish curry|250
+in_s|avial|Avial|அவியல்|r:MIXVEG*150;COCONUTRAW*20;171284*20;OILCOCO*5|195
+in_s|poriyal|Vegetable poriyal|பொரியல்|q:Bhaji, green bean|120
+in_s|kootu|Kootu|கூட்டு|r:172421*60;MIXVEG*100;COCONUTRAW*15|175
+in_s|appam|Appam (2)|ஆப்பம்|r:RICEFLOUR*60;COCONUTMILK*30;SUGARP*3|120
+in_s|parotta|Kerala parotta|பரோட்டா|q:Bread, paratha|90
+in_s|puttu|Puttu|புட்டு|r:RICEFLOUR*60;COCONUTRAW*15;WATER*40|115
+in_s|kozhukattai|Kozhukattai (3)|கொழுக்கட்டை|r:RICEFLOUR*45;COCONUTRAW*20;JAGGERY*15|90
+in_s|payasam|Payasam|பாயசம்|q:Rice pudding|150
+in_s|filtercoffee|Filter coffee|ஃபில்டர் காபி|q:Coffee, latte|150
+in_s|buttermilk|Spiced buttermilk (mor)|மோர்|q:Buttermilk, low fat|200
+in_s|bonda|Potato bonda (2)|போண்டா|q:Pakora|80
+in_s|egg|Egg curry|முட்டை குழம்பு|r:EGG*100;170457*60;2709795*30;171413*10|200
+in_s|kesari|Rava kesari|ரவா கேசரி|r:168933*30;2710168*10;SUGARP*25;171265*30|95
+in_s|murukku|Murukku|முறுக்கு|r:RICEFLOUR*20;FRYOIL*8|28
+in_s|vegpulao|Vegetable pulao|காய்கறி புலாவ்|q:Biryani with vegetables|250
+jp|sushi|Sushi (6 pieces)|寿司|q:Sushi, NFS|180
+jp|salmonsushi|Salmon nigiri (2)|サーモン握り|q:Sushi roll, salmon|60
+jp|ramen|Ramen (tonkotsu)|ラーメン|q:Ramen bowl with beef|500
+jp|udon|Udon soup|うどん|r:UDON*250;2710115*250|450
+jp|soba|Soba (cold)|そば|q:Soba noodles, cooked|200
+jp|tempura|Shrimp tempura (3)|天ぷら|r:2706364*90|90
+jp|vegtemp|Vegetable tempura|野菜天ぷら|q:Vegetable tempura|90
+jp|katsu|Tonkatsu|とんかつ|q:Pork, chop, coated, lean only eaten|150
+jp|katsucurry|Katsu curry with rice|カツカレー|r:PORKCUTLET*120;168878*200;CURRYSAUCE*120|440
+jp|gyudon|Gyudon (beef bowl)|牛丼|q:Beef and rice, no sauce|400
+jp|oyakodon|Oyakodon|親子丼|r:168878*200;171054*70;EGG*50|320
+jp|onigiri|Onigiri (salmon)|おにぎり|r:168878*100;175168*15|115
+jp|miso|Miso soup|味噌汁|q:Miso soup|240
+jp|teriyaki|Chicken teriyaki|照り焼きチキン|q:Chicken teriyaki|150
+jp|yakitori|Yakitori (3 skewers)|焼き鳥|r:171054*90;TERISAUCE*15|105
+jp|gyoza|Gyoza (6)|餃子|q:Wonton, dumpling or pot sticker, fried|130
+jp|okonomiyaki|Okonomiyaki|お好み焼き|r:168894*50;EGG*50;CABBAGE*100;PORKBELLY*30;171413*8|238
+jp|takoyaki|Takoyaki (6)|たこ焼き|r:168894*40;EGG*25;OCTOPUS*20;WATER*60|145
+jp|edamame|Edamame|枝豆|q:Edamame, cooked|80
+jp|tofu|Hiyayakko (chilled tofu)|冷奴|id:172448|150
+jp|sashimi|Salmon sashimi|刺身|q:Salmon, raw|80
+jp|tamagoyaki|Tamagoyaki|卵焼き|q:Egg omelet or scrambled egg, made with oil|80
+jp|karaage|Karaage|唐揚げ|q:Chicken thigh, fried, coated, skin / coating eaten, from raw|120
+jp|curry|Japanese curry rice|カレーライス|q:Beef curry with rice|400
+jp|natto|Natto|納豆|q:Natto|45
+jp|rice|Steamed rice|ご飯|id:168878|150
+jp|mochi|Mochi (2)|餅|r:GLUTINOUS*30;WATER*25;SUGARP*5|60
+jp|dorayaki|Dorayaki|どら焼き|r:PANCAKE*50;BEANSWEET*30|80
+jp|matcha|Matcha latte|抹茶ラテ|q:Coffee, latte|240
+jp|bento|Bento box (mixed)|弁当|r:168878*180;171054*80;EGG*30;MIXVEG*60|350

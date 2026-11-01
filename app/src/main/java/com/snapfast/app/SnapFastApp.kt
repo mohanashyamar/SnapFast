@@ -10,6 +10,7 @@ import com.snapfast.app.billing.HttpPurchaseVerifier
 import com.snapfast.app.data.SettingsStore
 import com.snapfast.app.data.SnapFastDb
 import com.snapfast.app.reminders.Reminders
+import kotlinx.coroutines.launch
 
 /** Manual DI container. */
 class SnapFastApp : Application() {
@@ -32,6 +33,10 @@ class SnapFastApp : Application() {
         db = SnapFastDb.create(this)
         settings = SettingsStore(this)
         appearance = com.snapfast.app.data.AppearanceStore(this, appScope)
+        appScope.launch {
+            runCatching { com.snapfast.app.domain.CuisineDb.load(assets.open("dishes.json").bufferedReader().use { it.readText() }) }
+            appearance.state.collect { com.snapfast.app.ai.FoodDb.cuisine = effectiveCuisine(it.cuisine) }
+        }
         if (!BuildConfig.MOCK_BILLING) settings.update { it.copy(mockBilling = false) }
         val verifier = if (BuildConfig.VERIFY_URL.startsWith("https://")) HttpPurchaseVerifier(BuildConfig.VERIFY_URL) else ClientTrustVerifier
         billing = BillingManager(this, settings, verifier).also { it.connect() }
@@ -40,5 +45,12 @@ class SnapFastApp : Application() {
         Reminders.ensureChannel(this)
         com.snapfast.app.reminders.RefreshWorker.schedule(this)
         com.snapfast.app.reminders.OngoingTimer.refresh(this)
+    }
+
+    /** "" = auto (device locale/region), "all" = no filter, else a cuisine id. */
+    fun effectiveCuisine(pref: String): String? = when (pref) {
+        "" -> com.snapfast.app.domain.CuisineDb.defaultFor(java.util.Locale.getDefault())
+        "all" -> null
+        else -> pref
     }
 }

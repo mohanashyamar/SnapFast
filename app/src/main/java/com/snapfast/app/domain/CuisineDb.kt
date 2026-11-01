@@ -1,0 +1,70 @@
+package com.snapfast.app.domain
+
+import com.snapfast.app.ai.Food
+import org.json.JSONArray
+import java.util.Locale
+
+/** One bundled regional dish (typical serving). Values come from USDA FNDDS/SR Legacy or UK CoFID; see docs/FOOD_DATA.md. */
+data class Dish(
+    val cuisine: String, val key: String, val names: Map<String, String>, val grams: Int, val kcal: Int,
+    val p: Float, val c: Float, val f: Float, val source: String, val note: String,
+) {
+    val approx: Boolean get() = note.contains("recipe") || note.contains("closest")
+    fun name(lang: String = Locale.getDefault().language): String {
+        val l = if (lang == "id") "in" else lang
+        return names[l] ?: names["en"] ?: key
+    }
+    fun toFood(lang: String = Locale.getDefault().language) =
+        Food("dish:$cuisine:$key", 0, grams, kcal, p, c, f, emptyList(), label = name(lang), cuisine = cuisine, approx = approx)
+}
+
+object CuisineDb {
+    val CUISINES = listOf("gulf", "us", "uk", "de", "fr", "es", "br", "mx", "tr", "id", "in_n", "in_s", "jp")
+    @Volatile var dishes: List<Dish> = emptyList(); private set
+
+    fun parse(json: String): List<Dish> {
+        val a = JSONArray(json)
+        return (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i); val n = o.getJSONObject("n")
+            Dish(o.getString("c"), o.getString("k"), n.keys().asSequence().associateWith { n.getString(it) },
+                o.getInt("g"), o.getInt("kcal"), o.getDouble("p").toFloat(), o.getDouble("cb").toFloat(),
+                o.getDouble("f").toFloat(), o.getString("src"), o.optString("note"))
+        }
+    }
+    fun load(json: String) { dishes = parse(json) }
+
+    /** Default cuisine from the device region (then language). null = show all. */
+    fun defaultFor(locale: Locale): String? {
+        val lang = locale.language
+        return when (locale.country.uppercase()) {
+            "AE", "SA", "KW", "QA", "BH", "OM" -> "gulf"
+            "US" -> "us"; "GB" -> "uk"; "DE", "AT", "CH" -> "de"; "FR", "BE" -> "fr"; "ES" -> "es"
+            "BR" -> "br"; "MX" -> "mx"; "TR" -> "tr"; "ID" -> "id"; "JP" -> "jp"
+            "IN" -> if (lang == "ta") "in_s" else "in_n"
+            else -> when (lang) {
+                "ar" -> "gulf"; "de" -> "de"; "fr" -> "fr"; "es" -> "es"; "pt" -> "br"; "tr" -> "tr"
+                "in", "id" -> "id"; "hi" -> "in_n"; "ta" -> "in_s"; "ja" -> "jp"; "en" -> "us"
+                else -> null
+            }
+        }
+    }
+
+    private fun norm(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), " ")
+
+    /** Search every localized name. Blank query with a cuisine browses that cuisine. */
+    fun search(q: String, cuisine: String?): List<Dish> {
+        val pool = if (cuisine == null) dishes else dishes.filter { it.cuisine == cuisine }
+        if (q.isBlank()) return if (cuisine == null) emptyList() else pool
+        val t = norm(q).trim()
+        return pool.filter { d -> d.names.values.any { norm(it).contains(t) } || d.key.contains(t) }
+    }
+
+    private val generic = setOf("food", "dish", "cuisine", "meal", "tableware", "plate", "ingredient", "recipe", "produce", "baked goods", "fast food")
+    /** Map ML Kit image labels onto dishes of the chosen cuisine by English-name words. */
+    fun matchLabels(labels: List<String>, cuisine: String?): List<Dish> {
+        val ls = labels.map { it.lowercase().trim() }.filter { it.length >= 3 && it !in generic }
+        if (ls.isEmpty()) return emptyList()
+        val pool = if (cuisine == null) dishes else dishes.filter { it.cuisine == cuisine }
+        return pool.filter { d -> val w = norm(d.names["en"] ?: "").split(" ").toSet(); ls.any { l -> l in w || (l.contains(' ') && norm(d.names["en"] ?: "").contains(l)) } }
+    }
+}

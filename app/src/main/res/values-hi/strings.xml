@@ -292,4 +292,18 @@
     <string name="widget_until">%1$s तक</string>
     <string name="window_closes_in">अवधि %1$s में बंद होगी</string>
     <string name="window_opens_in">अवधि %1$s में शुरू होगी</string>
+    <string name="cuisine_all">सभी</string>
+    <string name="cuisine_gulf">खाड़ी</string>
+    <string name="cuisine_us">अमेरिकी</string>
+    <string name="cuisine_uk">ब्रिटिश</string>
+    <string name="cuisine_de">जर्मन</string>
+    <string name="cuisine_fr">फ़्रेंच</string>
+    <string name="cuisine_es">स्पेनिश</string>
+    <string name="cuisine_br">ब्राज़ीलियाई</string>
+    <string name="cuisine_mx">मैक्सिकन</string>
+    <string name="cuisine_tr">तुर्की</string>
+    <string name="cuisine_id">इंडोनेशियाई</string>
+    <string name="cuisine_in_n">उत्तर भारतीय</string>
+    <string name="cuisine_in_s">दक्षिण भारतीय</string>
+    <string name="cuisine_jp">जापानी</string>
 </resources>

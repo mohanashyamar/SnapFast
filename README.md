@@ -101,3 +101,6 @@ Generate a key with `keytool -genkey -v -keystore release.jks -keyalg RSA -keysi
 - Design research with sources: `docs/DESIGN_TRENDS.md`; theme contrast table: `docs/THEMES.md`.
 - Screenshots: `docs/screenshots/v0.4-{light,dark,arabic}-*.png` and `docs/screenshots/v0.4-theme-<theme>-{light,dark}[-settings].png`.
 - Shared UI components live in `ui/Design.kt` (FastingRing, BentoTile, PillButton, ThemePicker, GentleSwitch); palettes in `ui/theme/Theme.kt`; appearance (palette + gentle mode) persisted with DataStore in `data/Appearance.kt`. Other settings still use SharedPreferences.
+
+## v0.5 — regional dishes
+396 dishes in 13 cuisines with sourced macros (USDA FDC, UK CoFID). Search has cuisine chips defaulting to your region. Details and licences: [docs/FOOD_DATA.md](docs/FOOD_DATA.md).

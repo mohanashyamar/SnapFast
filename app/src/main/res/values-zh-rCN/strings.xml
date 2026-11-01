@@ -292,4 +292,18 @@
     <string name="widget_until">至 %1$s</string>
     <string name="window_closes_in">窗口将在 %1$s 后关闭</string>
     <string name="window_opens_in">窗口将在 %1$s 后开启</string>
+    <string name="cuisine_all">全部</string>
+    <string name="cuisine_gulf">海湾</string>
+    <string name="cuisine_us">美式</string>
+    <string name="cuisine_uk">英式</string>
+    <string name="cuisine_de">德式</string>
+    <string name="cuisine_fr">法式</string>
+    <string name="cuisine_es">西班牙</string>
+    <string name="cuisine_br">巴西</string>
+    <string name="cuisine_mx">墨西哥</string>
+    <string name="cuisine_tr">土耳其</string>
+    <string name="cuisine_id">印尼</string>
+    <string name="cuisine_in_n">北印度</string>
+    <string name="cuisine_in_s">南印度</string>
+    <string name="cuisine_jp">日本</string>
 </resources>

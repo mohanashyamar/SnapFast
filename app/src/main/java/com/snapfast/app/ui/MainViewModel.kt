@@ -161,7 +161,10 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         _busy.value = false
     }
 
-    fun localSearch(q: String): List<Food> = FoodDb.search(q)
+    fun localSearch(q: String, cuisine: String?): List<Food> =
+        FoodDb.search(q) + com.snapfast.app.domain.CuisineDb.search(q, cuisine).take(60).map { it.toFood() }
+    fun cuisineFor(pref: String) = app.effectiveCuisine(pref)
+    fun setCuisine(id: String?) { app.appearance.setCuisine(id ?: "all") }
     fun onlineSearch(q: String) = viewModelScope.launch {
         if (q.isBlank()) return@launch
         _busy.value = true

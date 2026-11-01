@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -114,10 +115,18 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 val products by vm.products.collectAsStateWithLifecycle()
                 OutlinedTextField(q, { q = it }, label = { Text(stringResource(R.string.search_food)) }, singleLine = true,
                     leadingIcon = { Icon(Icons.Filled.Search, null) }, modifier = Modifier.fillMaxWidth())
-                val local = vm.localSearch(q)
+                val ap by vm.appearance.state.collectAsStateWithLifecycle()
+                val cuisine = vm.cuisineFor(ap.cuisine)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(cuisine == null, { vm.setCuisine(null) }, label = { Text(stringResource(R.string.cuisine_all)) })
+                    com.snapfast.app.domain.CuisineDb.CUISINES.forEach { c ->
+                        FilterChip(cuisine == c, { vm.setCuisine(c) }, label = { Text(stringResource(cuisineLabel(c))) })
+                    }
+                }
+                val local = vm.localSearch(q, cuisine)
                 if (local.isNotEmpty()) Text(stringResource(R.string.typical_servings), style = MaterialTheme.typography.titleSmall)
                 local.forEach { f ->
-                    ListItem(headlineContent = { Text(f.name) }, supportingContent = { Text(stringResource(R.string.food_serving, f.grams, f.kcal)) },
+                    ListItem(headlineContent = { Text(f.name) }, supportingContent = { Text(stringResource(R.string.food_serving, f.grams, f.kcal) + if (f.approx) " · ≈" else "") },
                         modifier = Modifier.fillMaxWidth(), trailingContent = { IconButton(onClick = { vm.showFood(f) }) { Icon(Icons.Filled.Add, stringResource(R.string.add) + " " + f.name) } })
                 }
                 OutlinedButton(onClick = { vm.onlineSearch(q) }, enabled = q.length >= 2) { Text(stringResource(R.string.search_online)) }
@@ -135,4 +144,11 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             }
         }
     }
+}
+
+private fun cuisineLabel(c: String) = when (c) {
+    "gulf" -> R.string.cuisine_gulf; "us" -> R.string.cuisine_us; "uk" -> R.string.cuisine_uk; "de" -> R.string.cuisine_de
+    "fr" -> R.string.cuisine_fr; "es" -> R.string.cuisine_es; "br" -> R.string.cuisine_br; "mx" -> R.string.cuisine_mx
+    "tr" -> R.string.cuisine_tr; "id" -> R.string.cuisine_id; "in_n" -> R.string.cuisine_in_n; "in_s" -> R.string.cuisine_in_s
+    else -> R.string.cuisine_jp
 }

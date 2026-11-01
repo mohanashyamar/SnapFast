@@ -14,17 +14,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-data class Appearance(val palette: String = "sage", val gentle: Boolean = false)
+data class Appearance(val palette: String = "sage", val gentle: Boolean = false, val cuisine: String = "")
 
 private val Context.appearanceStore by preferencesDataStore(name = "appearance")
 
-/** Theme palette + gentle mode, persisted with Jetpack DataStore. */
+/** Theme palette, gentle mode and food-search cuisine, persisted with Jetpack DataStore. */
 class AppearanceStore(private val ctx: Context, private val scope: CoroutineScope) {
     private val kPalette = stringPreferencesKey("palette")
     private val kGentle = booleanPreferencesKey("gentle")
-    private val flow = ctx.appearanceStore.data.map { Appearance(it[kPalette] ?: "sage", it[kGentle] ?: false) }
+    private val kCuisine = stringPreferencesKey("cuisine") // "" = auto from locale, "all" = no filter
+    private val flow = ctx.appearanceStore.data.map { Appearance(it[kPalette] ?: "sage", it[kGentle] ?: false, it[kCuisine] ?: "") }
     // One small blocking read at startup avoids a flash of the default theme.
     val state: StateFlow<Appearance> = flow.stateIn(scope, SharingStarted.Eagerly, runBlocking { flow.first() })
     fun setPalette(id: String) = scope.launch { ctx.appearanceStore.edit { it[kPalette] = id } }
+    fun setCuisine(id: String) = scope.launch { ctx.appearanceStore.edit { it[kCuisine] = id } }
     fun setGentle(on: Boolean) = scope.launch { ctx.appearanceStore.edit { it[kGentle] = on } }
 }

@@ -293,4 +293,18 @@
     <string name="widget_until">until %1$s</string>
     <string name="window_closes_in">Window closes in %1$s</string>
     <string name="window_opens_in">Window opens in %1$s</string>
+    <string name="cuisine_all">All</string>
+    <string name="cuisine_gulf">Gulf</string>
+    <string name="cuisine_us">American</string>
+    <string name="cuisine_uk">British</string>
+    <string name="cuisine_de">German</string>
+    <string name="cuisine_fr">French</string>
+    <string name="cuisine_es">Spanish</string>
+    <string name="cuisine_br">Brazilian</string>
+    <string name="cuisine_mx">Mexican</string>
+    <string name="cuisine_tr">Turkish</string>
+    <string name="cuisine_id">Indonesian</string>
+    <string name="cuisine_in_n">North Indian</string>
+    <string name="cuisine_in_s">South Indian</string>
+    <string name="cuisine_jp">Japanese</string>
 </resources>

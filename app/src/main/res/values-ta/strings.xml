@@ -292,4 +292,18 @@
     <string name="widget_until">%1$s வரை</string>
     <string name="window_closes_in">%1$s-இல் நேரம் முடியும்</string>
     <string name="window_opens_in">%1$s-இல் நேரம் தொடங்கும்</string>
+    <string name="cuisine_all">அனைத்தும்</string>
+    <string name="cuisine_gulf">வளைகுடா</string>
+    <string name="cuisine_us">அமெரிக்க</string>
+    <string name="cuisine_uk">பிரிட்டிஷ்</string>
+    <string name="cuisine_de">ஜெர்மன்</string>
+    <string name="cuisine_fr">பிரெஞ்சு</string>
+    <string name="cuisine_es">ஸ்பானிஷ்</string>
+    <string name="cuisine_br">பிரேசில்</string>
+    <string name="cuisine_mx">மெக்சிகன்</string>
+    <string name="cuisine_tr">துருக்கி</string>
+    <string name="cuisine_id">இந்தோனேசிய</string>
+    <string name="cuisine_in_n">வட இந்திய</string>
+    <string name="cuisine_in_s">தென் இந்திய</string>
+    <string name="cuisine_jp">ஜப்பானிய</string>
 </resources>

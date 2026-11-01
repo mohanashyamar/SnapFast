@@ -57,8 +57,9 @@ interface MealAnalyzer {
 }
 
 /** Typical single-serving values (approximate, for estimation only; not medical advice). */
-data class Food(val id: String, @androidx.annotation.StringRes val nameRes: Int, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>) {
-    val name: String get() = L10n.f(nameRes, id)
+data class Food(val id: String, @androidx.annotation.StringRes val nameRes: Int, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>,
+                val label: String? = null, val cuisine: String? = null, val approx: Boolean = false) {
+    val name: String get() = label ?: L10n.f(nameRes, id)
     fun item() = MealItem(name, grams, kcal, p, c, f)
 }
 
@@ -98,8 +99,11 @@ object FoodDb {
         foods.filter { it.name.contains(q, true) || it.keys.any { k -> k.contains(q.lowercase()) || q.lowercase().contains(k) } }
     fun byName(n: String) = foods.firstOrNull { it.id == n }
 
+    /** Cuisine used to bias suggestions toward regional dishes (set from settings / device locale). */
+    @Volatile var cuisine: String? = null
     fun suggestionsFor(current: List<String>, labels: List<String>): List<Food> {
-        val fromLabels = matchAll(labels)
+        val regional = com.snapfast.app.domain.CuisineDb.matchLabels(labels, cuisine).take(3).map { it.toFood() }
+        val fromLabels = regional + matchAll(labels)
         val pop = popular.mapNotNull(::byName)
         return (fromLabels + pop).distinct().filter { it.name !in current && it.id !in current }.take(5)
     }

@@ -292,4 +292,18 @@
     <string name="widget_until">до %1$s</string>
     <string name="window_closes_in">Окно закроется через %1$s</string>
     <string name="window_opens_in">Окно откроется через %1$s</string>
+    <string name="cuisine_all">Все</string>
+    <string name="cuisine_gulf">Страны Залива</string>
+    <string name="cuisine_us">Американская</string>
+    <string name="cuisine_uk">Британская</string>
+    <string name="cuisine_de">Немецкая</string>
+    <string name="cuisine_fr">Французская</string>
+    <string name="cuisine_es">Испанская</string>
+    <string name="cuisine_br">Бразильская</string>
+    <string name="cuisine_mx">Мексиканская</string>
+    <string name="cuisine_tr">Турецкая</string>
+    <string name="cuisine_id">Индонезийская</string>
+    <string name="cuisine_in_n">Северная Индия</string>
+    <string name="cuisine_in_s">Южная Индия</string>
+    <string name="cuisine_jp">Японская</string>
 </resources>

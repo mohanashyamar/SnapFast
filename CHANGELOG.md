@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-11-01
+- Regional food database: 396 typical-serving dishes across 13 launch-market cuisines (Gulf, US, UK, DE, FR, ES, BR, MX, TR, ID, North/South India, JP), bundled as `assets/dishes.json`.
+- Values from USDA FNDDS / SR Legacy (public domain) and UK CoFID 2021 (OGL v3); every dish lists its source; recipe estimates and closest matches are flagged "≈". See docs/FOOD_DATA.md.
+- Ramadan foods: dates, harees, thareed, luqaimat.
+- Search: cuisine filter chips; default cuisine from device region/language, choice persisted.
+- Photo: ML Kit labels also suggest dishes from the selected cuisine.
+- Dish names in English + the cuisine's native language (fallback to English elsewhere); cuisine labels in all 13 locales (machine-translated).
+- 5 new unit tests (21 total).
+
 ## 0.4.0 — 2026-11-01 (UI redesign + themes)
 - New calm, body-positive look ("Sage & Clay" default palette): greeting header, bento tiles, a large spring-animated fasting ring, pill buttons with a light haptic tick, 28 dp tonal cards, bolder headline type.
 - **Themes:** picker in Settings and as an onboarding step, with a live preview. Sage & Clay, Rose Quartz, Date & Sand, Material You (dynamic colour on Android 12+, falls back to Sage) are free; Dusk Indigo, Lavender Mist and Ocean Calm are Premium. Light and dark variants of every theme pass WCAG AA (see docs/THEMES.md). System / light / dark switch kept. Palette choice is stored in DataStore (`appearance`).
