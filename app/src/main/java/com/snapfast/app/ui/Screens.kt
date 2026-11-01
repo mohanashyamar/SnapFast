@@ -1,5 +1,7 @@
 package com.snapfast.app.ui
 
+import androidx.compose.foundation.selection.toggleable
+
 import android.Manifest
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -411,9 +413,11 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
             if (s.mockBilling) {
                 Text(stringResource(R.string.s_debug_mock_billing_is_on), style = MaterialTheme.typography.bodySmall)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().toggleable(value = s.premium, role = androidx.compose.ui.semantics.Role.Switch,
+                        onValueChange = { v -> vm.updateSettings { it.copy(premium = v) } }),
+                    verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.s_mock_premium), Modifier.weight(1f))
-                    Switch(s.premium, { v -> vm.updateSettings { it.copy(premium = v) } })
+                    Switch(s.premium, onCheckedChange = null)
                 }
             }
         }
