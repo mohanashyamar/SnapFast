@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SnapFastTheme {
                 val vm: MainViewModel = viewModel(factory = factory)
-                AppScaffold(vm) { app.billing.purchase(this) }
+                AppScaffold(vm) { plan -> app.billing.purchase(this, plan) }
             }
         }
     }
@@ -46,7 +46,17 @@ private val tabs = listOf(
 )
 
 @Composable
-fun AppScaffold(vm: MainViewModel, onBuyPremium: () -> Unit) {
+fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
+    val settings by vm.settings.collectAsState()
+    var editingProfile by remember { mutableStateOf(false) }
+    if (!settings.onboarded || editingProfile) {
+        Surface {
+            OnboardingScreen(settings.profile,
+                onDone = { vm.completeOnboarding(it); editingProfile = false },
+                onSkip = if (settings.onboarded) ({ editingProfile = false }) else null)
+        }
+        return
+    }
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     var showPaywall by remember { mutableStateOf(false) }
@@ -65,8 +75,8 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: () -> Unit) {
             composable("snap") { SnapScreen(vm, openPaywall) }
             composable("timer") { TimerScreen(vm, openPaywall) }
             composable("progress") { ProgressScreen(vm, openPaywall) }
-            composable("settings") { SettingsScreen(vm, openPaywall) }
+            composable("settings") { SettingsScreen(vm, openPaywall) { editingProfile = true } }
         }
     }
-    if (showPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(); showPaywall = false }, onDismiss = { showPaywall = false })
+    if (showPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(it); showPaywall = false }, onDismiss = { showPaywall = false })
 }

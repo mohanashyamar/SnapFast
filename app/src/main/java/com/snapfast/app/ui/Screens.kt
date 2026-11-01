@@ -33,7 +33,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.snapfast.app.ai.Confidence
+import com.snapfast.app.ai.MealEstimate
+import com.snapfast.app.ai.MealItem
 import com.snapfast.app.billing.FREE_SCANS_PER_DAY
+import kotlin.math.roundToInt
 import com.snapfast.app.data.MealEntity
 import com.snapfast.app.domain.FastingEngine
 import com.snapfast.app.domain.Protocol
@@ -161,11 +167,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             if (scan.analyzing || est == null) {
                 Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text("Estimating…") }
             } else {
-                EstimateEditor(est.name, est.calories, est.proteinG, est.carbsG, est.fatG) { n, k, p, c, f ->
-                    vm.updateEstimate(est.copy(name = n, calories = k, proteinG = p, carbsG = c, fatG = f))
-                }
-                Text("Estimate source: ${est.source} · confidence ${(est.confidence * 100).toInt()}%" +
-                    if (est.labels.isNotEmpty()) " · labels: ${est.labels.take(4).joinToString()}" else "", style = MaterialTheme.typography.bodySmall)
+                EstimatePanel(vm, est)
                 AssistChip(onClick = {}, label = { Text(if (scan.fitsWindow) "✅ Inside eating window" else "⚠️ Outside eating window — breaks your fast") })
                 AssistChip(onClick = {}, label = { Text(if (scan.fitsCalories) "✅ Fits today's calorie target" else "⚠️ Exceeds today's calorie target") })
                 Text("Estimates are approximate. Edit values before saving.", style = MaterialTheme.typography.bodySmall)
@@ -174,6 +176,46 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                     OutlinedButton(onClick = { vm.discardScan() }) { Text("Discard") }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EstimatePanel(vm: MainViewModel, est: MealEstimate) {
+    var manual by remember { mutableStateOf(false) }
+    val (lvlText, lvlColor) = when (est.level) {
+        Confidence.HIGH -> "High confidence" to MaterialTheme.colorScheme.primary
+        Confidence.MEDIUM -> "Medium confidence" to MaterialTheme.colorScheme.tertiary
+        Confidence.LOW -> "Low confidence — please check" to MaterialTheme.colorScheme.error
+    }
+    SectionCard(est.name) {
+        Text("${est.calories} kcal · P ${est.proteinG.toInt()} g · C ${est.carbsG.toInt()} g · F ${est.fatG.toInt()} g · ~${est.grams} g",
+            fontWeight = FontWeight.SemiBold)
+        Text(lvlText, color = lvlColor, style = MaterialTheme.typography.labelLarge)
+        Text("Portion: ${"%.2f".format(est.portion)}×", style = MaterialTheme.typography.bodyMedium)
+        Slider(est.portion, { vm.setPortion((it * 4).roundToInt() / 4f) }, valueRange = 0.25f..3f, steps = 10,
+            modifier = Modifier.semantics { contentDescription = "Portion size multiplier" })
+        Text("On the plate", style = MaterialTheme.typography.titleSmall)
+        est.items.forEachIndexed { i, it ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${it.name} · ${(it.kcal * est.portion).roundToInt()} kcal", Modifier.weight(1f))
+                if (est.items.size > 1) IconButton(onClick = { vm.removeItem(i) }) { Icon(Icons.Filled.Close, "Remove ${it.name}") }
+            }
+        }
+        if (est.suggestions.isNotEmpty()) {
+            Text("Suggested corrections", style = MaterialTheme.typography.titleSmall)
+            Text("Top row: replace the main item · bottom row: add to the plate", style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                est.suggestions.forEach { f -> SuggestionChip(onClick = { vm.replaceItem(0, f) }, label = { Text(f.name) }) }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                est.suggestions.forEach { f -> AssistChip(onClick = { vm.addItem(f) }, label = { Text("+ ${f.name}") }) }
+            }
+        }
+        TextButton(onClick = { manual = !manual }) { Text(if (manual) "Hide manual edit" else "Adjust values manually") }
+        if (manual) EstimateEditor(est.name, est.calories, est.proteinG, est.carbsG, est.fatG) { n, k, p, c, f ->
+            vm.updateEstimate(est.copy(items = listOf(MealItem(n, est.grams, k, p, c, f)), portion = 1f, nameOverride = n))
         }
     }
 }
@@ -216,7 +258,16 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 Text(if (st.inEatingWindow) "until fast" else "until eating", style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (st.windowStart != null && st.windowEnd != null) Text("Window: ${st.windowStart.format(hm)} – ${st.windowEnd.format(hm)}")
+        if (st.manualFast && st.fastStartedAt != null) {
+            Text("Manual fast · elapsed ${fmt(Duration.between(st.fastStartedAt, now))} of ${FastingEngine.manualTargetHours(s)} h")
+            Button(onClick = { vm.endFast() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
+                Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text("End fast")
+            }
+        } else {
+            if (st.windowStart != null && st.windowEnd != null) Text("Scheduled window: ${st.windowStart.format(hm)} – ${st.windowEnd.format(hm)}")
+            Button(onClick = { vm.startFast() }) { Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(8.dp)); Text("Start fast now") }
+        }
+        FastHistory(vm)
         Text("Protocol", style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
         Protocol.entries.forEach { p ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -240,6 +291,25 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                     vm.updateSettings { st2 -> st2.copy(lowDays = if (d.value in st2.lowDays) st2.lowDays - d.value else st2.lowDays + d.value) }
                 }, label = { Text(d.name.take(2)) }, modifier = Modifier.padding(2.dp))
             } }
+        }
+    }
+}
+
+@Composable
+private fun FastHistory(vm: MainViewModel) {
+    val fasts by vm.fasts.collectAsStateWithLifecycle()
+    val dt = DateTimeFormatter.ofPattern("EEE d MMM HH:mm")
+    SectionCard("Fast history") {
+        if (fasts.isEmpty()) Text("No manual fasts yet. Tap \"Start fast now\" to begin one.")
+        val done = fasts.count { it.completed }
+        if (fasts.isNotEmpty()) Text("$done of ${fasts.size} reached target · longest ${"%.1f".format(fasts.maxOf { it.hours })} h")
+        fasts.take(10).forEach { f ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text((if (f.completed) "✅ " else "⏹ ") +
+                    Instant.ofEpochMilli(f.startMs).atZone(ZoneId.systemDefault()).format(dt) +
+                    " · ${"%.1f".format(f.hours)} / ${f.targetHours} h", Modifier.weight(1f))
+                IconButton(onClick = { vm.deleteFast(f) }) { Icon(Icons.Filled.Delete, "Delete fast") }
+            }
         }
     }
 }
@@ -313,7 +383,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit) {
 }
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit) {
+fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -331,6 +401,11 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 NumField("Fat", s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
             }
         }
+        SectionCard("Profile") {
+            val pr = s.profile
+            Text("${pr.weightKg.toInt()} kg · ${pr.heightCm.toInt()} cm · ${pr.age} y · ${pr.goal.name.lowercase()} · ${pr.activity.name.lowercase().replace('_', ' ')}")
+            OutlinedButton(onClick = onEditProfile) { Text("Edit profile & recalculate targets") }
+        }
         SectionCard("Reminders") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Notify when window opens/closes", Modifier.weight(1f))
@@ -341,7 +416,8 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             }
         }
         SectionCard("AI analyzer") {
-            listOf("on_device" to "On-device (ML Kit labels + food database)", "cloud_stub" to "Cloud API (stub — not connected)").forEach { (id, label) ->
+            listOf("on_device" to "On-device (ML Kit labels + food database)",
+                "cloud" to if (vm.cloudConfigured) "Cloud nutrition API (sends photo to configured endpoint)" else "Cloud nutrition API (not configured — falls back to on-device)").forEach { (id, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(s.analyzer == id, { vm.updateSettings { it.copy(analyzer = id) } }); Text(label)
                 }
@@ -370,14 +446,28 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit) {
 }
 
 @Composable
-fun PaywallDialog(vm: MainViewModel, onBuy: () -> Unit, onDismiss: () -> Unit) {
+fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> Unit) {
+    val plans by vm.billing.plans.collectAsStateWithLifecycle()
+    val err by vm.billing.error.collectAsStateWithLifecycle()
+    var selected by remember { mutableStateOf(com.snapfast.app.billing.BASE_PLAN_YEARLY) }
     AlertDialog(onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Star, null) },
         title = { Text("SnapFast Premium") },
         text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Unlimited meal scans", "Advanced analytics", "Custom fasting plans", "No ads").forEach { Text("• $it") }
-            Text("Price is shown by Google Play at checkout.", style = MaterialTheme.typography.bodySmall)
+            if (plans.isEmpty()) Text(err ?: "Loading plans…", style = MaterialTheme.typography.bodySmall)
+            plans.forEach { p ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected == p.basePlanId, { selected = p.basePlanId })
+                    Column {
+                        Text("${p.title} — ${p.price}")
+                        if (p.hasTrial) Text("7-day free trial, then ${p.price}. Cancel anytime in Google Play.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            TextButton(onClick = { vm.billing.restore() }) { Text("Restore purchases") }
         } },
-        confirmButton = { Button(onClick = onBuy) { Text("Subscribe") } },
+        confirmButton = { Button(onClick = { onBuy(selected) }, enabled = plans.isNotEmpty()) {
+            Text(if (plans.firstOrNull { it.basePlanId == selected }?.hasTrial == true) "Start free trial" else "Subscribe") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } })
 }

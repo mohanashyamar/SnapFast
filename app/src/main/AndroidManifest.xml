@@ -3,6 +3,8 @@
     <!-- No CAMERA permission: photos are taken via the system camera app (TakePicture contract). -->
     <!-- The app code itself makes no network calls. Libraries merge INTERNET/ACCESS_NETWORK_STATE (Play Billing, ML Kit/WorkManager); ML Kit labeling uses a bundled on-device model. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Used only when a cloud nutrition endpoint / verification URL is configured. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <queries>
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>

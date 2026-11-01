@@ -6,9 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.snapfast.app.SnapFastApp
 import com.snapfast.app.ai.MealEstimate
 import com.snapfast.app.billing.FREE_SCANS_PER_DAY
+import com.snapfast.app.ai.Food
+import com.snapfast.app.data.FastEntity
 import com.snapfast.app.data.MealEntity
+import com.snapfast.app.data.Profile
 import com.snapfast.app.data.Settings
 import com.snapfast.app.domain.FastingEngine
+import com.snapfast.app.domain.TargetCalculator
 import com.snapfast.app.reminders.Reminders
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -26,6 +30,11 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     private val since = LocalDate.now().minusDays(60).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
     val meals: StateFlow<List<MealEntity>> = app.db.mealDao().mealsSince(since)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val fasts: StateFlow<List<FastEntity>> = app.db.fastDao().recent()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val billing get() = app.billing
+    val cloudConfigured get() = app.cloud.configured
 
     private val _scan = MutableStateFlow(ScanState())
     val scan: StateFlow<ScanState> = _scan
@@ -55,6 +64,30 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         }
     }
 
+    fun setPortion(x: Float) = _scan.value.estimate?.let { updateEstimate(it.copy(portion = x)) }
+    fun replaceItem(i: Int, f: Food) = _scan.value.estimate?.let { updateEstimate(it.replaceItem(i, f)) }
+    fun addItem(f: Food) = _scan.value.estimate?.let { updateEstimate(it.addItem(f)) }
+    fun removeItem(i: Int) = _scan.value.estimate?.let { if (it.items.size > 1) updateEstimate(it.removeItem(i)) }
+
+    // ---- Manual fasting ----
+    fun startFast() = updateSettings { it.copy(activeFastStart = System.currentTimeMillis()) }
+    fun endFast() {
+        val s = settings.value; if (s.activeFastStart <= 0) return
+        viewModelScope.launch {
+            app.db.fastDao().insert(FastEntity(startMs = s.activeFastStart, endMs = System.currentTimeMillis(),
+                targetHours = FastingEngine.manualTargetHours(s), protocolId = s.protocolId))
+        }
+        updateSettings { it.copy(activeFastStart = 0L) }
+    }
+    fun deleteFast(f: FastEntity) = viewModelScope.launch { app.db.fastDao().delete(f) }
+
+    // ---- Onboarding ----
+    fun completeOnboarding(p: Profile) {
+        val t = TargetCalculator.compute(p)
+        updateSettings { it.copy(profile = p, onboarded = true, calorieTarget = t.calories,
+            proteinTarget = t.proteinG, carbsTarget = t.carbsG, fatTarget = t.fatG) }
+    }
+
     fun updateEstimate(e: MealEstimate) {
         val st = FastingEngine.status(settings.value)
         val eaten = todayMeals().sumOf { it.calories }
@@ -76,7 +109,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun deleteMeal(m: MealEntity) = viewModelScope.launch { m.photoPath?.let { File(it).delete() }; app.db.mealDao().delete(m) }
 
     fun deleteAllData() = viewModelScope.launch {
-        app.db.mealDao().deleteAll(); File(app.filesDir, "meals").deleteRecursively()
+        app.db.mealDao().deleteAll(); app.db.fastDao().deleteAll(); File(app.filesDir, "meals").deleteRecursively()
     }
 
     fun updateSettings(f: (Settings) -> Settings) { app.settings.update(f); Reminders.scheduleNext(app) }

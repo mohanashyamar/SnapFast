@@ -1,7 +1,7 @@
 # SnapFast: AI photo meal tracker for intermittent fasting (MVP)
 
 Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · Google Play Billing · ML Kit (on-device)
-`applicationId com.snapfast.app` · minSdk 26 · target/compileSdk 35 · version 0.1.0
+`applicationId com.snapfast.app` · minSdk 26 · target/compileSdk 35 · version 0.2.0 (see CHANGELOG.md)
 
 ## Features
 | Area | What it does |
@@ -34,6 +34,14 @@ snapfast/
 ├─ docs/PRIVACY_POLICY.md
 └─ dist/SnapFast-0.1.0-debug.apk
 ```
+
+## Optional configuration (local.properties, never committed)
+```properties
+NUTRITION_API_URL=https://your-backend.example.com/analyze   # cloud nutrition analyzer (contract in ai/MealAnalyzer.kt)
+NUTRITION_API_KEY=...                                        # sent as "Authorization: Bearer"
+VERIFY_URL=https://your-backend.example.com/verify           # purchase verification (see server/README.md)
+```
+Values are compiled into BuildConfig. Anything in an APK can be extracted, so use a key that only works against your own proxy, not a third-party master key.
 
 ## Build and run
 Requirements: JDK 17 and the Android SDK (platform 35, build-tools 35). Android Studio Ladybug or newer works.

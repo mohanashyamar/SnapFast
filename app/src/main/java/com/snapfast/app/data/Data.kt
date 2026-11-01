@@ -2,6 +2,8 @@ package com.snapfast.app.data
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,42 +20,81 @@ data class MealEntity(
     val fatG: Float,
     val photoPath: String?,
     val withinWindow: Boolean,
-    val source: String, // "mlkit", "heuristic", "cloud", "manual"
+    val source: String, // "mlkit", "heuristic", "cloud", "manual", "barcode", "search", "relog"
 )
+
+/** One completed (or abandoned) manual fast. */
+@Entity(tableName = "fasts")
+data class FastEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startMs: Long,
+    val endMs: Long,
+    val targetHours: Int,
+    val protocolId: String,
+) {
+    val hours: Float get() = (endMs - startMs) / 3_600_000f
+    val completed: Boolean get() = hours >= targetHours
+}
 
 @Dao
 interface MealDao {
     @Query("SELECT * FROM meals WHERE timestamp >= :from ORDER BY timestamp DESC")
     fun mealsSince(from: Long): Flow<List<MealEntity>>
-
     @Insert suspend fun insert(meal: MealEntity): Long
     @Delete suspend fun delete(meal: MealEntity)
     @Query("DELETE FROM meals") suspend fun deleteAll()
 }
 
-@Database(entities = [MealEntity::class], version = 1, exportSchema = false)
+@Dao
+interface FastDao {
+    @Query("SELECT * FROM fasts ORDER BY startMs DESC LIMIT 100") fun recent(): Flow<List<FastEntity>>
+    @Insert suspend fun insert(f: FastEntity): Long
+    @Delete suspend fun delete(f: FastEntity)
+    @Query("DELETE FROM fasts") suspend fun deleteAll()
+}
+
+@Database(entities = [MealEntity::class, FastEntity::class], version = 2, exportSchema = true)
 abstract class SnapFastDb : RoomDatabase() {
     abstract fun mealDao(): MealDao
+    abstract fun fastDao(): FastDao
     companion object {
-        fun create(ctx: Context) = Room.databaseBuilder(ctx, SnapFastDb::class.java, "snapfast.db").build()
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `fasts` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startMs` INTEGER NOT NULL, `endMs` INTEGER NOT NULL, `targetHours` INTEGER NOT NULL, `protocolId` TEXT NOT NULL)")
+            }
+        }
+        fun create(ctx: Context) = Room.databaseBuilder(ctx, SnapFastDb::class.java, "snapfast.db")
+            .addMigrations(MIGRATION_1_2).build()
     }
 }
+
+enum class Sex { MALE, FEMALE }
+enum class Goal(val kcalDelta: Int, val proteinPerKg: Float) { LOSE(-500, 2.0f), MAINTAIN(0, 1.6f), GAIN(300, 1.8f) }
+enum class Activity(val factor: Float) { SEDENTARY(1.2f), LIGHT(1.375f), MODERATE(1.55f), ACTIVE(1.725f), VERY_ACTIVE(1.9f) }
+
+data class Profile(
+    val weightKg: Float = 70f, val heightCm: Float = 170f, val age: Int = 30,
+    val sex: Sex = Sex.MALE, val goal: Goal = Goal.MAINTAIN, val activity: Activity = Activity.LIGHT,
+)
 
 /** Small key/value settings, stored locally only. */
 data class Settings(
     val protocolId: String = "16:8",
     val customFastHours: Int = 14,
-    val eatingStartMinute: Int = 12 * 60,     // eating window opens at 12:00
+    val eatingStartMinute: Int = 12 * 60,
     val calorieTarget: Int = 2000,
     val proteinTarget: Int = 120,
     val carbsTarget: Int = 200,
     val fatTarget: Int = 65,
-    val lowDays: Set<Int> = setOf(1, 4),       // 5:2 low-calorie days (ISO 1=Mon)
+    val lowDays: Set<Int> = setOf(1, 4),
     val lowDayCalories: Int = 500,
     val remindersOn: Boolean = false,
     val premium: Boolean = false,
     val mockBilling: Boolean = true,
-    val analyzer: String = "on_device",       // on_device | cloud_stub
+    val analyzer: String = "on_device",       // on_device | cloud
+    val onboarded: Boolean = false,
+    val profile: Profile = Profile(),
+    val activeFastStart: Long = 0L,           // >0 while a manual fast is running
 )
 
 class SettingsStore(ctx: Context) {
@@ -74,7 +115,15 @@ class SettingsStore(ctx: Context) {
         remindersOn = sp.getBoolean("reminders", false),
         premium = sp.getBoolean("premium", false),
         mockBilling = sp.getBoolean("mockBilling", true),
-        analyzer = sp.getString("analyzer", "on_device")!!,
+        analyzer = sp.getString("analyzer", "on_device")!!.let { if (it == "cloud_stub") "cloud" else it },
+        onboarded = sp.getBoolean("onboarded", false),
+        profile = Profile(
+            weightKg = sp.getFloat("wKg", 70f), heightCm = sp.getFloat("hCm", 170f), age = sp.getInt("age", 30),
+            sex = runCatching { Sex.valueOf(sp.getString("sex", "MALE")!!) }.getOrDefault(Sex.MALE),
+            goal = runCatching { Goal.valueOf(sp.getString("goal", "MAINTAIN")!!) }.getOrDefault(Goal.MAINTAIN),
+            activity = runCatching { Activity.valueOf(sp.getString("act", "LIGHT")!!) }.getOrDefault(Activity.LIGHT),
+        ),
+        activeFastStart = sp.getLong("fastStart", 0L),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -86,11 +135,14 @@ class SettingsStore(ctx: Context) {
             .putStringSet("lowDays", s.lowDays.map { it.toString() }.toSet())
             .putInt("lowKcal", s.lowDayCalories).putBoolean("reminders", s.remindersOn)
             .putBoolean("premium", s.premium).putBoolean("mockBilling", s.mockBilling)
-            .putString("analyzer", s.analyzer).apply()
+            .putString("analyzer", s.analyzer).putBoolean("onboarded", s.onboarded)
+            .putFloat("wKg", s.profile.weightKg).putFloat("hCm", s.profile.heightCm).putInt("age", s.profile.age)
+            .putString("sex", s.profile.sex.name).putString("goal", s.profile.goal.name).putString("act", s.profile.activity.name)
+            .putLong("fastStart", s.activeFastStart)
+            .apply()
         _state.value = s
     }
 
-    /** Free-tier scan counter, reset per calendar day. */
     fun scansToday(): Int =
         if (sp.getString("scanDay", "") == LocalDate.now().toString()) sp.getInt("scanCount", 0) else 0
 

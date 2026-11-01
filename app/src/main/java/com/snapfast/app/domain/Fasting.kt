@@ -22,6 +22,8 @@ data class FastingStatus(
     val progress: Float,              // 0..1 progress through the current phase
     val isLowDay: Boolean,
     val calorieTarget: Int,
+    val manualFast: Boolean = false,  // a "Start fast now" fast is running
+    val fastStartedAt: LocalDateTime? = null,
 )
 
 object FastingEngine {
@@ -30,8 +32,19 @@ object FastingEngine {
         return if (p == Protocol.CUSTOM) s.customFastHours.coerceIn(12, 23) else p.fastHours
     }
 
+    /** Target hours for a manual fast (5:2 has no daily fast, so 16h is used). */
+    fun manualTargetHours(s: Settings) = fastHours(s).takeIf { it > 0 } ?: 16
+
     fun status(s: Settings, now: LocalDateTime = LocalDateTime.now()): FastingStatus {
         val p = Protocol.of(s.protocolId)
+        if (s.activeFastStart > 0) {
+            val start = LocalDateTime.ofInstant(Instant.ofEpochMilli(s.activeFastStart), ZoneId.systemDefault())
+            val target = start.plusHours(manualTargetHours(s).toLong())
+            val low = p == Protocol.P5_2 && now.dayOfWeek.value in s.lowDays
+            return FastingStatus(false, null, null, target,
+                Duration.between(start, now).toMinutes() / (manualTargetHours(s) * 60f), low,
+                if (low) s.lowDayCalories else s.calorieTarget, manualFast = true, fastStartedAt = start)
+        }
         if (p == Protocol.P5_2) {
             val low = now.dayOfWeek.value in s.lowDays
             val dayStart = now.toLocalDate().atStartOfDay()

@@ -1,83 +1,192 @@
 package com.snapfast.app.ai
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.math.roundToInt
+
+/** One component of a (possibly mixed) plate, for ONE standard portion. */
+data class MealItem(val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float)
+
+enum class Confidence { LOW, MEDIUM, HIGH;
+    companion object { fun of(x: Float) = when { x >= 0.75f -> HIGH; x >= 0.45f -> MEDIUM; else -> LOW } }
+}
 
 data class MealEstimate(
-    val name: String,
-    val calories: Int,
-    val proteinG: Float,
-    val carbsG: Float,
-    val fatG: Float,
+    val items: List<MealItem>,
+    val portion: Float = 1f,              // user-adjustable multiplier (0.25x – 3x)
     val confidence: Float,
     val labels: List<String>,
     val source: String,
-)
+    val suggestions: List<Food> = emptyList(),
+    val nameOverride: String? = null,
+) {
+    val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { "Meal" }
+    val calories: Int get() = (items.sumOf { it.kcal } * portion).roundToInt()
+    val proteinG: Float get() = items.sumOf { it.p.toDouble() }.toFloat() * portion
+    val carbsG: Float get() = items.sumOf { it.c.toDouble() }.toFloat() * portion
+    val fatG: Float get() = items.sumOf { it.f.toDouble() }.toFloat() * portion
+    val grams: Int get() = (items.sumOf { it.grams } * portion).roundToInt()
+    val level: Confidence get() = Confidence.of(confidence)
 
-/** Pluggable AI estimator. Swap implementations without touching the UI. */
+    /** Replace one item with a suggested food (user correction). */
+    fun replaceItem(index: Int, food: Food) = copy(items = items.toMutableList().also {
+        if (index in it.indices) it[index] = food.item() else it.add(food.item())
+    }, confidence = 0.9f, nameOverride = null)
+    fun addItem(food: Food) = copy(items = items + food.item(), nameOverride = null)
+    fun removeItem(index: Int) = copy(items = items.filterIndexed { i, _ -> i != index })
+}
+
 interface MealAnalyzer {
     suspend fun analyze(photo: Uri, hint: String? = null): MealEstimate
 }
 
-/** Typical per-serving values (approximate, for estimation only; not medical advice). */
-data class Food(val name: String, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>)
+/** Typical single-serving values (approximate, for estimation only; not medical advice). */
+data class Food(val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float, val keys: List<String>) {
+    fun item() = MealItem(name, grams, kcal, p, c, f)
+}
 
 object FoodDb {
     val foods = listOf(
-        Food("Salad bowl", 180, 5f, 15f, 11f, listOf("salad", "vegetable", "leaf", "lettuce")),
-        Food("Pizza (2 slices)", 570, 24f, 70f, 21f, listOf("pizza")),
-        Food("Burger", 540, 28f, 40f, 29f, listOf("burger", "hamburger", "sandwich")),
-        Food("Pasta plate", 480, 16f, 80f, 10f, listOf("pasta", "noodle", "spaghetti")),
-        Food("Rice & curry", 620, 22f, 85f, 20f, listOf("rice", "curry")),
-        Food("Grilled chicken plate", 450, 45f, 25f, 18f, listOf("chicken", "meat", "poultry")),
-        Food("Steak plate", 650, 50f, 20f, 40f, listOf("steak", "beef")),
-        Food("Fish & vegetables", 400, 38f, 20f, 18f, listOf("fish", "seafood", "sushi")),
-        Food("Eggs & toast", 380, 20f, 30f, 19f, listOf("egg", "breakfast", "toast", "bread")),
-        Food("Fruit bowl", 150, 2f, 38f, 0.5f, listOf("fruit", "banana", "apple", "berry", "orange")),
-        Food("Dessert", 420, 5f, 55f, 20f, listOf("cake", "dessert", "cookie", "ice cream", "chocolate", "baked goods")),
-        Food("Soup bowl", 220, 10f, 25f, 8f, listOf("soup")),
-        Food("Smoothie / drink", 250, 6f, 45f, 4f, listOf("drink", "juice", "smoothie", "cup", "coffee")),
+        Food("Salad", 150, 120, 3f, 10f, 8f, listOf("salad", "vegetable", "leaf", "lettuce", "produce")),
+        Food("Pizza (2 slices)", 220, 570, 24f, 70f, 21f, listOf("pizza")),
+        Food("Burger", 220, 540, 28f, 40f, 29f, listOf("burger", "hamburger")),
+        Food("Sandwich", 180, 400, 18f, 45f, 15f, listOf("sandwich", "wrap")),
+        Food("Pasta", 250, 400, 14f, 75f, 6f, listOf("pasta", "noodle", "spaghetti")),
+        Food("Rice", 180, 230, 4f, 50f, 0.5f, listOf("rice")),
+        Food("Curry", 200, 300, 15f, 15f, 18f, listOf("curry", "stew")),
+        Food("Grilled chicken", 150, 250, 45f, 0f, 7f, listOf("chicken", "poultry", "meat")),
+        Food("Steak", 200, 500, 50f, 0f, 32f, listOf("steak", "beef")),
+        Food("Fish", 150, 280, 35f, 0f, 14f, listOf("fish", "seafood", "salmon")),
+        Food("Sushi (8 pcs)", 240, 350, 14f, 60f, 6f, listOf("sushi")),
+        Food("Eggs (2)", 100, 155, 13f, 1f, 11f, listOf("egg")),
+        Food("Toast / bread", 60, 160, 6f, 28f, 2f, listOf("bread", "toast", "baked")),
+        Food("Fries", 120, 380, 4f, 48f, 19f, listOf("fries", "french fries", "potato")),
+        Food("Fruit", 150, 90, 1f, 23f, 0.3f, listOf("fruit", "banana", "apple", "berry", "orange")),
+        Food("Dessert", 120, 420, 5f, 55f, 20f, listOf("cake", "dessert", "cookie", "ice cream", "chocolate")),
+        Food("Soup", 300, 200, 9f, 22f, 8f, listOf("soup")),
+        Food("Smoothie / juice", 350, 220, 5f, 45f, 3f, listOf("drink", "juice", "smoothie")),
+        Food("Coffee with milk", 250, 70, 4f, 6f, 3f, listOf("coffee", "cup", "latte")),
+        Food("Hummus & pita", 150, 350, 11f, 45f, 15f, listOf("hummus", "pita")),
+        Food("Yogurt", 170, 150, 15f, 10f, 5f, listOf("yogurt", "dairy")),
     )
-    val default = Food("Mixed meal", 500, 25f, 55f, 18f, emptyList())
+    val default = Food("Mixed meal", 350, 500, 25f, 55f, 18f, emptyList())
+    private val popular = listOf("Grilled chicken", "Rice", "Salad", "Pasta", "Eggs (2)", "Sandwich")
 
-    fun match(terms: List<String>): Food? {
+    fun matchAll(terms: List<String>): List<Food> {
         val t = terms.map { it.lowercase() }
-        return foods.firstOrNull { f -> f.keys.any { k -> t.any { it.contains(k) } } }
+        return foods.filter { f -> f.keys.any { k -> t.any { it.contains(k) } } }
+    }
+    fun match(terms: List<String>) = matchAll(terms).firstOrNull()
+    fun search(q: String): List<Food> = if (q.isBlank()) emptyList() else
+        foods.filter { it.name.contains(q, true) || it.keys.any { k -> k.contains(q.lowercase()) || q.lowercase().contains(k) } }
+    fun byName(n: String) = foods.firstOrNull { it.name == n }
+
+    fun suggestionsFor(current: List<String>, labels: List<String>): List<Food> {
+        val fromLabels = matchAll(labels)
+        val pop = popular.mapNotNull(::byName)
+        return (fromLabels + pop).distinct().filter { it.name !in current }.take(5)
     }
 }
 
-private fun Food.toEstimate(conf: Float, labels: List<String>, source: String) =
-    MealEstimate(name, kcal, p, c, f, conf, labels, source)
-
 /**
- * On-device analyzer: ML Kit image labeling (bundled model, runs offline), mapped onto [FoodDb].
- * Falls back to the user's text hint, then a generic "mixed meal" default. Values are rough
- * estimates; the user can edit them before saving.
+ * On-device analyzer: ML Kit image labeling (bundled model, runs offline) mapped onto [FoodDb].
+ * Mixed plates: every matching category (max 3) becomes an item. Values are rough estimates.
  */
 class OnDeviceMealAnalyzer(private val ctx: Context) : MealAnalyzer {
+    private suspend fun labels(photo: Uri): List<Pair<String, Float>> = runCatching {
+        val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
+        try {
+            labeler.process(InputImage.fromFilePath(ctx, photo)).await()
+                .filter { it.confidence > 0.5f }.map { it.text to it.confidence }
+        } finally { labeler.close() }
+    }.getOrDefault(emptyList())
+
     override suspend fun analyze(photo: Uri, hint: String?): MealEstimate {
-        val labels = runCatching {
-            val labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS)
-            try {
-                labeler.process(InputImage.fromFilePath(ctx, photo)).await()
-                    .filter { it.confidence > 0.5f }.map { it.text }
-            } finally { labeler.close() }
-        }.getOrDefault(emptyList())
-        hint?.takeIf { it.isNotBlank() }?.let { h -> FoodDb.match(listOf(h))?.let { return it.toEstimate(0.7f, labels, "heuristic") } }
-        FoodDb.match(labels)?.let { return it.toEstimate(0.5f, labels, "mlkit") }
-        return FoodDb.default.toEstimate(0.2f, labels, "heuristic")
+        val l = labels(photo)
+        val names = l.map { it.first }
+        val hintFoods = hint?.takeIf { it.isNotBlank() }?.split(",", "+", " and ")?.flatMap { FoodDb.matchAll(listOf(it.trim())).take(1) }.orEmpty()
+        val labelFoods = FoodDb.matchAll(names)
+        val (foods, conf, src) = when {
+            hintFoods.isNotEmpty() -> Triple(hintFoods.distinct().take(3), 0.75f, "heuristic")
+            labelFoods.isNotEmpty() -> {
+                val matched = l.filter { (n, _) -> labelFoods.any { f -> f.keys.any { n.lowercase().contains(it) } } }
+                Triple(labelFoods.take(3), (matched.maxOfOrNull { it.second } ?: 0.5f) * 0.7f, "mlkit")
+            }
+            else -> Triple(listOf(FoodDb.default), 0.2f, "heuristic")
+        }
+        val items = foods.map { it.item() }
+        return MealEstimate(items, 1f, conf, names, src, FoodDb.suggestionsFor(items.map { it.name }, names))
     }
 }
 
 /**
- * Stub for a cloud vision/nutrition API. Not wired to any service: replace the body with an
- * HTTPS call (and add the INTERNET permission + data-safety disclosure) when you pick a provider.
+ * Pluggable cloud nutrition analyzer. Endpoint/key come from BuildConfig (populated from
+ * local.properties or env at build time); nothing is hardcoded. Falls back to on-device on any error.
+ *
+ * Request:  POST {url}  Authorization: Bearer {key}
+ *           {"image_base64": "<jpeg>", "hint": "optional text"}
+ * Response: {"confidence": 0.0-1.0, "items": [{"name": "...", "grams": 150, "calories": 250,
+ *            "protein_g": 30, "carbs_g": 10, "fat_g": 8}]}
  */
-class CloudMealAnalyzerStub(private val fallback: MealAnalyzer) : MealAnalyzer {
-    override suspend fun analyze(photo: Uri, hint: String?): MealEstimate =
-        fallback.analyze(photo, hint).copy(source = "cloud_stub")
+class CloudNutritionAnalyzer(
+    private val ctx: Context,
+    private val url: String,
+    private val apiKey: String,
+    private val fallback: MealAnalyzer,
+) : MealAnalyzer {
+    val configured get() = url.startsWith("https://")
+
+    override suspend fun analyze(photo: Uri, hint: String?): MealEstimate {
+        if (!configured) return fallback.analyze(photo, hint).copy(source = "on_device (cloud not configured)")
+        return runCatching { call(photo, hint) }.getOrElse {
+            fallback.analyze(photo, hint).copy(source = "on_device (cloud failed: ${it.javaClass.simpleName})")
+        }
+    }
+
+    private suspend fun call(photo: Uri, hint: String?): MealEstimate = withContext(Dispatchers.IO) {
+        val bytes = ctx.contentResolver.openInputStream(photo)!!.use { BitmapFactory.decodeStream(it) }.let { bmp ->
+            val scale = 1024f / maxOf(bmp.width, bmp.height)
+            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
+            ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+        }
+        val body = JSONObject().put("image_base64", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("hint", hint ?: "").toString()
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; doOutput = true; connectTimeout = 10_000; readTimeout = 20_000
+            setRequestProperty("Content-Type", "application/json")
+            if (apiKey.isNotBlank()) setRequestProperty("Authorization", "Bearer $apiKey")
+        }
+        try {
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            check(conn.responseCode in 200..299) { "HTTP ${conn.responseCode}" }
+            parse(conn.inputStream.bufferedReader().readText())
+        } finally { conn.disconnect() }
+    }
+
+    companion object {
+        fun parse(json: String): MealEstimate {
+            val o = JSONObject(json)
+            val arr = o.getJSONArray("items")
+            val items = (0 until arr.length()).map { i ->
+                val it = arr.getJSONObject(i)
+                MealItem(it.getString("name"), it.optInt("grams", 0), it.getInt("calories"),
+                    it.optDouble("protein_g", 0.0).toFloat(), it.optDouble("carbs_g", 0.0).toFloat(), it.optDouble("fat_g", 0.0).toFloat())
+            }
+            require(items.isNotEmpty()) { "no items" }
+            return MealEstimate(items, 1f, o.optDouble("confidence", 0.6).toFloat(), emptyList(), "cloud",
+                FoodDb.suggestionsFor(items.map { it.name }, items.map { it.name }))
+        }
+    }
 }
