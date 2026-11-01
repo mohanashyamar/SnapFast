@@ -1,5 +1,6 @@
 package com.snapfast.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.selection.selectable
@@ -108,14 +109,19 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit) 
     val st = FastingEngine.status(s, now)
     val today = vm.todayMeals(meals)
     val c = MaterialTheme.colorScheme
+    val ramadan = ramadanActive(s.ramadanMode, LocalDate.now())
+    val coach by vm.coach.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(greeting(), style = MaterialTheme.typography.headlineLarge)
             Text(Protocol.of(s.protocolId).label, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
         }
+        if (coach.isNotEmpty()) item { CoachCard(coach) { vm.dismissCoach() } }
+        if (s.pregnantOrBf) item { PregnancyNotice() }
+        if (ramadan && !s.pregnantOrBf) item { RamadanHero(vm, s.cityId, now) }
         // Hero bento tile: the animated fasting ring.
-        item {
+        if (!ramadan && !s.pregnantOrBf) item {
             BentoTile(Modifier.fillMaxWidth(), container = c.primaryContainer) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(if (st.inEatingWindow) R.string.eating_window_open else R.string.fasting),
@@ -155,19 +161,21 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit) 
                 }
             }
         }
+        if (s.cycleOn && !s.pregnantOrBf) item { CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s)) }
         if (!gentle) item {
             BentoTile(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.LocalFireDepartment, null, tint = c.tertiary); Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.streak_days, FastingEngine.streak(s, meals)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
-                MacroBar(stringResource(R.string.label_protein), today.sumOf { it.proteinG.toDouble() }.toFloat(), s.proteinTarget, stringResource(R.string.unit_g))
-                MacroBar(stringResource(R.string.label_carbs), today.sumOf { it.carbsG.toDouble() }.toFloat(), s.carbsTarget, stringResource(R.string.unit_g))
-                MacroBar(stringResource(R.string.label_fat), today.sumOf { it.fatG.toDouble() }.toFloat(), s.fatTarget, stringResource(R.string.unit_g))
+                MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
+                    s.proteinTarget, s.carbsTarget, s.fatTarget)
             }
         }
+        if (!s.pregnantOrBf && (ramadan || today.isEmpty())) item { BreakFastIdeas(vm, com.snapfast.app.ai.FoodDb.cuisine, ramadan, onSnap) }
         item { PillButton(stringResource(R.string.s_snap_a_meal), onSnap, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.CameraAlt, null) }) }
         item { Text(stringResource(R.string.s_today_s_meals), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-        if (today.isEmpty()) item { Text(stringResource(R.string.no_recent), color = c.onSurfaceVariant) }
+        if (today.isEmpty()) item { EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.empty_meals_body)) }
         items(today, key = { it.id }) { m -> MealRow(m, onRelog = { vm.relog(m) }, onDelete = { vm.deleteMeal(m) }) }
         item { AdBanner(s.premium) }
     }
@@ -208,8 +216,10 @@ internal fun EstimatePanel(vm: MainViewModel, est: MealEstimate) {
             fontWeight = FontWeight.SemiBold)
         Text(lvlText, color = lvlColor, style = MaterialTheme.typography.labelLarge)
         Text(stringResource(R.string.portion, "%.2f".format(est.portion)), style = MaterialTheme.typography.bodyMedium)
-        Slider(est.portion, { vm.setPortion((it * 4).roundToInt() / 4f) }, valueRange = 0.25f..3f, steps = 10,
+        Slider(est.portion.coerceIn(0.1f, 3f), { vm.setPortion(((it * 20).roundToInt() / 20f).coerceAtLeast(0.1f)) }, valueRange = 0.1f..3f,
             modifier = Modifier.semantics { contentDescription = pd })
+        SharedPlatter(est.portion) { vm.setPortion(it) }
+        CoachCard(vm.previewTips(est))
         Text(stringResource(R.string.s_on_the_plate), style = MaterialTheme.typography.titleSmall)
         est.items.forEachIndexed { i, it ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -267,7 +277,9 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (st.manualFast && st.fastStartedAt != null) {
+        if (s.pregnantOrBf) PregnancyNotice()
+        FastCheckCard(ramadanActive(s.ramadanMode, LocalDate.now()))
+        if (s.pregnantOrBf) { } else if (st.manualFast && st.fastStartedAt != null) {
             Text(stringResource(R.string.manual_elapsed, fmt(Duration.between(st.fastStartedAt, now)), FastingEngine.manualTargetHours(s)))
             FilledTonalButton(onClick = { vm.endFast() }, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.heightIn(min = 56.dp)) {
                 Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_end_fast))
@@ -284,7 +296,8 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 RadioButton(selected = s.protocolId == p.id, onClick = {
                     if (p.premium && !s.premium) openPaywall() else vm.updateSettings { it.copy(protocolId = p.id) }
                 })
-                Text(p.label + if (p.premium && !s.premium) "  🔒 " + stringResource(R.string.s_premium) else "")
+                Text(p.label + if (p.premium && !s.premium) "  · " + stringResource(R.string.s_premium) else "")
+                if (p.premium && !s.premium) Icon(Icons.Filled.Lock, null, Modifier.padding(start = 4.dp).size(16.dp))
             }
         }
         if (Protocol.of(s.protocolId) == Protocol.CUSTOM) {
@@ -308,20 +321,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
 @Composable
 private fun FastHistory(vm: MainViewModel) {
     val fasts by vm.fasts.collectAsStateWithLifecycle()
-    val dt = DateTimeFormatter.ofPattern("EEE d MMM HH:mm")
-    SectionCard(stringResource(R.string.s_fast_history)) {
-        if (fasts.isEmpty()) Text(stringResource(R.string.no_fasts))
-        val done = fasts.count { it.completed }
-        if (fasts.isNotEmpty()) Text(stringResource(R.string.fast_summary, done, fasts.size, "%.1f".format(fasts.maxOf { it.hours })))
-        fasts.take(10).forEach { f ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text((if (f.completed) "✅ " else "⏹ ") +
-                    Instant.ofEpochMilli(f.startMs).atZone(ZoneId.systemDefault()).format(dt) +
-                    " · " + stringResource(R.string.fast_hours, "%.1f".format(f.hours), f.targetHours), Modifier.weight(1f))
-                IconButton(onClick = { vm.deleteFast(f) }) { Icon(Icons.Filled.Delete, stringResource(R.string.cd_delete_fast)) }
-            }
-        }
-    }
+    FastHistoryCard(fasts) { vm.deleteFast(it) }
 }
 
 @Composable
@@ -418,6 +418,8 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 NumField(stringResource(R.string.label_fat), s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
             }
         }
+        RamadanSettings(vm, s)
+        CycleSettings(vm, s)
         SectionCard(stringResource(R.string.s_profile)) {
             val pr = s.profile
             Text(stringResource(R.string.profile_line, pr.weightKg.toInt(), pr.heightCm.toInt(), pr.age, stringResource(goalRes(pr.goal)), stringResource(activityRes(pr.activity))))
@@ -458,10 +460,18 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
         }
         SectionCard(stringResource(R.string.s_ai_analyzer)) {
             listOf("on_device" to stringResource(R.string.an_on_device),
+                "gemini" to stringResource(R.string.an_gemini),
                 "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(s.analyzer == id, { vm.updateSettings { it.copy(analyzer = id) } }); Text(label)
                 }
+            }
+            if (s.analyzer == "gemini") {
+                var key by remember { mutableStateOf(s.geminiKey) }
+                OutlinedTextField(key, { key = it.trim(); vm.updateSettings { st -> st.copy(geminiKey = key) } }, label = { Text(stringResource(R.string.gemini_key)) },
+                    singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                Text(stringResource(if (vm.geminiConfigured) R.string.gemini_ready else R.string.gemini_missing), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.gemini_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         SectionCard(stringResource(R.string.s_premium)) {
@@ -503,10 +513,9 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
         Surface(Modifier.fillMaxSize(), color = c.surface) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(72.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
-                        .then(Modifier.padding(0.dp)), contentAlignment = Alignment.Center) {
-                        Surface(color = c.primaryContainer, modifier = Modifier.fillMaxSize()) {}
-                        Icon(Icons.Filled.Spa, null, tint = c.onPrimaryContainer, modifier = Modifier.size(36.dp))
+                    Box(Modifier.fillMaxWidth().height(190.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))), contentAlignment = Alignment.Center) {
+                        FastingRing(0.72f, 150.dp, 16.dp) { Icon(Icons.Filled.Spa, null, tint = c.primary, modifier = Modifier.size(48.dp)) }
                     }
                     Text(stringResource(R.string.s_snapfast_premium), style = MaterialTheme.typography.headlineLarge)
                     Text(stringResource(R.string.pw_sub), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
@@ -528,7 +537,10 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
                             modifier = Modifier.fillMaxWidth().selectable(sel, role = androidx.compose.ui.semantics.Role.RadioButton) { selected = p.basePlanId }) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(sel, onClick = null)
-                                Column(Modifier.padding(start = 12.dp)) {
+                                Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                                    if (yearly) Surface(shape = androidx.compose.foundation.shape.CircleShape, color = c.tertiary) {
+                                        Text(stringResource(R.string.best_value), Modifier.padding(horizontal = 10.dp, vertical = 2.dp), style = MaterialTheme.typography.labelMedium, color = c.onTertiary)
+                                    }
                                     Text(stringResource(R.string.plan_price, title, p.price, period), style = MaterialTheme.typography.titleMedium,
                                         color = if (sel) c.onPrimaryContainer else c.onSurface)
                                     Text(if (p.hasTrial) stringResource(R.string.trial_terms, p.price, period) else stringResource(R.string.renew_terms, p.price, period),

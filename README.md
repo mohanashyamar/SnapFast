@@ -104,3 +104,6 @@ Generate a key with `keytool -genkey -v -keystore release.jks -keyalg RSA -keysi
 
 ## v0.5 — regional dishes
 396 dishes in 13 cuisines with sourced macros (USDA FDC, UK CoFID). Search has cuisine chips defaulting to your region. Details and licences: [docs/FOOD_DATA.md](docs/FOOD_DATA.md).
+
+## v0.6 — SnapFast originals and polish
+Ramadan mode, "does this break my fast?", the "fits my fast" coach, break-fast ideas, shared platters, cycle-aware fasting and optional Gemini vision. Details: docs/RAMADAN.md, docs/GEMINI.md, docs/FONTS.md. Screenshots: docs/screenshots/v0.6-*.

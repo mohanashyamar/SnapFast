@@ -67,4 +67,19 @@ object CuisineDb {
         val pool = if (cuisine == null) dishes else dishes.filter { it.cuisine == cuisine }
         return pool.filter { d -> val w = norm(d.names["en"] ?: "").split(" ").toSet(); ls.any { l -> l in w || (l.contains(' ') && norm(d.names["en"] ?: "").contains(l)) } }
     }
+
+    /** Best dish for a free-text name (e.g. from cloud vision): exact/contained name, then word overlap ≥ 60 %. */
+    fun bestMatch(name: String, cuisine: String?): Dish? {
+        val n = norm(name).trim(); if (n.isEmpty()) return null
+        val nw = n.split(" ").filter { it.length > 2 }.toSet()
+        fun score(d: Dish): Double = d.names.values.maxOf { v ->
+            val x = norm(v).trim(); val base = x.substringBefore("  ").split(" ").filter { it.length > 2 }.toSet()
+            when {
+                x == n || norm(v.substringBefore("(")).trim() == n -> 3.0
+                nw.isNotEmpty() && base.isNotEmpty() -> (nw intersect base).size.toDouble() / maxOf(nw.size, minOf(base.size, 3))
+                else -> 0.0
+            }
+        } + if (d.cuisine == cuisine) 0.05 else 0.0
+        return dishes.maxByOrNull(::score)?.takeIf { score(it) >= 0.6 }
+    }
 }

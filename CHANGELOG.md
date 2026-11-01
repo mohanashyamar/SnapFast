@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — 2026-11-01 (SnapFast originals + UI polish)
+- **Ramadan mode** (Auto / On / Off): suhoor-end and iftar times computed on device for 23 cities (sun-angle method per region, Umm al-Qura for the Gulf), live iftar/suhoor countdown ring, Ramadan foods first in iftar ideas. Auto uses the Umm al-Qura Hijri calendar.
+- **"Does this break my fast?"** quick check: 24 common items with breaks / minimal / doesn't break; Ramadan rule (anything taken by mouth breaks the fast; medication → ask a scholar and doctor).
+- **"Fits my fast" coach**: rule-based tips (max 2) previewed before saving a meal and shown after logging a meal or ending a fast; dismissible.
+- **Break-fast ideas** from the cuisine database (light, protein-dense first; dates and laban first in Ramadan); tap to log.
+- **Shared platter**: split one dish between 2–6 people; finer portion slider (0.1–3×).
+- **Cycle-aware fasting** (opt-in): phase-based gentle suggestions, shorter fasts suggested in period/luteal phases, disclaimer; "pregnant or breastfeeding" switches fasting targets and the start button off.
+- **Gemini cloud vision** (optional, bring your own key): photo → Gemini → matched to the dish DB for macros, falls back to on-device analysis on any error. No key is shipped or committed.
+- **UI polish**: Plus Jakarta Sans (Noto Sans Arabic / Devanagari / Tamil for those languages), glowing animated fasting ring, chunkier macro rings, illustrated empty states, Material icons instead of emoji, paywall hero with a "Best value" badge, new fast-history card (14-day strip + duration pills).
+- 91 new strings in all 13 locales (machine translated — needs native review). 9 new unit tests (30 total).
+
 ## 0.5.0 — 2026-11-01
 - Regional food database: 396 typical-serving dishes across 13 launch-market cuisines (Gulf, US, UK, DE, FR, ES, BR, MX, TR, ID, North/South India, JP), bundled as `assets/dishes.json`.
 - Values from USDA FNDDS / SR Legacy (public domain) and UK CoFID 2021 (OGL v3); every dish lists its source; recipe estimates and closest matches are flagged "≈". See docs/FOOD_DATA.md.

@@ -125,6 +125,13 @@ data class Settings(
     val theme: String = "system",             // system | light | dark
     val ongoingNotification: Boolean = false,
     val healthSync: Boolean = false,
+    val ramadanMode: String = "auto",        // auto (Hijri calendar) | on | off
+    val cityId: String = "",                  // "" = from device time zone
+    val cycleOn: Boolean = false,
+    val lastPeriodDay: Long = 0L,             // epoch day, 0 = unknown
+    val cycleLength: Int = 28,
+    val pregnantOrBf: Boolean = false,        // turns fasting targets off
+    val geminiKey: String = "",               // user-supplied, stored only on this device
 )
 
 class SettingsStore(ctx: Context) {
@@ -158,6 +165,10 @@ class SettingsStore(ctx: Context) {
         theme = sp.getString("theme", "system")!!,
         ongoingNotification = sp.getBoolean("ongoing", false),
         healthSync = sp.getBoolean("health", false),
+        ramadanMode = sp.getString("ramadan", "auto")!!, cityId = sp.getString("city", "")!!,
+        cycleOn = sp.getBoolean("cycleOn", false), lastPeriodDay = sp.getLong("lastPeriod", 0L),
+        cycleLength = sp.getInt("cycleLen", 28), pregnantOrBf = sp.getBoolean("pregBf", false),
+        geminiKey = sp.getString("geminiKey", "")!!,
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -175,6 +186,9 @@ class SettingsStore(ctx: Context) {
             .putLong("fastStart", s.activeFastStart)
             .putInt("waterTarget", s.waterTargetMl).putString("theme", s.theme)
             .putBoolean("ongoing", s.ongoingNotification).putBoolean("health", s.healthSync)
+            .putString("ramadan", s.ramadanMode).putString("city", s.cityId).putBoolean("cycleOn", s.cycleOn)
+            .putLong("lastPeriod", s.lastPeriodDay).putInt("cycleLen", s.cycleLength).putBoolean("pregBf", s.pregnantOrBf)
+            .putString("geminiKey", s.geminiKey)
             .apply()
         _state.value = s
     }

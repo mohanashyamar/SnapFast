@@ -48,12 +48,25 @@ internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, content:
     val p by animateFloatAsState(progress.coerceIn(0f, 1f), spatialSpring(), label = "ring")
     val c = MaterialTheme.colorScheme
     val track = c.primary.copy(alpha = 0.14f)
-    val brush = Brush.sweepGradient(listOf(c.tertiary, c.primary, c.primary))
+    val ring = c.primary
+    // Slow "breathing" glow behind the solid ring.
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "glow").animateFloat(0.18f, 0.38f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2200), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(stroke / 2)) {
             val sw = stroke.toPx()
             drawArc(track, 0f, 360f, false, style = Stroke(sw))
-            rotate(-90f) { drawArc(brush, 0f, 360f * p, false, style = Stroke(sw, cap = StrokeCap.Round)) }
+            rotate(-90f) {
+                if (p > 0.005f) {
+                    drawArc(ring.copy(alpha = pulse * 0.5f), 0f, 360f * p, false, style = Stroke(sw * 2.2f, cap = StrokeCap.Round))
+                    drawArc(ring.copy(alpha = pulse), 0f, 360f * p, false, style = Stroke(sw * 1.5f, cap = StrokeCap.Round))
+                }
+                drawArc(ring, 0f, 360f * p, false, style = Stroke(sw, cap = StrokeCap.Round))
+            }
+            if (p > 0.005f) { // bright head dot
+                val a = Math.toRadians((360.0 * p) - 90.0); val r = this.size.minDimension / 2
+                drawCircle(Color.White.copy(alpha = 0.9f), sw * 0.22f, center + androidx.compose.ui.geometry.Offset((r * kotlin.math.cos(a)).toFloat(), (r * kotlin.math.sin(a)).toFloat()))
+            }
         }
         content()
     }

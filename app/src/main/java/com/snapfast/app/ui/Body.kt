@@ -104,7 +104,7 @@ fun HealthCard(vm: MainViewModel) {
 fun InsightsCard(vm: MainViewModel, premium: Boolean, openPaywall: () -> Unit) {
     if (!premium) {
         OutlinedCard(onClick = openPaywall, modifier = Modifier.fillMaxWidth()) {
-            Text("🔒 " + stringResource(R.string.weekly_insights_locked), Modifier.padding(16.dp))
+            Row(Modifier.padding(16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) { Icon(androidx.compose.material.icons.Icons.Filled.Lock, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.weekly_insights_locked)) }
         }
         return
     }

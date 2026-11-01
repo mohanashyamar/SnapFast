@@ -21,13 +21,15 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "0.6.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
         buildConfigField("String", "NUTRITION_API_URL", "\"${secret("NUTRITION_API_URL")}\"")
         buildConfigField("String", "NUTRITION_API_KEY", "\"${secret("NUTRITION_API_KEY")}\"")
+        buildConfigField("String", "GEMINI_API_KEY", "\"${secret("GEMINI_API_KEY")}\"")
+        buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL").ifBlank { "gemini-2.5-flash" }}\"")
         // Optional purchase-verification backend (see /server). Blank = trust Play client result.
         buildConfigField("String", "VERIFY_URL", "\"${secret("VERIFY_URL")}\"")
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }

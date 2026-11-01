@@ -198,3 +198,82 @@ class CloudNutritionAnalyzer(
         }
     }
 }
+
+/**
+ * Cloud vision via the Gemini API (generateContent, JSON response). The key is never committed: it comes from
+ * local.properties / env (GEMINI_API_KEY) at build time or is pasted by the user in Settings (stored on-device only).
+ * Gemini names the dishes and estimates grams; macros come from the bundled regional dish DB when a dish matches
+ * (scaled by grams), otherwise from Gemini's own estimate (flagged). Any error falls back to on-device ML Kit.
+ */
+class GeminiVisionAnalyzer(
+    private val ctx: Context,
+    private val keyProvider: () -> String,
+    private val model: String,
+    private val fallback: MealAnalyzer,
+    private val cuisine: () -> String?,
+) : MealAnalyzer {
+    val configured get() = keyProvider().isNotBlank()
+
+    override suspend fun analyze(photo: Uri, hint: String?): MealEstimate {
+        if (!configured) return fallback.analyze(photo, hint).copy(source = "on_device (Gemini key not set)")
+        return runCatching { call(photo, hint) }.getOrElse {
+            fallback.analyze(photo, hint).copy(source = "on_device (Gemini failed: ${it.javaClass.simpleName})")
+        }
+    }
+
+    private suspend fun call(photo: Uri, hint: String?): MealEstimate = withContext(Dispatchers.IO) {
+        val bytes = ctx.contentResolver.openInputStream(photo)!!.use { BitmapFactory.decodeStream(it) }.let { bmp ->
+            val scale = 1024f / maxOf(bmp.width, bmp.height)
+            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
+            ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+        }
+        val body = JSONObject()
+            .put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray()
+                .put(JSONObject().put("text", prompt(hint, cuisine())))
+                .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))))))
+            .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0.2))
+            .toString()
+        val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; doOutput = true; connectTimeout = 10_000; readTimeout = 30_000
+            setRequestProperty("Content-Type", "application/json"); setRequestProperty("x-goog-api-key", keyProvider())
+        }
+        try {
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            check(conn.responseCode in 200..299) { "HTTP ${conn.responseCode}" }
+            val text = JSONObject(conn.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0)
+                .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+            parse(text, cuisine())
+        } finally { conn.disconnect() }
+    }
+
+    companion object {
+        fun prompt(hint: String?, cuisine: String?) = """
+            You are a nutrition assistant. Identify each distinct food on the plate in the photo.
+            ${cuisine?.let { "The user usually eats $it cuisine (codes: gulf, us, uk, de, fr, es, br, mx, tr, id, in_n, in_s, jp); prefer its dish names when plausible." } ?: ""}
+            ${hint?.takeIf { it.isNotBlank() }?.let { "User hint: $it" } ?: ""}
+            Reply ONLY with JSON: {"confidence":0-1,"items":[{"name":"English dish name","grams":number,"calories":number,"protein_g":number,"carbs_g":number,"fat_g":number}]}
+            Estimate grams from plate size and visible volume. Max 4 items.
+        """.trimIndent()
+
+        /** Map Gemini items onto the regional DB (by name) and scale DB macros to Gemini's grams. */
+        fun parse(json: String, cuisine: String?): MealEstimate {
+            val o = JSONObject(json)
+            val arr = o.getJSONArray("items")
+            var dbHits = 0
+            val items = (0 until arr.length()).map { i ->
+                val it = arr.getJSONObject(i)
+                val name = it.getString("name"); val g = it.optInt("grams", 0)
+                val dish = com.snapfast.app.domain.CuisineDb.bestMatch(name, cuisine)
+                if (dish != null && g > 0) {
+                    dbHits++
+                    val k = g.toFloat() / dish.grams
+                    MealItem(dish.name(), g, (dish.kcal * k).roundToInt(), dish.p * k, dish.c * k, dish.f * k)
+                } else MealItem(name, g, it.getInt("calories"), it.optDouble("protein_g", 0.0).toFloat(),
+                    it.optDouble("carbs_g", 0.0).toFloat(), it.optDouble("fat_g", 0.0).toFloat())
+            }
+            require(items.isNotEmpty()) { "no items" }
+            return MealEstimate(items, 1f, o.optDouble("confidence", 0.6).toFloat().coerceIn(0f, 0.9f), items.map { it.name },
+                if (dbHits > 0) "gemini+db" else "gemini", FoodDb.suggestionsFor(items.map { it.name }, items.map { it.name }))
+        }
+    }
+}

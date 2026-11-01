@@ -24,8 +24,9 @@ class SnapFastApp : Application() {
     lateinit var cloud: CloudNutritionAnalyzer; private set
     val health by lazy { com.snapfast.app.health.HealthSync(this) }
 
+    lateinit var gemini: com.snapfast.app.ai.GeminiVisionAnalyzer; private set
     val analyzer: MealAnalyzer
-        get() = if (settings.state.value.analyzer == "cloud") cloud else onDevice
+        get() = when (settings.state.value.analyzer) { "cloud" -> cloud; "gemini" -> gemini; else -> onDevice }
 
     override fun onCreate() {
         super.onCreate()
@@ -42,6 +43,8 @@ class SnapFastApp : Application() {
         billing = BillingManager(this, settings, verifier).also { it.connect() }
         onDevice = OnDeviceMealAnalyzer(this)
         cloud = CloudNutritionAnalyzer(this, BuildConfig.NUTRITION_API_URL, BuildConfig.NUTRITION_API_KEY, onDevice)
+        gemini = com.snapfast.app.ai.GeminiVisionAnalyzer(this, { settings.state.value.geminiKey.ifBlank { BuildConfig.GEMINI_API_KEY } },
+            BuildConfig.GEMINI_MODEL, onDevice) { com.snapfast.app.ai.FoodDb.cuisine }
         Reminders.ensureChannel(this)
         com.snapfast.app.reminders.RefreshWorker.schedule(this)
         com.snapfast.app.reminders.OngoingTimer.refresh(this)

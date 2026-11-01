@@ -1,5 +1,7 @@
 package com.snapfast.app.ui.theme
 
+import androidx.compose.runtime.remember
+
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -332,7 +334,26 @@ val SnapShapes = Shapes(
 )
 val XXL = RoundedCornerShape(48.dp)
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun varFamily(res: Int) = androidx.compose.ui.text.font.FontFamily(listOf(400, 500, 600, 700).map { w ->
+    androidx.compose.ui.text.font.Font(res, FontWeight(w), variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(w)))
+})
+/** Plus Jakarta Sans for Latin scripts; Noto Sans for Arabic, Devanagari and Tamil (all OFL, bundled). */
+fun familyFor(lang: String) = when (lang) {
+    "ar" -> varFamily(com.snapfast.app.R.font.noto_arabic)
+    "hi" -> varFamily(com.snapfast.app.R.font.noto_devanagari)
+    "ta" -> varFamily(com.snapfast.app.R.font.noto_tamil)
+    "ja", "zh", "ru" -> androidx.compose.ui.text.font.FontFamily.Default // CJK/Cyrillic: system Noto (Jakarta has no glyphs)
+    else -> varFamily(com.snapfast.app.R.font.jakarta)
+}
 private val base = Typography()
+fun Typography.withFamily(f: androidx.compose.ui.text.font.FontFamily) = copy(
+    displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f), displaySmall = displaySmall.copy(fontFamily = f),
+    headlineLarge = headlineLarge.copy(fontFamily = f), headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+    titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f), titleSmall = titleSmall.copy(fontFamily = f),
+    bodyLarge = bodyLarge.copy(fontFamily = f), bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+    labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f), labelSmall = labelSmall.copy(fontFamily = f),
+)
 val SnapType = base.copy(
     displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-1).sp),
     displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
@@ -353,6 +374,8 @@ fun SnapFastTheme(theme: String = "system", palette: String = "sage", gentle: Bo
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     val scheme = schemeFor(Palette.of(palette), dark, LocalContext.current)
     CompositionLocalProvider(LocalGentle provides gentle) {
-        MaterialTheme(colorScheme = scheme, shapes = SnapShapes, typography = SnapType, content = content)
+        val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
+        val type = remember(lang) { SnapType.withFamily(familyFor(lang)) }
+        MaterialTheme(colorScheme = scheme, shapes = SnapShapes, typography = type, content = content)
     }
 }

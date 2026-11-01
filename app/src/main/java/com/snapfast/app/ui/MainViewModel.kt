@@ -50,6 +50,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     val billing get() = app.billing
     val appearance get() = app.appearance
     val cloudConfigured get() = app.cloud.configured
+    val geminiConfigured get() = app.gemini.configured
 
     val water: StateFlow<List<WaterEntity>> = app.db.bodyDao().waterSince(since)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -94,6 +95,19 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         }
     }
 
+    private val _coach = MutableStateFlow<List<com.snapfast.app.domain.Tip>>(emptyList())
+    val coach: StateFlow<List<com.snapfast.app.domain.Tip>> = _coach
+    fun dismissCoach() { _coach.value = emptyList() }
+    private fun ramadanNow() = com.snapfast.app.ui.ramadanActive(settings.value.ramadanMode, LocalDate.now())
+    fun previewTips(e: MealEstimate): List<com.snapfast.app.domain.Tip> {
+        val s = settings.value; val st = FastingEngine.status(s)
+        val lastMeal = todayMeals().maxOfOrNull { it.timestamp } ?: meals.value.maxOfOrNull { it.timestamp }
+        val hrs = lastMeal?.let { (System.currentTimeMillis() - it) / 3_600_000.0 } ?: 0.0
+        val ram = ramadanNow()
+        val pm = LocalTime.now().hour >= 12
+        return com.snapfast.app.domain.Coach.afterMeal(com.snapfast.app.domain.MealCtx(e.calories, e.proteinG, e.carbsG, st.inEatingWindow, hrs,
+            todayMeals().sumOf { it.calories } + e.calories, st.calorieTarget, e.name, ram, iftarMeal = ram && pm, suhoorMeal = ram && !pm))
+    }
     fun setPortion(x: Float) = _scan.value.estimate?.let { updateEstimate(it.copy(portion = x)) }
     fun replaceItem(i: Int, f: Food) = _scan.value.estimate?.let { updateEstimate(it.replaceItem(i, f)) }
     fun addItem(f: Food) = _scan.value.estimate?.let { updateEstimate(it.addItem(f)) }
@@ -107,6 +121,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             app.db.fastDao().insert(FastEntity(startMs = s.activeFastStart, endMs = System.currentTimeMillis(),
                 targetHours = FastingEngine.manualTargetHours(s), protocolId = s.protocolId))
         }
+        val hrs = (System.currentTimeMillis() - s.activeFastStart) / 3_600_000.0
+        _coach.value = listOf(com.snapfast.app.domain.Coach.afterFast(hrs, FastingEngine.manualTargetHours(s)))
         updateSettings { it.copy(activeFastStart = 0L) }
     }
     fun deleteFast(f: FastEntity) = viewModelScope.launch { app.db.fastDao().delete(f) }
@@ -130,6 +146,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             val m = MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
                 calories = e.calories, proteinG = e.proteinG, carbsG = e.carbsG, fatG = e.fatG,
                 photoPath = sc.photoPath, withinWindow = sc.fitsWindow, source = e.source)
+            _coach.value = previewTips(e)
             app.db.mealDao().insert(m); pushMeal(m)
             _scan.value = ScanState()
         }

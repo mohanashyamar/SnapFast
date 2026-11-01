@@ -73,9 +73,9 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                     } else {
                         EstimatePanel(vm, est)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
+                            AssistChip(onClick = {}, leadingIcon = { Icon(if (scan.fitsWindow) Icons.Filled.CheckCircle else Icons.Filled.Warning, null) }, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
                             if (!com.snapfast.app.ui.theme.LocalGentle.current)
-                                AssistChip(onClick = {}, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
+                                AssistChip(onClick = {}, leadingIcon = { Icon(if (scan.fitsCalories) Icons.Filled.CheckCircle else Icons.Filled.Warning, null) }, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
                         }
                         Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodySmall)
                         PillButton(stringResource(R.string.save_meal), { vm.saveScan(); hint = "" }, Modifier.fillMaxWidth())
@@ -139,7 +139,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             else -> {
                 val meals by vm.meals.collectAsStateWithLifecycle()
                 val recent = vm.recentDistinct(meals)
-                if (recent.isEmpty()) Text(stringResource(R.string.no_recent))
+                if (recent.isEmpty()) EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.no_recent))
                 recent.forEach { m -> MealRow(m, onRelog = { vm.relog(m) }) }
             }
         }
