@@ -314,18 +314,24 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         StagesCard(s.activeFastStart)
         FastHistory(vm)
         Text(stringResource(R.string.s_protocol), style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
+        if (s.edSafeguard) DoctorNoteText(stringResource(R.string.ed_on, com.snapfast.app.domain.EdSafeguard.CAP_HOURS))
         Protocol.entries.forEach { p ->
-            Row(Modifier.fillMaxWidth().selectable(s.protocolId == p.id, role = androidx.compose.ui.semantics.Role.RadioButton) {
+            val blocked = s.edSafeguard && (p == Protocol.P5_2 || !com.snapfast.app.domain.EdSafeguard.allowed(p.fastHours, true))
+            Row(Modifier.fillMaxWidth().selectable(s.protocolId == p.id, enabled = !blocked, role = androidx.compose.ui.semantics.Role.RadioButton) {
                     if (p.premium && !s.premium) openPaywall() else vm.updateSettings { it.copy(protocolId = p.id) }
                 }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = s.protocolId == p.id, onClick = null)
-                Text(p.label + if (p.premium && !s.premium) "  · " + stringResource(R.string.s_premium) else "")
+                RadioButton(selected = s.protocolId == p.id, onClick = null, enabled = !blocked)
+                Column(Modifier.weight(1f, fill = false)) {
+                Text(p.label + if (p.premium && !s.premium) "  · " + stringResource(R.string.s_premium) else "",
+                    color = if (blocked) MaterialTheme.colorScheme.onSurfaceVariant else androidx.compose.ui.graphics.Color.Unspecified)
+                if (blocked) Text(stringResource(R.string.ed_capped, com.snapfast.app.domain.EdSafeguard.CAP_HOURS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (p.premium && !s.premium) Icon(Icons.Filled.Lock, null, Modifier.padding(start = 4.dp).size(16.dp))
             }
         }
         if (Protocol.of(s.protocolId) == Protocol.CUSTOM) {
             Text(stringResource(R.string.custom_fast, s.customFastHours))
-            Slider(s.customFastHours.toFloat(), { v -> vm.updateSettings { it.copy(customFastHours = v.toInt()) } }, valueRange = 12f..23f, steps = 10)
+            Slider(s.customFastHours.toFloat(), { v -> vm.updateSettings { it.copy(customFastHours = v.toInt()) } }, valueRange = 12f..(if (s.edSafeguard) com.snapfast.app.domain.EdSafeguard.CAP_HOURS.toFloat() else 23f), steps = if (s.edSafeguard) com.snapfast.app.domain.EdSafeguard.CAP_HOURS - 13 else 10)
             if (com.snapfast.app.domain.HealthCheck.isLongFast(s.customFastHours)) DoctorNote(R.string.hc_long)
         }
         if (Protocol.of(s.protocolId) == Protocol.OMAD) DoctorNote(R.string.hc_long)
@@ -333,7 +339,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             Text(stringResource(R.string.s_eating_window_opens_at_02d_02d).format(s.eatingStartMinute / 60, s.eatingStartMinute % 60))
             Slider(s.eatingStartMinute / 30f, { v -> vm.updateSettings { it.copy(eatingStartMinute = v.toInt() * 30) } }, valueRange = 0f..47f, steps = 46)
         } else {
-            Text(stringResource(R.string.low_days, s.lowDayCalories))
+            if (!s.edSafeguard) Text(stringResource(R.string.low_days, s.lowDayCalories))
             Row { DayOfWeek.entries.forEach { d ->
                 FilterChip(selected = d.value in s.lowDays, onClick = {
                     vm.updateSettings { st2 -> st2.copy(lowDays = if (d.value in st2.lowDays) st2.lowDays - d.value else st2.lowDays + d.value) }
@@ -427,6 +433,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
 fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: () -> Unit, onQuiz: () -> Unit = {}) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
+    var showDisclosure by remember { mutableStateOf(false) }
     val ongoingPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.updateSettings { it.copy(ongoingNotification = granted) }
     }
@@ -435,7 +442,8 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineLarge)
-        SectionCard(stringResource(R.string.s_daily_targets)) {
+        if (s.edSafeguard) SectionCard(stringResource(R.string.s_daily_targets)) { Text(stringResource(R.string.ed_targets_hidden)) }
+        else SectionCard(stringResource(R.string.s_daily_targets)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumField(stringResource(R.string.unit_kcal), s.calorieTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(calorieTarget = v.toInt()) } }
                 NumField(stringResource(R.string.label_protein), s.proteinTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(proteinTarget = v.toInt()) } }
@@ -446,6 +454,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
         }
         RamadanSettings(vm, s)
+        EdSettings(vm, s)
         PersonalizeSettings(vm, s, onQuiz)
         CycleSettingsV8(vm, s)
         ObservanceSettings(vm, s)
@@ -503,6 +512,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
         SectionCard(stringResource(R.string.s_premium)) {
             Text(if (s.premium) stringResource(R.string.premium_active) else stringResource(R.string.free_plan, FREE_SCANS_PER_DAY))
             if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
+            SubscriptionControls(vm, s)
             if (s.mockBilling) {
                 Text(stringResource(R.string.s_debug_mock_billing_is_on), style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth().toggleable(value = s.premium, role = androidx.compose.ui.semantics.Role.Switch,
@@ -519,10 +529,12 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
         }
         SectionCard(stringResource(R.string.s_privacy)) {
             Text(stringResource(R.string.s_meals_and_photos_are_stored_only_on_this))
+            FilledTonalButton(onClick = { showDisclosure = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pv_title)) }
             OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.s_delete_all_my_data)) }
             if (com.snapfast.app.BuildConfig.DEBUG) TextButton(onClick = { vm.loadDemoData() }) { Text(stringResource(R.string.s_debug_load_demo_data)) }
         }
     }
+    if (showDisclosure) PrivacyDisclosureDialog(vm, s) { showDisclosure = false }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false },
         confirmButton = { TextButton({ vm.deleteAllData(); confirmDelete = false }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.s_cancel)) } },
@@ -586,6 +598,7 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
                     Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                 }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PriceFactsBox(plans.firstOrNull { it.basePlanId == selected })
                     PillButton(stringResource(if (plans.firstOrNull { it.basePlanId == selected }?.hasTrial == true) R.string.start_trial else R.string.subscribe),
                         { onBuy(selected) }, Modifier.fillMaxWidth(), enabled = plans.isNotEmpty())
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

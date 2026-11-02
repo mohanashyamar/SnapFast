@@ -683,4 +683,40 @@
     <string name="hc_continue">Continue</string>
     <string name="hc_about">Please consult your doctor before fasting, especially if you have a health condition, take medicine, are pregnant or breastfeeding, or are under 18.</string>
     <string name="hc_long">Long fasts need extra care. Please check with your doctor first, drink water, and stop if you feel unwell.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Price, before you decide</string>
+    <string name="tp_trial">Free for 7 days. Your trial ends on %1$s. After that, %2$s %3$s until you cancel.</string>
+    <string name="tp_no_trial">%1$s %2$s. Renews until you cancel.</string>
+    <string name="tp_cancel">Cancel anytime in Google Play. We remind you 2 days before a trial ends.</string>
+    <string name="tp_free">Always free: fasting timer, Ramadan and observance times, food preferences.</string>
+    <string name="tp_welcome">SnapFast is free to use. Premium is optional, from %1$s a year.</string>
+    <string name="tp_quiz_t">Premium is optional</string>
+    <string name="tp_compare">See Premium plans</string>
+    <string name="tr_notif_t">Your SnapFast trial ends in 2 days</string>
+    <string name="tr_notif_b">Your trial ends on %1$s. Keep it, or cancel in Google Play. Tap to manage.</string>
+    <string name="tr_switch">Remind me 2 days before a trial ends</string>
+    <string name="tr_ends">Trial ends on %1$s</string>
+    <string name="mc_manage">Manage or cancel subscription</string>
+    <string name="ed_q">Would you like extra-gentle support around food?</string>
+    <string name="ed_q_sub">Optional. Choose yes if food, eating or weight has been hard for you. Your answer stays on this phone.</string>
+    <string name="ed_yes">Yes</string>
+    <string name="ed_unsure">Not sure</string>
+    <string name="ed_no">No, thanks</string>
+    <string name="ed_on">Gentle support is on. Calories and targets are hidden, and fasts stay at %1$d hours or less.</string>
+    <string name="ed_settings_t">Gentle support around food</string>
+    <string name="ed_capped">Longer than %1$d h. Not available with gentle support.</string>
+    <string name="ed_help_t">Talk to someone</string>
+    <string name="ed_help_none">If things feel hard, please reach out to your doctor or a local support service. In an emergency, call your local emergency number.</string>
+    <string name="ed_targets_hidden">Calorie targets are hidden while gentle support is on.</string>
+    <string name="pv_title">What leaves your phone</string>
+    <string name="pv_intro">Your meals, photos, fasts and health answers stay on this phone. Only these can leave it:</string>
+    <string name="pv_gemini">Google Gemini: the meal photo you scan, only if you added your own Gemini key.</string>
+    <string name="pv_cloud">Cloud nutrition service: the meal photo you scan, only if one is set up.</string>
+    <string name="pv_billing">Google Play Billing: your purchase and subscription status, handled by Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect future AI features. No name or email.</string>
+    <string name="pv_crash">Crash logs: not collected in this version. If added later, they will be opt-in.</string>
+    <string name="pv_on">Active</string>
+    <string name="pv_off">Not active</string>
+    <!-- /v0.9.1 -->
 </resources>

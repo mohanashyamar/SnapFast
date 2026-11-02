@@ -36,11 +36,12 @@ data class FastingStatus(
 object FastingEngine {
     fun fastHours(s: Settings): Int {
         val p = Protocol.of(s.protocolId)
-        return if (p == Protocol.CUSTOM) s.customFastHours.coerceIn(12, 23) else p.fastHours
+        val h = if (p == Protocol.CUSTOM) s.customFastHours.coerceIn(12, 23) else p.fastHours
+        return EdSafeguard.cap(h, s.edSafeguard)
     }
 
     /** Target hours for a manual fast (5:2 has no daily fast, so 16h is used). */
-    fun manualTargetHours(s: Settings) = programTarget(s) ?: fastHours(s).takeIf { it > 0 } ?: 16
+    fun manualTargetHours(s: Settings) = EdSafeguard.cap(programTarget(s) ?: fastHours(s).takeIf { it > 0 } ?: 16, s.edSafeguard)
     /** Today's target from an active guided program, if any. */
     fun programTarget(s: Settings, today: LocalDate = LocalDate.now()): Int? = Programs.byId(s.programId)?.let { p ->
         Programs.dayOf(p, s.programStart, today.toEpochDay())?.takeIf { it <= p.days }?.let { p.targetFor(it) } }

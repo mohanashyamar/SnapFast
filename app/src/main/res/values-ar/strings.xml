@@ -681,4 +681,40 @@
     <string name="hc_continue">متابعة</string>
     <string name="hc_about">يُرجى استشارة الطبيب قبل الصيام، خاصةً عند وجود حالة صحية أو تناول أدوية أو الحمل أو الرضاعة أو لمن هم دون 18 عامًا.</string>
     <string name="hc_long">الصيام الطويل يحتاج إلى عناية إضافية. يُرجى مراجعة الطبيب أولًا، وشرب الماء، والتوقف عند الشعور بتوعك.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">السعر قبل أن تقرّر</string>
+    <string name="tp_trial">مجانًا لمدة 7 أيام. تنتهي فترتك التجريبية في %1$s. بعد ذلك %2$s %3$s حتى تلغي.</string>
+    <string name="tp_no_trial">%1$s %2$s. يتجدد حتى تلغي.</string>
+    <string name="tp_cancel">يمكنك الإلغاء في أي وقت من Google Play. نذكّرك قبل انتهاء الفترة التجريبية بيومين.</string>
+    <string name="tp_free">مجاني دائمًا: مؤقّت الصيام، وأوقات رمضان والمناسبات، وتفضيلات الطعام.</string>
+    <string name="tp_welcome">استخدام SnapFast مجاني. الاشتراك المميز اختياري، ابتداءً من %1$s سنويًا.</string>
+    <string name="tp_quiz_t">الاشتراك المميز اختياري</string>
+    <string name="tp_compare">عرض خطط الاشتراك المميز</string>
+    <string name="tr_notif_t">تنتهي فترتك التجريبية في SnapFast خلال يومين</string>
+    <string name="tr_notif_b">تنتهي فترتك التجريبية في %1$s. يمكنك الاستمرار أو الإلغاء من Google Play. انقر للإدارة.</string>
+    <string name="tr_switch">ذكّرني قبل انتهاء الفترة التجريبية بيومين</string>
+    <string name="tr_ends">تنتهي الفترة التجريبية في %1$s</string>
+    <string name="mc_manage">إدارة الاشتراك أو إلغاؤه</string>
+    <string name="ed_q">هل تودّ دعمًا لطيفًا إضافيًا فيما يخص الطعام؟</string>
+    <string name="ed_q_sub">اختياري. اختر «نعم» إذا كان الطعام أو الأكل أو الوزن صعبًا عليك. تبقى إجابتك على هذا الهاتف.</string>
+    <string name="ed_yes">نعم</string>
+    <string name="ed_unsure">لست متأكدًا</string>
+    <string name="ed_no">لا، شكرًا</string>
+    <string name="ed_on">الدعم اللطيف مفعّل. السعرات والأهداف مخفية، ولا يتجاوز الصيام %1$d ساعة.</string>
+    <string name="ed_settings_t">دعم لطيف فيما يخص الطعام</string>
+    <string name="ed_capped">أطول من %1$d ساعة. غير متاح مع الدعم اللطيف.</string>
+    <string name="ed_help_t">تحدّث إلى شخص ما</string>
+    <string name="ed_help_none">إذا شعرت بأن الأمور صعبة، تواصل مع طبيبك أو مع خدمة دعم محلية. في حالات الطوارئ، اتصل برقم الطوارئ المحلي.</string>
+    <string name="ed_targets_hidden">أهداف السعرات مخفية أثناء تفعيل الدعم اللطيف.</string>
+    <string name="pv_title">ما الذي يغادر هاتفك</string>
+    <string name="pv_intro">وجباتك وصورك وصيامك وإجاباتك الصحية تبقى على هذا الهاتف. فقط ما يلي قد يغادره:</string>
+    <string name="pv_gemini">Google Gemini: صورة الوجبة التي تمسحها، فقط إذا أضفت مفتاح Gemini الخاص بك.</string>
+    <string name="pv_cloud">خدمة التغذية السحابية: صورة الوجبة التي تمسحها، فقط إذا تم إعدادها.</string>
+    <string name="pv_billing">الفوترة في Google Play: عملية الشراء وحالة الاشتراك، وتتولاها Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check وتسجيل الدخول المجهول: فحص للجهاز ومعرّف عشوائي لحماية ميزات الذكاء الاصطناعي المستقبلية. لا اسم ولا بريد إلكتروني.</string>
+    <string name="pv_crash">سجلات الأعطال: لا تُجمع في هذا الإصدار. إذا أُضيفت لاحقًا فستكون باختيارك.</string>
+    <string name="pv_on">مفعّل</string>
+    <string name="pv_off">غير مفعّل</string>
+    <!-- /v0.9.1 -->
 </resources>

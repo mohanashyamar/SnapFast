@@ -681,4 +681,40 @@
     <string name="hc_continue">继续</string>
     <string name="hc_about">断食前请咨询医生，尤其是有健康问题、正在服药、怀孕或哺乳期，或未满 18 岁时。</string>
     <string name="hc_long">长时间断食需要格外小心。请先咨询医生，注意喝水，感到不适时请停止。</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">先看价格，再做决定</string>
+    <string name="tp_trial">免费 7 天。试用将于 %1$s 结束。之后按 %2$s %3$s 收费，直到你取消。</string>
+    <string name="tp_no_trial">%1$s %2$s。在你取消前会自动续订。</string>
+    <string name="tp_cancel">可随时在 Google Play 中取消。试用结束前 2 天我们会提醒你。</string>
+    <string name="tp_free">永久免费：断食计时、斋月及节日时间、饮食偏好。</string>
+    <string name="tp_welcome">SnapFast 可免费使用。高级版为可选项，每年 %1$s 起。</string>
+    <string name="tp_quiz_t">高级版为可选项</string>
+    <string name="tp_compare">查看高级版方案</string>
+    <string name="tr_notif_t">你的 SnapFast 试用将在 2 天后结束</string>
+    <string name="tr_notif_b">试用将于 %1$s 结束。可继续使用，或在 Google Play 中取消。点按即可管理。</string>
+    <string name="tr_switch">试用结束前 2 天提醒我</string>
+    <string name="tr_ends">试用结束日期：%1$s</string>
+    <string name="mc_manage">管理或取消订阅</string>
+    <string name="ed_q">在饮食方面，你希望获得更温和的支持吗？</string>
+    <string name="ed_q_sub">可选。如果食物、进食或体重曾让你感到困难，请选择“是”。你的回答只保存在这部手机上。</string>
+    <string name="ed_yes">是</string>
+    <string name="ed_unsure">不确定</string>
+    <string name="ed_no">不用了，谢谢</string>
+    <string name="ed_on">温和支持已开启。热量和目标已隐藏，断食最长 %1$d 小时。</string>
+    <string name="ed_settings_t">饮食温和支持</string>
+    <string name="ed_capped">超过 %1$d 小时。开启温和支持时不可用。</string>
+    <string name="ed_help_t">找人聊聊</string>
+    <string name="ed_help_none">如果感到困难，请联系你的医生或当地的支持服务。紧急情况下，请拨打当地急救电话。</string>
+    <string name="ed_targets_hidden">开启温和支持时，热量目标会隐藏。</string>
+    <string name="pv_title">哪些数据会离开你的手机</string>
+    <string name="pv_intro">你的餐食、照片、断食记录和健康回答都保存在这部手机上。只有以下内容可能离开手机：</string>
+    <string name="pv_gemini">Google Gemini：你扫描的餐食照片，仅在你添加了自己的 Gemini 密钥时。</string>
+    <string name="pv_cloud">云端营养服务：你扫描的餐食照片，仅在已设置该服务时。</string>
+    <string name="pv_billing">Google Play 结算：你的购买和订阅状态，由 Google Play 处理。</string>
+    <string name="pv_appcheck">Firebase App Check 与匿名登录：设备校验和一个随机 ID，用于保护未来的 AI 功能。不含姓名或邮箱。</string>
+    <string name="pv_crash">崩溃日志：此版本不收集。如果以后加入，将由你选择是否开启。</string>
+    <string name="pv_on">已启用</string>
+    <string name="pv_off">未启用</string>
+    <!-- /v0.9.1 -->
 </resources>

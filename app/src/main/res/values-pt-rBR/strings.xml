@@ -681,4 +681,40 @@
     <string name="hc_continue">Continuar</string>
     <string name="hc_about">Consulte seu médico antes de jejuar, principalmente se você tem uma condição de saúde, toma remédios, está grávida ou amamentando, ou tem menos de 18 anos.</string>
     <string name="hc_long">Jejuns longos exigem mais cuidado. Fale antes com seu médico, beba água e pare se não se sentir bem.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">O preço, antes de decidir</string>
+    <string name="tp_trial">Grátis por 7 dias. Seu teste termina em %1$s. Depois, %2$s %3$s até você cancelar.</string>
+    <string name="tp_no_trial">%1$s %2$s. Renova até você cancelar.</string>
+    <string name="tp_cancel">Cancele quando quiser no Google Play. Avisamos 2 dias antes de o teste terminar.</string>
+    <string name="tp_free">Sempre grátis: timer de jejum, horários do Ramadã e de outras datas, preferências alimentares.</string>
+    <string name="tp_welcome">O SnapFast é grátis. O Premium é opcional, a partir de %1$s por ano.</string>
+    <string name="tp_quiz_t">O Premium é opcional</string>
+    <string name="tp_compare">Ver planos Premium</string>
+    <string name="tr_notif_t">Seu teste do SnapFast termina em 2 dias</string>
+    <string name="tr_notif_b">Seu teste termina em %1$s. Mantenha ou cancele no Google Play. Toque para gerenciar.</string>
+    <string name="tr_switch">Avisar 2 dias antes de um teste terminar</string>
+    <string name="tr_ends">O teste termina em %1$s</string>
+    <string name="mc_manage">Gerenciar ou cancelar assinatura</string>
+    <string name="ed_q">Você gostaria de um apoio mais gentil com a comida?</string>
+    <string name="ed_q_sub">Opcional. Escolha sim se a comida, o ato de comer ou o peso têm sido difíceis para você. Sua resposta fica neste celular.</string>
+    <string name="ed_yes">Sim</string>
+    <string name="ed_unsure">Não tenho certeza</string>
+    <string name="ed_no">Não, obrigado</string>
+    <string name="ed_on">O apoio gentil está ativado. Calorias e metas ficam ocultas, e os jejuns ficam em %1$d horas ou menos.</string>
+    <string name="ed_settings_t">Apoio gentil com a comida</string>
+    <string name="ed_capped">Mais de %1$d h. Indisponível com o apoio gentil.</string>
+    <string name="ed_help_t">Converse com alguém</string>
+    <string name="ed_help_none">Se as coisas ficarem difíceis, procure seu médico ou um serviço de apoio local. Em uma emergência, ligue para o número de emergência local.</string>
+    <string name="ed_targets_hidden">As metas de calorias ficam ocultas enquanto o apoio gentil está ativado.</string>
+    <string name="pv_title">O que sai do seu celular</string>
+    <string name="pv_intro">Suas refeições, fotos, jejuns e respostas de saúde ficam neste celular. Só isto pode sair:</string>
+    <string name="pv_gemini">Google Gemini: a foto da refeição que você escaneia, só se você adicionou sua própria chave do Gemini.</string>
+    <string name="pv_cloud">Serviço de nutrição na nuvem: a foto da refeição que você escaneia, só se estiver configurado.</string>
+    <string name="pv_billing">Faturamento do Google Play: sua compra e o status da assinatura, cuidados pelo Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check e login anônimo: uma verificação do aparelho e um ID aleatório que protegem futuros recursos de IA. Sem nome nem e-mail.</string>
+    <string name="pv_crash">Registros de falhas: não são coletados nesta versão. Se forem adicionados depois, serão opcionais.</string>
+    <string name="pv_on">Ativo</string>
+    <string name="pv_off">Inativo</string>
+    <!-- /v0.9.1 -->
 </resources>

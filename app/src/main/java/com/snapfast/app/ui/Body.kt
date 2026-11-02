@@ -114,7 +114,7 @@ fun InsightsCard(vm: MainViewModel, premium: Boolean, openPaywall: () -> Unit) {
     SectionCard(stringResource(R.string.weekly_insights)) {
         InsightRow("", stringResource(R.string.this_week), stringResource(R.string.last_week))
         InsightRow(stringResource(R.string.days_logged), "${a.daysLogged}/7", "${b.daysLogged}/7")
-        InsightRow(stringResource(R.string.avg_kcal), "${a.avgKcal}", "${b.avgKcal}")
+        if (!com.snapfast.app.ui.theme.LocalGentle.current) InsightRow(stringResource(R.string.avg_kcal), "${a.avgKcal}", "${b.avgKcal}")
         InsightRow(stringResource(R.string.avg_protein), "${a.avgProtein} g", "${b.avgProtein} g")
         InsightRow(stringResource(R.string.in_window), "${a.inWindowPct}%", "${b.inWindowPct}%")
         InsightRow(stringResource(R.string.fasts_done), "${a.fastsCompleted}", "${b.fastsCompleted}")

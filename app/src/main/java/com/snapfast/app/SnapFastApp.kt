@@ -49,7 +49,10 @@ class SnapFastApp : Application() {
         cloud = CloudNutritionAnalyzer(this, BuildConfig.NUTRITION_API_URL, BuildConfig.NUTRITION_API_KEY, onDevice)
         gemini = com.snapfast.app.ai.GeminiVisionAnalyzer(this, { settings.state.value.geminiKey.ifBlank { BuildConfig.GEMINI_API_KEY } },
             BuildConfig.GEMINI_MODEL, onDevice) { com.snapfast.app.ai.FoodDb.cuisine }
+        com.snapfast.app.security.FirebaseGate.init(this)
+        if (com.snapfast.app.security.FirebaseGate.configured) appScope.launch { com.snapfast.app.security.FirebaseGate.anonymousUid() }
         Reminders.ensureChannel(this)
+        com.snapfast.app.reminders.TrialReminder.schedule(this)
         com.snapfast.app.reminders.RefreshWorker.schedule(this)
         com.snapfast.app.reminders.OngoingTimer.refresh(this)
     }

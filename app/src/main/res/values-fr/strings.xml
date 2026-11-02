@@ -681,4 +681,40 @@
     <string name="hc_continue">Continuer</string>
     <string name="hc_about">Consultez votre médecin avant de jeûner, surtout en cas de problème de santé, de traitement, de grossesse ou d’allaitement, ou si vous avez moins de 18 ans.</string>
     <string name="hc_long">Les jeûnes longs demandent plus de prudence. Demandez d’abord l’avis de votre médecin, buvez de l’eau et arrêtez si vous ne vous sentez pas bien.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Le prix, avant de décider</string>
+    <string name="tp_trial">Gratuit pendant 7 jours. Votre essai se termine le %1$s. Ensuite, %2$s %3$s jusqu’à ce que vous résiliiez.</string>
+    <string name="tp_no_trial">%1$s %2$s. Renouvelé jusqu’à résiliation.</string>
+    <string name="tp_cancel">Résiliez à tout moment dans Google Play. Nous vous prévenons 2 jours avant la fin d’un essai.</string>
+    <string name="tp_free">Toujours gratuit : minuteur de jeûne, horaires du Ramadan et des autres fêtes, préférences alimentaires.</string>
+    <string name="tp_welcome">SnapFast est gratuit. Premium est facultatif, à partir de %1$s par an.</string>
+    <string name="tp_quiz_t">Premium est facultatif</string>
+    <string name="tp_compare">Voir les offres Premium</string>
+    <string name="tr_notif_t">Votre essai SnapFast se termine dans 2 jours</string>
+    <string name="tr_notif_b">Votre essai se termine le %1$s. Gardez-le ou résiliez dans Google Play. Touchez pour gérer.</string>
+    <string name="tr_switch">Me prévenir 2 jours avant la fin d’un essai</string>
+    <string name="tr_ends">L’essai se termine le %1$s</string>
+    <string name="mc_manage">Gérer ou résilier l’abonnement</string>
+    <string name="ed_q">Souhaitez-vous un accompagnement plus doux autour de l’alimentation ?</string>
+    <string name="ed_q_sub">Facultatif. Choisissez oui si la nourriture, les repas ou le poids ont été difficiles pour vous. Votre réponse reste sur ce téléphone.</string>
+    <string name="ed_yes">Oui</string>
+    <string name="ed_unsure">Je ne sais pas</string>
+    <string name="ed_no">Non, merci</string>
+    <string name="ed_on">L’accompagnement doux est activé. Les calories et les objectifs sont masqués, et les jeûnes durent %1$d heures au maximum.</string>
+    <string name="ed_settings_t">Accompagnement doux autour de l’alimentation</string>
+    <string name="ed_capped">Plus de %1$d h. Indisponible avec l’accompagnement doux.</string>
+    <string name="ed_help_t">Parler à quelqu’un</string>
+    <string name="ed_help_none">Si les choses deviennent difficiles, contactez votre médecin ou un service de soutien local. En cas d’urgence, appelez le numéro d’urgence local.</string>
+    <string name="ed_targets_hidden">Les objectifs de calories sont masqués tant que l’accompagnement doux est activé.</string>
+    <string name="pv_title">Ce qui quitte votre téléphone</string>
+    <string name="pv_intro">Vos repas, photos, jeûnes et réponses de santé restent sur ce téléphone. Seuls ces éléments peuvent en sortir :</string>
+    <string name="pv_gemini">Google Gemini : la photo du repas que vous scannez, uniquement si vous avez ajouté votre propre clé Gemini.</string>
+    <string name="pv_cloud">Service de nutrition dans le cloud : la photo du repas que vous scannez, uniquement s’il est configuré.</string>
+    <string name="pv_billing">Facturation Google Play : votre achat et l’état de votre abonnement, gérés par Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check et connexion anonyme : une vérification de l’appareil et un identifiant aléatoire qui protègent les futures fonctions d’IA. Ni nom ni e-mail.</string>
+    <string name="pv_crash">Rapports de plantage : non collectés dans cette version. S’ils sont ajoutés plus tard, ils seront facultatifs.</string>
+    <string name="pv_on">Actif</string>
+    <string name="pv_off">Inactif</string>
+    <!-- /v0.9.1 -->
 </resources>

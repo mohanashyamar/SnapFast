@@ -681,4 +681,40 @@
     <string name="hc_continue">Продолжить</string>
     <string name="hc_about">Посоветуйтесь с врачом перед голоданием, особенно при заболеваниях, приёме лекарств, беременности или кормлении грудью, а также если вам меньше 18 лет.</string>
     <string name="hc_long">Долгое голодание требует особой осторожности. Сначала посоветуйтесь с врачом, пейте воду и прекратите, если почувствуете себя плохо.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Цена до того, как вы решите</string>
+    <string name="tp_trial">7 дней бесплатно. Пробный период закончится %1$s. Затем %2$s %3$s, пока вы не отмените.</string>
+    <string name="tp_no_trial">%1$s %2$s. Продлевается, пока вы не отмените.</string>
+    <string name="tp_cancel">Отменить можно в любой момент в Google Play. Мы напомним за 2 дня до конца пробного периода.</string>
+    <string name="tp_free">Всегда бесплатно: таймер голодания, время Рамадана и других праздников, пищевые предпочтения.</string>
+    <string name="tp_welcome">SnapFast бесплатен. Премиум необязателен, от %1$s в год.</string>
+    <string name="tp_quiz_t">Премиум необязателен</string>
+    <string name="tp_compare">Посмотреть тарифы Премиум</string>
+    <string name="tr_notif_t">Пробный период SnapFast закончится через 2 дня</string>
+    <string name="tr_notif_b">Пробный период закончится %1$s. Оставьте подписку или отмените её в Google Play. Нажмите, чтобы управлять.</string>
+    <string name="tr_switch">Напомнить за 2 дня до конца пробного периода</string>
+    <string name="tr_ends">Пробный период закончится %1$s</string>
+    <string name="mc_manage">Управлять подпиской или отменить</string>
+    <string name="ed_q">Хотите более бережную поддержку в вопросах еды?</string>
+    <string name="ed_q_sub">Необязательно. Выберите «да», если еда, питание или вес давались вам тяжело. Ответ останется на этом телефоне.</string>
+    <string name="ed_yes">Да</string>
+    <string name="ed_unsure">Не уверен(а)</string>
+    <string name="ed_no">Нет, спасибо</string>
+    <string name="ed_on">Бережная поддержка включена. Калории и цели скрыты, а голодание длится не больше %1$d ч.</string>
+    <string name="ed_settings_t">Бережная поддержка в вопросах еды</string>
+    <string name="ed_capped">Дольше %1$d ч. Недоступно при бережной поддержке.</string>
+    <string name="ed_help_t">Поговорить с кем-нибудь</string>
+    <string name="ed_help_none">Если становится тяжело, обратитесь к своему врачу или в местную службу поддержки. В экстренной ситуации позвоните по местному номеру экстренной помощи.</string>
+    <string name="ed_targets_hidden">Цели по калориям скрыты, пока включена бережная поддержка.</string>
+    <string name="pv_title">Что покидает ваш телефон</string>
+    <string name="pv_intro">Ваши приёмы пищи, фото, голодания и ответы о здоровье остаются на этом телефоне. Выйти за его пределы может только это:</string>
+    <string name="pv_gemini">Google Gemini: фото блюда, которое вы сканируете, только если вы добавили свой ключ Gemini.</string>
+    <string name="pv_cloud">Облачный сервис питания: фото блюда, которое вы сканируете, только если он настроен.</string>
+    <string name="pv_billing">Google Play Billing: ваша покупка и статус подписки, их обрабатывает Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check и анонимный вход: проверка устройства и случайный ID для защиты будущих функций ИИ. Без имени и почты.</string>
+    <string name="pv_crash">Отчёты о сбоях: в этой версии не собираются. Если появятся позже, то только с вашего согласия.</string>
+    <string name="pv_on">Включено</string>
+    <string name="pv_off">Не включено</string>
+    <!-- /v0.9.1 -->
 </resources>

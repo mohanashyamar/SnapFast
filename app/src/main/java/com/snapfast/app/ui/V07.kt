@@ -189,7 +189,7 @@ private fun MealPlanCard(vm: MainViewModel, premium: Boolean, openPaywall: () ->
                         val slot = stringResource(when (m.slot) { Slot.FIRST -> R.string.mp_first; Slot.SECOND -> R.string.mp_second; Slot.SNACK -> R.string.mp_snack })
                         Text("$slot · " + LocalTime.of(m.minuteOfDay / 60, m.minuteOfDay % 60).toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         Text(m.dish.name() + if (m.dish.approx) " ≈" else "", style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.mp_portion, java.text.NumberFormat.getInstance().format(m.portion), m.kcal), style = MaterialTheme.typography.bodySmall)
+                        if (!com.snapfast.app.ui.theme.LocalGentle.current) Text(stringResource(R.string.mp_portion, java.text.NumberFormat.getInstance().format(m.portion), m.kcal), style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton(onClick = { vm.logPlanned(m) }) { Text(stringResource(R.string.mp_log)) }
                 }

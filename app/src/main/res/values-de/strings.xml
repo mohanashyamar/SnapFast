@@ -681,4 +681,40 @@
     <string name="hc_continue">Weiter</string>
     <string name="hc_about">Bitte hol vor dem Fasten ärztlichen Rat ein – besonders bei Erkrankungen, Medikamenten, Schwangerschaft oder Stillzeit und unter 18 Jahren.</string>
     <string name="hc_long">Lange Fasten brauchen besondere Vorsicht. Sprich vorher mit deiner Ärztin oder deinem Arzt, trink Wasser und hör auf, wenn es dir nicht gut geht.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Der Preis, bevor du dich entscheidest</string>
+    <string name="tp_trial">7 Tage kostenlos. Dein Test endet am %1$s. Danach %2$s %3$s, bis du kündigst.</string>
+    <string name="tp_no_trial">%1$s %2$s. Verlängert sich, bis du kündigst.</string>
+    <string name="tp_cancel">Jederzeit in Google Play kündbar. Wir erinnern dich 2 Tage vor Ende eines Tests.</string>
+    <string name="tp_free">Immer kostenlos: Fasten-Timer, Ramadan- und Festtagszeiten, Essensvorlieben.</string>
+    <string name="tp_welcome">SnapFast ist kostenlos. Premium ist optional, ab %1$s pro Jahr.</string>
+    <string name="tp_quiz_t">Premium ist optional</string>
+    <string name="tp_compare">Premium-Tarife ansehen</string>
+    <string name="tr_notif_t">Dein SnapFast-Test endet in 2 Tagen</string>
+    <string name="tr_notif_b">Dein Test endet am %1$s. Behalte ihn oder kündige in Google Play. Tippe zum Verwalten.</string>
+    <string name="tr_switch">2 Tage vor Ende eines Tests erinnern</string>
+    <string name="tr_ends">Test endet am %1$s</string>
+    <string name="mc_manage">Abo verwalten oder kündigen</string>
+    <string name="ed_q">Möchtest du beim Essen besonders sanfte Unterstützung?</string>
+    <string name="ed_q_sub">Optional. Wähle Ja, wenn Essen oder Gewicht für dich schwierig war. Deine Antwort bleibt auf diesem Handy.</string>
+    <string name="ed_yes">Ja</string>
+    <string name="ed_unsure">Unsicher</string>
+    <string name="ed_no">Nein, danke</string>
+    <string name="ed_on">Sanfte Unterstützung ist an. Kalorien und Ziele sind ausgeblendet, und Fasten dauert höchstens %1$d Stunden.</string>
+    <string name="ed_settings_t">Sanfte Unterstützung beim Essen</string>
+    <string name="ed_capped">Länger als %1$d Std. Mit sanfter Unterstützung nicht verfügbar.</string>
+    <string name="ed_help_t">Mit jemandem sprechen</string>
+    <string name="ed_help_none">Wenn es sich schwer anfühlt, wende dich bitte an deine Ärztin, deinen Arzt oder eine Beratungsstelle vor Ort. Im Notfall wähle deine örtliche Notrufnummer.</string>
+    <string name="ed_targets_hidden">Kalorienziele sind ausgeblendet, solange sanfte Unterstützung an ist.</string>
+    <string name="pv_title">Was dein Handy verlässt</string>
+    <string name="pv_intro">Deine Mahlzeiten, Fotos, Fastenzeiten und Gesundheitsangaben bleiben auf diesem Handy. Nur Folgendes kann es verlassen:</string>
+    <string name="pv_gemini">Google Gemini: das gescannte Mahlzeitenfoto, nur wenn du einen eigenen Gemini-Schlüssel hinzugefügt hast.</string>
+    <string name="pv_cloud">Cloud-Nährwertdienst: das gescannte Mahlzeitenfoto, nur wenn einer eingerichtet ist.</string>
+    <string name="pv_billing">Google Play Billing: dein Kauf und Abo-Status, abgewickelt von Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check und anonyme Anmeldung: eine Geräteprüfung und eine zufällige ID, die künftige KI-Funktionen schützen. Kein Name, keine E-Mail.</string>
+    <string name="pv_crash">Absturzberichte: werden in dieser Version nicht erfasst. Falls später ergänzt, nur mit deiner Zustimmung.</string>
+    <string name="pv_on">Aktiv</string>
+    <string name="pv_off">Nicht aktiv</string>
+    <!-- /v0.9.1 -->
 </resources>

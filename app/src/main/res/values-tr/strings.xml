@@ -681,4 +681,40 @@
     <string name="hc_continue">Devam</string>
     <string name="hc_about">Oruçtan önce, özellikle bir sağlık sorununuz varsa, ilaç kullanıyorsanız, hamile veya emziriyorsanız ya da 18 yaşından küçükseniz lütfen doktorunuza danışın.</string>
     <string name="hc_long">Uzun oruçlar ekstra dikkat ister. Önce doktorunuza danışın, su için ve kendinizi iyi hissetmezseniz bırakın.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Karar vermeden önce fiyat</string>
+    <string name="tp_trial">7 gün ücretsiz. Deneme süreniz %1$s tarihinde bitiyor. Sonrasında iptal edene kadar %2$s %3$s.</string>
+    <string name="tp_no_trial">%1$s %2$s. İptal edene kadar yenilenir.</string>
+    <string name="tp_cancel">Google Play\'den istediğiniz zaman iptal edin. Deneme bitmeden 2 gün önce size hatırlatırız.</string>
+    <string name="tp_free">Her zaman ücretsiz: oruç zamanlayıcısı, Ramazan ve diğer özel gün vakitleri, yemek tercihleri.</string>
+    <string name="tp_welcome">SnapFast\'i kullanmak ücretsiz. Premium isteğe bağlıdır, yılda %1$s\'den başlar.</string>
+    <string name="tp_quiz_t">Premium isteğe bağlıdır</string>
+    <string name="tp_compare">Premium planlarını gör</string>
+    <string name="tr_notif_t">SnapFast denemeniz 2 gün içinde bitiyor</string>
+    <string name="tr_notif_b">Denemeniz %1$s tarihinde bitiyor. Devam edin ya da Google Play\'den iptal edin. Yönetmek için dokunun.</string>
+    <string name="tr_switch">Deneme bitmeden 2 gün önce hatırlat</string>
+    <string name="tr_ends">Deneme %1$s tarihinde bitiyor</string>
+    <string name="mc_manage">Aboneliği yönet veya iptal et</string>
+    <string name="ed_q">Yemek konusunda daha nazik bir destek ister misiniz?</string>
+    <string name="ed_q_sub">İsteğe bağlı. Yemek, yeme ya da kilo sizin için zor olduysa evet\'i seçin. Yanıtınız bu telefonda kalır.</string>
+    <string name="ed_yes">Evet</string>
+    <string name="ed_unsure">Emin değilim</string>
+    <string name="ed_no">Hayır, teşekkürler</string>
+    <string name="ed_on">Nazik destek açık. Kaloriler ve hedefler gizli, oruçlar en fazla %1$d saat sürer.</string>
+    <string name="ed_settings_t">Yemek konusunda nazik destek</string>
+    <string name="ed_capped">%1$d saatten uzun. Nazik destekle kullanılamaz.</string>
+    <string name="ed_help_t">Biriyle konuşun</string>
+    <string name="ed_help_none">İşler zor gelirse doktorunuza ya da yerel bir destek hizmetine başvurun. Acil bir durumda yerel acil numarayı arayın.</string>
+    <string name="ed_targets_hidden">Nazik destek açıkken kalori hedefleri gizlenir.</string>
+    <string name="pv_title">Telefonunuzdan neler çıkar</string>
+    <string name="pv_intro">Öğünleriniz, fotoğraflarınız, oruçlarınız ve sağlık yanıtlarınız bu telefonda kalır. Yalnızca şunlar dışarı çıkabilir:</string>
+    <string name="pv_gemini">Google Gemini: taradığınız yemek fotoğrafı, yalnızca kendi Gemini anahtarınızı eklediyseniz.</string>
+    <string name="pv_cloud">Bulut beslenme hizmeti: taradığınız yemek fotoğrafı, yalnızca kuruluysa.</string>
+    <string name="pv_billing">Google Play Faturalandırma: satın alma ve abonelik durumunuz, Google Play tarafından işlenir.</string>
+    <string name="pv_appcheck">Firebase App Check ve anonim giriş: gelecekteki yapay zekâ özelliklerini koruyan bir cihaz kontrolü ve rastgele bir kimlik. Ad veya e-posta yok.</string>
+    <string name="pv_crash">Çökme kayıtları: bu sürümde toplanmaz. İleride eklenirse isteğe bağlı olacak.</string>
+    <string name="pv_on">Etkin</string>
+    <string name="pv_off">Etkin değil</string>
+    <!-- /v0.9.1 -->
 </resources>

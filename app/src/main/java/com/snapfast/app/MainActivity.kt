@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
             val vm: MainViewModel = viewModel(factory = factory)
             val settings by vm.settings.collectAsState()
             val look by app.appearance.state.collectAsState()
-            SnapFastTheme(settings.theme, look.palette, look.gentle) {
+            SnapFastTheme(settings.theme, look.palette, look.gentle || settings.edSafeguard) {
                 AppScaffold(vm) { plan -> app.billing.purchase(this, plan) }
             }
         }
@@ -69,7 +69,9 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
         return
     }
     if (settings.onboarded && !editingProfile && (!settings.quizDone || quizOpen)) {
-        Surface { com.snapfast.app.ui.QuizScreen(vm) { quizOpen = false; vm.updateSettings { it.copy(quizDone = true) } } }
+        var quizPaywall by remember { mutableStateOf(false) }
+        Surface { com.snapfast.app.ui.QuizScreen(vm, onCompare = { quizPaywall = true }) { quizOpen = false; vm.updateSettings { it.copy(quizDone = true) } } }
+        if (quizPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(it); quizPaywall = false }, onDismiss = { quizPaywall = false })
         return
     }
     if (!settings.onboarded || editingProfile) {
@@ -78,6 +80,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
                 onDone = { vm.completeOnboarding(it); editingProfile = false },
                 onSkip = if (settings.onboarded) ({ editingProfile = false }) else null,
                 appearance = vm.appearance, premium = settings.premium,
+                yearlyPrice = com.snapfast.app.ui.yearlyPriceLabel(vm.billing.plans.collectAsState().value),
                 dark = when (settings.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() })
         }
         return

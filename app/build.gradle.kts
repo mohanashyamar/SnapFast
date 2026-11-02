@@ -20,9 +20,9 @@ android {
     defaultConfig {
         applicationId = "com.snapfast.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 11
-        versionName = "0.9.0"
+        targetSdk = 36
+        versionCode = 12
+        versionName = "0.9.1"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
@@ -32,6 +32,11 @@ android {
         buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL").ifBlank { "gemini-2.5-flash" }}\"")
         // Optional purchase-verification backend (see /server). Blank = trust Play client result.
         buildConfigField("String", "VERIFY_URL", "\"${secret("VERIFY_URL")}\"")
+        // v0.9.1 Firebase App Check + anonymous Auth (groundwork for future AI quotas). All blank = Firebase off.
+        // Values come from the Firebase console (Project settings → Your apps); put them in local.properties, never in git.
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${secret("FIREBASE_APP_ID")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${secret("FIREBASE_API_KEY")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${secret("FIREBASE_PROJECT_ID")}\"")
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
     }
     // Release signing: create keystore.properties (git-ignored) with storeFile, storePassword,
@@ -94,6 +99,11 @@ dependencies {
     implementation("androidx.glance:glance-material3:1.1.1")
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("com.google.android.gms:play-services-wearable:18.2.0") // phone -> watch fasting state
+    // v0.9.1: App Check (Play Integrity) + anonymous Auth. Configured at runtime only when keys are present.
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    implementation("com.google.firebase:firebase-auth")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // real org.json for JVM tests
 }

@@ -26,3 +26,7 @@ The service account must be invited in **Play Console → Users and permissions*
 - Authenticate the app user (for example Firebase Auth ID token or Play Integrity) and bind tokens to accounts.
 - Store tokens, handle `linkedPurchaseToken` on upgrades, and process Real-time Developer Notifications (Pub/Sub → `/rtdn`).
 - Serve only over HTTPS.
+
+## App Check + anonymous auth (0.9.1)
+`appcheck.js` exports `requireAttestation({ verifyAppCheck, verifyIdToken })`. It is Express-style middleware that returns 401 unless the request has a valid `X-Firebase-AppCheck` header and an `Authorization: Bearer <Firebase ID token>`. Wire it to `firebase-admin`:
+`requireAttestation({ verifyAppCheck: t => admin.appCheck().verifyToken(t), verifyIdToken: t => admin.auth().verifyIdToken(t) })`. Run the test with `node appcheck.test.js`.

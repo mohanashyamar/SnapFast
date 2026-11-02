@@ -19,7 +19,7 @@ import com.snapfast.app.domain.TargetCalculator
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() -> Unit)? = null,
-                     appearance: com.snapfast.app.data.AppearanceStore? = null, premium: Boolean = false, dark: Boolean = false) {
+                     appearance: com.snapfast.app.data.AppearanceStore? = null, premium: Boolean = false, dark: Boolean = false, yearlyPrice: String? = null) {
     // First run: 4 short steps (welcome/feel → theme → profile). Editing later: profile only.
     var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 2) }
     val total = 3
@@ -32,6 +32,7 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
                     Text(stringResource(R.string.s_welcome_to_snapfast), style = MaterialTheme.typography.displaySmall)
                     Text(stringResource(R.string.pos_tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     PromiseCards()
+                    yearlyPrice?.let { WelcomePriceNote(it) }
                     appearance?.let { a -> val look by a.state.collectAsState(); GentleSwitch(look.gentle) { a.setGentle(it) } }
                 } else {
                     Text(stringResource(R.string.onb_theme), style = MaterialTheme.typography.headlineMedium)

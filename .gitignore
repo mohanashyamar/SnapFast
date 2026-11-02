@@ -10,3 +10,6 @@ keystore.properties
 *.jks
 *.keystore
 dist/
+*.p12
+*.pem
+google-services.json

@@ -681,4 +681,40 @@
     <string name="hc_continue">Lanjut</string>
     <string name="hc_about">Konsultasikan dengan dokter sebelum berpuasa, terutama jika Anda punya kondisi kesehatan, minum obat, sedang hamil atau menyusui, atau berusia di bawah 18 tahun.</string>
     <string name="hc_long">Puasa panjang perlu kehati-hatian ekstra. Tanyakan dulu ke dokter, minum air, dan berhenti jika merasa tidak enak badan.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">Harga, sebelum Anda memutuskan</string>
+    <string name="tp_trial">Gratis selama 7 hari. Uji coba Anda berakhir pada %1$s. Setelah itu, %2$s %3$s sampai Anda membatalkan.</string>
+    <string name="tp_no_trial">%1$s %2$s. Diperpanjang sampai Anda membatalkan.</string>
+    <string name="tp_cancel">Batalkan kapan saja di Google Play. Kami mengingatkan Anda 2 hari sebelum uji coba berakhir.</string>
+    <string name="tp_free">Selalu gratis: timer puasa, waktu Ramadan dan hari raya lain, preferensi makanan.</string>
+    <string name="tp_welcome">SnapFast gratis digunakan. Premium bersifat opsional, mulai %1$s per tahun.</string>
+    <string name="tp_quiz_t">Premium bersifat opsional</string>
+    <string name="tp_compare">Lihat paket Premium</string>
+    <string name="tr_notif_t">Uji coba SnapFast Anda berakhir dalam 2 hari</string>
+    <string name="tr_notif_b">Uji coba Anda berakhir pada %1$s. Lanjutkan atau batalkan di Google Play. Ketuk untuk mengelola.</string>
+    <string name="tr_switch">Ingatkan saya 2 hari sebelum uji coba berakhir</string>
+    <string name="tr_ends">Uji coba berakhir pada %1$s</string>
+    <string name="mc_manage">Kelola atau batalkan langganan</string>
+    <string name="ed_q">Apakah Anda ingin dukungan yang lebih lembut seputar makanan?</string>
+    <string name="ed_q_sub">Opsional. Pilih ya jika makanan, makan, atau berat badan terasa sulit bagi Anda. Jawaban Anda tetap di ponsel ini.</string>
+    <string name="ed_yes">Ya</string>
+    <string name="ed_unsure">Tidak yakin</string>
+    <string name="ed_no">Tidak, terima kasih</string>
+    <string name="ed_on">Dukungan lembut aktif. Kalori dan target disembunyikan, dan puasa paling lama %1$d jam.</string>
+    <string name="ed_settings_t">Dukungan lembut seputar makanan</string>
+    <string name="ed_capped">Lebih dari %1$d jam. Tidak tersedia dengan dukungan lembut.</string>
+    <string name="ed_help_t">Bicara dengan seseorang</string>
+    <string name="ed_help_none">Jika terasa berat, hubungi dokter Anda atau layanan dukungan setempat. Dalam keadaan darurat, hubungi nomor darurat setempat.</string>
+    <string name="ed_targets_hidden">Target kalori disembunyikan selama dukungan lembut aktif.</string>
+    <string name="pv_title">Apa yang keluar dari ponsel Anda</string>
+    <string name="pv_intro">Makanan, foto, puasa, dan jawaban kesehatan Anda tetap di ponsel ini. Hanya ini yang bisa keluar:</string>
+    <string name="pv_gemini">Google Gemini: foto makanan yang Anda pindai, hanya jika Anda menambahkan kunci Gemini sendiri.</string>
+    <string name="pv_cloud">Layanan nutrisi cloud: foto makanan yang Anda pindai, hanya jika sudah disiapkan.</string>
+    <string name="pv_billing">Google Play Billing: pembelian dan status langganan Anda, ditangani oleh Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check dan masuk anonim: pemeriksaan perangkat dan ID acak yang melindungi fitur AI mendatang. Tanpa nama atau email.</string>
+    <string name="pv_crash">Log error: tidak dikumpulkan di versi ini. Jika ditambahkan nanti, akan bersifat opsional.</string>
+    <string name="pv_on">Aktif</string>
+    <string name="pv_off">Tidak aktif</string>
+    <!-- /v0.9.1 -->
 </resources>

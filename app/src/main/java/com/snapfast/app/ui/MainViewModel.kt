@@ -341,6 +341,15 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         app.db.mealDao().deleteAll(); app.db.fastDao().deleteAll(); app.db.bodyDao().deleteAllWater(); app.db.bodyDao().deleteAllWeights(); File(app.filesDir, "meals").deleteRecursively()
     }
 
+    /** v0.9.1: optional ED answer. yes/unsure → gentle mode, no calorie targets, fasts capped. */
+    fun setEdAnswer(a: String) = updateSettings { s ->
+        val on = com.snapfast.app.domain.EdSafeguard.isOn(a)
+        val p = com.snapfast.app.domain.Protocol.of(s.protocolId)
+        val ok = p != com.snapfast.app.domain.Protocol.P5_2 && com.snapfast.app.domain.EdSafeguard.allowed(p.fastHours, on)
+        s.copy(edAnswer = a, protocolId = if (on && !ok) "14:10" else s.protocolId,
+            customFastHours = com.snapfast.app.domain.EdSafeguard.cap(s.customFastHours, on))
+    }
+
     fun updateSettings(f: (Settings) -> Settings) {
         app.settings.update(f); Reminders.scheduleNext(app); OngoingTimer.refresh(app)
         viewModelScope.launch { runCatching { FastingWidget().updateAll(app) } }

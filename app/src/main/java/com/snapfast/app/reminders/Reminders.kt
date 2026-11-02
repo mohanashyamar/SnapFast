@@ -54,10 +54,37 @@ object Reminders {
     }
 }
 
-fun notify(ctx: Context, title: String, text: String) {
+fun notify(ctx: Context, title: String, text: String, id: Int = 1, url: String? = null) {
     if (Build.VERSION.SDK_INT >= 33 &&
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     val n = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_foreground)
-        .setContentTitle(title).setContentText(text).setAutoCancel(true).build()
-    NotificationManagerCompat.from(ctx).notify(1, n)
+        .setContentTitle(title).setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text)).setAutoCancel(true)
+        .apply { url?.let { setContentIntent(android.app.PendingIntent.getActivity(ctx, id,
+            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(it)), android.app.PendingIntent.FLAG_IMMUTABLE)) } }
+        .build()
+    NotificationManagerCompat.from(ctx).notify(id, n)
+}
+
+/** v0.9.1: local reminder two days before a free trial ends (user can opt out in Settings). */
+class TrialReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val s = (applicationContext as SnapFastApp).settings.state.value
+        if (!s.trialReminderOn || s.trialEndMs <= System.currentTimeMillis()) return Result.success()
+        val date = com.snapfast.app.domain.Trust.dateLabel(s.trialEndMs)
+        notify(applicationContext, applicationContext.getString(R.string.tr_notif_t), applicationContext.getString(R.string.tr_notif_b, date), id = 2,
+            url = com.snapfast.app.domain.Trust.manageUrl(applicationContext.packageName, com.snapfast.app.billing.PREMIUM_SUB_ID))
+        return Result.success()
+    }
+}
+
+object TrialReminder {
+    private const val NAME = "trial_reminder"
+    fun schedule(ctx: Context) {
+        val s = (ctx.applicationContext as SnapFastApp).settings.state.value
+        val wm = WorkManager.getInstance(ctx)
+        val delay = if (s.trialReminderOn) com.snapfast.app.domain.Trust.reminderDelay(s.trialEndMs, System.currentTimeMillis()) else null
+        if (delay == null) { wm.cancelUniqueWork(NAME); return }
+        wm.enqueueUniqueWork(NAME, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<TrialReminderWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build())
+    }
 }

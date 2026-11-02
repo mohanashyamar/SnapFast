@@ -99,7 +99,7 @@ Baseline (from CHANGELOG.md): v0.8.0 shipped cycle-aware fasting, Navratri/Ekada
 **Tests:** quiz → plan mapping unit tests; exclusion filter tests; backup/restore of custom foods; manifest permission check; TalkBack pass.
 **Depends on:** v0.8 dish flags.
 
-### v0.9.1 — Trust and safety (P0, before v1.0)
+### v0.9.1 — Trust and safety (P0, before v1.0) — ✅ built 2026-11-01 (ED cap and helplines pending expert sign-off)
 | Feature | Acceptance criteria | Screens | Data | Effort |
 |---|---|---|---|---|
 | Price transparency | Price, period and trial end date shown before any purchase button and before the quiz result paywall; Ramadan features listed as free | Paywall, Welcome | none | S |

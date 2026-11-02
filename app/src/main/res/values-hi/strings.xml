@@ -681,4 +681,40 @@
     <string name="hc_continue">आगे बढ़ें</string>
     <string name="hc_about">उपवास से पहले डॉक्टर से सलाह लें, ख़ासकर अगर आपको कोई स्वास्थ्य समस्या है, आप दवा लेते हैं, गर्भवती हैं या स्तनपान कराती हैं, या आपकी उम्र 18 से कम है।</string>
     <string name="hc_long">लंबे उपवास में ज़्यादा सावधानी चाहिए। पहले डॉक्टर से सलाह लें, पानी पिएँ और तबीयत ठीक न लगे तो रोक दें।</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">फ़ैसला करने से पहले कीमत</string>
+    <string name="tp_trial">7 दिन मुफ़्त। आपका ट्रायल %1$s को ख़त्म होगा। उसके बाद, रद्द करने तक %2$s %3$s।</string>
+    <string name="tp_no_trial">%1$s %2$s। रद्द करने तक रिन्यू होता रहेगा।</string>
+    <string name="tp_cancel">Google Play में कभी भी रद्द करें। ट्रायल ख़त्म होने से 2 दिन पहले हम आपको याद दिलाएँगे।</string>
+    <string name="tp_free">हमेशा मुफ़्त: फ़ास्टिंग टाइमर, रमज़ान और व्रत-त्योहार के समय, खाने की पसंद।</string>
+    <string name="tp_welcome">SnapFast इस्तेमाल करना मुफ़्त है। प्रीमियम वैकल्पिक है, %1$s प्रति वर्ष से।</string>
+    <string name="tp_quiz_t">प्रीमियम वैकल्पिक है</string>
+    <string name="tp_compare">प्रीमियम प्लान देखें</string>
+    <string name="tr_notif_t">आपका SnapFast ट्रायल 2 दिन में ख़त्म होगा</string>
+    <string name="tr_notif_b">आपका ट्रायल %1$s को ख़त्म होगा। इसे जारी रखें या Google Play में रद्द करें। मैनेज करने के लिए टैप करें।</string>
+    <string name="tr_switch">ट्रायल ख़त्म होने से 2 दिन पहले याद दिलाएँ</string>
+    <string name="tr_ends">ट्रायल %1$s को ख़त्म होगा</string>
+    <string name="mc_manage">सदस्यता मैनेज या रद्द करें</string>
+    <string name="ed_q">क्या आप खाने को लेकर और ज़्यादा नरम सहायता चाहेंगे?</string>
+    <string name="ed_q_sub">वैकल्पिक। अगर खाना, खाने की आदतें या वज़न आपके लिए मुश्किल रहे हैं तो हाँ चुनें। आपका जवाब इसी फ़ोन पर रहता है।</string>
+    <string name="ed_yes">हाँ</string>
+    <string name="ed_unsure">पक्का नहीं</string>
+    <string name="ed_no">नहीं, धन्यवाद</string>
+    <string name="ed_on">नरम सहायता चालू है। कैलोरी और लक्ष्य छिपे हैं, और फ़ास्ट %1$d घंटे या उससे कम रहते हैं।</string>
+    <string name="ed_settings_t">खाने को लेकर नरम सहायता</string>
+    <string name="ed_capped">%1$d घंटे से लंबा। नरम सहायता के साथ उपलब्ध नहीं।</string>
+    <string name="ed_help_t">किसी से बात करें</string>
+    <string name="ed_help_none">अगर चीज़ें मुश्किल लगें, तो अपने डॉक्टर या किसी स्थानीय सहायता सेवा से संपर्क करें। आपात स्थिति में अपना स्थानीय आपातकालीन नंबर डायल करें।</string>
+    <string name="ed_targets_hidden">नरम सहायता चालू रहने पर कैलोरी लक्ष्य छिपे रहते हैं।</string>
+    <string name="pv_title">आपके फ़ोन से क्या बाहर जाता है</string>
+    <string name="pv_intro">आपके भोजन, फ़ोटो, फ़ास्ट और स्वास्थ्य जवाब इसी फ़ोन पर रहते हैं। सिर्फ़ ये बाहर जा सकते हैं:</string>
+    <string name="pv_gemini">Google Gemini: आपके स्कैन किए भोजन की फ़ोटो, सिर्फ़ तब जब आपने अपनी Gemini key जोड़ी हो।</string>
+    <string name="pv_cloud">क्लाउड पोषण सेवा: आपके स्कैन किए भोजन की फ़ोटो, सिर्फ़ तब जब यह सेट अप हो।</string>
+    <string name="pv_billing">Google Play Billing: आपकी ख़रीद और सदस्यता की स्थिति, जिसे Google Play संभालता है।</string>
+    <string name="pv_appcheck">Firebase App Check और गुमनाम साइन-इन: डिवाइस जाँच और एक रैंडम ID, जो भविष्य की AI सुविधाओं की सुरक्षा करते हैं। कोई नाम या ईमेल नहीं।</string>
+    <string name="pv_crash">क्रैश लॉग: इस वर्ज़न में इकट्ठा नहीं किए जाते। अगर बाद में जोड़े गए, तो आपकी मर्ज़ी से होंगे।</string>
+    <string name="pv_on">चालू</string>
+    <string name="pv_off">चालू नहीं</string>
+    <!-- /v0.9.1 -->
 </resources>

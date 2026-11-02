@@ -78,14 +78,23 @@ class BillingManager(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
     private var details: ProductDetails? = null
+    private var pendingTrial = false
+
+    /** Records the trial end (purchase time + 7 days) for the T-48h reminder, then schedules it. */
+    private fun onActivated(purchaseTimeMs: Long) {
+        val trial = pendingTrial; pendingTrial = false
+        settings.update { it.copy(premium = true, trialEndMs = if (trial) com.snapfast.app.domain.Trust.trialEnd(purchaseTimeMs) else it.trialEndMs) }
+        com.snapfast.app.reminders.TrialReminder.schedule(ctx)
+    }
 
     private val mock get() = settings.state.value.mockBilling
 
     fun connect() {
         if (mock) {
             _plans.value = listOf(
-                Plan(BASE_PLAN_MONTHLY, "Monthly", "US$0.00 (mock)", true, null),
-                Plan(BASE_PLAN_YEARLY, "Yearly", "US$0.00 (mock)", true, null))
+                // Test prices only (debug). Yearly follows the regional tier in docs/PRICING.md; real prices come from Play.
+                Plan(BASE_PLAN_MONTHLY, "Monthly", "US$4.99", true, null),
+                Plan(BASE_PLAN_YEARLY, "Yearly", "US$" + com.snapfast.app.domain.Pricing.tierFor(java.util.Locale.getDefault().country).yearlyUsd, true, null))
             return
         }
         if (client != null) return
@@ -132,7 +141,9 @@ class BillingManager(
     }
 
     fun purchase(activity: Activity, basePlanId: String) {
-        if (mock) { settings.update { it.copy(premium = true) }; return }
+        val trial = _plans.value.firstOrNull { it.basePlanId == basePlanId }?.hasTrial == true
+        pendingTrial = trial
+        if (mock) { onActivated(System.currentTimeMillis()); return }
         val c = client; val d = details
         val plan = _plans.value.firstOrNull { it.basePlanId == basePlanId }
         if (c == null || d == null || plan?.offerToken == null) { _error.value = L10n.f(R.string.err_plans, "Plans not loaded yet"); connect(); return }
@@ -159,7 +170,8 @@ class BillingManager(
                         AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) {}
                 }
             }
-            if (fromRestore || active) settings.update { it.copy(premium = active) }
+            if (active && !fromRestore) onActivated(owned.maxOf { it.purchaseTime })
+            else if (fromRestore) settings.update { it.copy(premium = active, trialEndMs = if (active) it.trialEndMs else 0L) }
         }
     }
 }

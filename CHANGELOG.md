@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.1 — 2026-11-01 (Trust and safety, closed-testing candidate)
+### New
+- **Price up front:** the price, billing period and trial end date appear above every buy button, on the quiz result (a "Premium is optional" card) and on the welcome screen. Free features (timer, Ramadan and observance times, food preferences) are listed as always free.
+- **Trial reminder:** a local notification 2 days before a trial ends; tapping it opens Google Play subscriptions. You can turn it off in Settings → Premium.
+- **One-tap manage/cancel:** Settings → Premium → "Manage or cancel subscription" opens the Play subscriptions deep link.
+- **Gentle support around food (eating-disorder safeguard):**
+  - an optional question in the health check ("Yes" or "Not sure" turns it on); you can change it in Settings
+  - turns on the gentle theme and hides calories, portions, averages and targets
+  - caps fasts at 14 h (PLACEHOLDER pending a clinician) and blocks longer protocols and 5:2
+  - removes "over target" tips
+  - shows a helpline list by country
+- **"What leaves your phone"** privacy screen: Gemini (only if you add a key), the cloud analyzer, Play Billing, App Check/anonymous sign-in, and crash logs (not collected).
+- **Firebase App Check (Play Integrity) + anonymous sign-in** groundwork. It stays off until the project values are added to local.properties. The server middleware `server/appcheck.js` rejects requests without attestation.
+### Play readiness
+- targetSdk 36 (phone) / 35 (Wear OS). Release signing comes from a local keystore.properties (template provided). Added docs/PLAY_RELEASE_CHECKLIST.md and store-listing assets in docs/store/.
+### Notes
+- 33 new strings in all 13 languages, flagged for review. The ED cap and the helplines need expert verification (docs/SAFETY.md).
+
 ## 0.9.0 — 2026-11-01
 ### New
 - **Personalization quiz (8 short questions, skippable):** experience, wake time, main meal, fasting traditions, foods you don't eat, regions, cycle. It builds a plan: 12:12 / 14:10 / 16:8 and an eating window around your main meal. New free protocols 12:12 and 14:10. Retake it in Settings → Personal plan. Existing users see it once.

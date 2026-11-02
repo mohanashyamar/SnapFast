@@ -92,7 +92,7 @@ internal fun PromiseCards() {
 // ---------- Personalization quiz ----------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun QuizScreen(vm: MainViewModel, onDone: () -> Unit) {
+fun QuizScreen(vm: MainViewModel, onCompare: () -> Unit = {}, onDone: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val total = 8
     var conds by rememberSaveable { mutableStateOf(s.medConds) }
@@ -120,6 +120,7 @@ fun QuizScreen(vm: MainViewModel, onDone: () -> Unit) {
                 r.why.forEach { Text("• " + stringResource(whyRes(it)), style = MaterialTheme.typography.bodyMedium) }
                 Text(stringResource(R.string.quiz_change_later), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.s_general_guidance_only_not_medical_advice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (!s.premium) QuizPremiumCard(vm, onCompare)
             }
             PillButton(stringResource(R.string.quiz_start), onDone, Modifier.fillMaxWidth())
             return@Column
@@ -188,11 +189,14 @@ internal fun HealthConditions(sel: Set<String>, onToggle: (String) -> Unit) {
 }
 
 @Composable
-internal fun DoctorNote(text: Int, modifier: Modifier = Modifier) {
+internal fun DoctorNote(text: Int, modifier: Modifier = Modifier) = DoctorNoteText(stringResource(text), modifier)
+
+@Composable
+internal fun DoctorNoteText(text: String, modifier: Modifier = Modifier) {
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Outlined.HealthAndSafety, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-            Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
     }
 }
@@ -203,6 +207,7 @@ fun HealthCheckScreen(vm: MainViewModel) {
     val s by vm.settings.collectAsStateWithLifecycle()
     var conds by rememberSaveable { mutableStateOf(s.medConds) }
     var ack by rememberSaveable { mutableStateOf(false) }
+    var edA by rememberSaveable { mutableStateOf(s.edAnswer) }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.hc_title), style = MaterialTheme.typography.headlineMedium)
@@ -210,13 +215,18 @@ fun HealthCheckScreen(vm: MainViewModel) {
             Text(stringResource(R.string.hc_q), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.hc_q_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             HealthConditions(conds) { id -> conds = if (id in conds) conds - id else conds + id }
+            HorizontalDivider()
+            EdQuestion(edA) { edA = it }
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).selectableRow(ack) { ack = !ack }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(ack, onCheckedChange = null); Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.hc_ack), style = MaterialTheme.typography.bodyMedium)
         }
         PillButton(stringResource(R.string.hc_continue), {
-            if (ack) vm.updateSettings { it.copy(medConds = conds, medAck = true, pregnantOrBf = it.pregnantOrBf || "pregnant" in conds) }
+            if (ack) {
+                vm.updateSettings { it.copy(medConds = conds, medAck = true, pregnantOrBf = it.pregnantOrBf || "pregnant" in conds) }
+                if (edA.isNotEmpty()) vm.setEdAnswer(edA)
+            }
         }, Modifier.fillMaxWidth(), enabled = ack)
     }
 }
@@ -322,7 +332,7 @@ internal fun MyFoodsTab(vm: MainViewModel) {
     if (list.isEmpty()) EmptyState(Illo.PLATE, stringResource(R.string.cf_empty_t), stringResource(R.string.cf_empty_b))
     list.forEach { c ->
         ListItem(headlineContent = { Text(c.name) },
-            supportingContent = { Text(stringResource(R.string.food_serving, c.grams, c.kcal)) },
+            supportingContent = { if (!com.snapfast.app.ui.theme.LocalGentle.current) Text(stringResource(R.string.food_serving, c.grams, c.kcal)) },
             leadingContent = {
                 val bmp = remember(c.photo) { c.photo.takeIf { it.isNotEmpty() }?.let { BitmapFactory.decodeFile(it, BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap() } }
                 if (bmp != null) Image(bmp, null, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)

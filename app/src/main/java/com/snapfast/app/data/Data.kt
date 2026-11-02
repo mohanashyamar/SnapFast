@@ -155,7 +155,13 @@ data class Settings(
     val medAck: Boolean = false,              // consult-your-doctor note acknowledged
     val quizGoal: String = "", val quizMain: String = "", val quizExp: String = "", val quizWake: Int = 420,
     val adaptSnoozeDay: Long = 0L,               // epoch day an adaptive suggestion was dismissed
-)
+    // v0.9.1 trust & safety
+    val edAnswer: String = "",                   // "" unanswered | yes | unsure | no (optional question)
+    val trialEndMs: Long = 0L,                   // 0 = no trial running
+    val trialReminderOn: Boolean = true,         // opt-out
+) {
+    val edSafeguard: Boolean get() = com.snapfast.app.domain.EdSafeguard.isOn(edAnswer)
+}
 
 class SettingsStore(ctx: Context) {
     private val sp = ctx.getSharedPreferences("snapfast", Context.MODE_PRIVATE)
@@ -200,6 +206,7 @@ class SettingsStore(ctx: Context) {
         regions = sp.getStringSet("regions", emptySet())!!.toSet(), customFoods = sp.getString("customFoods", "[]")!!,
         quizDone = sp.getBoolean("quizDone", false), medConds = sp.getStringSet("medConds", emptySet())!!.toSet(), medAck = sp.getBoolean("medAck", false), quizGoal = sp.getString("quizGoal", "")!!, quizMain = sp.getString("quizMain", "")!!,
         quizExp = sp.getString("quizExp", "")!!, quizWake = sp.getInt("quizWake", 420), adaptSnoozeDay = sp.getLong("adaptSnooze", 0L),
+        edAnswer = sp.getString("edAnswer", "")!!, trialEndMs = sp.getLong("trialEnd", 0L), trialReminderOn = sp.getBoolean("trialReminder", true),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -225,6 +232,7 @@ class SettingsStore(ctx: Context) {
             .putStringSet("foodPrefs", s.foodPrefs).putBoolean("foodPrefsSet", s.foodPrefsSet).putStringSet("regions", s.regions)
             .putString("customFoods", s.customFoods).putBoolean("quizDone", s.quizDone).putStringSet("medConds", s.medConds).putBoolean("medAck", s.medAck).putString("quizGoal", s.quizGoal)
             .putString("quizMain", s.quizMain).putString("quizExp", s.quizExp).putInt("quizWake", s.quizWake).putLong("adaptSnooze", s.adaptSnoozeDay)
+            .putString("edAnswer", s.edAnswer).putLong("trialEnd", s.trialEndMs).putBoolean("trialReminder", s.trialReminderOn)
             .apply()
         _state.value = s
     }
@@ -241,7 +249,7 @@ class SettingsStore(ctx: Context) {
         } }
         e.apply(); _state.value = load()
     }
-    private val LONG_KEYS = setOf("lastPeriod", "programStart", "adaptSnooze")
+    private val LONG_KEYS = setOf("lastPeriod", "programStart", "adaptSnooze", "trialEnd")
     private val FLOAT_KEYS = setOf("wKg", "hCm")
 
     fun scansToday(): Int =

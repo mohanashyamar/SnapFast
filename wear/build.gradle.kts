@@ -12,9 +12,9 @@ android {
         // Same applicationId as the phone app so the Data Layer pairs them; must be signed with the same key.
         applicationId = "com.snapfast.app"
         minSdk = 30
-        targetSdk = 34
-        versionCode = 80011
-        versionName = "0.9.0-wear"
+        targetSdk = 35
+        versionCode = 80012
+        versionName = "0.9.1-wear"
     }
     val ksFile = rootProject.file("keystore.properties")
     signingConfigs {

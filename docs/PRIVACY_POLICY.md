@@ -31,6 +31,16 @@ Optional reminders are scheduled locally with Android WorkManager.
 ## Deleting your data
 Settings → Privacy → "Delete all my data" removes all meals and photos. Uninstalling the app removes everything. Backups are disabled (`allowBackup=false`).
 
+## What leaves your phone (0.9.1)
+The app has a "What leaves your phone" screen (Settings → Privacy). Only these can leave the device:
+- **Google Gemini:** the meal photo you scan, and only if you added your own Gemini API key.
+- **A cloud nutrition service:** the meal photo you scan, and only if one is set up.
+- **Google Play Billing:** your purchase and subscription status.
+- **Firebase App Check and anonymous sign-in (Google):** a device-integrity check and a random ID, with no name or email, used to protect future AI features. Only when enabled in a build.
+- **Crash logs:** not collected. If added later, they will be opt-in.
+
+Your answer to the optional "gentle support around food" question and your trial end date stay on the device.
+
 ## Children
 SnapFast is not directed to children under 13 [adjust per target markets]. Fasting may not be appropriate for everyone; it is not medical advice.
 

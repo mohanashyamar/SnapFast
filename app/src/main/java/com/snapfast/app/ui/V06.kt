@@ -227,7 +227,8 @@ internal fun CoachCard(tips: List<Tip>, onDismiss: (() -> Unit)? = null) {
                 Text(stringResource(R.string.coach_title), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer, modifier = Modifier.weight(1f))
                 onDismiss?.let { IconButton(onClick = it) { Icon(Icons.Filled.Close, stringResource(R.string.cd_dismiss)) } }
             }
-            tips.forEach { Text("• " + stringResource(tipRes(it)), style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer) }
+            val gentleTips = com.snapfast.app.ui.theme.LocalGentle.current
+            tips.filter { !gentleTips || (it != Tip.OVER_TARGET && it != Tip.BIG_AFTER_LONG_FAST) }.forEach { Text("• " + stringResource(tipRes(it)), style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer) }
         }
     }
 }

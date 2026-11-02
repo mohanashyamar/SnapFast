@@ -681,4 +681,40 @@
     <string name="hc_continue">Continuar</string>
     <string name="hc_about">Consulta a tu médico antes de ayunar, sobre todo si tienes una condición de salud, tomas medicamentos, estás en embarazo o lactancia, o tienes menos de 18 años.</string>
     <string name="hc_long">Los ayunos largos requieren más cuidado. Consulta antes con tu médico, bebe agua y para si no te encuentras bien.</string>
+
+    <!-- v0.9.1 -->
+    <string name="tp_title">El precio, antes de decidir</string>
+    <string name="tp_trial">Gratis durante 7 días. Tu prueba termina el %1$s. Después, %2$s %3$s hasta que canceles.</string>
+    <string name="tp_no_trial">%1$s %2$s. Se renueva hasta que canceles.</string>
+    <string name="tp_cancel">Cancela cuando quieras en Google Play. Te avisamos 2 días antes de que termine la prueba.</string>
+    <string name="tp_free">Siempre gratis: temporizador de ayuno, horarios de Ramadán y otras celebraciones, preferencias de comida.</string>
+    <string name="tp_welcome">SnapFast es gratis. Premium es opcional, desde %1$s al año.</string>
+    <string name="tp_quiz_t">Premium es opcional</string>
+    <string name="tp_compare">Ver planes Premium</string>
+    <string name="tr_notif_t">Tu prueba de SnapFast termina en 2 días</string>
+    <string name="tr_notif_b">Tu prueba termina el %1$s. Mantenla o cancélala en Google Play. Toca para gestionarla.</string>
+    <string name="tr_switch">Avisarme 2 días antes de que termine una prueba</string>
+    <string name="tr_ends">La prueba termina el %1$s</string>
+    <string name="mc_manage">Gestionar o cancelar la suscripción</string>
+    <string name="ed_q">¿Quieres un apoyo más suave con la comida?</string>
+    <string name="ed_q_sub">Opcional. Elige sí si la comida, comer o el peso han sido difíciles para ti. Tu respuesta se queda en este teléfono.</string>
+    <string name="ed_yes">Sí</string>
+    <string name="ed_unsure">No estoy seguro/a</string>
+    <string name="ed_no">No, gracias</string>
+    <string name="ed_on">El apoyo suave está activado. Las calorías y los objetivos están ocultos, y los ayunos duran %1$d horas o menos.</string>
+    <string name="ed_settings_t">Apoyo suave con la comida</string>
+    <string name="ed_capped">Más de %1$d h. No disponible con el apoyo suave.</string>
+    <string name="ed_help_t">Habla con alguien</string>
+    <string name="ed_help_none">Si las cosas se hacen difíciles, contacta con tu médico o con un servicio de apoyo local. En una emergencia, llama a tu número de emergencias local.</string>
+    <string name="ed_targets_hidden">Los objetivos de calorías están ocultos mientras el apoyo suave está activado.</string>
+    <string name="pv_title">Qué sale de tu teléfono</string>
+    <string name="pv_intro">Tus comidas, fotos, ayunos y respuestas de salud se quedan en este teléfono. Solo esto puede salir:</string>
+    <string name="pv_gemini">Google Gemini: la foto de la comida que escaneas, solo si añadiste tu propia clave de Gemini.</string>
+    <string name="pv_cloud">Servicio de nutrición en la nube: la foto de la comida que escaneas, solo si está configurado.</string>
+    <string name="pv_billing">Facturación de Google Play: tu compra y el estado de tu suscripción, gestionados por Google Play.</string>
+    <string name="pv_appcheck">Firebase App Check e inicio de sesión anónimo: una comprobación del dispositivo y un ID aleatorio que protegen futuras funciones de IA. Sin nombre ni correo.</string>
+    <string name="pv_crash">Registros de fallos: no se recogen en esta versión. Si se añaden más adelante, serán opcionales.</string>
+    <string name="pv_on">Activo</string>
+    <string name="pv_off">No activo</string>
+    <!-- /v0.9.1 -->
 </resources>

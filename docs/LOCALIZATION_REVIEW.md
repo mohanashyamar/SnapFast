@@ -49,3 +49,10 @@ Reviewed spot checks: id, tr, ta, ja, hi, es, pt read naturally, and "not a fatw
 - Gender: hi/ru use slash forms (करता/करती, Пробовал(а)); es/pt/fr use neutral wording where possible.
 - Cycle wording (quiz_cycle_*) needs a culturally sensitive review, especially in ar, hi, ta, in and tr.
 - 19 health-check keys (`hc_*`) plus 6 Arabic feminine overrides: please have a clinician or native speaker check the condition names (e.g. hi मधुमेह, ta நீரிழிவு, the eating-disorder wording) and make sure the tone stays gentle and non-diagnostic.
+
+## v0.9.1 strings — NEEDS HUMAN REVIEW
+33 new keys (`<!-- v0.9.1 -->` block in every strings.xml, plus Arabic feminine overrides in `assets/ar_feminine.json`), written by hand without machine translation:
+- `tp_*`: price wording must stay neutral and must not pressure the reader. Check the currency/period placeholders read naturally.
+- `tr_*` / `mc_manage`: trial reminder and cancel wording.
+- `ed_*` (eating-disorder support): **highest priority.** A clinician and a native speaker should confirm the tone is gentle, non-diagnostic and non-stigmatising in every language.
+- `pv_*`: privacy screen. Must match docs/PRIVACY_POLICY.md exactly in meaning.

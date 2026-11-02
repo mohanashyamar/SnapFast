@@ -26,7 +26,7 @@ object Backup {
     /** Settings keys that are safe to back up (no secrets). */
     val PREF_KEYS = listOf("protocol", "customFast", "eatStart", "kcal", "p", "c", "f", "lowKcal", "lowDays", "waterTarget", "theme",
         "ramadan", "city", "cycleOn", "lastPeriod", "cycleLen", "pregBf", "wKg", "hCm", "age", "sex", "goal", "act", "program", "programStart", "programsDone", "observances", "periodStarts", "arAddress",
-        "foodPrefs", "foodPrefsSet", "regions", "customFoods", "quizDone", "quizGoal", "quizMain", "quizExp", "quizWake", "medConds", "medAck")
+        "foodPrefs", "foodPrefsSet", "regions", "customFoods", "quizDone", "quizGoal", "quizMain", "quizExp", "quizWake", "medConds", "medAck", "edAnswer", "trialReminder")
 
     fun toJson(d: BackupData): String = JSONObject().apply {
         put("app", "SnapFast"); put("version", VERSION); put("exportedAt", System.currentTimeMillis())
