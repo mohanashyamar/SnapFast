@@ -159,6 +159,16 @@ data class Settings(
     val edAnswer: String = "",                   // "" unanswered | yes | unsure | no (optional question)
     val trialEndMs: Long = 0L,                   // 0 = no trial running
     val trialReminderOn: Boolean = true,         // opt-out
+    // v1.0 themes and gentle gamification (on-device only)
+    val themeId: String = "",                    // "" = auto from quiz, else Persona id
+    val calmVisuals: Boolean = false,            // ambient loops off, still art
+    val collection: String = "",                 // Collections.encode, never shrinks
+    val collectionMigrated: Boolean = false,
+    val repairWeek: Long = 0L, val repairsUsed: Int = 0,
+    val repairedDays: Set<Long> = emptySet(),
+    val restDays: Set<Long> = emptySet(),        // user-marked sick/travel days
+    val seenSeasons: Set<String> = emptySet(),
+    val showOldStreak: Boolean = false,
 ) {
     val edSafeguard: Boolean get() = com.snapfast.app.domain.EdSafeguard.isOn(edAnswer)
 }
@@ -207,6 +217,11 @@ class SettingsStore(ctx: Context) {
         quizDone = sp.getBoolean("quizDone", false), medConds = sp.getStringSet("medConds", emptySet())!!.toSet(), medAck = sp.getBoolean("medAck", false), quizGoal = sp.getString("quizGoal", "")!!, quizMain = sp.getString("quizMain", "")!!,
         quizExp = sp.getString("quizExp", "")!!, quizWake = sp.getInt("quizWake", 420), adaptSnoozeDay = sp.getLong("adaptSnooze", 0L),
         edAnswer = sp.getString("edAnswer", "")!!, trialEndMs = sp.getLong("trialEnd", 0L), trialReminderOn = sp.getBoolean("trialReminder", true),
+        themeId = sp.getString("themeId", "")!!, calmVisuals = sp.getBoolean("calm", false), collection = sp.getString("collection", "")!!,
+        collectionMigrated = sp.getBoolean("collMigrated", false), repairWeek = sp.getLong("repairWeek", 0L), repairsUsed = sp.getInt("repairsUsed", 0),
+        repairedDays = sp.getStringSet("repaired", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
+        restDays = sp.getStringSet("restDays", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
+        seenSeasons = sp.getStringSet("seenSeasons", emptySet())!!.toSet(), showOldStreak = sp.getBoolean("oldStreak", false),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -233,6 +248,9 @@ class SettingsStore(ctx: Context) {
             .putString("customFoods", s.customFoods).putBoolean("quizDone", s.quizDone).putStringSet("medConds", s.medConds).putBoolean("medAck", s.medAck).putString("quizGoal", s.quizGoal)
             .putString("quizMain", s.quizMain).putString("quizExp", s.quizExp).putInt("quizWake", s.quizWake).putLong("adaptSnooze", s.adaptSnoozeDay)
             .putString("edAnswer", s.edAnswer).putLong("trialEnd", s.trialEndMs).putBoolean("trialReminder", s.trialReminderOn)
+            .putString("themeId", s.themeId).putBoolean("calm", s.calmVisuals).putString("collection", s.collection).putBoolean("collMigrated", s.collectionMigrated)
+            .putLong("repairWeek", s.repairWeek).putInt("repairsUsed", s.repairsUsed).putStringSet("repaired", s.repairedDays.map { it.toString() }.toSet())
+            .putStringSet("restDays", s.restDays.map { it.toString() }.toSet()).putStringSet("seenSeasons", s.seenSeasons).putBoolean("oldStreak", s.showOldStreak)
             .apply()
         _state.value = s
     }
@@ -249,7 +267,7 @@ class SettingsStore(ctx: Context) {
         } }
         e.apply(); _state.value = load()
     }
-    private val LONG_KEYS = setOf("lastPeriod", "programStart", "adaptSnooze", "trialEnd")
+    private val LONG_KEYS = setOf("lastPeriod", "programStart", "adaptSnooze", "trialEnd", "repairWeek")
     private val FLOAT_KEYS = setOf("wKg", "hCm")
 
     fun scansToday(): Int =
