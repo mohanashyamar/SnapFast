@@ -13,7 +13,7 @@ import com.snapfast.app.reminders.Reminders
 import kotlinx.coroutines.launch
 
 /** Manual DI container. */
-class SnapFastApp : Application() {
+open class SnapFastApp : Application() {
     lateinit var db: SnapFastDb; private set
     lateinit var settings: SettingsStore; private set
     lateinit var billing: BillingManager; private set
