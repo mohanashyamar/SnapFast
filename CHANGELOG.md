@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — 2026-11-04 (v1.1a UI polish, photo calories, optional account; prerelease)
+### New
+- **Three tabs:** Today, Journal, Me. Settings moved under Me, in six groups that open and close.
+- **Calmer Today:** one hero (your companion inside the fasting ring) with one big Start/End button; extras folded into "Today's notes". No ad on Today.
+- **Design tokens:** larger type scale, two corner radii (12/20), 56 dp main buttons, 48 dp minimum touch targets.
+- **Photo checks:** asks for a retake when a meal photo is too dark, has glare or is blurry.
+- **Quicker photo calories:** one-tap portion chips, a "Cooked with oil, ghee or butter?" question, a cream switch for curries, desserts and drinks, and calories shown as a rounded range marked "estimate" (hidden in gentle mode).
+- **Optional account:** Sign in with Google or email (Microsoft and Apple when set up). Keeps an end-to-end encrypted safe copy in Firestore, locked with your passphrase on the phone. Delete account also deletes the online copy. Hidden until Firebase is configured (docs/FIREBASE_SETUP.md); the app works fully signed out.
+### Notes
+- Added-fat values per dish are estimates **pending dietitian review**.
+- Still to do: 5-step onboarding rebuild, full-screen paywall, medium widget.
+
 ## 0.9.1 — 2026-11-01 (Trust and safety, closed-testing candidate)
 ### New
 - **Price up front:** the price, billing period and trial end date appear above every buy button, on the quiz result (a "Premium is optional" card) and on the welcome screen. Free features (timer, Ramadan and observance times, food preferences) are listed as always free.

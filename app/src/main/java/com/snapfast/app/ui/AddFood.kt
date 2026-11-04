@@ -71,7 +71,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                     if (scan.analyzing || est == null) {
                         Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.estimating)) }
                     } else {
-                        EstimatePanel(vm, est)
+                        SnapQuick(vm, est, scan.photoPath, onRetake = { vm.discardScan(); capture(false) })
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AssistChip(onClick = {}, leadingIcon = { Icon(if (scan.fitsWindow) Icons.Filled.CheckCircle else Icons.Filled.Warning, null) }, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
                             if (!com.snapfast.app.ui.theme.LocalGentle.current)

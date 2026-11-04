@@ -1,0 +1,28 @@
+rules_version = '2';
+// SnapFast v1.1: each signed-in user can read and write only their own encrypted backup.
+// Anonymous users (App Check quota uid) get no storage. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && request.resource.data.keys().size() == 0;
+      match /backup/meta {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner()
+          && request.resource.data.keys().hasOnly(['parts', 'updatedAt', 'v'])
+          && request.resource.data.parts is int && request.resource.data.parts <= 50;
+      }
+      match /chunks/{i} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner()
+          && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is bytes && request.resource.data.d.size() <= 700000;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

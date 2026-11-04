@@ -84,7 +84,7 @@ internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, marks: L
 @Composable
 internal fun BentoTile(modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
                        onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = RoundedCornerShape(20.dp)
     val inner: @Composable () -> Unit = { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content) }
     if (onClick != null) Surface(onClick = onClick, modifier = modifier, shape = shape, color = container, content = inner)
     else Surface(modifier = modifier, shape = shape, color = container, content = inner)
@@ -142,7 +142,7 @@ internal fun ThemePicker(current: String, premium: Boolean, dark: Boolean, onPic
 @Composable
 internal fun ThemePreview() {
     val c = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(28.dp), color = c.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             FastingRing(0.72f, 76.dp, 10.dp) { Text("72%", style = MaterialTheme.typography.labelLarge, color = c.primary) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -21,8 +21,8 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.0.0"
+        versionCode = 14
+        versionName = "1.1.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
@@ -37,6 +37,11 @@ android {
         buildConfigField("String", "FIREBASE_APP_ID", "\"${secret("FIREBASE_APP_ID")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${secret("FIREBASE_API_KEY")}\"")
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${secret("FIREBASE_PROJECT_ID")}\"")
+        // v1.1 Sign in with Google: OAuth "Web client" ID from Firebase Auth → Google provider. Blank = Google button hidden.
+        // v1.1 Microsoft / Apple sign-in (Firebase OAuthProvider). Set "true" only after enabling them in Firebase Auth.
+        buildConfigField("boolean", "AUTH_MICROSOFT", "${secret("AUTH_MICROSOFT") == "true"}")
+        buildConfigField("boolean", "AUTH_APPLE", "${secret("AUTH_APPLE") == "true"}")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${secret("GOOGLE_WEB_CLIENT_ID")}\"")
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
     }
     // Release signing: create keystore.properties (git-ignored) with storeFile, storePassword,
@@ -103,6 +108,10 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
     implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore") // v1.1 encrypted cloud backup (signed-in users only)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303") // real org.json for JVM tests

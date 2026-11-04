@@ -35,12 +35,14 @@ data class MealEstimate(
     val source: String,
     val suggestions: List<Food> = emptyList(),
     val nameOverride: String? = null,
+    val addedFatG: Float = 0f,            // v1.1 hidden fat from the quick question (oil/ghee/butter/cream)
+    val fatAnswered: Boolean = false,
 ) {
     val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { L10n.f(R.string.meal_default, "Meal") }
-    val calories: Int get() = (items.sumOf { it.kcal } * portion).roundToInt()
+    val calories: Int get() = (items.sumOf { it.kcal } * portion + addedFatG * 9f).roundToInt()
     val proteinG: Float get() = items.sumOf { it.p.toDouble() }.toFloat() * portion
     val carbsG: Float get() = items.sumOf { it.c.toDouble() }.toFloat() * portion
-    val fatG: Float get() = items.sumOf { it.f.toDouble() }.toFloat() * portion
+    val fatG: Float get() = items.sumOf { it.f.toDouble() }.toFloat() * portion + addedFatG
     val grams: Int get() = (items.sumOf { it.grams } * portion).roundToInt()
     val level: Confidence get() = Confidence.of(confidence)
 

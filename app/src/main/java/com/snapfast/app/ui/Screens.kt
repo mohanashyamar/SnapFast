@@ -83,7 +83,7 @@ internal fun AdBanner(premium: Boolean) {
 
 @Composable
 internal fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             content()
@@ -119,26 +119,33 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
             Text(Protocol.of(s.protocolId).label, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
         }
         if (coach.isNotEmpty()) item { CoachCard(coach) { vm.dismissCoach() } }
-        item { TodayProgramTile(vm, onJourney) }
         if (s.pregnantOrBf) item { PregnancyNotice() }
         if (ramadan && !s.pregnantOrBf) item { RamadanHero(vm, s.cityId, now) }
-        // Hero bento tile: the animated fasting ring.
+        // v1.1: one hero (theme art inside the ring) and one main action.
         if (!ramadan && !s.pregnantOrBf) item {
             BentoTile(Modifier.fillMaxWidth(), container = c.primaryContainer) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(if (st.inEatingWindow) R.string.eating_window_open else R.string.fasting),
                         style = MaterialTheme.typography.titleLarge, color = c.onPrimaryContainer)
-                    FastingRing(st.progress, 220.dp) {
+                    FastingRing(st.progress, 270.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            st.nextChange?.let { Text(fmtShort(Duration.between(now, it)), style = MaterialTheme.typography.displayMedium, color = c.onPrimaryContainer) }
+                            PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow, 110.dp)
+                            st.nextChange?.let { Text(fmtShort(Duration.between(now, it)), style = MaterialTheme.typography.headlineLarge, color = c.onPrimaryContainer) }
                             Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating),
                                 style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
                         }
                     }
-                    if (st.isLowDay && !gentle) Text(stringResource(R.string.low_day, st.calorieTarget), color = c.onPrimaryContainer)
                 }
             }
         }
+        if (!s.pregnantOrBf) item {
+            val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+            if (s.activeFastStart > 0) OutlinedButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.endFast() },
+                Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.v11_end_fast), style = MaterialTheme.typography.titleMedium) }
+            else PillButton(stringResource(R.string.v11_start_fast), { vm.startFast() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = { Icon(Icons.Filled.PlayArrow, null) })
+        }
+        item { SeasonCard(vm, s) }
+        if (!s.pregnantOrBf) item { WeekCard(vm, s) }
         // Two-up tiles.
         item {
             // Stack the two tiles at large font scales / narrow screens so words never break mid-word.
@@ -166,24 +173,29 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
                 }
             }
         }
-        if (!s.pregnantOrBf) item { PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow) }
-        item { SeasonCard(vm, s) }
-        if (!s.pregnantOrBf) item { WeekCard(vm, s) }
-        if (s.observances.isNotEmpty()) item { ObservanceTile(s) }
-        if (s.cycleOn && !s.pregnantOrBf) item { CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s)) }
-        if (s.quizDone && s.quizExp.isNotEmpty() && !s.pregnantOrBf && !ramadan) item { PlanCard(vm, s) }
-        if (!gentle) item {
-            BentoTile(Modifier.fillMaxWidth()) {
-                MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
+        // Everything else folds into one "Today's notes" row.
+        item {
+            var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            BentoTile(Modifier.fillMaxWidth(), onClick = { open = !open }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.v11_notes), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, stringResource(if (open) R.string.v11_hide else R.string.v11_show))
+                }
+                if (open) {
+                    TodayProgramTile(vm, onJourney)
+                    if (s.observances.isNotEmpty()) ObservanceTile(s)
+                    if (s.cycleOn && !s.pregnantOrBf) CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s))
+                    if (s.quizDone && s.quizExp.isNotEmpty() && !s.pregnantOrBf && !ramadan) PlanCard(vm, s)
+                    if (!gentle) MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
                     s.proteinTarget, s.carbsTarget, s.fatTarget)
+                }
             }
         }
-        if (!s.pregnantOrBf && (ramadan || today.isEmpty())) item { BreakFastIdeas(vm, com.snapfast.app.ai.FoodDb.cuisine, ramadan, onSnap) }
-        item { PillButton(stringResource(R.string.s_snap_a_meal), onSnap, Modifier.fillMaxWidth(), icon = { Icon(Icons.Filled.CameraAlt, null) }) }
+        if (!s.pregnantOrBf && (ramadan || (st.inEatingWindow && today.isEmpty()))) item { BreakFastIdeas(vm, com.snapfast.app.ai.FoodDb.cuisine, ramadan, onSnap) }
         item { Text(stringResource(R.string.s_today_s_meals), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
         if (today.isEmpty()) item { EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.empty_meals_body)) }
         items(today, key = { it.id }) { m -> MealRow(m, onRelog = { vm.relog(m) }, onDelete = { vm.deleteMeal(m) }) }
-        item { AdBanner(s.premium) }
+        item { PillButton(stringResource(R.string.v11_snap), onSnap, Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = { Icon(Icons.Filled.CameraAlt, null) }) }
     }
 }
 
@@ -386,23 +398,30 @@ internal fun LineChart(series: List<Pair<List<Float>, Color>>, modifier: Modifie
 }
 
 @Composable
-fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
+fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> Unit = {}, onSettings: () -> Unit = {}) {
     @Suppress("UNUSED_VARIABLE") val fastsForStreak by vm.fasts.collectAsStateWithLifecycle() // recompose streak when fasts change
     val s by vm.settings.collectAsStateWithLifecycle()
     val meals by vm.meals.collectAsStateWithLifecycle()
     val week = remember(meals) { vm.dailyTotals(7) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.nav_progress), style = MaterialTheme.typography.headlineLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.v11_nav_me), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            FilledTonalButton(onClick = onSettings, Modifier.heightIn(min = 48.dp)) { Icon(Icons.Filled.Settings, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.nav_settings)) }
+        }
+        GardenCard(vm, s)
+        WeekCard(vm, s)
+        WaterCard(vm)
+        OutlinedButton(onClick = onJourney, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.journey_open)) }
+        var more by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { more = !more }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (more) R.string.v11_less_charts else R.string.v11_more_charts)) }
+        if (more) {
         SectionCard(stringResource(R.string.s_calories_last_7_days)) {
             BarChart(week.map { it.second }, s.calorieTarget.toFloat(), Modifier.fillMaxWidth().height(160.dp))
             Row { week.forEach { Text(it.first.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
             Text(stringResource(R.string.line_target, s.calorieTarget, week.map { it.second }.average().toInt()))
         }
-        GardenCard(vm, s)
         if (s.showOldStreak && !com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, vm.streak())); Text(stringResource(R.string.streak_best, vm.bestStreak()), style = MaterialTheme.typography.bodySmall) }
         InsightsCard(vm, s.premium, openPaywall)
-        OutlinedButton(onClick = onJourney, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.journey_open)) }
-        WaterCard(vm)
         if (!com.snapfast.app.ui.theme.LocalGentle.current) WeightCard(vm)
         HealthCard(vm)
         if (s.premium) {
@@ -426,6 +445,7 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
                 Text(stringResource(R.string.s_advanced_analytics_30_day_macros_adheren), Modifier.padding(16.dp))
             }
         }
+        }
         AdBanner(s.premium)
     }
 }
@@ -443,97 +463,110 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineLarge)
-        if (s.edSafeguard) SectionCard(stringResource(R.string.s_daily_targets)) { Text(stringResource(R.string.ed_targets_hidden)) }
-        else SectionCard(stringResource(R.string.s_daily_targets)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumField(stringResource(R.string.unit_kcal), s.calorieTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(calorieTarget = v.toInt()) } }
-                NumField(stringResource(R.string.label_protein), s.proteinTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(proteinTarget = v.toInt()) } }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumField(stringResource(R.string.label_carbs), s.carbsTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(carbsTarget = v.toInt()) } }
-                NumField(stringResource(R.string.label_fat), s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
-            }
-        }
-        RamadanSettings(vm, s)
-        EdSettings(vm, s)
-        PersonalizeSettings(vm, s, onQuiz)
-        CycleSettingsV8(vm, s)
-        ObservanceSettings(vm, s)
-        SectionCard(stringResource(R.string.s_profile)) {
-            val pr = s.profile
-            Text(stringResource(R.string.profile_line, pr.weightKg.toInt(), pr.heightCm.toInt(), pr.age, stringResource(goalRes(pr.goal)), stringResource(activityRes(pr.activity))))
-            OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.s_edit_profile_recalculate_targets)) }
-        }
-        SectionCard(stringResource(R.string.s_reminders)) {
-            SwitchRow(stringResource(R.string.s_notify_when_window_opens_closes), s.remindersOn) { on ->
-                if (on && Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else vm.updateSettings { it.copy(remindersOn = on) }
+        AccountCard(vm)
+        SettingsGroup(stringResource(R.string.v11_g_fasting)) {
+            RamadanSettings(vm, s)
+            EdSettings(vm, s)
+            PersonalizeSettings(vm, s, onQuiz)
+            CycleSettingsV8(vm, s)
+            ObservanceSettings(vm, s)
+            SectionCard(stringResource(R.string.s_timer_notification)) {
+                SwitchRow(stringResource(R.string.s_show_ongoing_countdown_notification), s.ongoingNotification) { on ->
+                    if (on && Build.VERSION.SDK_INT >= 33) ongoingPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else vm.updateSettings { it.copy(ongoingNotification = on) }
+                }
+                Text(stringResource(R.string.s_add_the_snapfast_widget_from_your_home_s), style = MaterialTheme.typography.bodySmall)
             }
         }
-        SectionCard(stringResource(R.string.s_appearance)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEach { (id, l) ->
-                    FilterChip(s.theme == id, { vm.updateSettings { it.copy(theme = id) } }, label = { Text(stringResource(l)) })
+        SettingsGroup(stringResource(R.string.v11_g_food)) {
+            if (s.edSafeguard) SectionCard(stringResource(R.string.s_daily_targets)) { Text(stringResource(R.string.ed_targets_hidden)) }
+            else SectionCard(stringResource(R.string.s_daily_targets)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumField(stringResource(R.string.unit_kcal), s.calorieTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(calorieTarget = v.toInt()) } }
+                    NumField(stringResource(R.string.label_protein), s.proteinTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(proteinTarget = v.toInt()) } }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NumField(stringResource(R.string.label_carbs), s.carbsTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(carbsTarget = v.toInt()) } }
+                    NumField(stringResource(R.string.label_fat), s.fatTarget.toFloat(), Modifier.weight(1f)) { v -> vm.updateSettings { it.copy(fatTarget = v.toInt()) } }
                 }
             }
-            LanguagePicker()
-        }
-        ArabicAddressSettings(vm, s)
-        BackupSettings(vm)
-        SectionCard(stringResource(R.string.th_title)) {
-            val look by vm.appearance.state.collectAsStateWithLifecycle()
-            val dark = when (s.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
-            ThemePicker(look.palette, s.premium, dark, onPick = { vm.appearance.setPalette(it.id) }, onLocked = openPaywall)
-            GentleSwitch(look.gentle) { vm.appearance.setGentle(it) }
-        }
-        PersonaSettings(vm, s)
-        SectionCard(stringResource(R.string.s_timer_notification)) {
-            SwitchRow(stringResource(R.string.s_show_ongoing_countdown_notification), s.ongoingNotification) { on ->
-                if (on && Build.VERSION.SDK_INT >= 33) ongoingPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else vm.updateSettings { it.copy(ongoingNotification = on) }
+            SectionCard(stringResource(R.string.s_profile)) {
+                val pr = s.profile
+                Text(stringResource(R.string.profile_line, pr.weightKg.toInt(), pr.heightCm.toInt(), pr.age, stringResource(goalRes(pr.goal)), stringResource(activityRes(pr.activity))))
+                OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.s_edit_profile_recalculate_targets)) }
             }
-            Text(stringResource(R.string.s_add_the_snapfast_widget_from_your_home_s), style = MaterialTheme.typography.bodySmall)
-        }
-        SectionCard(stringResource(R.string.s_ai_analyzer)) {
-            listOf("on_device" to stringResource(R.string.an_on_device),
-                "gemini" to stringResource(R.string.an_gemini),
-                "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
-                Row(Modifier.fillMaxWidth().selectable(s.analyzer == id, role = androidx.compose.ui.semantics.Role.RadioButton) { vm.updateSettings { it.copy(analyzer = id) } }
-                    .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(s.analyzer == id, onClick = null); Spacer(Modifier.width(8.dp)); Text(label)
+            SectionCard(stringResource(R.string.s_ai_analyzer)) {
+                listOf("on_device" to stringResource(R.string.an_on_device),
+                    "gemini" to stringResource(R.string.an_gemini),
+                    "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
+                    Row(Modifier.fillMaxWidth().selectable(s.analyzer == id, role = androidx.compose.ui.semantics.Role.RadioButton) { vm.updateSettings { it.copy(analyzer = id) } }
+                        .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(s.analyzer == id, onClick = null); Spacer(Modifier.width(8.dp)); Text(label)
+                    }
                 }
-            }
-            if (s.analyzer == "gemini") {
-                var key by remember { mutableStateOf(s.geminiKey) }
-                OutlinedTextField(key, { key = it.trim(); vm.updateSettings { st -> st.copy(geminiKey = key) } }, label = { Text(stringResource(R.string.gemini_key)) },
-                    singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                Text(stringResource(if (vm.geminiConfigured) R.string.gemini_ready else R.string.gemini_missing), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.gemini_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        SectionCard(stringResource(R.string.s_premium)) {
-            Text(if (s.premium) stringResource(R.string.premium_active) else stringResource(R.string.free_plan, FREE_SCANS_PER_DAY))
-            if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
-            SubscriptionControls(vm, s)
-            if (s.mockBilling) {
-                Text(stringResource(R.string.s_debug_mock_billing_is_on), style = MaterialTheme.typography.bodySmall)
-                Row(Modifier.fillMaxWidth().toggleable(value = s.premium, role = androidx.compose.ui.semantics.Role.Switch,
-                        onValueChange = { v -> vm.updateSettings { it.copy(premium = v) } }),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.s_mock_premium), Modifier.weight(1f))
-                    Switch(s.premium, onCheckedChange = null)
+                if (s.analyzer == "gemini") {
+                    var key by remember { mutableStateOf(s.geminiKey) }
+                    OutlinedTextField(key, { key = it.trim(); vm.updateSettings { st -> st.copy(geminiKey = key) } }, label = { Text(stringResource(R.string.gemini_key)) },
+                        singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(if (vm.geminiConfigured) R.string.gemini_ready else R.string.gemini_missing), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.gemini_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-        SectionCard(stringResource(R.string.s_about)) {
-            DoctorNote(R.string.hc_about)
-            Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
+        SettingsGroup(stringResource(R.string.v11_g_reminders)) {
+            SectionCard(stringResource(R.string.s_reminders)) {
+                SwitchRow(stringResource(R.string.s_notify_when_window_opens_closes), s.remindersOn) { on ->
+                    if (on && Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else vm.updateSettings { it.copy(remindersOn = on) }
+                }
+            }
         }
-        SectionCard(stringResource(R.string.s_privacy)) {
-            Text(stringResource(R.string.s_meals_and_photos_are_stored_only_on_this))
-            FilledTonalButton(onClick = { showDisclosure = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pv_title)) }
-            OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.s_delete_all_my_data)) }
-            if (com.snapfast.app.BuildConfig.DEBUG) TextButton(onClick = { vm.loadDemoData() }) { Text(stringResource(R.string.s_debug_load_demo_data)) }
+        SettingsGroup(stringResource(R.string.v11_g_look)) {
+            PersonaSettings(vm, s)
+            SectionCard(stringResource(R.string.th_title)) {
+                val look by vm.appearance.state.collectAsStateWithLifecycle()
+                val dark = when (s.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+                ThemePicker(look.palette, s.premium, dark, onPick = { vm.appearance.setPalette(it.id) }, onLocked = openPaywall)
+                GentleSwitch(look.gentle) { vm.appearance.setGentle(it) }
+            }
+            SectionCard(stringResource(R.string.s_appearance)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEach { (id, l) ->
+                        FilterChip(s.theme == id, { vm.updateSettings { it.copy(theme = id) } }, label = { Text(stringResource(l)) })
+                    }
+                }
+                LanguagePicker()
+            }
+            ArabicAddressSettings(vm, s)
+        }
+        SettingsGroup(stringResource(R.string.v11_g_privacy)) {
+            SectionCard(stringResource(R.string.s_privacy)) {
+                Text(stringResource(R.string.s_meals_and_photos_are_stored_only_on_this))
+                FilledTonalButton(onClick = { showDisclosure = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pv_title)) }
+                OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.s_delete_all_my_data)) }
+                if (com.snapfast.app.BuildConfig.DEBUG) TextButton(onClick = { vm.loadDemoData() }) { Text(stringResource(R.string.s_debug_load_demo_data)) }
+            }
+            BackupSettings(vm)
+            SectionCard(stringResource(R.string.s_about)) {
+                DoctorNote(R.string.hc_about)
+                Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        SettingsGroup(stringResource(R.string.v11_g_plan)) {
+            SectionCard(stringResource(R.string.s_premium)) {
+                Text(if (s.premium) stringResource(R.string.premium_active) else stringResource(R.string.free_plan, FREE_SCANS_PER_DAY))
+                if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
+                SubscriptionControls(vm, s)
+                if (s.mockBilling) {
+                    Text(stringResource(R.string.s_debug_mock_billing_is_on), style = MaterialTheme.typography.bodySmall)
+                    Row(Modifier.fillMaxWidth().toggleable(value = s.premium, role = androidx.compose.ui.semantics.Role.Switch,
+                            onValueChange = { v -> vm.updateSettings { it.copy(premium = v) } }),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.s_mock_premium), Modifier.weight(1f))
+                        Switch(s.premium, onCheckedChange = null)
+                    }
+                }
+            }
         }
     }
     if (showDisclosure) PrivacyDisclosureDialog(vm, s) { showDisclosure = false }
@@ -554,7 +587,7 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
         Surface(Modifier.fillMaxSize(), color = c.surface) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.fillMaxWidth().height(190.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(32.dp))
+                    Box(Modifier.fillMaxWidth().height(190.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
                         .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer))), contentAlignment = Alignment.Center) {
                         FastingRing(0.72f, 150.dp, 16.dp) { Icon(Icons.Filled.Spa, null, tint = c.primary, modifier = Modifier.size(48.dp)) }
                     }
@@ -578,7 +611,7 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
                         val period = stringResource(if (yearly) R.string.per_year else R.string.per_month)
                         val title = stringResource(if (yearly) R.string.plan_yearly else R.string.plan_monthly)
                         val sel = selected == p.basePlanId
-                        Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                        Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
                             color = if (sel) c.primaryContainer else c.surfaceContainerHigh,
                             border = if (sel) androidx.compose.foundation.BorderStroke(2.dp, c.primary) else null,
                             modifier = Modifier.fillMaxWidth().selectable(sel, role = androidx.compose.ui.semantics.Role.RadioButton) { selected = p.basePlanId }) {

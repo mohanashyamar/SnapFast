@@ -59,10 +59,9 @@ class MainActivity : ComponentActivity() {
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 private val tabs = listOf(
     Tab("today", R.string.nav_today, Icons.Filled.Today),
-    Tab("snap", R.string.nav_add, Icons.Filled.AddAPhoto),
-    Tab("timer", R.string.nav_timer, Icons.Filled.Timer),
-    Tab("progress", R.string.nav_progress, Icons.Filled.BarChart),
-    Tab("settings", R.string.nav_settings, Icons.Filled.Settings),
+    // v1.1: three tabs. Timer lives in Today; Settings opens from Me.
+    Tab("snap", R.string.v11_nav_journal, Icons.Filled.AddAPhoto),
+    Tab("progress", R.string.v11_nav_me, Icons.Filled.Person),
 )
 
 @Composable
@@ -102,7 +101,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     Scaffold(snackbarHost = { SnackbarHost(snack) }, bottomBar = {
         NavigationBar {
             tabs.forEach { t ->
-                NavigationBarItem(selected = current?.destination?.route == t.route,
+                NavigationBarItem(selected = current?.destination?.route == t.route || (t.route == "progress" && current?.destination?.route == "settings") || (t.route == "today" && current?.destination?.route == "timer"),
                     onClick = { nav.navigate(t.route) { launchSingleTop = true; popUpTo("today") } },
                     icon = { Icon(t.icon, null) }, label = {
                         // Cap label scaling at 1.3x so tab names stay on one line; icons + TalkBack still convey the tab.
@@ -118,7 +117,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
             composable("today") { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall, onJourney = { nav.navigate("journey") }) }
             composable("snap") { SnapScreen(vm, openPaywall) }
             composable("timer") { TimerScreen(vm, openPaywall) }
-            composable("progress") { ProgressScreen(vm, openPaywall) { nav.navigate("journey") } }
+            composable("progress") { ProgressScreen(vm, openPaywall, onJourney = { nav.navigate("journey") }, onSettings = { nav.navigate("settings") }) }
             composable("journey") { JourneyScreen(vm, openPaywall) }
             composable("settings") { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) }
         }

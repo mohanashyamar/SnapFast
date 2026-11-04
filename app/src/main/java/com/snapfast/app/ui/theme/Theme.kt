@@ -329,8 +329,9 @@ fun schemeFor(p: Palette, dark: Boolean, ctx: android.content.Context): ColorSch
 
 /** M3 Expressive corner scale (May 2025): 12/16/20/32/48 dp. */
 val SnapShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(32.dp),
+    // v1.1: three radii only — 12 (chips, fields), 20 (cards), full (buttons).
+    extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(20.dp),
 )
 val XXL = RoundedCornerShape(48.dp)
 
@@ -356,14 +357,20 @@ fun Typography.withFamily(f: androidx.compose.ui.text.font.FontFamily) = copy(
 )
 val SnapType = base.copy(
     displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-1).sp),
-    displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
     displaySmall = base.displaySmall.copy(fontWeight = FontWeight.SemiBold),
-    headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Bold),
     headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Bold),
     headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-    titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-    titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-    bodyLarge = base.bodyLarge.copy(fontSize = 16.sp),
+    // v1.1 type scale: Display 40 (timer), Headline 28, Title 22, Body 18, Label 16, Caption 14 minimum.
+    displayMedium = base.displayMedium.copy(fontSize = 40.sp, lineHeight = 48.sp, fontWeight = FontWeight.Bold),
+    headlineLarge = base.headlineLarge.copy(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold),
+    titleLarge = base.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = base.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = base.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
+    bodyMedium = base.bodyMedium.copy(fontSize = 16.sp, lineHeight = 24.sp),
+    bodySmall = base.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    labelLarge = base.labelLarge.copy(fontSize = 16.sp),
+    labelMedium = base.labelMedium.copy(fontSize = 14.sp),
+    labelSmall = base.labelSmall.copy(fontSize = 14.sp),
 )
 
 /** Gentle mode: hide calories, weight and streak numbers. */

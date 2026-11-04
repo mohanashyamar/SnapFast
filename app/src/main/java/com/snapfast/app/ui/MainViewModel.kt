@@ -308,9 +308,17 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         }.onSuccess { _message.value = L10n.f(R.string.bk_ok, "Backup saved") }
             .onFailure { _message.value = it.message ?: it.javaClass.simpleName }
     }
-    fun restoreBackup(uri: Uri, pw: CharArray) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+    fun restoreBackup(uri: Uri, pw: CharArray) = restoreBytes(pw) { app.contentResolver.openInputStream(uri)!!.use { it.readBytes() } }
+    // ---- v1.1 optional account: end-to-end encrypted cloud backup ----
+    fun cloudBackup(pw: CharArray) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching { val b = com.snapfast.app.data.Backup.encrypt(backupJson(), pw); java.util.Arrays.fill(pw, ' '); com.snapfast.app.security.Account.upload(app, b) }
+            .onSuccess { _message.value = L10n.f(R.string.v11_cloud_saved, "Safe copy saved") }
+            .onFailure { _message.value = L10n.f(R.string.v11_cloud_error, "Could not reach your safe copy. Check your internet and try again.") }
+    }
+    fun cloudRestore(pw: CharArray) = restoreBytes(pw) { com.snapfast.app.security.Account.download(app) ?: error("none") }
+    private fun restoreBytes(pw: CharArray, read: suspend () -> ByteArray) = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {
-            val bytes = app.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            val bytes = read()
             val json = if (com.snapfast.app.data.Backup.isEncrypted(bytes)) com.snapfast.app.data.Backup.decrypt(bytes, pw) else String(bytes)
             java.util.Arrays.fill(pw, ' ')
             val d = com.snapfast.app.data.Backup.fromJson(json)
