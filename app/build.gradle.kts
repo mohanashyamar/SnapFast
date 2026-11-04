@@ -21,8 +21,8 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.1.0"
+        versionCode = 15
+        versionName = "1.1.1"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
@@ -82,6 +82,7 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")

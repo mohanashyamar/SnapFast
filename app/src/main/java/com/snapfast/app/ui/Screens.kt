@@ -127,7 +127,7 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(if (st.inEatingWindow) R.string.eating_window_open else R.string.fasting),
                         style = MaterialTheme.typography.titleLarge, color = c.onPrimaryContainer)
-                    FastingRing(st.progress, 270.dp) {
+                    FastingRing(st.progress, 270.dp, modifier = Modifier.sharedHero("fast_ring")) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow, 110.dp)
                             st.nextChange?.let { Text(fmtShort(Duration.between(now, it)), style = MaterialTheme.typography.headlineLarge, color = c.onPrimaryContainer) }
@@ -292,7 +292,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
         val target = FastingEngine.manualTargetHours(s).toFloat()
         val marks = if (st.manualFast) listOf(12f, 16f, 18f).map { it / target } else emptyList()
-        FastingRing(st.progress, 280.dp, 26.dp, marks) {
+        FastingRing(st.progress, 280.dp, 26.dp, marks, Modifier.sharedHero("fast_ring")) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 st.nextChange?.let { Text(fmt(Duration.between(now, it)), style = MaterialTheme.typography.displaySmall) }
                 Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -528,6 +528,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 val dark = when (s.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
                 ThemePicker(look.palette, s.premium, dark, onPick = { vm.appearance.setPalette(it.id) }, onLocked = openPaywall)
                 GentleSwitch(look.gentle) { vm.appearance.setGentle(it) }
+                if (com.snapfast.app.ui.theme.dynamicSupported) MatchPhoneSwitch(look.matchPhone) { vm.appearance.setMatchPhone(it) }
             }
             SectionCard(stringResource(R.string.s_appearance)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

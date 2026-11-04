@@ -141,3 +141,12 @@ Ship as **v1.1a UI polish** (this plan) first, then **v1.1b faith & household** 
 | Accessibility pass + tests + screenshots | 2 |
 | User test + fixes | 2 |
 | **Total** | **~19 days (≈ 4 weeks)** |
+
+## Addendum (v1.1.1): platform polish
+- **Match my phone** (Settings > Look): optional Material You dynamic colour, **off by default**, Android 12+ only. While a faith season persona is showing, its own palette is kept.
+- **Motion:** M3 emphasized easing tokens (`SnapMotion`: emphasized / decelerate / accelerate, 400/200 ms) for screen transitions. Material3 `MotionScheme` needs material3 1.4; adopt it when the Compose BOM moves.
+- **Shared elements:** `SharedTransitionLayout` around the NavHost and a `Modifier.sharedHero(key)` helper. Done: the Today fasting ring morphs into the Timer ring. To do: meal card to meal detail (needs a meal detail screen), and Timer to fast summary (needs a summary screen).
+- **Remove animations / Calm visuals:** screen transitions become instant and shared elements turn off.
+- **Adaptive navigation:** `WindowSizeClass`. Compact width gets the bottom bar; Medium/Expanded (tablets, unfolded foldables) get a `NavigationRail`.
+- **Lifecycle-aware state:** `collectAsStateWithLifecycle` everywhere (replaces every `collectAsState`).
+- **Stateless, hoisted composables where touched:** `MatchPhoneSwitch(on, onChange)`, `TabLabel`, `AccountCard` (state in the ViewModel and Account), `FastingRing(modifier)`.

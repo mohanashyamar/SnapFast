@@ -44,7 +44,7 @@ internal fun <T> effectsSpring() = spring<T>(dampingRatio = 1f, stiffness = Spri
 
 /** Large fasting ring with a spring-animated sweep and a soft gradient. */
 @Composable
-internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, marks: List<Float> = emptyList(), content: @Composable BoxScope.() -> Unit) {
+internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, marks: List<Float> = emptyList(), modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val p by animateFloatAsState(progress.coerceIn(0f, 1f), spatialSpring(), label = "ring")
     val c = MaterialTheme.colorScheme
     val track = c.primary.copy(alpha = 0.14f)
@@ -54,7 +54,7 @@ internal fun FastingRing(progress: Float, size: Dp, stroke: Dp = 22.dp, marks: L
     // Slow "breathing" glow behind the solid ring.
     val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "glow").animateFloat(0.18f, 0.38f,
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2200), androidx.compose.animation.core.RepeatMode.Reverse), label = "a")
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize().padding(stroke / 2)) {
             val sw = stroke.toPx()
             drawArc(track, 0f, 360f, false, style = Stroke(sw))

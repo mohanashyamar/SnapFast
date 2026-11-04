@@ -377,9 +377,10 @@ val SnapType = base.copy(
 val LocalGentle = staticCompositionLocalOf { false }
 
 @Composable
-fun SnapFastTheme(theme: String = "system", palette: String = "sage", gentle: Boolean = false, content: @Composable () -> Unit) {
+fun SnapFastTheme(theme: String = "system", palette: String = "sage", gentle: Boolean = false, matchPhone: Boolean = false, faith: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (theme) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
-    val scheme = schemeFor(Palette.of(palette), dark, LocalContext.current)
+    // "Match my phone" uses wallpaper colours, except while a faith season theme is showing (it keeps its own palette).
+    val scheme = schemeFor(if (matchPhone && !faith && dynamicSupported) Palette.DYNAMIC else Palette.of(palette), dark, LocalContext.current)
     CompositionLocalProvider(LocalGentle provides gentle) {
         val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
         val type = remember(lang) { SnapType.withFamily(familyFor(lang)) }

@@ -55,4 +55,6 @@
     <string name="v11_delete_confirm">This deletes your account and the safe copy saved online. The journal on this phone stays. This cannot be undone.</string>
     <string name="v11_sign_in_error">That did not work. Please check and try again. If you are deleting your account, sign in again first.</string>
     <string name="v11_account_privacy">Optional. Your backup is locked with your passphrase on this phone before upload; we can\'t read it. We keep only your sign-in email and that locked copy. Delete account removes the cloud copy.</string>
+    <string name="v11_match_phone">Match my phone</string>
+    <string name="v11_match_phone_note">Use your wallpaper colours. Faith season themes keep their own colours.</string>
 </resources>

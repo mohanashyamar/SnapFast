@@ -14,6 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.windowsizeclass.*
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
@@ -47,10 +51,12 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val vm: MainViewModel = viewModel(factory = factory)
-            val settings by vm.settings.collectAsState()
-            val look by app.appearance.state.collectAsState()
-            SnapFastTheme(settings.theme, look.palette, look.gentle || settings.edSafeguard) {
-                AppScaffold(vm) { plan -> app.billing.purchase(this, plan) }
+            val settings by vm.settings.collectAsStateWithLifecycle()
+            val look by app.appearance.state.collectAsStateWithLifecycle()
+            SnapFastTheme(settings.theme, look.palette, look.gentle || settings.edSafeguard, look.matchPhone, vm.persona(settings).faith) {
+                @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+                val wide = calculateWindowSizeClass(this).widthSizeClass >= WindowWidthSizeClass.Medium
+                AppScaffold(vm, wide) { plan -> app.billing.purchase(this, plan) }
             }
         }
     }
@@ -65,8 +71,8 @@ private val tabs = listOf(
 )
 
 @Composable
-fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
-    val settings by vm.settings.collectAsState()
+fun AppScaffold(vm: MainViewModel, wide: Boolean = false, onBuyPremium: (String) -> Unit) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
     var editingProfile by remember { mutableStateOf(false) }
     var quizOpen by rememberSaveable { mutableStateOf(false) }
     if (settings.onboarded && !editingProfile && !settings.medAck) {
@@ -85,7 +91,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
                 onDone = { vm.completeOnboarding(it); editingProfile = false },
                 onSkip = if (settings.onboarded) ({ editingProfile = false }) else null,
                 appearance = vm.appearance, premium = settings.premium,
-                yearlyPrice = com.snapfast.app.ui.yearlyPriceLabel(vm.billing.plans.collectAsState().value),
+                yearlyPrice = com.snapfast.app.ui.yearlyPriceLabel(vm.billing.plans.collectAsStateWithLifecycle().value),
                 dark = when (settings.theme) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() })
         }
         return
@@ -96,34 +102,43 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     var showPaywall by remember { mutableStateOf(false) }
     val openPaywall = { showPaywall = true }
     val snack = remember { SnackbarHostState() }
-    val msg by vm.message.collectAsState()
+    val msg by vm.message.collectAsStateWithLifecycle()
     LaunchedEffect(msg) { msg?.let { snack.showSnackbar(it); vm.clearMessage() } }
+    val route = current?.destination?.route
+    fun sel(r: String) = route == r || (r == "progress" && route == "settings") || (r == "today" && route == "timer")
+    fun go(r: String) = nav.navigate(r) { launchSingleTop = true; popUpTo("today") }
+    val still = com.snapfast.app.ui.stillArt(settings)
+    // v1.1 adaptive nav: bottom bar on phones, navigation rail on tablets / unfolded foldables.
     Scaffold(snackbarHost = { SnackbarHost(snack) }, bottomBar = {
-        NavigationBar {
-            tabs.forEach { t ->
-                NavigationBarItem(selected = current?.destination?.route == t.route || (t.route == "progress" && current?.destination?.route == "settings") || (t.route == "today" && current?.destination?.route == "timer"),
-                    onClick = { nav.navigate(t.route) { launchSingleTop = true; popUpTo("today") } },
-                    icon = { Icon(t.icon, null) }, label = {
-                        // Cap label scaling at 1.3x so tab names stay on one line; icons + TalkBack still convey the tab.
-                        val d = androidx.compose.ui.platform.LocalDensity.current
-                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
-                            Text(stringResource(t.label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    })
-            }
-        }
+        if (!wide) NavigationBar { tabs.forEach { t -> NavigationBarItem(selected = sel(t.route), onClick = { go(t.route) }, icon = { Icon(t.icon, null) }, label = { TabLabel(t.label) }) } }
     }) { pad ->
-        NavHost(nav, startDestination = "today", modifier = Modifier.padding(pad)) {
-            composable("today") { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall, onJourney = { nav.navigate("journey") }) }
-            composable("snap") { SnapScreen(vm, openPaywall) }
-            composable("timer") { TimerScreen(vm, openPaywall) }
-            composable("progress") { ProgressScreen(vm, openPaywall, onJourney = { nav.navigate("journey") }, onSettings = { nav.navigate("settings") }) }
-            composable("journey") { JourneyScreen(vm, openPaywall) }
-            composable("settings") { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) }
+      Row(Modifier.padding(pad).fillMaxSize()) {
+        if (wide) NavigationRail { tabs.forEach { t -> NavigationRailItem(selected = sel(t.route), onClick = { go(t.route) }, icon = { Icon(t.icon, null) }, label = { TabLabel(t.label) }) } }
+        SnapMotionHost(still) {
+        NavHost(nav, startDestination = "today", modifier = Modifier.weight(1f),
+            enterTransition = { snapEnter(still) }, exitTransition = { snapExit(still) },
+            popEnterTransition = { snapEnter(still) }, popExitTransition = { snapExit(still) }) {
+            composable("today") { SharedScope(this) { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall, onJourney = { nav.navigate("journey") }) } }
+            composable("snap") { SharedScope(this) { SnapScreen(vm, openPaywall) } }
+            composable("timer") { SharedScope(this) { TimerScreen(vm, openPaywall) } }
+            composable("progress") { SharedScope(this) { ProgressScreen(vm, openPaywall, onJourney = { nav.navigate("journey") }, onSettings = { nav.navigate("settings") }) } }
+            composable("journey") { SharedScope(this) { JourneyScreen(vm, openPaywall) } }
+            composable("settings") { SharedScope(this) { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) } }
         }
+        }
+      }
     }
     if (showPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(it); showPaywall = false }, onDismiss = { showPaywall = false })
 }
 
 /** Debug-only start route for the screenshot run. */
 internal var debugRoute: String? = null
+
+/** Tab label, capped at 1.3x font scale so names stay on one line; icons + TalkBack still convey the tab. */
+@Composable
+private fun TabLabel(label: Int) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
+        Text(stringResource(label), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+}

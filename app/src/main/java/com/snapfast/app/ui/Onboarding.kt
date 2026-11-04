@@ -1,5 +1,6 @@
 package com.snapfast.app.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapfast.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
@@ -33,12 +34,12 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
                     Text(stringResource(R.string.pos_tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     PromiseCards()
                     yearlyPrice?.let { WelcomePriceNote(it) }
-                    appearance?.let { a -> val look by a.state.collectAsState(); GentleSwitch(look.gentle) { a.setGentle(it) } }
+                    appearance?.let { a -> val look by a.state.collectAsStateWithLifecycle(); GentleSwitch(look.gentle) { a.setGentle(it) } }
                 } else {
                     Text(stringResource(R.string.onb_theme), style = MaterialTheme.typography.headlineMedium)
                     Text(stringResource(R.string.onb_theme_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     appearance?.let { a ->
-                        val look by a.state.collectAsState()
+                        val look by a.state.collectAsStateWithLifecycle()
                         // Premium themes are locked here; they can be unlocked from Settings later.
                         ThemePicker(look.palette, premium, dark, onPick = { a.setPalette(it.id) }, onLocked = {})
                     }

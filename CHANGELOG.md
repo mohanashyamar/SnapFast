@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-11-05 (platform polish; prerelease)
+- **Match my phone:** optional wallpaper (Material You) colours, off by default. Faith season themes keep their palette.
+- **Smoother motion:** M3 emphasized transitions, plus the fasting ring gliding from Today to the Timer. All of it is off when Calm visuals or the system's Remove animations is on.
+- **Tablets and foldables:** a navigation rail replaces the bottom bar on wide screens.
+- **Under the hood:** lifecycle-aware state collection (less work in the background).
+
 ## 1.1.0 — 2026-11-04 (v1.1a UI polish, photo calories, optional account; prerelease)
 ### New
 - **Three tabs:** Today, Journal, Me. Settings moved under Me, in six groups that open and close.
