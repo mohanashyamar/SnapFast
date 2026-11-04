@@ -123,3 +123,13 @@
 
 ## 0.1.0
 - First MVP: photo logging, the fasting timer and protocols, the daily summary, charts, reminders, freemium with mock billing.
+
+## v1.0.0 (2026-11-05)
+Themes and gentle gamification (MASTER_PLAN Part A, v1.0).
+- 10 persona themes drawn with Compose Canvas (original art, no holy imagery); auto from quiz, changeable in Settings → Theme art. Yom Kippur not themed.
+- Persona hero on Today and Timer with stage words; moments for start, goal, early end ("that still counts"), repair, rest, seasonal intro; haptics map (no buzz during a fast).
+- "This week" card replaces streak as hero; collection never shrinks; missed day pauses; 1 free weekly repair (never sold); rest days (cycle/sick/travel) count; old streak optional in Progress.
+- Faith themes and gentle mode show no numbers or points. Garden on Progress; water glass; share card v2 (art only); widget static stage image.
+- Calm visuals switch; Remove animations → static art; ambient motion runs one cycle only; TalkBack descriptions.
+- English only (strings_v10.xml). APK growth ≈ +39 KB.
+- Not done: Wear tile art, emulator screenshot suite (emulator would not boot on the box).

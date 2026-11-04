@@ -21,8 +21,8 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.9.1"
+        versionCode = 13
+        versionName = "1.0.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // Cloud nutrition analyzer (optional). Leave blank to use on-device only.

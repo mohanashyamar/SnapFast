@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.0 themes and gentle gamification. English only for now (owner rule); translations come later after native review. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="v10_persona_auto">Auto (from your quiz)</string>
+    <string name="v10_p_plant">Garden</string>
+    <string name="v10_p_herb">Herb pot</string>
+    <string name="v10_p_lotus">Sun arc</string>
+    <string name="v10_p_path">Mountain path</string>
+    <string name="v10_p_lantern">Lantern</string>
+    <string name="v10_p_diya">Lamp light</string>
+    <string name="v10_p_olive">Olive branch</string>
+    <string name="v10_p_bubbles">Bubbles</string>
+    <string name="v10_p_tide">Tide</string>
+    <string name="v10_p_sunrise">Sunrise</string>
+    <string name="v10_theme_title">Theme art</string>
+    <string name="v10_theme_note">Works with any colour palette. Drawn by SnapFast, no religious imagery.</string>
+    <string name="v10_calm">Calm visuals (still art, no moving loops)</string>
+    <string name="v10_old_streak">Show the old day streak in Progress</string>
+    <string name="v10_stage_0">Just starting</string>
+    <string name="v10_stage_1">Growing</string>
+    <string name="v10_stage_2">Halfway there</string>
+    <string name="v10_stage_3">Nearly there</string>
+    <string name="v10_stage_4">Goal reached</string>
+    <string name="v10_art_desc">%1$s theme. %2$s.</string>
+    <string name="v10_art_desc_pct">%1$s theme. %2$s, %3$d%% of this fast.</string>
+    <string name="v10_rest_desc">Rest day. Being gentle counts.</string>
+    <string name="v10_paused_desc">Your garden is resting.</string>
+    <string name="v10_week_title">This week</string>
+    <string name="v10_week_count">%1$d days kept this week</string>
+    <string name="v10_week_gentle">Every day you look after yourself counts.</string>
+    <string name="v10_week_faith">Your calm fasts are kept privately on this phone.</string>
+    <string name="v10_collection">%1$d in your collection. It only grows.</string>
+    <string name="v10_paused_chip">Resting</string>
+    <string name="v10_repair">Use this week\'s free repair</string>
+    <string name="v10_repair_note">One free repair each week. Repairs are never sold.</string>
+    <string name="v10_repaired">Repaired. Your garden is back.</string>
+    <string name="v10_rest_mark">Today is a rest day (sick or travel)</string>
+    <string name="v10_early">Ending early is okay. That still counts.</string>
+    <string name="v10_goal">Goal reached. Well done.</string>
+    <string name="v10_started">Fast started. Go gently.</string>
+    <string name="v10_season_ramadan_nights">Ramadan nights</string>
+    <string name="v10_season_festival_lights">Festival lights</string>
+    <string name="v10_season_spring">Spring</string>
+    <string name="v10_season_autumn">Autumn leaves</string>
+    <string name="v10_season_intro">A seasonal set is open: %1$s. Items you collect during the season keep this look.</string>
+    <string name="v10_ok">Got it</string>
+    <string name="v10_garden_title">Your garden</string>
+    <string name="v10_garden_empty">Your first fast of 12 hours or more plants the first leaf.</string>
+    <string name="v10_garden_desc">Garden with %1$d items</string>
+    <string name="v10_garden_desc_gentle">Your garden is growing</string>
+    <string name="v10_water_desc">Water %1$d of %2$d glasses</string>
+    <string name="v10_share_head">My SnapFast garden</string>
+</resources>

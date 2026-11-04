@@ -8,7 +8,8 @@ import java.io.File
 
 /** Renders a 1080×1350 share card (streak + fasts) and opens the system share sheet. No account or server. */
 object ShareCard {
-    data class Content(val headline: String, val sub: String, val footer: String, val progress: Float, val primary: Int, val bg: Int, val onBg: Int)
+    data class Content(val headline: String, val sub: String, val footer: String, val progress: Float, val primary: Int, val bg: Int, val onBg: Int,
+                       val persona: com.snapfast.app.domain.Persona? = null, val art: com.snapfast.app.ui.art.ArtColors? = null)
 
     fun render(c: Content): Bitmap {
         val w = 1080; val h = 1350
@@ -16,6 +17,12 @@ object ShareCard {
         cv.drawColor(c.bg)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val cx = w / 2f; val cy = 520f; val r = 300f
+        if (c.persona != null && c.art != null) { // v1.0 share card: art only, no body data
+            cv.save(); cv.translate(cx - 360f, 80f); com.snapfast.app.ui.art.PersonaPainter.draw(cv, c.persona, 720f, 720f, c.art, 1f); cv.restore()
+            p.style = Paint.Style.FILL; p.color = c.onBg; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); p.textSize = 80f
+            cv.drawText(c.headline, cx, 900f, p); p.typeface = Typeface.DEFAULT; p.textSize = 52f; drawWrapped(cv, c.sub, cx, 1010f, w - 160f, p)
+            p.textSize = 40f; p.alpha = 170; cv.drawText(c.footer, cx, h - 90f, p); return bmp
+        }
         p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
         p.strokeWidth = 90f; p.color = c.primary; p.alpha = 40
         cv.drawCircle(cx, cy, r, p)

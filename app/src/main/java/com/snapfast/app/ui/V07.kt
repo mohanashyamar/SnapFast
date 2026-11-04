@@ -229,7 +229,9 @@ private fun ShareInviteCard(vm: MainViewModel) {
     val c = MaterialTheme.colorScheme
     val fasts by vm.fasts.collectAsStateWithLifecycle()
     val streak = vm.streak()
-    val headline = stringResource(R.string.share_streak, streak)
+    val s by vm.settings.collectAsStateWithLifecycle()
+    val art = artColors()
+    val headline = stringResource(R.string.v10_share_head)
     val longest = java.text.DecimalFormat("0.#").format(fasts.maxOfOrNull { it.hours } ?: 0f)
     val sub = stringResource(R.string.share_fasts, fasts.count { it.hours >= 12f }, longest)
     val footer = stringResource(R.string.share_footer); val chooser = stringResource(R.string.share_title)
@@ -238,7 +240,7 @@ private fun ShareInviteCard(vm: MainViewModel) {
     SectionCard(stringResource(R.string.share_title)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton(stringResource(R.string.share_card), {
-                val bmp = ShareCard.render(ShareCard.Content(headline, sub, footer, (streak / 7f).coerceAtMost(1f), c.primary.toArgb(), c.surface.toArgb(), c.onSurface.toArgb()))
+                val bmp = ShareCard.render(ShareCard.Content(headline, sub, footer, (streak / 7f).coerceAtMost(1f), c.primary.toArgb(), c.surface.toArgb(), c.onSurface.toArgb(), vm.persona(s), art))
                 ShareCard.share(ctx, bmp, "$headline · $footer", chooser)
             }, icon = { Icon(Icons.Filled.Share, null) })
             OutlinedButton(onClick = { Invite.share(ctx, inviteText, chooser) }) { Icon(Icons.Outlined.PersonAdd, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.share_invite)) }
