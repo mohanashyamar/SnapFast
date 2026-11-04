@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -62,12 +63,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val route: String, val label: Int, val icon: ImageVector)
+private data class Tab(val route: String, val label: Int, val icon: com.snapfast.app.ui.icons.Petal)
 private val tabs = listOf(
-    Tab("today", R.string.nav_today, Icons.Filled.Today),
-    // v1.1: three tabs. Timer lives in Today; Settings opens from Me.
-    Tab("snap", R.string.v11_nav_journal, Icons.Filled.AddAPhoto),
-    Tab("progress", R.string.v11_nav_me, Icons.Filled.Person),
+    // v1.2: three tabs with Petal icons. Timer opens from the Today arc; Settings, album, credits from Me.
+    Tab("today", R.string.nav_today, com.snapfast.app.ui.icons.Petals.Today),
+    Tab("snap", R.string.v11_nav_journal, com.snapfast.app.ui.icons.Petals.Journal),
+    Tab("timer", R.string.v12_timer, com.snapfast.app.ui.icons.Petals.Timer),
+    Tab("progress", R.string.v11_nav_me, com.snapfast.app.ui.icons.Petals.Me),
 )
 
 @Composable
@@ -105,25 +107,32 @@ fun AppScaffold(vm: MainViewModel, wide: Boolean = false, onBuyPremium: (String)
     val msg by vm.message.collectAsStateWithLifecycle()
     LaunchedEffect(msg) { msg?.let { snack.showSnackbar(it); vm.clearMessage() } }
     val route = current?.destination?.route
-    fun sel(r: String) = route == r || (r == "progress" && route == "settings") || (r == "today" && route == "timer")
+    fun sel(r: String) = route == r || (r == "progress" && route in setOf("settings", "album", "reflection", "credits", "charts", "journey")) || false || (r == "snap" && route == "add")
     fun go(r: String) = nav.navigate(r) { launchSingleTop = true; popUpTo("today") }
     val still = com.snapfast.app.ui.stillArt(settings)
     // v1.1 adaptive nav: bottom bar on phones, navigation rail on tablets / unfolded foldables.
-    Scaffold(snackbarHost = { SnackbarHost(snack) }, bottomBar = {
-        if (!wide) NavigationBar { tabs.forEach { t -> NavigationBarItem(selected = sel(t.route), onClick = { go(t.route) }, icon = { Icon(t.icon, null) }, label = { TabLabel(t.label) }) } }
+    Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0), snackbarHost = { SnackbarHost(snack) }, bottomBar = {
+        if (!wide && route != "add") com.snapfast.app.ui.FloatingNav(tabs.map { Triple(it.route, it.label, it.icon) }, ::sel, { go(it) }, { nav.navigate("add") { launchSingleTop = true } })
     }) { pad ->
       Row(Modifier.padding(pad).fillMaxSize()) {
-        if (wide) NavigationRail { tabs.forEach { t -> NavigationRailItem(selected = sel(t.route), onClick = { go(t.route) }, icon = { Icon(t.icon, null) }, label = { TabLabel(t.label) }) } }
+        if (wide) NavigationRail { tabs.forEach { t -> NavigationRailItem(selected = sel(t.route), onClick = { go(t.route) }, icon = { com.snapfast.app.ui.icons.PetalIcon(t.icon, null, selected = sel(t.route)) }, label = { TabLabel(t.label) }) } }
         SnapMotionHost(still) {
         NavHost(nav, startDestination = "today", modifier = Modifier.weight(1f),
             enterTransition = { snapEnter(still) }, exitTransition = { snapExit(still) },
             popEnterTransition = { snapEnter(still) }, popExitTransition = { snapExit(still) }) {
-            composable("today") { SharedScope(this) { TodayScreen(vm, onSnap = { nav.navigate("snap") }, openPaywall, onJourney = { nav.navigate("journey") }) } }
-            composable("snap") { SharedScope(this) { SnapScreen(vm, openPaywall) } }
-            composable("timer") { SharedScope(this) { TimerScreen(vm, openPaywall) } }
-            composable("progress") { SharedScope(this) { ProgressScreen(vm, openPaywall, onJourney = { nav.navigate("journey") }, onSettings = { nav.navigate("settings") }) } }
-            composable("journey") { SharedScope(this) { JourneyScreen(vm, openPaywall) } }
-            composable("settings") { SharedScope(this) { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) } }
+            composable("today") { SharedScope(this) { com.snapfast.app.ui.TodayV12(vm, onTimer = { nav.navigate("timer") }, onJournal = { go("snap") }, onSnap = { nav.navigate("add") }, onJourney = { nav.navigate("journey") }) } }
+            composable("snap") { SharedScope(this) { com.snapfast.app.ui.JournalV12(vm, onAdd = { nav.navigate("add") }) } }
+            composable("add") { SharedScope(this) { Box(Modifier.statusBarsPadding()) { SnapScreen(vm, openPaywall) } } }
+            composable("timer") { SharedScope(this) { com.snapfast.app.ui.TimerV12(vm, openPaywall, onBack = { nav.popBackStack() }, onJourney = { nav.navigate("stages") }) } }
+            composable("stages") { com.snapfast.app.ui.StagesJourneyV12(vm) { nav.popBackStack() } }
+            composable("progress") { SharedScope(this) { com.snapfast.app.ui.MeV12(vm, onSettings = { nav.navigate("settings") }, onAlbum = { nav.navigate("album") },
+                onReflect = { nav.navigate("reflection") }, onJourney = { nav.navigate("journey") }, onCharts = { nav.navigate("charts") }, onCredits = { nav.navigate("credits") }) } }
+            composable("charts") { SharedScope(this) { Box(Modifier.statusBarsPadding()) { ProgressScreen(vm, openPaywall, onJourney = { nav.navigate("journey") }, onSettings = { nav.navigate("settings") }) } } }
+            composable("album") { com.snapfast.app.ui.AlbumV12(vm) { nav.popBackStack() } }
+            composable("reflection") { com.snapfast.app.ui.ReflectionV12(vm) { nav.popBackStack() } }
+            composable("credits") { com.snapfast.app.ui.CreditsV12 { nav.popBackStack() } }
+            composable("journey") { SharedScope(this) { Box(Modifier.statusBarsPadding()) { JourneyScreen(vm, openPaywall) } } }
+            composable("settings") { SharedScope(this) { Box(Modifier.statusBarsPadding()) { SettingsScreen(vm, openPaywall, { editingProfile = true }, { quizOpen = true }) } } }
         }
         }
       }

@@ -22,9 +22,9 @@ import com.snapfast.app.domain.TargetCalculator
 fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() -> Unit)? = null,
                      appearance: com.snapfast.app.data.AppearanceStore? = null, premium: Boolean = false, dark: Boolean = false, yearlyPrice: String? = null) {
     // First run: 4 short steps (welcome/feel → theme → profile). Editing later: profile only.
-    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 2) }
-    val total = 3
-    if (step < 2) {
+    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 4) }
+    val total = 5
+    if (step < 4) {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             LinearProgressIndicator(progress = { (step + 1) / total.toFloat() }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
             Text(stringResource(R.string.step_x, step + 1, total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -34,6 +34,13 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
                     Text(stringResource(R.string.pos_tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     PromiseCards()
                     yearlyPrice?.let { WelcomePriceNote(it) }
+                } else if (step == 1) {
+                    Text(stringResource(R.string.v12_onb_faith), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.v12_onb_faith_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    appearance?.let { a -> val look by a.state.collectAsStateWithLifecycle(); FaithPicker(look.faith) { a.setFaith(it) } }
+                } else if (step == 2) {
+                    Text(stringResource(R.string.v12_onb_numbers), style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.v12_onb_numbers_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     appearance?.let { a -> val look by a.state.collectAsStateWithLifecycle(); GentleSwitch(look.gentle) { a.setGentle(it) } }
                 } else {
                     Text(stringResource(R.string.onb_theme), style = MaterialTheme.typography.headlineMedium)
@@ -52,7 +59,7 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
         }
         return
     }
-    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 1 } } else null)
+    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 3 } } else null)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -72,7 +79,7 @@ private fun OnboardingProfile(initial: Profile, onDone: (Profile) -> Unit, onSki
     Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onBack != null) {
             LinearProgressIndicator(progress = { 1f }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
-            Text(stringResource(R.string.step_x, 3, 3), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.step_x, 5, 5), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.s_your_daily_targets), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.s_a_few_details_to_set_your_daily_targets_))

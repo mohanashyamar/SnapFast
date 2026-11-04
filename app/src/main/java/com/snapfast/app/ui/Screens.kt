@@ -280,49 +280,18 @@ internal fun NumField(label: String, v: Float, modifier: Modifier, onValue: (Flo
         singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
 }
 
+/** v1.2: everything below the Timer sky hero (stages, history, plan). */
 @Composable
-fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
+internal fun TimerDetails(vm: MainViewModel, openPaywall: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val now = nowTicker()
     val st = FastingEngine.status(s, now)
-    val ring = MaterialTheme.colorScheme.primary
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(if (st.inEatingWindow) R.string.eating_window else R.string.fasting), style = MaterialTheme.typography.headlineLarge)
-        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-        val target = FastingEngine.manualTargetHours(s).toFloat()
-        val marks = if (st.manualFast) listOf(12f, 16f, 18f).map { it / target } else emptyList()
-        FastingRing(st.progress, 280.dp, 26.dp, marks, Modifier.sharedHero("fast_ring")) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                st.nextChange?.let { Text(fmt(Duration.between(now, it)), style = MaterialTheme.typography.displaySmall) }
-                Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (st.manualFast && s.activeFastStart > 0) {
-                    val stage = com.snapfast.app.domain.Stages.at((System.currentTimeMillis() - s.activeFastStart) / 3_600_000.0)
-                    androidx.compose.animation.AnimatedContent(stage, label = "stage") { stg ->
-                        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.padding(top = 6.dp)) {
-                            Text(stringResource(stageRes(stg).first), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                        }
-                    }
-                }
-            }
-        }
-        if (!s.pregnantOrBf) PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow, 150.dp)
+    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (s.observances.isNotEmpty()) ObservanceTile(s)
         if (s.cycleOn && !s.pregnantOrBf) CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s))
         if (s.pregnantOrBf) PregnancyNotice()
         FastCheckCard(ramadanActive(s.ramadanMode, LocalDate.now()))
-        if (s.pregnantOrBf) { } else if (st.manualFast && st.fastStartedAt != null) {
-            Text(stringResource(R.string.manual_elapsed, fmt(Duration.between(st.fastStartedAt, now)), FastingEngine.manualTargetHours(s)))
-            if (Duration.between(st.fastStartedAt, now).toHours() >= 24) DoctorNote(R.string.hc_long)
-            FilledTonalButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.endFast() }, shape = androidx.compose.foundation.shape.CircleShape, modifier = Modifier.heightIn(min = 56.dp)) {
-                Icon(Icons.Filled.Stop, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.s_end_fast))
-            }
-            Text(stringResource(R.string.ended_ok), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            if (st.windowStart != null && st.windowEnd != null) Text(stringResource(R.string.scheduled_window, st.windowStart.format(hm), st.windowEnd.format(hm)))
-            PillButton(stringResource(R.string.s_start_fast_now), { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.startFast() }, icon = { Icon(Icons.Filled.PlayArrow, null) })
-        }
+        if (!s.pregnantOrBf && st.manualFast && st.fastStartedAt != null && Duration.between(st.fastStartedAt, now).toHours() >= 24) DoctorNote(R.string.hc_long)
         StagesCard(s.activeFastStart)
         FastHistory(vm)
         Text(stringResource(R.string.s_protocol), style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
@@ -464,7 +433,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineLarge)
         AccountCard(vm)
-        SettingsGroup(stringResource(R.string.v11_g_fasting)) {
+        SettingsGroup(stringResource(R.string.v11_g_fasting), com.snapfast.app.ui.icons.Petals.Timer) {
             RamadanSettings(vm, s)
             EdSettings(vm, s)
             PersonalizeSettings(vm, s, onQuiz)
@@ -478,7 +447,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 Text(stringResource(R.string.s_add_the_snapfast_widget_from_your_home_s), style = MaterialTheme.typography.bodySmall)
             }
         }
-        SettingsGroup(stringResource(R.string.v11_g_food)) {
+        SettingsGroup(stringResource(R.string.v11_g_food), com.snapfast.app.ui.icons.Petals.Meal) {
             if (s.edSafeguard) SectionCard(stringResource(R.string.s_daily_targets)) { Text(stringResource(R.string.ed_targets_hidden)) }
             else SectionCard(stringResource(R.string.s_daily_targets)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -513,7 +482,11 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 }
             }
         }
-        SettingsGroup(stringResource(R.string.v11_g_reminders)) {
+        SettingsGroup(stringResource(R.string.v12_faith), com.snapfast.app.ui.icons.Petals.Faith) {
+            val look by vm.appearance.state.collectAsStateWithLifecycle()
+            FaithPicker(look.faith) { vm.appearance.setFaith(it) }
+        }
+        SettingsGroup(stringResource(R.string.v11_g_reminders), com.snapfast.app.ui.icons.Petals.Reminder) {
             SectionCard(stringResource(R.string.s_reminders)) {
                 SwitchRow(stringResource(R.string.s_notify_when_window_opens_closes), s.remindersOn) { on ->
                     if (on && Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -521,7 +494,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 }
             }
         }
-        SettingsGroup(stringResource(R.string.v11_g_look)) {
+        SettingsGroup(stringResource(R.string.v11_g_look), com.snapfast.app.ui.icons.Petals.Bloom) {
             PersonaSettings(vm, s)
             SectionCard(stringResource(R.string.th_title)) {
                 val look by vm.appearance.state.collectAsStateWithLifecycle()
@@ -540,7 +513,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             }
             ArabicAddressSettings(vm, s)
         }
-        SettingsGroup(stringResource(R.string.v11_g_privacy)) {
+        SettingsGroup(stringResource(R.string.v11_g_privacy), com.snapfast.app.ui.icons.Petals.Privacy) {
             SectionCard(stringResource(R.string.s_privacy)) {
                 Text(stringResource(R.string.s_meals_and_photos_are_stored_only_on_this))
                 FilledTonalButton(onClick = { showDisclosure = true }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.pv_title)) }
@@ -553,7 +526,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall)
             }
         }
-        SettingsGroup(stringResource(R.string.v11_g_plan)) {
+        SettingsGroup(stringResource(R.string.v11_g_plan), com.snapfast.app.ui.icons.Petals.Premium) {
             SectionCard(stringResource(R.string.s_premium)) {
                 Text(if (s.premium) stringResource(R.string.premium_active) else stringResource(R.string.free_plan, FREE_SCANS_PER_DAY))
                 if (!s.premium) Button(onClick = openPaywall) { Text(stringResource(R.string.s_see_premium)) }
@@ -630,17 +603,17 @@ fun PaywallDialog(vm: MainViewModel, onBuy: (String) -> Unit, onDismiss: () -> U
                             }
                         }
                     }
+                    PriceFactsBox(plans.firstOrNull { it.basePlanId == selected })
+                    TextButton(onClick = { vm.billing.restore() }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.s_restore_purchases)) }
                     Text(stringResource(R.string.sub_terms), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                     Text(stringResource(R.string.medical_disclaimer), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                 }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PriceFactsBox(plans.firstOrNull { it.basePlanId == selected })
                     PillButton(stringResource(if (plans.firstOrNull { it.basePlanId == selected }?.hasTrial == true) R.string.start_trial else R.string.subscribe),
                         { onBuy(selected) }, Modifier.fillMaxWidth(), enabled = plans.isNotEmpty())
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = onDismiss, Modifier.weight(1f).heightIn(min = 48.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.s_not_now)) }
-                        TextButton(onClick = { vm.billing.restore() }, Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.s_restore_purchases), maxLines = 1) }
-                    }
+                    // v1.2: "Not now" is as large and as easy as the purchase button.
+                    FilledTonalButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.CircleShape) {
+                        Text(stringResource(R.string.s_not_now), style = MaterialTheme.typography.titleMedium) }
                 }
             }
         }

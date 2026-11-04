@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0 — 2026-11-05 ("Sky and light" redesign; prerelease)
+- **Today is a sky:** a full-screen dawn, midday, dusk or night gradient that follows your fast, with a sun or moon on a thin arc, one big Fraunces number and a single pill Start/End button in thumb reach. Tap the arc to open the Timer.
+- **A garden that only grows:** each kept fast adds a leaf, flower or star. It never shows zero and never shrinks. Faith modes get the same neutral night sky and moon for every tradition, with no points and no symbols.
+- **Faith and traditions** (optional): Islamic, Hindu, Christian, Orthodox Christian, Jewish, Buddhist, Jain, Bahá'í, Other.
+- **New screens:** a Journal timeline, a collection album with scalloped badges, a weekly reflection, and Credits and licences under Me.
+- **5-step onboarding:** welcome, faith, numbers or Gentle, theme, then profile.
+- **Paywall:** no more clipping, and "Not now" is as big as the purchase button.
+- **Me** has no ad slot, and Settings groups are now pill rows with icons.
+- **Look:** an original set of 39 duotone Petal icons, the Fraunces display font (OFL, Latin subset), body text at 18sp, an indigo night dark mode, and amber in place of red.
+- **Widget:** new medium size, in sky colours.
+- **Living sky:** soft drifting clouds, a sun or moon placed by the real time of day, and gentle parallax when you tilt the phone (off with reduced motion).
+- **Fasting journey:** the fast stages drawn as a path through the night sky, with careful wording and a doctor note.
+- **End of a fast:** a bloom, a few kind words, a reminder to break the fast gently, and a Share button.
+- **Snap flow:** a full-screen capture view with corner framing, a hint pill, a big round shutter, Gallery and Barcode pills, and a skippable "Before you snap" checklist.
+- **Meal result:** a round photo, the dish name in Fraunces, its weight, three macro rings that count up (none in Gentle), and a "What's on the plate" ring. Tap a slice to highlight that food. Each item is a pill row, and "Add to journal" stays pinned at the bottom.
+- **Home:** today's meals as a timeline with photo thumbnails. A floating pill nav with a raised camera button in the centre (Today, Journal, Timer, Me).
+- **Details:** rolling digits, a soft press scale on buttons, a sun pull-to-refresh, shimmer while loading, and predictive back. The ongoing notification now shows on the lock screen (with no progress bar in Gentle mode).
+- Motion: spring arc, sky drift, and a glow with petals plus a light haptic when a fast ends. All of it stays still with Calm visuals or Remove animations.
+
 ## 1.1.1 — 2026-11-05 (platform polish; prerelease)
 - **Match my phone:** optional wallpaper (Material You) colours, off by default. Faith season themes keep their palette.
 - **Smoother motion:** M3 emphasized transitions, plus the fasting ring gliding from Today to the Timer. All of it is off when Calm visuals or the system's Remove animations is on.

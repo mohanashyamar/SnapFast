@@ -26,6 +26,9 @@ import java.time.format.DateTimeFormatter
  * so it shows the end time ("until 20:00") and refreshes on state changes + periodically.
  */
 class FastingWidget : GlanceAppWidget() {
+    // v1.2: small (2x1) and medium (3x2) layouts in sky colours.
+    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(androidx.compose.ui.unit.DpSize(120.dp, 80.dp), androidx.compose.ui.unit.DpSize(250.dp, 140.dp)))
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val s = (context.applicationContext as SnapFastApp).settings.state.value
         val st = FastingEngine.status(s)
@@ -45,13 +48,27 @@ class FastingWidget : GlanceAppWidget() {
 
     @Composable
     private fun Content(title: String, until: String, sub: String, eating: Boolean, art: android.graphics.Bitmap, artDesc: String) {
-        val bg = if (eating) Color(0xFF0E7C66) else Color(0xFF263238)
-        Column(GlanceModifier.fillMaxSize().background(bg).cornerRadius(16.dp).padding(12.dp)
-            .clickable(actionStartActivity<MainActivity>())) {
-            androidx.glance.Image(androidx.glance.ImageProvider(art), artDesc, GlanceModifier.size(48.dp))
-            Text(title, style = TextStyle(color = ColorProvider(Color.White), fontSize = 16.sp, fontWeight = FontWeight.Bold))
-            Text(until, style = TextStyle(color = ColorProvider(Color.White), fontSize = 22.sp))
-            Text(sub, style = TextStyle(color = ColorProvider(Color(0xCCFFFFFF)), fontSize = 12.sp))
+        val medium = LocalSize.current.height >= 140.dp
+        val cream = ColorProvider(Color(0xFFFFF7E8))
+        val bg = if (eating) ImageProvider(R.drawable.widget_sky_day) else ImageProvider(R.drawable.widget_sky_night)
+        Box(GlanceModifier.fillMaxSize().background(bg).cornerRadius(28.dp).clickable(actionStartActivity<MainActivity>())) {
+            if (medium) Column(GlanceModifier.fillMaxSize().padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.glance.Image(ImageProvider(art), artDesc, GlanceModifier.size(64.dp))
+                    Spacer(GlanceModifier.width(12.dp))
+                    Column {
+                        Text(title, style = TextStyle(color = cream, fontSize = 18.sp, fontWeight = FontWeight.Bold))
+                        Text(sub, style = TextStyle(color = ColorProvider(Color(0xCCFFF7E8)), fontSize = 14.sp))
+                    }
+                }
+                Spacer(GlanceModifier.defaultWeight())
+                Text(until, style = TextStyle(color = cream, fontSize = 30.sp))
+                Text(artDesc, style = TextStyle(color = ColorProvider(Color(0xCCFFF7E8)), fontSize = 14.sp))
+            } else Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
+                Text(title, style = TextStyle(color = cream, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(until, style = TextStyle(color = cream, fontSize = 22.sp))
+                Text(sub, style = TextStyle(color = ColorProvider(Color(0xCCFFF7E8)), fontSize = 12.sp))
+            }
         }
     }
 }

@@ -400,6 +400,13 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     private fun restSet(s: Settings): Set<Long> { val t = LocalDate.now().toEpochDay(); return com.snapfast.app.domain.RestDays.all(s, t - 7, t) }
     fun fastsThisWeek(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.fastsThisWeek(fastDays().toSet(), restSet(s), s.repairedDays, LocalDate.now())
     fun paused(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.paused(fastDays().toSet(), restSet(s), s.repairedDays, LocalDate.now())
+    /** v1.2 week dots, Monday first: 2 = fast kept, 1 = rest day (counts), 0 = open. Never negative, never "missed". */
+    fun weekDots(s: Settings = settings.value): List<Int> {
+        val start = com.snapfast.app.domain.Weekly.weekStart(LocalDate.now()); val kept = fastDays().toSet() + s.repairedDays; val rest = restSet(s)
+        return (0..6).map { d -> val day = start + d; if (day in kept) 2 else if (day in rest) 1 else 0 }
+    }
+    /** Leaves, flowers and stars in the scene: grows with every kept fast, never shrinks. */
+    fun sceneCount(): Int = maxOf(collection().size, fastDays().toSet().size)
     fun restToday(s: Settings = settings.value) = LocalDate.now().toEpochDay().let { it in s.restDays || com.snapfast.app.domain.RestDays.cycleRest(s, it) }
     fun repairsLeft(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.repairsLeft(s.repairWeek, s.repairsUsed, LocalDate.now())
     /** Free weekly repair (never sold): marks yesterday as kept. */

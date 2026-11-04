@@ -330,8 +330,9 @@ fun schemeFor(p: Palette, dark: Boolean, ctx: android.content.Context): ColorSch
 /** M3 Expressive corner scale (May 2025): 12/16/20/32/48 dp. */
 val SnapShapes = Shapes(
     // v1.1: three radii only — 12 (chips, fields), 20 (cards), full (buttons).
-    extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(20.dp), extraLarge = RoundedCornerShape(20.dp),
+    // v1.2 "Sky and light": soft M3 Expressive corners, 28 dp and up for surfaces.
+    extraSmall = RoundedCornerShape(16.dp), small = RoundedCornerShape(20.dp), medium = RoundedCornerShape(28.dp),
+    large = RoundedCornerShape(32.dp), extraLarge = RoundedCornerShape(40.dp),
 )
 val XXL = RoundedCornerShape(48.dp)
 
@@ -366,8 +367,8 @@ val SnapType = base.copy(
     titleLarge = base.titleLarge.copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
     titleMedium = base.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = base.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
-    bodyMedium = base.bodyMedium.copy(fontSize = 16.sp, lineHeight = 24.sp),
-    bodySmall = base.bodySmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
+    bodyMedium = base.bodyMedium.copy(fontSize = 18.sp, lineHeight = 26.sp),
+    bodySmall = base.bodySmall.copy(fontSize = 16.sp, lineHeight = 22.sp),
     labelLarge = base.labelLarge.copy(fontSize = 16.sp),
     labelMedium = base.labelMedium.copy(fontSize = 14.sp),
     labelSmall = base.labelSmall.copy(fontSize = 14.sp),
@@ -383,7 +384,59 @@ fun SnapFastTheme(theme: String = "system", palette: String = "sage", gentle: Bo
     val scheme = schemeFor(if (matchPhone && !faith && dynamicSupported) Palette.DYNAMIC else Palette.of(palette), dark, LocalContext.current)
     CompositionLocalProvider(LocalGentle provides gentle) {
         val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
-        val type = remember(lang) { SnapType.withFamily(familyFor(lang)) }
-        MaterialTheme(colorScheme = scheme, shapes = SnapShapes, typography = type, content = content)
+        val type = remember(lang) { SnapType.withFamily(familyFor(lang)).let { if (lang in latinLangs) it.withDisplay(Fraunces) else it } }
+        MaterialTheme(colorScheme = skyScheme(scheme, dark), shapes = SnapShapes, typography = type, content = content)
     }
 }
+
+// ---------------- v1.2 "Sky and light" ----------------
+private val latinLangs = setOf("en", "fr", "es", "de", "it", "pt", "nl", "id", "ms", "tr", "sw", "fil", "tl", "pl", "ro", "sv", "da", "nb", "fi")
+/** Fraunces (OFL, Latin subset, opsz 72 / SOFT 100) for display numbers and headlines. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val Fraunces = androidx.compose.ui.text.font.FontFamily(listOf(400, 500, 600).map { w ->
+    androidx.compose.ui.text.font.Font(com.snapfast.app.R.font.fraunces, FontWeight(w), variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(w)))
+})
+fun Typography.withDisplay(f: androidx.compose.ui.text.font.FontFamily) = copy(
+    displayLarge = displayLarge.copy(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 88.sp, lineHeight = 92.sp, letterSpacing = (-2).sp),
+    displayMedium = displayMedium.copy(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 56.sp, lineHeight = 62.sp, letterSpacing = (-1).sp),
+    displaySmall = displaySmall.copy(fontFamily = f, fontWeight = FontWeight.Normal, fontSize = 40.sp, lineHeight = 46.sp),
+    headlineLarge = headlineLarge.copy(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 38.sp),
+    headlineMedium = headlineMedium.copy(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 34.sp),
+    headlineSmall = headlineSmall.copy(fontFamily = f, fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 30.sp),
+)
+/** Cream text used on every sky. */
+val Cream = Color(0xFFFFF7E8)
+val CreamDim = Color(0xE6FFF7E8)
+/** Botanical accents for Journal and the garden. */
+val Sage = Color(0xFF7FA58C)
+val Terracotta = Color(0xFFC9805C)
+
+/** Real indigo night in dark mode, warm cream paper in light mode, and no red anywhere (errors are amber). */
+fun skyScheme(s: ColorScheme, dark: Boolean): ColorScheme = if (dark) s.copy(
+    background = Color(0xFF0E1233), surface = Color(0xFF0E1233), onBackground = Cream, onSurface = Cream,
+    surfaceVariant = Color(0xFF262B5C), onSurfaceVariant = Color(0xFFD9D3E8),
+    surfaceContainerLowest = Color(0xFF0A0D29), surfaceContainerLow = Color(0xFF151A45), surfaceContainer = Color(0xFF1A2050),
+    surfaceContainerHigh = Color(0xFF222860), surfaceContainerHighest = Color(0xFF2A316D),
+    outline = Color(0xFF6E6F9A), outlineVariant = Color(0xFF383D72),
+    error = Color(0xFFF2B866), onError = Color(0xFF3A2600), errorContainer = Color(0xFF5A3F12), onErrorContainer = Color(0xFFFFE3B8),
+) else s.copy(
+    background = Color(0xFFFBF6EC), surface = Color(0xFFFBF6EC),
+    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF6EFE2), surfaceContainer = Color(0xFFF1E9DA),
+    surfaceContainerHigh = Color(0xFFEBE2D1), surfaceContainerHighest = Color(0xFFE5DBC8),
+    error = Color(0xFF8A5A00), onError = Color.White, errorContainer = Color(0xFFFFE3B8), onErrorContainer = Color(0xFF2E1D00),
+)
+
+enum class SkyPhase { DAWN, MIDDAY, DUSK, NIGHT }
+/** 3-stop sky per theme and phase (top, middle, horizon) plus one accent. Faith seasons always use the neutral night sky. */
+data class Sky(val top: Color, val mid: Color, val low: Color, val accent: Color)
+fun skyFor(palette: Palette, phase: SkyPhase, dark: Boolean): Sky {
+    if (dark || phase == SkyPhase.NIGHT) return Sky(Color(0xFF0B0F2E), Color(0xFF1C2366), Color(0xFF3A3F8F), Color(0xFFF3E3B0))
+    val tint = palette.seed
+    return when (phase) {
+        SkyPhase.DAWN -> Sky(Color(0xFF6C7FC4), Color(0xFFE6A4A8), Color(0xFFF7D2A6), Color(0xFFFFE6A8))
+        SkyPhase.MIDDAY -> Sky(Color(0xFF3F86C9), Color(0xFF7FB6E3), lerp(Color(0xFFCFE6F2), tint, 0.12f), Color(0xFFFFE08A))
+        SkyPhase.DUSK -> Sky(Color(0xFF3E3A7A), Color(0xFFB36A8F), Color(0xFFF0A878), Color(0xFFFFD08A))
+        SkyPhase.NIGHT -> Sky(Color(0xFF0B0F2E), Color(0xFF1C2366), Color(0xFF3A3F8F), Color(0xFFF3E3B0))
+    }
+}
+private fun lerp(a: Color, b: Color, f: Float) = androidx.compose.ui.graphics.lerp(a, b, f)

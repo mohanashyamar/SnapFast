@@ -14,7 +14,7 @@
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
         <package android:name="com.google.android.apps.healthdata" />
     </queries>
-    <application
+    <application android:enableOnBackInvokedCallback="true"
         android:name=".SnapFastApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

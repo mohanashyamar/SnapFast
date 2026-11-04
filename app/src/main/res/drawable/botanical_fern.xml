@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original fern line art for SnapFast (not derived from any third-party work). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="120dp" android:height="120dp" android:viewportWidth="120" android:viewportHeight="120">
+  <path android:strokeColor="#7FA58C" android:strokeWidth="2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M30,115 C45,85 60,55 100,12"/>
+  <path android:fillColor="#7FA58C" android:pathData="M40,96 C28,92 20,84 18,76 C28,78 36,86 40,96Z M48,83 C36,77 30,68 30,60 C40,64 46,73 48,83Z M57,70 C46,63 42,54 43,46 C52,51 57,60 57,70Z M66,58 C57,50 55,41 57,33 C64,39 68,48 66,58Z M76,46 C69,38 68,30 71,23 C77,29 79,38 76,46Z"/>
+  <path android:fillColor="#94B89D" android:pathData="M44,92 C56,94 66,90 72,84 C62,82 52,85 44,92Z M53,79 C65,79 74,74 79,67 C69,67 60,72 53,79Z M62,66 C73,64 81,58 85,51 C76,52 68,58 62,66Z M71,53 C81,50 88,44 90,37 C82,39 75,45 71,53Z M81,40 C89,36 94,30 95,24 C88,27 83,33 81,40Z"/>
+  <path android:fillColor="#C9805C" android:pathData="M98,10 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/>
+</vector>

@@ -44,9 +44,10 @@ object OngoingTimer {
         val n = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(ctx.getString(R.string.widget_until, end.format(DateTimeFormatter.ofPattern("HH:mm"))))
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setContentIntent(pi)
             .setUsesChronometer(true).setChronometerCountDown(true).setWhen(endMs).setShowWhen(true)
-            .setProgress(100, (st.progress.coerceIn(0f, 1f) * 100).toInt(), false)
+            .apply { if (!s.edSafeguard) setProgress(100, (st.progress.coerceIn(0f, 1f) * 100).toInt(), false) }
             .build()
         nm.notify(ID, n)
     }

@@ -54,39 +54,30 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         launcher.launch(FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f))
     }
 
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) runCatching {
+            val f = vm.newPhotoFile(); ctx.contentResolver.openInputStream(uri)?.use { i -> f.outputStream().use { i.copyTo(it) } }
+            vm.onPhotoTaken(FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f), f.absolutePath, hint)
+        }
+    }
+    var typing by rememberSaveable { mutableStateOf(false) }
     val est = scan.estimate
     if (est != null || scan.analyzing) {
-        // v0.4: full-bleed photo with the estimate in a bottom sheet.
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
-            scan.photoPath?.let { p ->
-                val bmp = remember(p) { BitmapFactory.decodeFile(p, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() }
-                bmp?.let { Image(it, stringResource(R.string.meal_photo), Modifier.fillMaxWidth().fillMaxHeight(0.55f), contentScale = ContentScale.Crop) }
-            }
-            Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(if (scan.photoPath != null) 0.62f else 1f),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow, shadowElevation = 6.dp) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 4.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
-                    if (scan.analyzing || est == null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.estimating)) }
-                    } else {
-                        SnapQuick(vm, est, scan.photoPath, onRetake = { vm.discardScan(); capture(false) })
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(onClick = {}, leadingIcon = { Icon(if (scan.fitsWindow) Icons.Filled.CheckCircle else Icons.Filled.Warning, null) }, label = { Text(stringResource(if (scan.fitsWindow) R.string.fits_window else R.string.outside_window)) })
-                            if (!com.snapfast.app.ui.theme.LocalGentle.current)
-                                AssistChip(onClick = {}, leadingIcon = { Icon(if (scan.fitsCalories) Icons.Filled.CheckCircle else Icons.Filled.Warning, null) }, label = { Text(stringResource(if (scan.fitsCalories) R.string.fits_kcal else R.string.exceeds_kcal)) })
-                        }
-                        Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodySmall)
-                        PillButton(stringResource(R.string.save_meal), { vm.saveScan(); hint = "" }, Modifier.fillMaxWidth())
-                        OutlinedButton(onClick = { vm.discardScan() }, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.discard)) }
-                    }
-                }
-            }
+        MealResultV12(vm, est, scan.photoPath, scan.analyzing, scan.fitsWindow, onRetake = { vm.discardScan(); capture(false) },
+            onSave = { vm.saveScan(); hint = "" }, onDiscard = { vm.discardScan() })
+        return
+    }
+    if (!typing) {
+        SnapCaptureV12(if (s.premium) null else stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY),
+            onShutter = { if (!vm.canScan()) openPaywall() else capture(false) },
+            onGallery = { if (!vm.canScan()) openPaywall() else gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onBarcode = { capture(true) }) {
+            TextButton(onClick = { typing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.v12_search_instead), color = com.snapfast.app.ui.theme.Cream) }
         }
         return
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = { typing = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v12_back_camera)) }
         Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineLarge)
         val tabs = listOf(R.string.tab_photo to Icons.Filled.CameraAlt, R.string.tab_barcode to Icons.Filled.QrCodeScanner,
             R.string.tab_search to Icons.Filled.Search, R.string.tab_my_foods to Icons.Filled.Star, R.string.tab_recent to Icons.Filled.History)

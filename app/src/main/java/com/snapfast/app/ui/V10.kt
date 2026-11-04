@@ -211,10 +211,12 @@ internal fun v10StageRes(i: Int) = STAGES[i.coerceIn(0, 4)]
 
 /** v1.1 Settings group: one plain title, opens to show its options. */
 @Composable
-internal fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsGroup(title: String, icon: com.snapfast.app.ui.icons.Petal = com.snapfast.app.ui.icons.Petals.Settings, content: @Composable ColumnScope.() -> Unit) {
     var open by androidx.compose.runtime.saveable.rememberSaveable(title) { mutableStateOf(false) }
-    Surface(onClick = { open = !open }, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = { open = !open }, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.snapfast.app.ui.icons.PetalIcon(icon, null, size = 28.dp)
+            Spacer(Modifier.width(16.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Icon(if (open) androidx.compose.material.icons.Icons.Filled.ExpandLess else androidx.compose.material.icons.Icons.Filled.ExpandMore, null)
         }
