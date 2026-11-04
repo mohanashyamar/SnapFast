@@ -114,7 +114,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun removeItem(i: Int) = _scan.value.estimate?.let { if (it.items.size > 1) updateEstimate(it.removeItem(i)) }
 
     // ---- Manual fasting ----
-    fun startFast() = updateSettings { it.copy(activeFastStart = System.currentTimeMillis()) }
+    fun startFast() { updateSettings { it.copy(activeFastStart = System.currentTimeMillis()) }; _moment.value = com.snapfast.app.domain.Moment.FAST_START }
     fun endFast() {
         val s = settings.value; if (s.activeFastStart <= 0) return
         viewModelScope.launch {
@@ -123,6 +123,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         }
         val hrs = (System.currentTimeMillis() - s.activeFastStart) / 3_600_000.0
         _coach.value = listOf(com.snapfast.app.domain.Coach.afterFast(hrs, FastingEngine.manualTargetHours(s)))
+        _moment.value = if (hrs >= FastingEngine.manualTargetHours(s)) com.snapfast.app.domain.Moment.GOAL else com.snapfast.app.domain.Moment.EARLY_END
         updateSettings { it.copy(activeFastStart = 0L) }
     }
     fun deleteFast(f: FastEntity) = viewModelScope.launch { app.db.fastDao().delete(f) }
@@ -367,6 +368,45 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             cycleLength = com.snapfast.app.domain.Cycle.averageLength(starts) ?: s.cycleLength)
     }
     fun clearCycleData() = updateSettings { it.copy(lastPeriodDay = 0L, periodStarts = emptyList(), cycleLength = 28) }
+    // ---------- v1.0 themes and gentle gamification ----------
+    private val _moment = MutableStateFlow(com.snapfast.app.domain.Moment.IDLE)
+    /** Last one-shot moment (fast start, goal, early end, repair…), consumed by the persona art. */
+    val moment: StateFlow<com.snapfast.app.domain.Moment> = _moment
+    fun consumeMoment() { _moment.value = com.snapfast.app.domain.Moment.IDLE }
+    init {
+        viewModelScope.launch { fasts.collect { syncCollection() } }
+    }
+    fun persona(s: Settings = settings.value) = com.snapfast.app.domain.Personas.resolve(s, ramadanActive(s.ramadanMode, LocalDate.now()))
+    private fun season(s: Settings) = com.snapfast.app.domain.Seasons.current(LocalDate.now(), ramadanActive(s.ramadanMode, LocalDate.now()), s.observances)
+    /** Adds one item per fast day (≥12 h). Also migrates the v0.8 streak history once. Items are never removed. */
+    private fun syncCollection() {
+        val s = settings.value; val days = fastDays()
+        if (days.isEmpty() && s.collectionMigrated) return
+        val items = com.snapfast.app.domain.Collections.decode(s.collection)
+        val today = LocalDate.now().toEpochDay(); val p = persona(s).id; val se = season(s)?.id ?: ""
+        var out = items
+        days.distinct().sorted().forEach { d -> out = com.snapfast.app.domain.Collections.add(out, d, p, if (d == today) se else "") }
+        if (out.size != items.size || !s.collectionMigrated) app.settings.update { it.copy(collection = com.snapfast.app.domain.Collections.encode(out), collectionMigrated = true) }
+    }
+    fun collection() = com.snapfast.app.domain.Collections.decode(settings.value.collection)
+    private fun restSet(s: Settings): Set<Long> { val t = LocalDate.now().toEpochDay(); return com.snapfast.app.domain.RestDays.all(s, t - 7, t) }
+    fun fastsThisWeek(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.fastsThisWeek(fastDays().toSet(), restSet(s), s.repairedDays, LocalDate.now())
+    fun paused(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.paused(fastDays().toSet(), restSet(s), s.repairedDays, LocalDate.now())
+    fun restToday(s: Settings = settings.value) = LocalDate.now().toEpochDay().let { it in s.restDays || com.snapfast.app.domain.RestDays.cycleRest(s, it) }
+    fun repairsLeft(s: Settings = settings.value) = com.snapfast.app.domain.Weekly.repairsLeft(s.repairWeek, s.repairsUsed, LocalDate.now())
+    /** Free weekly repair (never sold): marks yesterday as kept. */
+    fun repair() {
+        val s = settings.value; if (repairsLeft(s) <= 0 || !paused(s)) return
+        val ws = com.snapfast.app.domain.Weekly.weekStart(LocalDate.now())
+        val used = if (s.repairWeek == ws) s.repairsUsed + 1 else 1
+        updateSettings { it.copy(repairedDays = (it.repairedDays + (LocalDate.now().toEpochDay() - 1)).filter { d -> d > LocalDate.now().toEpochDay() - 60 }.toSet(), repairWeek = ws, repairsUsed = used) }
+        _moment.value = com.snapfast.app.domain.Moment.REPAIRED
+    }
+    fun toggleRestToday() = updateSettings { val t = LocalDate.now().toEpochDay(); it.copy(restDays = (if (t in it.restDays) it.restDays - t else it.restDays + t).filter { d -> d > t - 60 }.toSet()) }
+    /** Seasonal intro card, shown once per season id. */
+    fun seasonToIntroduce(s: Settings = settings.value) = season(s)?.takeIf { it.id !in s.seenSeasons }
+    fun markSeasonSeen(id: String) { updateSettings { it.copy(seenSeasons = it.seenSeasons + id) }; _moment.value = com.snapfast.app.domain.Moment.SEASON }
+
     fun bestStreak() = com.snapfast.app.domain.Achievements.bestStreak(fastDays())
 
     /** Calories per day for the last [days] days, oldest first. */

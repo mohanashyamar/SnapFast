@@ -39,6 +39,12 @@ class MainActivity : ComponentActivity() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MainViewModel(app) as T
         }
+        if (BuildConfig.DEBUG) intent?.let { i -> // screenshot helpers (debug builds only)
+            i.getStringExtra("sf_theme")?.let { v -> app.settings.update { it.copy(themeId = v) } }
+            i.getStringExtra("sf_mode")?.let { v -> app.settings.update { it.copy(theme = v) } }
+            i.getStringExtra("sf_fast_h")?.toDoubleOrNull()?.let { h -> app.settings.update { it.copy(activeFastStart = System.currentTimeMillis() - (h * 3_600_000).toLong()) } }
+            debugRoute = i.getStringExtra("sf_route")
+        }
         setContent {
             val vm: MainViewModel = viewModel(factory = factory)
             val settings by vm.settings.collectAsState()
@@ -87,6 +93,7 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     }
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
+    LaunchedEffect(Unit) { debugRoute?.let { r -> debugRoute = null; nav.navigate(r) } }
     var showPaywall by remember { mutableStateOf(false) }
     val openPaywall = { showPaywall = true }
     val snack = remember { SnackbarHostState() }
@@ -118,3 +125,6 @@ fun AppScaffold(vm: MainViewModel, onBuyPremium: (String) -> Unit) {
     }
     if (showPaywall) PaywallDialog(vm, onBuy = { onBuyPremium(it); showPaywall = false }, onDismiss = { showPaywall = false })
 }
+
+/** Debug-only start route for the screenshot run. */
+internal var debugRoute: String? = null

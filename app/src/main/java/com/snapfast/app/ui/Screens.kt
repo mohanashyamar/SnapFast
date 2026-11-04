@@ -159,22 +159,21 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
                 }
                 val ml = vm.waterToday(water)
                 BentoTile(m.then(tileMod), container = c.tertiaryContainer, onClick = { vm.addWater(250) }) {
-                    Icon(Icons.Filled.WaterDrop, null, tint = c.onTertiaryContainer)
+                    WaterGlass(ml, s.waterTargetMl, stillArt(s))
                     Text(stringResource(R.string.water_short), style = MaterialTheme.typography.titleSmall, color = c.onTertiaryContainer)
                     Text(stringResource(R.string.water_today, ml, s.waterTargetMl), style = MaterialTheme.typography.bodyMedium, color = c.onTertiaryContainer)
                     Text(stringResource(R.string.water_btn, 250), style = MaterialTheme.typography.labelLarge, color = c.onTertiaryContainer)
                 }
             }
         }
+        if (!s.pregnantOrBf) item { PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow) }
+        item { SeasonCard(vm, s) }
+        if (!s.pregnantOrBf) item { WeekCard(vm, s) }
         if (s.observances.isNotEmpty()) item { ObservanceTile(s) }
         if (s.cycleOn && !s.pregnantOrBf) item { CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s)) }
         if (s.quizDone && s.quizExp.isNotEmpty() && !s.pregnantOrBf && !ramadan) item { PlanCard(vm, s) }
         if (!gentle) item {
             BentoTile(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.LocalFireDepartment, null, tint = c.tertiary); Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.streak_days, vm.streak()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                }
                 MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
                     s.proteinTarget, s.carbsTarget, s.fatTarget)
             }
@@ -296,6 +295,7 @@ fun TimerScreen(vm: MainViewModel, openPaywall: () -> Unit) {
                 }
             }
         }
+        if (!s.pregnantOrBf) PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow, 150.dp)
         if (s.observances.isNotEmpty()) ObservanceTile(s)
         if (s.cycleOn && !s.pregnantOrBf) CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s))
         if (s.pregnantOrBf) PregnancyNotice()
@@ -398,7 +398,8 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
             Row { week.forEach { Text(it.first.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
             Text(stringResource(R.string.line_target, s.calorieTarget, week.map { it.second }.average().toInt()))
         }
-        if (!com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, vm.streak())); Text(stringResource(R.string.streak_best, vm.bestStreak()), style = MaterialTheme.typography.bodySmall) }
+        GardenCard(vm, s)
+        if (s.showOldStreak && !com.snapfast.app.ui.theme.LocalGentle.current) SectionCard(stringResource(R.string.s_streak)) { Text(stringResource(R.string.streak_days, vm.streak())); Text(stringResource(R.string.streak_best, vm.bestStreak()), style = MaterialTheme.typography.bodySmall) }
         InsightsCard(vm, s.premium, openPaywall)
         OutlinedButton(onClick = onJourney, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.journey_open)) }
         WaterCard(vm)
@@ -485,6 +486,7 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
             ThemePicker(look.palette, s.premium, dark, onPick = { vm.appearance.setPalette(it.id) }, onLocked = openPaywall)
             GentleSwitch(look.gentle) { vm.appearance.setGentle(it) }
         }
+        PersonaSettings(vm, s)
         SectionCard(stringResource(R.string.s_timer_notification)) {
             SwitchRow(stringResource(R.string.s_show_ongoing_countdown_notification), s.ongoingNotification) { on ->
                 if (on && Build.VERSION.SDK_INT >= 33) ongoingPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
