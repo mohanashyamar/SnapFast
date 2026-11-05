@@ -39,7 +39,7 @@ data class MealEstimate(
     val isFood: Boolean = true,
     val rejectReason: String? = null,
     val needsUserReview: Boolean = false,
-    /** offline | quota | unavailable | failed | timeout. Null when the model returned a decision. */
+    /** offline | quota | rate | unavailable | failed | timeout. Null when the model returned a decision. */
     val errorCode: String? = null,
 ) {
     val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { L10n.f(R.string.meal_default, "Meal") }
@@ -52,6 +52,7 @@ data class MealEstimate(
     val status: MealVisionStatus get() = when (errorCode) {
         "offline" -> MealVisionStatus.OFFLINE
         "quota" -> MealVisionStatus.QUOTA
+        "rate" -> MealVisionStatus.RATE
         "unavailable" -> MealVisionStatus.UNAVAILABLE
         "failed", "timeout" -> MealVisionStatus.FAILED
         else -> when {
@@ -79,7 +80,7 @@ data class MealEstimate(
     }
 }
 
-enum class MealVisionStatus { OK, REVIEW, REJECT, OFFLINE, QUOTA, UNAVAILABLE, FAILED }
+enum class MealVisionStatus { OK, REVIEW, REJECT, OFFLINE, QUOTA, RATE, UNAVAILABLE, FAILED }
 
 interface MealAnalyzer {
     suspend fun analyze(photo: Uri, hint: String? = null): MealEstimate

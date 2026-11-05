@@ -89,6 +89,17 @@ function num(v, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/** The old on-device fallback: Mixed meal, 350 g, 500 kcal, P25/C55/F18. Never return it. */
+export function isSilentMixedMeal(it) {
+  const name = String(it?.name || "").trim().toLowerCase();
+  if (name !== "mixed meal") return false;
+  return Math.round(num(it.grams)) === 350
+    && Math.round(num(it.calories)) === 500
+    && Math.abs(num(it.protein_g) - 25) < 0.05
+    && Math.abs(num(it.carbs_g) - 55) < 0.05
+    && Math.abs(num(it.fat_g) - 18) < 0.05;
+}
+
 /**
  * Force the public contract. Non-food always returns items: [] so a model
  * cannot smuggle Mixed-meal macros through a blanket or empty table.
@@ -109,7 +120,18 @@ export function normalizeMeal(raw) {
       items: [],
     };
   }
-  const items = rawItems.slice(0, 4).map((it) => ({
+  const kept = rawItems.filter((it) => !isSilentMixedMeal(it)).slice(0, 4);
+  if (rawItems.length > 0 && kept.length === 0) {
+    return {
+      is_food: false,
+      needs_user_review: false,
+      confidence: Math.min(Math.max(num(o.confidence, 0), 0), 0.2),
+      reject_reason: "not food",
+      cuisine_hint: null,
+      items: [],
+    };
+  }
+  const items = kept.map((it) => ({
     name: String(it?.name || "Food").slice(0, 80),
     grams: Math.max(0, Math.round(num(it?.grams, 0))),
     calories: Math.round(num(it?.calories, -1)),

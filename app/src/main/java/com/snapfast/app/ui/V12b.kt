@@ -220,6 +220,7 @@ internal fun MealResultV12(
 private fun visionMessage(est: MealEstimate): String = stringResource(when (est.status) {
     MealVisionStatus.OFFLINE -> R.string.vision_offline
     MealVisionStatus.QUOTA -> R.string.vision_quota
+    MealVisionStatus.RATE -> R.string.vision_rate
     MealVisionStatus.UNAVAILABLE -> R.string.vision_unavailable
     MealVisionStatus.FAILED -> R.string.vision_failed
     MealVisionStatus.REVIEW -> R.string.vision_low_confidence

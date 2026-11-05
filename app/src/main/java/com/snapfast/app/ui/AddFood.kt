@@ -61,6 +61,22 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         }
     }
     var typing by rememberSaveable { mutableStateOf(false) }
+    var askConsent by remember { mutableStateOf(false) }
+    var afterConsent by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun gateMealPhoto(go: () -> Unit) {
+        if (!vm.canScan()) { openPaywall(); return }
+        if (com.snapfast.app.ai.VisionConsent.needed(s.analyzer, s.visionConsent)) {
+            afterConsent = go
+            askConsent = true
+        } else go()
+    }
+    fun agreeConsent() {
+        vm.updateSettings { it.copy(visionConsent = true) }
+        askConsent = false
+        val go = afterConsent
+        afterConsent = null
+        go?.invoke()
+    }
     val est = scan.estimate
     if (est != null || scan.analyzing) {
         MealResultV12(vm, est, scan.photoPath, scan.analyzing, scan.fitsWindow, onRetake = { vm.discardScan(); capture(false) },
@@ -71,14 +87,18 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         return
     }
     if (!typing) {
-        SnapCaptureV12(if (s.premium) null else stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY),
-            onShutter = { if (!vm.canScan()) openPaywall() else capture(false) },
-            onGallery = { if (!vm.canScan()) openPaywall() else gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onBarcode = { capture(true) }) {
-            TextButton(onClick = { typing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.v12_search_instead), color = com.snapfast.app.ui.theme.Cream) }
+        Box(Modifier.fillMaxSize()) {
+            SnapCaptureV12(if (s.premium) null else stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY),
+                onShutter = { gateMealPhoto { capture(false) } },
+                onGallery = { gateMealPhoto { gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } },
+                onBarcode = { capture(true) }) {
+                TextButton(onClick = { typing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.v12_search_instead), color = com.snapfast.app.ui.theme.Cream) }
+            }
+            if (askConsent) VisionConsentDialog(s.analyzer == "gemini", { agreeConsent() }) { askConsent = false; afterConsent = null }
         }
         return
     }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = { typing = false }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v12_back_camera)) }
         Text(stringResource(R.string.add_food), style = MaterialTheme.typography.headlineLarge)
@@ -90,7 +110,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             0 -> {
                 if (!s.premium) Text(stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY))
                 OutlinedTextField(hint, { hint = it }, label = { Text(stringResource(R.string.hint_label)) }, modifier = Modifier.fillMaxWidth())
-                PillButton(stringResource(R.string.open_camera), { if (!vm.canScan()) openPaywall() else capture(false) }, Modifier.fillMaxWidth(),
+                PillButton(stringResource(R.string.open_camera), { gateMealPhoto { capture(false) } }, Modifier.fillMaxWidth(),
                     icon = { Icon(Icons.Filled.CameraAlt, null) })
                 Text(stringResource(R.string.photo_privacy), style = MaterialTheme.typography.bodySmall)
             }
@@ -139,6 +159,19 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             }
         }
     }
+        if (askConsent) VisionConsentDialog(s.analyzer == "gemini", { agreeConsent() }) { askConsent = false; afterConsent = null }
+    }
+}
+
+@Composable
+private fun VisionConsentDialog(gemini: Boolean, onAgree: () -> Unit, onDecline: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDecline,
+        title = { Text(stringResource(R.string.vision_consent_title)) },
+        text = { Text(stringResource(if (gemini) R.string.vision_consent_gemini else R.string.vision_consent_body)) },
+        confirmButton = { TextButton(onAgree) { Text(stringResource(R.string.vision_consent_agree)) } },
+        dismissButton = { TextButton(onDecline) { Text(stringResource(R.string.vision_consent_no)) } },
+    )
 }
 
 private fun cuisineLabel(c: String) = when (c) {

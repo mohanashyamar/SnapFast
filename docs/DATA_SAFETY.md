@@ -13,7 +13,7 @@ Not legal advice. Verify every SDK's current behaviour (ML Kit, Play Billing) be
 | Purchase history | Handled by Google Play | — | The app receives the entitlement status only. |
 | Diagnostics | Check ML Kit's current documentation | — | Declare anything the SDK sends. |
 
-Meal photos are sent for online analysis and are not stored by SnapFast. Other data stays on the device. The user can delete all on-device data in Settings; uninstalling removes it.
+Meal photos are sent for online analysis when the user agrees and a vision URL is configured. They are not stored by SnapFast. A release build with a blank `NUTRITION_API_URL` does not upload the photo. The rows below describe the app once that URL is set. Other data stays on the device. The user can delete all on-device data in Settings; uninstalling removes it.
 
 ## 0.9.1 additions (DRAFT)
 

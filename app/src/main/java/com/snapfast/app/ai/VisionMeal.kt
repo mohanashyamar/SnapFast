@@ -28,6 +28,14 @@ object AnalyzerIds {
     }
 }
 
+/** Meal photos leave the phone until the user agrees. Debug on-device analysis does not. */
+object VisionConsent {
+    fun needed(analyzer: String, consented: Boolean): Boolean {
+        if (consented) return false
+        return analyzer != AnalyzerIds.ON_DEVICE
+    }
+}
+
 /** English, faith-neutral instruction shared by the app prompt and the vision proxy. */
 object VisionPrompts {
     val instruction: String = """
@@ -89,6 +97,18 @@ object VisionMealParser {
         var confidence = o.optDouble("confidence", if (isFood) 0.6 else 0.0).toFloat().coerceIn(0f, 1f)
         val reject = if (!o.has("reject_reason") || o.isNull("reject_reason")) null
             else o.optString("reject_reason").trim().takeIf { it.isNotEmpty() }
+        val indexes = (0 until (arr?.length() ?: 0)).filter { i -> !isSilentFallback(arr!!.getJSONObject(i)) }.take(4)
+        if (isFood && (arr?.length() ?: 0) > 0 && indexes.isEmpty()) {
+            return MealEstimate(
+                items = emptyList(),
+                confidence = confidence.coerceAtMost(0.2f),
+                labels = emptyList(),
+                source = source,
+                isFood = false,
+                rejectReason = reject ?: "not food",
+                needsUserReview = false,
+            )
+        }
         if (!isFood) {
             return MealEstimate(
                 items = emptyList(),
@@ -102,7 +122,7 @@ object VisionMealParser {
         }
         var dbHits = 0
         var anyUnknown = false
-        val items = (0 until (arr?.length() ?: 0)).take(4).map { i ->
+        val items = indexes.map { i ->
             val it = arr!!.getJSONObject(i)
             val name = it.optString("name").ifBlank { "Food" }
             val grams = positiveInt(it, "grams")
@@ -136,6 +156,16 @@ object VisionMealParser {
             rejectReason = null,
             needsUserReview = review,
         )
+    }
+
+    /** Old silent fallback: Mixed meal, 350 g, 500 kcal, P25 / C55 / F18. */
+    private fun isSilentFallback(it: JSONObject): Boolean {
+        if (!it.optString("name").trim().equals("Mixed meal", ignoreCase = true)) return false
+        return positiveInt(it, "grams") == 350
+            && kotlin.math.abs(it.optDouble("calories", -1.0) - 500.0) < 0.05
+            && kotlin.math.abs(it.optDouble("protein_g", -1.0) - 25.0) < 0.05
+            && kotlin.math.abs(it.optDouble("carbs_g", -1.0) - 55.0) < 0.05
+            && kotlin.math.abs(it.optDouble("fat_g", -1.0) - 18.0) < 0.05
     }
 
     private fun positiveInt(o: JSONObject, key: String): Int {
@@ -172,7 +202,7 @@ class VisionHttpException(val code: Int) : Exception("HTTP $code")
 fun visionErrorCode(t: Throwable): String = when (t) {
     is VisionHttpException -> when (t.code) {
         429 -> "quota"
-        401, 403 -> "unavailable"
+        401, 403, 503 -> "unavailable"
         else -> "failed"
     }
     is java.net.SocketTimeoutException, is java.io.InterruptedIOException -> "timeout"
@@ -249,7 +279,10 @@ class VisionProxyClient(
         }
         val res = transport.post(url, headers, body, 10_000, 30_000)
         when (res.code) {
-            429 -> MealEstimate.problem("quota", provider)
+            429 -> {
+                val kind = runCatching { JSONObject(res.body).optString("error") }.getOrDefault("")
+                MealEstimate.problem(if (kind == "rate_limited") "rate" else "quota", provider)
+            }
             in 200..299 -> VisionMealParser.parse(res.body, cuisine(), provider)
             else -> throw VisionHttpException(res.code)
         }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.
+- **Vision proxy, not deployed:** production checks for the key, model pin, quota, CORS, and rate limit. Release builds clear the dev proxy header. The first meal photo asks before it leaves the phone. Until `NUTRITION_API_URL` is set, analysis is unavailable. App Check JWTs are not verified.
 
 ## 1.2.0 — 2026-11-05 ("Sky and light" redesign; prerelease)
 - **Today is a sky:** a full-screen dawn, midday, dusk or night gradient that follows your fast, with a sun or moon on a thin arc, one big Fraunces number and a single pill Start/End button in thumb reach. Tap the arc to open the Timer.

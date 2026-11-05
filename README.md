@@ -58,7 +58,7 @@ Release build: create a keystore and add a `signingConfigs` block (not included)
 
 ## Known limitations
 - Online meal estimates are approximate. If the photo is not food, or the phone is offline, the app shows an error instead of invented macros.
-- The vision proxy in `proxy/vision/` is a stub until it is deployed and `NUTRITION_API_URL` is set. Without that URL, meal photo analysis reports that it is unavailable.
+- The vision proxy in `proxy/vision/` is not deployed. Set `XAI_API_KEY`, the KV namespace, and `NUTRITION_API_URL` using that folder's README. Without the URL, meal photo analysis reports that it is unavailable. Release builds do not embed the xAI key or the dev proxy header.
 - The eating window follows a fixed daily schedule. There is no manual "start/stop fast now".
 - Real billing has not been tested. It needs a Play Console app and subscription product, and there is no server-side receipt verification.
 - Ads are placeholders. There are no onboarding, export, cloud sync or localization yet.

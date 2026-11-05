@@ -49,6 +49,31 @@ test("responses payload text is extracted", () => {
   assert.deepEqual(normalizeMeal(text).items, []);
 });
 
+test("silent Mixed meal macros are dropped", () => {
+  const only = normalizeMeal({
+    is_food: true,
+    confidence: 0.95,
+    items: [{ name: "Mixed meal", grams: 350, calories: 500, protein_g: 25, carbs_g: 55, fat_g: 18 }],
+  });
+  assert.equal(only.is_food, false);
+  assert.deepEqual(only.items, []);
+  assert.equal(JSON.stringify(only).includes("500"), false);
+
+  const kept = normalizeMeal({
+    is_food: true,
+    confidence: 0.9,
+    cuisine_hint: "gulf",
+    items: [
+      { name: "Mixed meal", grams: 350, calories: 500, protein_g: 25, carbs_g: 55, fat_g: 18 },
+      { name: "Rice", grams: 180, calories: 230, protein_g: 4, carbs_g: 50, fat_g: 0.5 },
+    ],
+  });
+  assert.equal(kept.is_food, true);
+  assert.equal(kept.items.length, 1);
+  assert.equal(kept.items[0].name, "Rice");
+  assert.equal(kept.items[0].calories, 230);
+});
+
 test("instruction forbids invented macros and stays faith-neutral", () => {
   const p = INSTRUCTION.toLowerCase();
   assert.equal(p.includes("do not invent"), true);

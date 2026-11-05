@@ -169,6 +169,7 @@ data class Settings(
     val restDays: Set<Long> = emptySet(),        // user-marked sick/travel days
     val seenSeasons: Set<String> = emptySet(),
     val showOldStreak: Boolean = false,
+    val visionConsent: Boolean = false,       // user agreed that a meal photo goes to Grok via SnapFast
 ) {
     val edSafeguard: Boolean get() = com.snapfast.app.domain.EdSafeguard.isOn(edAnswer)
 }
@@ -222,6 +223,7 @@ class SettingsStore(ctx: Context) {
         repairedDays = sp.getStringSet("repaired", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
         restDays = sp.getStringSet("restDays", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
         seenSeasons = sp.getStringSet("seenSeasons", emptySet())!!.toSet(), showOldStreak = sp.getBoolean("oldStreak", false),
+        visionConsent = sp.getBoolean("visionConsent", false),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -251,6 +253,7 @@ class SettingsStore(ctx: Context) {
             .putString("themeId", s.themeId).putBoolean("calm", s.calmVisuals).putString("collection", s.collection).putBoolean("collMigrated", s.collectionMigrated)
             .putLong("repairWeek", s.repairWeek).putInt("repairsUsed", s.repairsUsed).putStringSet("repaired", s.repairedDays.map { it.toString() }.toSet())
             .putStringSet("restDays", s.restDays.map { it.toString() }.toSet()).putStringSet("seenSeasons", s.seenSeasons).putBoolean("oldStreak", s.showOldStreak)
+            .putBoolean("visionConsent", s.visionConsent)
             .apply()
         _state.value = s
     }

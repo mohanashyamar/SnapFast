@@ -66,6 +66,10 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "MOCK_BILLING", "false")
+            // Release never embeds a proxy dev header or a direct Gemini key. The xAI key is not a client field.
+            // A blank NUTRITION_API_URL stays blank and the app reports analysis unavailable. It does not invent a meal.
+            buildConfigField("String", "NUTRITION_API_KEY", "\"\"")
+            buildConfigField("String", "GEMINI_API_KEY", "\"\"")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }

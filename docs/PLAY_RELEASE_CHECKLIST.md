@@ -67,13 +67,13 @@ https://support.google.com/googleplay/android-developer/answer/9866151
   >
   > • Fasting timer with 12:12 to 18:6 plans, plus gentle stage notes
   > • Ramadan, Lent and other observance times, free forever
-  > • Snap a meal photo for an estimate; the analysis runs on your phone
+  > • Snap a meal photo for an estimate. The photo is sent to Grok through SnapFast for that request and is not kept in the app
   > • Food preferences: vegetarian, halal, Jain, allergies and regional dishes
   > • Cycle-aware and health-aware notes that remind you to check with your doctor
   > • Gentle support mode: hides numbers and keeps fasts short, for anyone who finds food hard
   > • 13 languages, light and dark themes, Wear OS tile
   >
-  > Your data stays on your phone. There's no account and no ads. Premium is optional and the price is shown before you buy. You get a 7-day trial with a reminder 2 days before it ends, and you can cancel in one tap.
+  > Your meal log stays on your phone. A meal photo leaves the phone only after you agree to an estimate. There are no ads. Premium is optional and the price is shown before you buy. You get a 7-day trial with a reminder 2 days before it ends, and you can cancel in one tap.
   >
   > SnapFast is not medical advice. Talk to your doctor before fasting, especially if you are pregnant, breastfeeding, under 18, take medicine or have a health condition.
 - Category: **Health & Fitness**. Contact email: (yours). Privacy policy URL: (hosted URL).
@@ -92,7 +92,7 @@ https://support.google.com/googleplay/android-developer/answer/9866151
 3. Authentication: enable the **Anonymous** provider.
 4. Put `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in `local.properties` (never commit them). Then rebuild. With these blank, Firebase stays off.
 5. Debug builds print an App Check debug token in logcat. Add it under App Check → Manage debug tokens.
-6. Staging server: use `server/appcheck.js` with `firebase-admin` (`appCheck().verifyToken`, `auth().verifyIdToken`). Requests without valid tokens get a 401 (tested in `server/appcheck.test.js`). Turn on App Check **enforcement** once metrics look clean.
+6. Staging server: use `server/appcheck.js` with `firebase-admin` (`appCheck().verifyToken`, `auth().verifyIdToken`). Requests without valid tokens get a 401 (tested in `server/appcheck.test.js`). That helper is not connected to the vision Worker. See section 12. Do not turn on `APP_CHECK_MODE=enforce` and describe it as Play Integrity verification.
 
 ## 11. Before you invite testers
 - [ ] Clinician to confirm the gentle-mode fast cap (placeholder: 14 h; see docs/SAFETY.md).
@@ -100,3 +100,15 @@ https://support.google.com/googleplay/android-developer/answer/9866151
 - [ ] Verify the helpline numbers.
 - [ ] Legal review (deferred by you).
 - [ ] Create the closed-testing track, add ≥12 testers (Google Group or email list), and share the opt-in link. Keep them opted in for 14 straight days.
+
+## 12. Meal vision proxy (not deployed)
+The Worker in `proxy/vision/` is production-shaped and is not live. No hostname was created from this repo. Follow `proxy/vision/README.md`. Do not ship a release that still shows "analysis isn't available" unless that is the intended store build.
+
+- [ ] `npx wrangler login` on the Cloudflare account that should own the Worker.
+- [ ] `npx wrangler kv namespace create SNAPFAST_VISION_QUOTA`, then set `env.production.kv_namespaces` binding `QUOTA_KV` to the printed id.
+- [ ] `npx wrangler secret put XAI_API_KEY --env production`. Do not put this value in the Android project.
+- [ ] Confirm `GROK_MODEL` is `grok-4.3` (or change it to `grok-4.7` if that model is enabled for the account). Leave `XAI_ZDR` at `false` until the xAI team enables zero data retention.
+- [ ] `npm run deploy` from `proxy/vision` (`wrangler deploy --env production`). Copy the hostname Wrangler prints.
+- [ ] `curl -sS "https://<that-hostname>/health?ready=1"` shows `"ready": true`. `app_check_verified` will still be false.
+- [ ] Set `NUTRITION_API_URL` to `https://<that-hostname>` for the release build. Leave `NUTRITION_API_KEY` unset. The release build clears it anyway. A blank URL fails closed: the app says analysis is unavailable and does not invent a meal.
+- [ ] **App Check is not verified.** Firebase is still unset (section 10: no cloud resources were created). `APP_CHECK_MODE=staged` is the correct production setting until then: the Worker does not require a token and does not check Play Integrity. `server/appcheck.js` is the intended verifier and is not wired to the Worker. `APP_CHECK_MODE=enforce` only checks that a header is present. Do not tell Play that App Check is on.

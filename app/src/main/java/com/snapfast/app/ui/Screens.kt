@@ -476,8 +476,12 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                         RadioButton(s.analyzer == id, onClick = null); Spacer(Modifier.width(8.dp)); Text(label)
                     }
                 }
-                Text(stringResource(if (s.analyzer == "gemini") R.string.an_gemini_note else R.string.an_grok_note),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (s.analyzer != "on_device") {
+                    Text(stringResource(if (s.analyzer == "gemini") R.string.an_gemini_note else R.string.an_grok_note),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!s.visionConsent) Text(stringResource(R.string.vision_consent_pending),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (s.analyzer == "gemini") {
                     var key by remember { mutableStateOf(s.geminiKey) }
                     OutlinedTextField(key, { key = it.trim(); vm.updateSettings { st -> st.copy(geminiKey = key) } }, label = { Text(stringResource(R.string.gemini_key)) },

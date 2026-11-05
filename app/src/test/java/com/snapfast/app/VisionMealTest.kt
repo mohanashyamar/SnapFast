@@ -148,6 +148,17 @@ class VisionMealTest {
             VisionTransport { _, _, _, _, _ -> VisionHttp(502, "upstream") }, { true }, { _ -> byteArrayOf() }, { null })
         assertEquals("failed", down.analyzeJpeg("grok", byteArrayOf(1), null).errorCode)
 
+        val rate = VisionProxyClient("https://vision.snapfast.test/v1", "", { emptyMap() },
+            VisionTransport { _, _, _, _, _ -> VisionHttp(429, """{"error":"rate_limited","message":"Too many photos. Wait a moment."}""") }, { true }, { _ -> byteArrayOf() }, { null })
+        val paced = rate.analyzeJpeg("grok", byteArrayOf(1), null)
+        assertEquals(MealVisionStatus.RATE, paced.status)
+        assertFalse(paced.canLog)
+        assertEquals(0, paced.calories)
+
+        val unready = VisionProxyClient("https://vision.snapfast.test/v1", "", { emptyMap() },
+            VisionTransport { _, _, _, _, _ -> VisionHttp(503, """{"error":"unavailable"}""") }, { true }, { _ -> byteArrayOf() }, { null })
+        assertEquals(MealVisionStatus.UNAVAILABLE, unready.analyzeJpeg("grok", byteArrayOf(1), null).status)
+
         val bare = VisionProxyClient("", "", { emptyMap() }, transport, { true }, { _ -> byteArrayOf() }, { null })
         assertEquals(MealVisionStatus.UNAVAILABLE, GrokVisionAnalyzer(bare).analyzeBytes(byteArrayOf(1), null).status)
     }
@@ -191,6 +202,22 @@ class VisionMealTest {
             gemini = { error("gemini") },
             onDevice = { error("on-device hidden") })
         assertEquals("grok", release.source)
+    }
+
+    @Test fun silentMixedMealIsNotLogged() {
+        val raw = """{"is_food":true,"confidence":0.95,"items":[{"name":"Mixed meal","grams":350,"calories":500,"protein_g":25,"carbs_g":55,"fat_g":18}]}"""
+        val est = VisionMealParser.parse(raw, null, "grok")
+        assertEquals(MealVisionStatus.REJECT, est.status)
+        assertEquals(0, est.calories)
+        assertFalse(est.canLog)
+        assertTrue(est.items.isEmpty())
+    }
+
+    @Test fun consentIsRequiredUntilTheUserAgrees() {
+        assertTrue(VisionConsent.needed(AnalyzerIds.GROK, false))
+        assertTrue(VisionConsent.needed(AnalyzerIds.GEMINI, false))
+        assertFalse(VisionConsent.needed(AnalyzerIds.GROK, true))
+        assertFalse(VisionConsent.needed(AnalyzerIds.ON_DEVICE, false))
     }
 
     @Test fun analyzerIdsMigrateLegacyDefaultsToGrok() {
