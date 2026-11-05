@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">値を手動で調整</string>
     <string name="an_cloud">クラウド栄養 API(設定したサーバーに写真を送信)</string>
-    <string name="an_cloud_nc">クラウド栄養 API(未設定 — デバイス上の分析を使用)</string>
-    <string name="an_on_device">デバイス上(ML Kit のラベル + 食品データベース)</string>
     <string name="avg_kcal">平均 kcal/日</string>
     <string name="avg_protein">平均たんぱく質</string>
     <string name="avg_water">平均水分</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">時間外</string>
     <string name="per_month">/月</string>
     <string name="per_year">/年</string>
-    <string name="photo_privacy">写真はこのデバイスに保存されます。分析は標準でデバイス上で行われます。</string>
     <string name="plan_monthly">月額</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">年額</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">オフ</string>
     <string name="rm_auto_note">自動はラマダン期間に有効になります（ウンム・アル＝クラー暦。地域の新月観測で1日ずれることがあります）。</string>
     <string name="rm_city">礼拝時刻の都市</string>
-    <string name="an_gemini">Gemini クラウド画像解析（ご自身のAPIキー）</string>
     <string name="gemini_key">Gemini APIキー</string>
-    <string name="gemini_ready">キー設定済み。写真は食事を解析するときだけGoogleに送信されます。</string>
-    <string name="gemini_missing">キー未設定 — 端末内の解析を使用します。</string>
-    <string name="gemini_privacy">キーはこの端末にのみ保存されます。写真はアカウントの規約に基づきGoogleのGemini APIに送信されます。</string>
     <string name="best_value">いちばんお得</string>
     <string name="empty_meals_title">お皿はまだ空です</string>
     <string name="empty_meals_body">準備ができたら食事を撮影するか検索しましょう。</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">やさしいサポート中はカロリー目標を表示しません。</string>
     <string name="pv_title">スマホの外に出るもの</string>
     <string name="pv_intro">食事、写真、断食、健康についての回答はこのスマホに残ります。外に出る可能性があるのは次のものだけです：</string>
-    <string name="pv_gemini">Google Gemini：スキャンした食事の写真。ご自身の Gemini キーを追加した場合のみ。</string>
-    <string name="pv_cloud">クラウド栄養サービス：スキャンした食事の写真。設定されている場合のみ。</string>
     <string name="pv_billing">Google Play 課金：購入とサブスクリプションの状態。Google Play が処理します。</string>
-    <string name="pv_appcheck">Firebase App Check と匿名ログイン：端末の確認とランダムな ID。今後の AI 機能を守るためのもので、名前やメールは含みません。</string>
     <string name="pv_crash">クラッシュログ：このバージョンでは収集しません。今後追加する場合はオプトインです。</string>
     <string name="pv_on">有効</string>
     <string name="pv_off">無効</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

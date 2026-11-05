@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
 /**
  * v0.9.1 groundwork for future AI quotas: Firebase App Check (Play Integrity on release,
  * debug provider on debug builds) plus anonymous sign-in. Does nothing until the three
- * FIREBASE_* values are set in local.properties. No AI feature uses it yet.
+ * FIREBASE_* values are set in local.properties. Meal vision sends these headers to the SnapFast proxy.
  */
 object FirebaseGate {
     val configured: Boolean get() = listOf(BuildConfig.FIREBASE_APP_ID, BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_PROJECT_ID).all { it.isNotBlank() }

@@ -1,0 +1,298 @@
+/**
+ * SnapFast vision proxy.
+ * Holds XAI_API_KEY, calls xAI with store:false, and returns the meal schema.
+ * Meal bytes, dish names, and secrets are not logged or stored here.
+ *
+ * This Worker is not deployed by CI. There is no live URL until you follow README.md.
+ */
+
+import { INSTRUCTION, MEAL_SCHEMA, extractModelText, normalizeMeal, userText } from "./meal.js";
+import {
+  GROK_MODELS,
+  clampCuisine,
+  clampHint,
+  cleanImage,
+  corsFor,
+  dailyCap,
+  errorBody,
+  healthBody,
+  logLine,
+  quotaIdentity,
+  rateLimitPerMinute,
+  validateEnv,
+} from "./guard.js";
+
+const MAX_BODY = 6_000_000;
+const MAX_IMAGE = 1_500_000;
+
+export default {
+  async fetch(request, env) {
+    return handle(request, env);
+  },
+};
+
+export async function handle(request, env, deps = {}) {
+  const started = Date.now();
+  const fetchImpl = deps.fetch || fetch;
+  const log = (obj) => {
+    const line = logLine(obj);
+    if (deps.log) deps.log(line);
+    else if (obj.level === "error") console.error(line);
+    else console.log(line);
+  };
+  const cors = corsFor(request, env);
+  if (!cors.allowed) return respond("cors", cors.headers);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors.headers });
+  }
+
+  const url = new URL(request.url);
+  if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+    const body = healthBody(env);
+    const status = url.searchParams.get("ready") === "1" && !body.ready ? 503 : 200;
+    return json(body, status, cors.headers);
+  }
+  if (request.method !== "POST") return respond("bad_request", cors.headers, 405);
+
+  const envCheck = validateEnv(env);
+  if (!envCheck.ok) {
+    log({ level: "error", message: "env_invalid", missing: envCheck.missing });
+    return respond("unavailable", cors.headers);
+  }
+  if (env.VISION_ENABLED === "false") {
+    log({ level: "error", message: "vision_disabled" });
+    return respond("unavailable", cors.headers);
+  }
+
+  const allowed = await authorized(request, env);
+  if (!allowed) return respond("unauthorized", cors.headers);
+
+  const read = await readBody(request);
+  if (read.error) return respond(read.error, cors.headers);
+
+  let body;
+  try {
+    body = JSON.parse(new TextDecoder().decode(read.bytes));
+  } catch {
+    return respond("bad_request", cors.headers);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return respond("bad_request", cors.headers);
+  if (body.provider !== "grok" && body.provider !== "gemini") return respond("bad_provider", cors.headers);
+
+  const image = cleanImage(body.image_base64);
+  if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return respond("bad_request", cors.headers);
+  if (image.length > MAX_IMAGE) return respond("too_large", cors.headers);
+  const mime = body.mime_type === "image/png" ? "image/png" : body.mime_type === "image/jpeg" ? "image/jpeg" : "";
+  if (!mime) return respond("bad_request", cors.headers);
+
+  const provider = body.provider;
+  const hint = clampHint(body.hint);
+  const cuisine = clampCuisine(body.cuisine);
+  const uid = request.headers.get("X-SnapFast-Uid") || "";
+  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
+
+  try {
+    if (await limited(env, identity, "rl", rateLimitPerMinute(env), minuteBucket(), 120)) {
+      return respond("rate_limited", cors.headers);
+    }
+    if (await limited(env, identity, "q", dailyCap(env), dayBucket(), 172800)) {
+      return respond("quota", cors.headers);
+    }
+  } catch {
+    log({ level: "error", message: "quota_kv_error" });
+    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+  }
+
+  try {
+    const meal = provider === "gemini"
+      ? await callGemini(env, image, mime, hint, cuisine, fetchImpl)
+      : await callGrok(env, image, mime, hint, cuisine, uid, fetchImpl);
+    log({
+      message: "vision_done",
+      provider,
+      is_food: meal.is_food,
+      status: 200,
+      latency_ms: Date.now() - started,
+    });
+    return json(meal, 200, cors.headers);
+  } catch (err) {
+    const status = err && err.status === 503 ? 503 : 502;
+    log({
+      level: "error",
+      message: "vision_failed",
+      provider,
+      status,
+      latency_ms: Date.now() - started,
+    });
+    return respond(status === 503 ? "unavailable" : "failed", cors.headers);
+  }
+}
+
+function respond(code, extra, statusOverride) {
+  const { status, body } = errorBody(code);
+  return json(body, statusOverride || status, extra);
+}
+
+function json(obj, status, extra) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...(extra || {}) },
+  });
+}
+
+async function readBody(request) {
+  const declared = request.headers.get("content-length");
+  if (declared && Number(declared) > MAX_BODY) return { error: "too_large" };
+  if (!request.body) return { error: "bad_request" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY) {
+      await reader.cancel();
+      return { error: "too_large" };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) {
+    bytes.set(c, off);
+    off += c.byteLength;
+  }
+  return { bytes };
+}
+
+/**
+ * staged accepts the request and does not check a token. Use this until Firebase exists.
+ * enforce requires a header of plausible length. It still does not verify the JWT.
+ * Verification needs Firebase Admin (`server/appcheck.js`), which is not connected.
+ * A dev key is accepted only outside production, and only when mode is enforce.
+ */
+async function authorized(request, env) {
+  const mode = env.APP_CHECK_MODE || "off";
+  if (mode === "off") return env.VISION_ENV !== "production";
+  if (mode === "staged") return true;
+  if (mode !== "enforce") return false;
+  const token = request.headers.get("X-Firebase-AppCheck") || "";
+  if (token.length >= 20 && token.length <= 4096) return true;
+  if (env.VISION_ENV === "production") return false;
+  const dev = env.PROXY_DEV_KEY || "";
+  const provided = request.headers.get("X-SnapFast-Key") || "";
+  if (!dev || !provided) return false;
+  return timingSafeEqual(provided, dev);
+}
+
+async function timingSafeEqual(provided, expected) {
+  const encoder = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(provided)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+function minuteBucket() {
+  return String(Math.floor(Date.now() / 60000));
+}
+
+function dayBucket() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function counterKey(kind, identity, bucket) {
+  return `${kind}:${await sha256(identity)}:${bucket}`;
+}
+
+/**
+ * Returns true when the count is already at the cap. A cap of 0 means the check is off.
+ * An allowed request consumes one slot before the provider call, so a retry loop cannot
+ * multiply xAI spend. Provider failures still count toward the cap.
+ */
+async function limited(env, identity, kind, cap, bucket, ttl) {
+  if (!(cap > 0) || !env.QUOTA_KV) return false;
+  const key = await counterKey(kind, identity, bucket);
+  const n = Number(await env.QUOTA_KV.get(key) || "0");
+  if (n >= cap) return true;
+  await env.QUOTA_KV.put(key, String(n + 1), { expirationTtl: ttl });
+  return false;
+}
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function callGrok(env, image, mime, hint, cuisine, uid, fetchImpl) {
+  const model = env.GROK_MODEL || "grok-4.3";
+  if (!env.XAI_API_KEY || !GROK_MODELS.has(model)) fail(503);
+  const payload = {
+    model,
+    store: false,
+    temperature: 0.2,
+    max_output_tokens: 1024,
+    input: [
+      { role: "system", content: INSTRUCTION },
+      {
+        role: "user",
+        content: [
+          { type: "input_image", image_url: `data:${mime};base64,${image}` },
+          { type: "input_text", text: userText(hint, cuisine) },
+        ],
+      },
+    ],
+    text: { format: { type: "json_schema", name: "meal_estimate", strict: true, schema: MEAL_SCHEMA } },
+  };
+  if (uid) payload.safety_identifier = await sha256(uid);
+  const base = (env.XAI_BASE_URL || "https://api.x.ai/v1").replace(/\/$/, "");
+  const headers = {
+    Authorization: `Bearer ${env.XAI_API_KEY}`,
+    "Content-Type": "application/json",
+  };
+  if (env.XAI_ZDR === "true") headers["x-zero-data-retention"] = "true";
+  const res = await fetchImpl(`${base}/responses`, { method: "POST", headers, body: JSON.stringify(payload) });
+  if (!res.ok) {
+    await res.body?.cancel?.();
+    fail(res.status === 401 || res.status === 403 ? 503 : 502);
+  }
+  const data = await res.json();
+  return normalizeMeal(extractModelText(data));
+}
+
+async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
+  if (!env.GEMINI_API_KEY) fail(503);
+  const model = env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  if (!/^[a-z0-9.-]{1,64}$/.test(model)) fail(503);
+  const payload = {
+    contents: [{
+      parts: [
+        { text: `${INSTRUCTION}\n${userText(hint, cuisine)}` },
+        { inline_data: { mime_type: mime, data: image } },
+      ],
+    }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1024 },
+  };
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const res = await fetchImpl(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    await res.body?.cancel?.();
+    fail(502);
+  }
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  return normalizeMeal(text);
+}
+
+function fail(status) {
+  const err = new Error("provider");
+  err.status = status;
+  throw err;
+}

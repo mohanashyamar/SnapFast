@@ -1,12 +1,10 @@
-# Optional Gemini cloud vision
+# Gemini (optional alternate)
 
-1. Get an API key from Google AI Studio.
-2. Either paste it in Settings → AI analyzer → Gemini API key (stored only on the device), or for your own builds add to `local.properties` (git-ignored, never committed):
-   ```
-   GEMINI_API_KEY=your-key
-   GEMINI_MODEL=gemini-2.5-flash   # optional
-   ```
-   Environment variables of the same name also work (CI).
-3. Choose "Gemini cloud vision" as the analyzer.
+Grok is the default meal analyzer. Gemini is the optional choice in Settings.
 
-The photo is sent to `generativelanguage.googleapis.com` (model `generateContent`, JSON output). Returned dish names are matched to the bundled dish database and its macros are scaled to Gemini's gram estimate (source `gemini+db`); unmatched items keep Gemini's numbers. Any network/parse error falls back to the on-device analyzer. Do not ship a production app with an embedded key — use a server proxy.
+- End users do not need a key. When `NUTRITION_API_URL` points at the SnapFast vision proxy, choosing Gemini sends `provider=gemini`. The Google key stays on the server (`GEMINI_API_KEY`). See [proxy/vision/README.md](../proxy/vision/README.md) and [AI_VISION.md](AI_VISION.md).
+- Advanced: a personal key in Settings, or `GEMINI_API_KEY` in `local.properties` for a dev build, calls Google directly from the phone. The key stays on the device. Do not ship a production APK with an embedded Google key.
+- Default model id: `gemini-3.1-flash-lite` (override with `GEMINI_MODEL`). Use a paid key for meal photos.
+- The same JSON contract as Grok applies (`is_food`, reject, review). A Gemini miss does **not** fall back to on-device labeling or Mixed meal.
+
+Full plan: [AI_VISION_GROK_GEMINI_PLAN.md](AI_VISION_GROK_GEMINI_PLAN.md).

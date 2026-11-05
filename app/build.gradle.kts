@@ -25,11 +25,11 @@ android {
         versionName = "1.2.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
-        // Cloud nutrition analyzer (optional). Leave blank to use on-device only.
+        // SnapFast vision proxy (Grok). The xAI key stays on the server. NUTRITION_API_KEY is an optional dev proxy header, never an xAI key.
         buildConfigField("String", "NUTRITION_API_URL", "\"${secret("NUTRITION_API_URL")}\"")
         buildConfigField("String", "NUTRITION_API_KEY", "\"${secret("NUTRITION_API_KEY")}\"")
         buildConfigField("String", "GEMINI_API_KEY", "\"${secret("GEMINI_API_KEY")}\"")
-        buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL").ifBlank { "gemini-2.5-flash" }}\"")
+        buildConfigField("String", "GEMINI_MODEL", "\"${secret("GEMINI_MODEL").ifBlank { "gemini-3.1-flash-lite" }}\"")
         // Optional purchase-verification backend (see /server). Blank = trust Play client result.
         buildConfigField("String", "VERIFY_URL", "\"${secret("VERIFY_URL")}\"")
         // v0.9.1 Firebase App Check + anonymous Auth (groundwork for future AI quotas). All blank = Firebase off.
@@ -66,6 +66,10 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "MOCK_BILLING", "false")
+            // Release never embeds a proxy dev header or a direct Gemini key. The xAI key is not a client field.
+            // A blank NUTRITION_API_URL stays blank and the app reports analysis unavailable. It does not invent a meal.
+            buildConfigField("String", "NUTRITION_API_KEY", "\"\"")
+            buildConfigField("String", "GEMINI_API_KEY", "\"\"")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }

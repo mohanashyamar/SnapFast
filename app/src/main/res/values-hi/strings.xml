@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">मान मैन्युअल रूप से बदलें</string>
     <string name="an_cloud">क्लाउड पोषण API (फ़ोटो कॉन्फ़िगर किए सर्वर पर भेजता है)</string>
-    <string name="an_cloud_nc">क्लाउड पोषण API (कॉन्फ़िगर नहीं — डिवाइस पर विश्लेषण इस्तेमाल होगा)</string>
-    <string name="an_on_device">डिवाइस पर (ML Kit लेबल + खाद्य डेटाबेस)</string>
     <string name="avg_kcal">औसत kcal/दिन</string>
     <string name="avg_protein">औसत प्रोटीन</string>
     <string name="avg_water">औसत पानी</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">अवधि से बाहर</string>
     <string name="per_month">प्रति माह</string>
     <string name="per_year">प्रति वर्ष</string>
-    <string name="photo_privacy">फ़ोटो इसी डिवाइस पर रहती हैं। विश्लेषण डिफ़ॉल्ट रूप से डिवाइस पर होता है।</string>
     <string name="plan_monthly">मासिक</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">वार्षिक</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">बंद</string>
     <string name="rm_auto_note">ऑटो रमज़ान में चालू होता है (उम्म अल-क़ुरा कैलेंडर; स्थानीय चाँद दिखने में एक दिन का अंतर हो सकता है)।</string>
     <string name="rm_city">नमाज़ के समय के लिए शहर</string>
-    <string name="an_gemini">Gemini क्लाउड विज़न (आपकी API कुंजी)</string>
     <string name="gemini_key">Gemini API कुंजी</string>
-    <string name="gemini_ready">कुंजी सेट है। फ़ोटो केवल भोजन विश्लेषण के समय Google को भेजी जाती हैं।</string>
-    <string name="gemini_missing">अभी कुंजी नहीं — डिवाइस पर विश्लेषण उपयोग होगा।</string>
-    <string name="gemini_privacy">कुंजी केवल इसी डिवाइस पर रहती है। फ़ोटो आपके खाते की शर्तों के तहत Google Gemini API को जाती हैं।</string>
     <string name="best_value">सबसे किफ़ायती</string>
     <string name="empty_meals_title">आपकी थाली ख़ाली है</string>
     <string name="empty_meals_body">तैयार हों तो भोजन की फ़ोटो लें या खोजें।</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">नरम सहायता चालू रहने पर कैलोरी लक्ष्य छिपे रहते हैं।</string>
     <string name="pv_title">आपके फ़ोन से क्या बाहर जाता है</string>
     <string name="pv_intro">आपके भोजन, फ़ोटो, फ़ास्ट और स्वास्थ्य जवाब इसी फ़ोन पर रहते हैं। सिर्फ़ ये बाहर जा सकते हैं:</string>
-    <string name="pv_gemini">Google Gemini: आपके स्कैन किए भोजन की फ़ोटो, सिर्फ़ तब जब आपने अपनी Gemini key जोड़ी हो।</string>
-    <string name="pv_cloud">क्लाउड पोषण सेवा: आपके स्कैन किए भोजन की फ़ोटो, सिर्फ़ तब जब यह सेट अप हो।</string>
     <string name="pv_billing">Google Play Billing: आपकी ख़रीद और सदस्यता की स्थिति, जिसे Google Play संभालता है।</string>
-    <string name="pv_appcheck">Firebase App Check और गुमनाम साइन-इन: डिवाइस जाँच और एक रैंडम ID, जो भविष्य की AI सुविधाओं की सुरक्षा करते हैं। कोई नाम या ईमेल नहीं।</string>
     <string name="pv_crash">क्रैश लॉग: इस वर्ज़न में इकट्ठा नहीं किए जाते। अगर बाद में जोड़े गए, तो आपकी मर्ज़ी से होंगे।</string>
     <string name="pv_on">चालू</string>
     <string name="pv_off">चालू नहीं</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

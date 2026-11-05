@@ -124,7 +124,7 @@ data class Settings(
     val remindersOn: Boolean = false,
     val premium: Boolean = false,
     val mockBilling: Boolean = true,
-    val analyzer: String = "on_device",       // on_device | cloud
+    val analyzer: String = com.snapfast.app.ai.AnalyzerIds.GROK, // grok | gemini | on_device (debug only)
     val onboarded: Boolean = false,
     val profile: Profile = Profile(),
     val activeFastStart: Long = 0L,           // >0 while a manual fast is running
@@ -169,6 +169,7 @@ data class Settings(
     val restDays: Set<Long> = emptySet(),        // user-marked sick/travel days
     val seenSeasons: Set<String> = emptySet(),
     val showOldStreak: Boolean = false,
+    val visionConsent: Boolean = false,       // user agreed that a meal photo goes to Grok via SnapFast
 ) {
     val edSafeguard: Boolean get() = com.snapfast.app.domain.EdSafeguard.isOn(edAnswer)
 }
@@ -191,7 +192,7 @@ class SettingsStore(ctx: Context) {
         remindersOn = sp.getBoolean("reminders", false),
         premium = sp.getBoolean("premium", false),
         mockBilling = sp.getBoolean("mockBilling", true),
-        analyzer = sp.getString("analyzer", "on_device")!!.let { if (it == "cloud_stub") "cloud" else it },
+        analyzer = com.snapfast.app.ai.AnalyzerIds.migrate(sp.getString("analyzer", null)),
         onboarded = sp.getBoolean("onboarded", false),
         profile = Profile(
             weightKg = sp.getFloat("wKg", 70f), heightCm = sp.getFloat("hCm", 170f), age = sp.getInt("age", 30),
@@ -222,6 +223,7 @@ class SettingsStore(ctx: Context) {
         repairedDays = sp.getStringSet("repaired", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
         restDays = sp.getStringSet("restDays", emptySet())!!.mapNotNull { it.toLongOrNull() }.toSet(),
         seenSeasons = sp.getStringSet("seenSeasons", emptySet())!!.toSet(), showOldStreak = sp.getBoolean("oldStreak", false),
+        visionConsent = sp.getBoolean("visionConsent", false),
     )
 
     fun update(f: (Settings) -> Settings) {
@@ -251,6 +253,7 @@ class SettingsStore(ctx: Context) {
             .putString("themeId", s.themeId).putBoolean("calm", s.calmVisuals).putString("collection", s.collection).putBoolean("collMigrated", s.collectionMigrated)
             .putLong("repairWeek", s.repairWeek).putInt("repairsUsed", s.repairsUsed).putStringSet("repaired", s.repairedDays.map { it.toString() }.toSet())
             .putStringSet("restDays", s.restDays.map { it.toString() }.toSet()).putStringSet("seenSeasons", s.seenSeasons).putBoolean("oldStreak", s.showOldStreak)
+            .putBoolean("visionConsent", s.visionConsent)
             .apply()
         _state.value = s
     }

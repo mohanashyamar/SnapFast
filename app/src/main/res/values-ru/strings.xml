@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">Изменить значения вручную</string>
     <string name="an_cloud">Облачный API питания (отправляет фото на настроенный сервер)</string>
-    <string name="an_cloud_nc">Облачный API питания (не настроен — используется анализ на устройстве)</string>
-    <string name="an_on_device">На устройстве (метки ML Kit + база продуктов)</string>
     <string name="avg_kcal">Сред. ккал/день</string>
     <string name="avg_protein">Сред. белок</string>
     <string name="avg_water">Сред. вода</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">вне окна</string>
     <string name="per_month">в месяц</string>
     <string name="per_year">в год</string>
-    <string name="photo_privacy">Фото остаются на этом устройстве. По умолчанию анализ выполняется на устройстве.</string>
     <string name="plan_monthly">Ежемесячно</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">Ежегодно</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">Выкл.</string>
     <string name="rm_auto_note">Авто включается в Рамадан (календарь Умм аль-Кура; местное наблюдение луны может отличаться на день).</string>
     <string name="rm_city">Город для времени намаза</string>
-    <string name="an_gemini">Облачное распознавание Gemini (ваш API-ключ)</string>
     <string name="gemini_key">API-ключ Gemini</string>
-    <string name="gemini_ready">Ключ задан. Фото отправляются в Google только при анализе блюда.</string>
-    <string name="gemini_missing">Ключа нет — используется анализ на устройстве.</string>
-    <string name="gemini_privacy">Ключ хранится только на этом устройстве. Фото отправляются в Gemini API Google по условиям вашего аккаунта.</string>
     <string name="best_value">Выгоднее всего</string>
     <string name="empty_meals_title">Ваша тарелка пуста</string>
     <string name="empty_meals_body">Сфотографируйте или найдите блюдо, когда будете готовы.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">Цели по калориям скрыты, пока включена бережная поддержка.</string>
     <string name="pv_title">Что покидает ваш телефон</string>
     <string name="pv_intro">Ваши приёмы пищи, фото, голодания и ответы о здоровье остаются на этом телефоне. Выйти за его пределы может только это:</string>
-    <string name="pv_gemini">Google Gemini: фото блюда, которое вы сканируете, только если вы добавили свой ключ Gemini.</string>
-    <string name="pv_cloud">Облачный сервис питания: фото блюда, которое вы сканируете, только если он настроен.</string>
     <string name="pv_billing">Google Play Billing: ваша покупка и статус подписки, их обрабатывает Google Play.</string>
-    <string name="pv_appcheck">Firebase App Check и анонимный вход: проверка устройства и случайный ID для защиты будущих функций ИИ. Без имени и почты.</string>
     <string name="pv_crash">Отчёты о сбоях: в этой версии не собираются. Если появятся позже, то только с вашего согласия.</string>
     <string name="pv_on">Включено</string>
     <string name="pv_off">Не включено</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

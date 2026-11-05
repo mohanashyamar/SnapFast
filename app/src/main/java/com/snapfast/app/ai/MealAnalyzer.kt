@@ -4,10 +4,7 @@ import com.snapfast.app.L10n
 import com.snapfast.app.R
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.util.Base64
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
@@ -15,13 +12,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
 
-/** One component of a (possibly mixed) plate, for ONE standard portion. */
-data class MealItem(val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float)
+/** One component of a plate, for ONE standard portion. [macrosKnown] is false when the model left numbers unset. */
+data class MealItem(
+    val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float,
+    val macrosKnown: Boolean = true,
+)
 
 enum class Confidence { LOW, MEDIUM, HIGH;
     companion object { fun of(x: Float) = when { x >= 0.75f -> HIGH; x >= 0.45f -> MEDIUM; else -> LOW } }
@@ -37,6 +36,11 @@ data class MealEstimate(
     val nameOverride: String? = null,
     val addedFatG: Float = 0f,            // v1.1 hidden fat from the quick question (oil/ghee/butter/cream)
     val fatAnswered: Boolean = false,
+    val isFood: Boolean = true,
+    val rejectReason: String? = null,
+    val needsUserReview: Boolean = false,
+    /** offline | quota | rate | unavailable | failed | timeout. Null when the model returned a decision. */
+    val errorCode: String? = null,
 ) {
     val name: String get() = nameOverride ?: items.joinToString(" + ") { it.name }.ifBlank { L10n.f(R.string.meal_default, "Meal") }
     val calories: Int get() = (items.sumOf { it.kcal } * portion + addedFatG * 9f).roundToInt()
@@ -45,14 +49,38 @@ data class MealEstimate(
     val fatG: Float get() = items.sumOf { it.f.toDouble() }.toFloat() * portion + addedFatG
     val grams: Int get() = (items.sumOf { it.grams } * portion).roundToInt()
     val level: Confidence get() = Confidence.of(confidence)
+    val status: MealVisionStatus get() = when (errorCode) {
+        "offline" -> MealVisionStatus.OFFLINE
+        "quota" -> MealVisionStatus.QUOTA
+        "rate" -> MealVisionStatus.RATE
+        "unavailable" -> MealVisionStatus.UNAVAILABLE
+        "failed", "timeout" -> MealVisionStatus.FAILED
+        else -> when {
+            !isFood -> MealVisionStatus.REJECT
+            needsUserReview || confidence < VisionMealParser.REVIEW_BELOW -> MealVisionStatus.REVIEW
+            else -> MealVisionStatus.OK
+        }
+    }
+    /** Journal add stays off for rejects, errors, and estimates whose macros were left blank. */
+    val canLog: Boolean get() = (status == MealVisionStatus.OK || status == MealVisionStatus.REVIEW) &&
+        items.isNotEmpty() && items.all { it.macrosKnown }
 
     /** Replace one item with a suggested food (user correction). */
     fun replaceItem(index: Int, food: Food) = copy(items = items.toMutableList().also {
         if (index in it.indices) it[index] = food.item() else it.add(food.item())
-    }, confidence = 0.9f, nameOverride = null)
-    fun addItem(food: Food) = copy(items = items + food.item(), nameOverride = null)
+    }, confidence = 0.9f, nameOverride = null, isFood = true, needsUserReview = false, errorCode = null, rejectReason = null)
+    fun addItem(food: Food) = copy(items = items + food.item(), nameOverride = null, isFood = true, needsUserReview = false, errorCode = null, rejectReason = null)
     fun removeItem(index: Int) = copy(items = items.filterIndexed { i, _ -> i != index })
+
+    companion object {
+        fun problem(code: String, source: String) = MealEstimate(
+            items = emptyList(), confidence = 0f, labels = emptyList(), source = source,
+            isFood = false, errorCode = code,
+        )
+    }
 }
+
+enum class MealVisionStatus { OK, REVIEW, REJECT, OFFLINE, QUOTA, RATE, UNAVAILABLE, FAILED }
 
 interface MealAnalyzer {
     suspend fun analyze(photo: Uri, hint: String? = null): MealEstimate
@@ -89,6 +117,10 @@ object FoodDb {
         Food("Hummus & pita", R.string.food_hummus, 150, 350, 11f, 45f, 15f, listOf("hummus", "pita")),
         Food("Yogurt", R.string.food_yogurt, 170, 150, 15f, 10f, 5f, listOf("yogurt", "dairy")),
     )
+    /**
+     * Historical placeholder. Meal photo parsers must not return this.
+     * A photo that is not food is a reject with empty items, never invented macros.
+     */
     val default = Food("Mixed meal", R.string.food_mixed, 350, 500, 25f, 55f, 18f, emptyList())
     private val popular = listOf("Grilled chicken", "Rice", "Salad", "Pasta", "Eggs (2)", "Sandwich")
 
@@ -112,8 +144,9 @@ object FoodDb {
 }
 
 /**
- * On-device analyzer: ML Kit image labeling (bundled model, runs offline) mapped onto [FoodDb].
- * Mixed plates: every matching category (max 3) becomes an item. Values are rough estimates.
+ * Debug-only label matcher. Not offered for meals in release.
+ * Unmatched photos are rejected. This path does not invent a Mixed meal.
+ * Barcode scanning uses [BarcodeReader], not this class.
  */
 class OnDeviceMealAnalyzer(private val ctx: Context) : MealAnalyzer {
     private suspend fun labels(photo: Uri): List<Pair<String, Float>> = runCatching {
@@ -129,110 +162,60 @@ class OnDeviceMealAnalyzer(private val ctx: Context) : MealAnalyzer {
         val names = l.map { it.first }
         val hintFoods = hint?.takeIf { it.isNotBlank() }?.split(",", "+", " and ")?.flatMap { FoodDb.matchAll(listOf(it.trim())).take(1) }.orEmpty()
         val labelFoods = FoodDb.matchAll(names)
-        val (foods, conf, src) = when {
-            hintFoods.isNotEmpty() -> Triple(hintFoods.distinct().take(3), 0.75f, "heuristic")
-            labelFoods.isNotEmpty() -> {
-                val matched = l.filter { (n, _) -> labelFoods.any { f -> f.keys.any { n.lowercase().contains(it) } } }
-                Triple(labelFoods.take(3), (matched.maxOfOrNull { it.second } ?: 0.5f) * 0.7f, "mlkit")
-            }
-            else -> Triple(listOf(FoodDb.default), 0.2f, "heuristic")
+        if (hintFoods.isEmpty() && labelFoods.isEmpty()) {
+            return MealEstimate(
+                items = emptyList(), confidence = 0.2f, labels = names, source = "on_device",
+                suggestions = FoodDb.suggestionsFor(emptyList(), names),
+                isFood = false, rejectReason = "no_match",
+            )
+        }
+        val (foods, conf, src) = if (hintFoods.isNotEmpty()) {
+            Triple(hintFoods.distinct().take(3), 0.75f, "heuristic")
+        } else {
+            val matched = l.filter { (n, _) -> labelFoods.any { f -> f.keys.any { n.lowercase().contains(it) } } }
+            Triple(labelFoods.take(3), (matched.maxOfOrNull { it.second } ?: 0.5f) * 0.7f, "mlkit")
         }
         val items = foods.map { it.item() }
         return MealEstimate(items, 1f, conf, names, src, FoodDb.suggestionsFor(items.map { it.name }, names))
     }
 }
 
-/**
- * Pluggable cloud nutrition analyzer. Endpoint/key come from BuildConfig (populated from
- * local.properties or env at build time); nothing is hardcoded. Falls back to on-device on any error.
- *
- * Request:  POST {url}  Authorization: Bearer {key}
- *           {"image_base64": "<jpeg>", "hint": "optional text"}
- * Response: {"confidence": 0.0-1.0, "items": [{"name": "...", "grams": 150, "calories": 250,
- *            "protein_g": 30, "carbs_g": 10, "fat_g": 8}]}
- */
-class CloudNutritionAnalyzer(
-    private val ctx: Context,
-    private val url: String,
-    private val apiKey: String,
-    private val fallback: MealAnalyzer,
-) : MealAnalyzer {
-    val configured get() = url.startsWith("https://")
-
-    override suspend fun analyze(photo: Uri, hint: String?): MealEstimate {
-        if (!configured) return fallback.analyze(photo, hint).copy(source = "on_device (cloud not configured)")
-        return runCatching { call(photo, hint) }.getOrElse {
-            fallback.analyze(photo, hint).copy(source = "on_device (cloud failed: ${it.javaClass.simpleName})")
-        }
-    }
-
-    private suspend fun call(photo: Uri, hint: String?): MealEstimate = withContext(Dispatchers.IO) {
-        val bytes = ctx.contentResolver.openInputStream(photo)!!.use { BitmapFactory.decodeStream(it) }.let { bmp ->
-            val scale = 1024f / maxOf(bmp.width, bmp.height)
-            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
-            ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
-        }
-        val body = JSONObject().put("image_base64", Base64.encodeToString(bytes, Base64.NO_WRAP)).put("hint", hint ?: "").toString()
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; doOutput = true; connectTimeout = 10_000; readTimeout = 20_000
-            setRequestProperty("Content-Type", "application/json")
-            if (apiKey.isNotBlank()) setRequestProperty("Authorization", "Bearer $apiKey")
-        }
-        try {
-            conn.outputStream.use { it.write(body.toByteArray()) }
-            check(conn.responseCode in 200..299) { "HTTP ${conn.responseCode}" }
-            parse(conn.inputStream.bufferedReader().readText())
-        } finally { conn.disconnect() }
-    }
-
-    companion object {
-        fun parse(json: String): MealEstimate {
-            val o = JSONObject(json)
-            val arr = o.getJSONArray("items")
-            val items = (0 until arr.length()).map { i ->
-                val it = arr.getJSONObject(i)
-                MealItem(it.getString("name"), it.optInt("grams", 0), it.getInt("calories"),
-                    it.optDouble("protein_g", 0.0).toFloat(), it.optDouble("carbs_g", 0.0).toFloat(), it.optDouble("fat_g", 0.0).toFloat())
-            }
-            require(items.isNotEmpty()) { "no items" }
-            return MealEstimate(items, 1f, o.optDouble("confidence", 0.6).toFloat(), emptyList(), "cloud",
-                FoodDb.suggestionsFor(items.map { it.name }, items.map { it.name }))
-        }
-    }
+/** Legacy JSON helper. Online results go through [VisionMealParser] and never invent a Mixed meal. */
+object CloudNutritionAnalyzer {
+    fun parse(json: String): MealEstimate = VisionMealParser.parse(json, null, "cloud")
 }
 
 /**
- * Cloud vision via the Gemini API (generateContent, JSON response). The key is never committed: it comes from
- * local.properties / env (GEMINI_API_KEY) at build time or is pasted by the user in Settings (stored on-device only).
- * Gemini names the dishes and estimates grams; macros come from the bundled regional dish DB when a dish matches
- * (scaled by grams), otherwise from Gemini's own estimate (flagged). Any error falls back to on-device ML Kit.
+ * Optional Gemini alternate. A personal key calls Google directly and is stored only on the device.
+ * With no key, the same SnapFast proxy is used with provider=gemini.
+ * Failures stay visible. This class does not fall back to on-device labeling.
  */
 class GeminiVisionAnalyzer(
-    private val ctx: Context,
     private val keyProvider: () -> String,
     private val model: String,
-    private val fallback: MealAnalyzer,
     private val cuisine: () -> String?,
+    private val proxy: VisionProxyClient,
+    private val online: () -> Boolean,
+    private val jpeg: suspend (Uri) -> ByteArray,
 ) : MealAnalyzer {
-    val configured get() = keyProvider().isNotBlank()
+    val directKey: Boolean get() = keyProvider().isNotBlank()
+    val configured: Boolean get() = directKey || proxy.configured
 
     override suspend fun analyze(photo: Uri, hint: String?): MealEstimate {
-        if (!configured) return fallback.analyze(photo, hint).copy(source = "on_device (Gemini key not set)")
-        return runCatching { call(photo, hint) }.getOrElse {
-            fallback.analyze(photo, hint).copy(source = "on_device (Gemini failed: ${it.javaClass.simpleName})")
-        }
+        if (!online()) return MealEstimate.problem("offline", "gemini")
+        if (directKey) return runCatching { direct(photo, hint) }.getOrElse { MealEstimate.problem(visionErrorCode(it), "gemini") }
+        if (proxy.configured) return proxy.analyze("gemini", photo, hint)
+        return MealEstimate.problem("unavailable", "gemini")
     }
 
-    private suspend fun call(photo: Uri, hint: String?): MealEstimate = withContext(Dispatchers.IO) {
-        val bytes = ctx.contentResolver.openInputStream(photo)!!.use { BitmapFactory.decodeStream(it) }.let { bmp ->
-            val scale = 1024f / maxOf(bmp.width, bmp.height)
-            val scaled = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
-            ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
-        }
+    private suspend fun direct(photo: Uri, hint: String?): MealEstimate = withContext(Dispatchers.IO) {
+        val bytes = jpeg(photo)
         val body = JSONObject()
             .put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray()
                 .put(JSONObject().put("text", prompt(hint, cuisine())))
-                .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))))))
+                .put(JSONObject().put("inline_data", JSONObject()
+                    .put("mime_type", "image/jpeg")
+                    .put("data", java.util.Base64.getEncoder().encodeToString(bytes)))))))
             .put("generationConfig", JSONObject().put("responseMimeType", "application/json").put("temperature", 0.2))
             .toString()
         val conn = (URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection).apply {
@@ -241,7 +224,8 @@ class GeminiVisionAnalyzer(
         }
         try {
             conn.outputStream.use { it.write(body.toByteArray()) }
-            check(conn.responseCode in 200..299) { "HTTP ${conn.responseCode}" }
+            val code = conn.responseCode
+            if (code !in 200..299) throw VisionHttpException(code)
             val text = JSONObject(conn.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0)
                 .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
             parse(text, cuisine())
@@ -249,33 +233,9 @@ class GeminiVisionAnalyzer(
     }
 
     companion object {
-        fun prompt(hint: String?, cuisine: String?) = """
-            You are a nutrition assistant. Identify each distinct food on the plate in the photo.
-            ${cuisine?.let { "The user usually eats $it cuisine (codes: gulf, us, uk, de, fr, es, br, mx, tr, id, in_n, in_s, jp); prefer its dish names when plausible." } ?: ""}
-            ${hint?.takeIf { it.isNotBlank() }?.let { "User hint: $it" } ?: ""}
-            Reply ONLY with JSON: {"confidence":0-1,"items":[{"name":"English dish name","grams":number,"calories":number,"protein_g":number,"carbs_g":number,"fat_g":number}]}
-            Estimate grams from plate size and visible volume. Max 4 items.
-        """.trimIndent()
+        fun prompt(hint: String?, cuisine: String?) = VisionPrompts.prompt(hint, cuisine)
 
-        /** Map Gemini items onto the regional DB (by name) and scale DB macros to Gemini's grams. */
-        fun parse(json: String, cuisine: String?): MealEstimate {
-            val o = JSONObject(json)
-            val arr = o.getJSONArray("items")
-            var dbHits = 0
-            val items = (0 until arr.length()).map { i ->
-                val it = arr.getJSONObject(i)
-                val name = it.getString("name"); val g = it.optInt("grams", 0)
-                val dish = com.snapfast.app.domain.CuisineDb.bestMatch(name, cuisine)
-                if (dish != null && g > 0) {
-                    dbHits++
-                    val k = g.toFloat() / dish.grams
-                    MealItem(dish.name(), g, (dish.kcal * k).roundToInt(), dish.p * k, dish.c * k, dish.f * k)
-                } else MealItem(name, g, it.getInt("calories"), it.optDouble("protein_g", 0.0).toFloat(),
-                    it.optDouble("carbs_g", 0.0).toFloat(), it.optDouble("fat_g", 0.0).toFloat())
-            }
-            require(items.isNotEmpty()) { "no items" }
-            return MealEstimate(items, 1f, o.optDouble("confidence", 0.6).toFloat().coerceIn(0f, 0.9f), items.map { it.name },
-                if (dbHits > 0) "gemini+db" else "gemini", FoodDb.suggestionsFor(items.map { it.name }, items.map { it.name }))
-        }
+        /** Map Gemini items onto the regional DB (by name) and scale DB macros to the model's grams. */
+        fun parse(json: String, cuisine: String?): MealEstimate = VisionMealParser.parse(json, cuisine, "gemini")
     }
 }

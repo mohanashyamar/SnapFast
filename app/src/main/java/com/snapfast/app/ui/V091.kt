@@ -121,7 +121,9 @@ internal fun EdSettings(vm: MainViewModel, s: Settings) {
 // ---------- Privacy screen ----------
 @Composable
 internal fun PrivacyDisclosureDialog(vm: MainViewModel, s: Settings, onClose: () -> Unit) {
-    val items = Disclosure.items(s.geminiKey.isNotBlank() || vm.geminiConfigured, vm.cloudConfigured, com.snapfast.app.security.FirebaseGate.configured)
+    val geminiOn = s.analyzer == "gemini" && (vm.geminiConfigured || vm.cloudConfigured)
+    val grokOn = s.analyzer != "gemini" && s.analyzer != "on_device" && vm.cloudConfigured
+    val items = Disclosure.items(geminiOn, grokOn, com.snapfast.app.security.FirebaseGate.configured)
     AlertDialog(onDismissRequest = onClose, confirmButton = { TextButton(onClose) { Text(stringResource(R.string.s_cancel)) } },
         icon = { Icon(Icons.Outlined.Shield, null) },
         title = { Text(stringResource(R.string.pv_title)) },

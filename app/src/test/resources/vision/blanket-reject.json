@@ -1,0 +1,10 @@
+{
+  "is_food": false,
+  "needs_user_review": false,
+  "confidence": 0.05,
+  "reject_reason": "fabric, not a meal",
+  "cuisine_hint": null,
+  "items": [
+    {"name": "Mixed meal", "grams": 350, "calories": 500, "protein_g": 25, "carbs_g": 55, "fat_g": 18}
+  ]
+}

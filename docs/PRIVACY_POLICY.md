@@ -11,10 +11,10 @@ _Last updated: [DATE]_ · Contact: [YOUR SUPPORT EMAIL]
 - Health conditions you choose to tell us (e.g. diabetes, pregnancy, medication), used only to show a reminder to consult your doctor. Optional, on-device only, never shared.
 - Cycle data (period start dates) only if you turn on cycle-aware fasting. You enter it yourself. Since 0.9.0 SnapFast does **not** read menstruation data from Health Connect and does not request that permission.
 
-All of this is stored **only on your device** (app-private storage and a local database). SnapFast has no account system and does not upload your photos or meal log to any server in this version.
+Your meal log, settings, and health notes stay **on your device** (app-private storage and a local database). A meal photo is uploaded only when you agree and ask for an estimate. SnapFast does not keep that photo. See "How photos are analyzed".
 
 ## How photos are analyzed
-By default, photos are analyzed on-device using Google ML Kit image labeling with a bundled model. [If you enable a cloud analyzer in a future version, describe the provider, what is sent, retention, and get consent here.]
+Meal photo analysis is online. The photo is sent to SnapFast's vision service, which forwards it to xAI (Grok) for that request. SnapFast does not store the photo. xAI may keep the request for a limited time (about 30 days unless zero data retention is enabled for the SnapFast account). If you choose Gemini in Settings, the photo is sent to Google instead. Barcode reading stays on the device with ML Kit. The app does not invent nutrition numbers when a photo is not food.
 
 ## Purchases
 Subscriptions are processed by Google Play. SnapFast receives purchase status/tokens from Google Play to unlock Premium; it does not receive your payment card details. See Google's privacy policy.
@@ -33,10 +33,10 @@ Settings → Privacy → "Delete all my data" removes all meals and photos. Unin
 
 ## What leaves your phone (0.9.1)
 The app has a "What leaves your phone" screen (Settings → Privacy). Only these can leave the device:
-- **Google Gemini:** the meal photo you scan, and only if you added your own Gemini API key.
-- **A cloud nutrition service:** the meal photo you scan, and only if one is set up.
+- **Grok (xAI), via SnapFast:** the meal photo you scan when online meal analysis is used. SnapFast does not keep the photo.
+- **Google Gemini:** the meal photo, only if you choose Gemini in Settings.
 - **Google Play Billing:** your purchase and subscription status.
-- **Firebase App Check and anonymous sign-in (Google):** a device-integrity check and a random ID, with no name or email, used to protect future AI features. Only when enabled in a build.
+- **Firebase App Check and anonymous sign-in (Google):** a device-integrity check and a random ID, with no name or email, sent with a meal photo when Firebase is enabled in a build. Play Integrity is not verified until that project exists. The photo itself goes to Grok as described above.
 - **Crash logs:** not collected. If added later, they will be opt-in.
 
 Your answer to the optional "gentle support around food" question and your trial end date stay on the device.

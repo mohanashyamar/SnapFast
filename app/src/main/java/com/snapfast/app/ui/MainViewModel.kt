@@ -49,8 +49,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val billing get() = app.billing
     val appearance get() = app.appearance
-    val cloudConfigured get() = app.cloud.configured
-    val geminiConfigured get() = app.gemini.configured
+    val cloudConfigured get() = app.grok.configured
+    val geminiConfigured get() = app.gemini.directKey
 
     val water: StateFlow<List<WaterEntity>> = app.db.bodyDao().waterSince(since)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -83,10 +83,18 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     }
 
     fun onPhotoTaken(uri: Uri, path: String, hint: String? = null) {
-        app.settings.incrementScans(); _scansToday.value = app.settings.scansToday()
+        if (!canScan()) {
+            _scan.value = ScanState(photo = uri, photoPath = path, estimate = MealEstimate.problem("quota", "client"))
+            return
+        }
         _scan.value = ScanState(photo = uri, photoPath = path, analyzing = true)
         viewModelScope.launch {
-            val est = app.analyzer.analyze(uri, hint)
+            val est = runCatching { app.analyzer.analyze(uri, hint) }.getOrElse {
+                MealEstimate.problem(com.snapfast.app.ai.visionErrorCode(it), "client")
+            }
+            if (est.errorCode == null) {
+                app.settings.incrementScans(); _scansToday.value = app.settings.scansToday()
+            }
             val s = settings.value
             val st = FastingEngine.status(s)
             val eaten = todayMeals().sumOf { it.calories }
@@ -143,6 +151,7 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
 
     fun saveScan() {
         val sc = _scan.value; val e = sc.estimate ?: return
+        if (!e.canLog) return
         viewModelScope.launch {
             val m = MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
                 calories = e.calories, proteinG = e.proteinG, carbsG = e.carbsG, fatG = e.fatG,

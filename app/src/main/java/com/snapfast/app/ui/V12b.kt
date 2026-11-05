@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.snapfast.app.R
 import com.snapfast.app.ai.MealEstimate
+import com.snapfast.app.ai.MealVisionStatus
 import com.snapfast.app.ui.icons.PetalIcon
 import com.snapfast.app.ui.icons.Petals
 import com.snapfast.app.ui.theme.*
@@ -140,7 +141,11 @@ private fun PlateRing(est: MealEstimate, gentle: Boolean, sel: Int, onSel: (Int)
 
 /** Meal result: round photo hero, Fraunces name, weight, macro rings (none in Gentle), plate ring, item pills with portion chips, sticky Add pill. */
 @Composable
-internal fun MealResultV12(vm: MainViewModel, est: MealEstimate?, photoPath: String?, analyzing: Boolean, fitsWindow: Boolean, onRetake: () -> Unit, onSave: () -> Unit, onDiscard: () -> Unit) {
+internal fun MealResultV12(
+    vm: MainViewModel, est: MealEstimate?, photoPath: String?, analyzing: Boolean, fitsWindow: Boolean,
+    onRetake: () -> Unit, onSave: () -> Unit, onDiscard: () -> Unit,
+    onManual: () -> Unit = {}, onBarcode: () -> Unit = {}, onPremium: () -> Unit = {},
+) {
     val gentle = LocalGentle.current
     var sel by remember(est?.items) { mutableIntStateOf(-1) }
     val still = stillArt(vm.settings.collectAsState().value)
@@ -165,12 +170,22 @@ internal fun MealResultV12(vm: MainViewModel, est: MealEstimate?, photoPath: Str
                 Text(stringResource(R.string.estimating), style = MaterialTheme.typography.bodyLarge); ShimmerLines(still)
                 return@Column
             }
+            val showPlate = est.errorCode == null && est.isFood && est.items.isNotEmpty()
+            if (!showPlate) {
+                Text(visionMessage(est), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                VisionFallbacks(est, onRetake, onManual, onBarcode, onPremium)
+                return@Column
+            }
+            if (est.status == MealVisionStatus.REVIEW) {
+                Text(stringResource(R.string.vision_low_confidence), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(est.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Text(if (gentle) stringResource(if (fitsWindow) R.string.fits_window else R.string.outside_window) else stringResource(R.string.v12_weight, est.grams) + "  ·  " + stringResource(if (fitsWindow) R.string.fits_window else R.string.outside_window),
                     Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
             }
-            if (!gentle) {
+            if (!gentle && est.items.all { it.macrosKnown }) {
                 val sum = (est.proteinG + est.carbsG + est.fatG).coerceAtLeast(1f)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     MacroRing(stringResource(R.string.v12_protein), est.proteinG, est.proteinG / sum, Sage)
@@ -184,16 +199,40 @@ internal fun MealResultV12(vm: MainViewModel, est: MealEstimate?, photoPath: Str
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 est.items.forEachIndexed { i, it ->
-                    PillRow(Petals.Leaf, it.name, color = if (sel == i) PlateTones[i % PlateTones.size].copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow, summary = if (gentle) null else stringResource(R.string.v12_item_line, (it.grams * est.portion).toInt(), (it.kcal * est.portion).toInt()),
+                    PillRow(Petals.Leaf, it.name, color = if (sel == i) PlateTones[i % PlateTones.size].copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow, summary = if (gentle || !it.macrosKnown) null else stringResource(R.string.v12_item_line, (it.grams * est.portion).toInt(), (it.kcal * est.portion).toInt()),
                         trailing = { Box(Modifier.size(14.dp).clip(CircleShape).background(PlateTones[i % PlateTones.size])) })
                 }
             }
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { SnapQuick(vm, est, photoPath, onRetake) }
+            if (est.items.all { it.macrosKnown }) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { SnapQuick(vm, est, photoPath, onRetake) }
             Text(stringResource(R.string.estimates_disclaimer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(96.dp))
         }
-        if (est != null && !analyzing) Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp)) { SkyPill(stringResource(R.string.v12_add_journal), Petals.Plus, onSave, onSky = false) }
+        if (est != null && !analyzing && est.canLog) Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp)) { SkyPill(stringResource(R.string.v12_add_journal), Petals.Plus, onSave, onSky = false) }
+        else if (est != null && !analyzing && est.status == MealVisionStatus.REVIEW) {
+            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                VisionFallbacks(est, onRetake, onManual, onBarcode, onPremium)
+            }
+        }
     }
+}
+
+@Composable
+private fun visionMessage(est: MealEstimate): String = stringResource(when (est.status) {
+    MealVisionStatus.OFFLINE -> R.string.vision_offline
+    MealVisionStatus.QUOTA -> R.string.vision_quota
+    MealVisionStatus.RATE -> R.string.vision_rate
+    MealVisionStatus.UNAVAILABLE -> R.string.vision_unavailable
+    MealVisionStatus.FAILED -> R.string.vision_failed
+    MealVisionStatus.REVIEW -> R.string.vision_low_confidence
+    else -> R.string.vision_not_food
+})
+
+@Composable
+private fun VisionFallbacks(est: MealEstimate, onRetake: () -> Unit, onManual: () -> Unit, onBarcode: () -> Unit, onPremium: () -> Unit) {
+    TextButton(onRetake, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.vision_retake)) }
+    TextButton(onManual, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.vision_manual)) }
+    TextButton(onBarcode, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.vision_barcode)) }
+    if (est.status == MealVisionStatus.QUOTA) TextButton(onPremium, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.s_see_premium)) }
 }
 
 /** Floating pill bottom nav with a raised centre camera button. */

@@ -465,13 +465,22 @@ fun SettingsScreen(vm: MainViewModel, openPaywall: () -> Unit, onEditProfile: ()
                 OutlinedButton(onClick = onEditProfile) { Text(stringResource(R.string.s_edit_profile_recalculate_targets)) }
             }
             SectionCard(stringResource(R.string.s_ai_analyzer)) {
-                listOf("on_device" to stringResource(R.string.an_on_device),
-                    "gemini" to stringResource(R.string.an_gemini),
-                    "cloud" to if (vm.cloudConfigured) stringResource(R.string.an_cloud) else stringResource(R.string.an_cloud_nc)).forEach { (id, label) ->
+                val choices = buildList {
+                    add("grok" to stringResource(R.string.an_grok))
+                    add("gemini" to stringResource(R.string.an_gemini))
+                    if (com.snapfast.app.BuildConfig.DEBUG) add("on_device" to stringResource(R.string.an_on_device))
+                }
+                choices.forEach { (id, label) ->
                     Row(Modifier.fillMaxWidth().selectable(s.analyzer == id, role = androidx.compose.ui.semantics.Role.RadioButton) { vm.updateSettings { it.copy(analyzer = id) } }
                         .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(s.analyzer == id, onClick = null); Spacer(Modifier.width(8.dp)); Text(label)
                     }
+                }
+                if (s.analyzer != "on_device") {
+                    Text(stringResource(if (s.analyzer == "gemini") R.string.an_gemini_note else R.string.an_grok_note),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!s.visionConsent) Text(stringResource(R.string.vision_consent_pending),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (s.analyzer == "gemini") {
                     var key by remember { mutableStateOf(s.geminiKey) }
