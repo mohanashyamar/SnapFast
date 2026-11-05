@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">手动调整数值</string>
     <string name="an_cloud">云端营养 API（将照片发送到已配置的服务器）</string>
-    <string name="an_cloud_nc">云端营养 API（未配置 — 使用设备端分析）</string>
-    <string name="an_on_device">设备端（ML Kit 标签 + 食物数据库）</string>
     <string name="avg_kcal">平均千卡/天</string>
     <string name="avg_protein">平均蛋白质</string>
     <string name="avg_water">平均饮水</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">窗口外</string>
     <string name="per_month">/月</string>
     <string name="per_year">/年</string>
-    <string name="photo_privacy">照片保存在此设备上。默认在设备端分析。</string>
     <string name="plan_monthly">按月</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">按年</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">关闭</string>
     <string name="rm_auto_note">自动模式会在斋月期间开启（乌姆古拉历；当地见月可能相差一天）。</string>
     <string name="rm_city">礼拜时间所用城市</string>
-    <string name="an_gemini">Gemini 云端识图（你的 API 密钥）</string>
     <string name="gemini_key">Gemini API 密钥</string>
-    <string name="gemini_ready">已设置密钥。仅在分析餐食时将照片发送给 Google。</string>
-    <string name="gemini_missing">尚未设置密钥——使用设备端分析。</string>
-    <string name="gemini_privacy">密钥仅保存在本设备。照片将按你账户的条款发送至 Google Gemini API。</string>
     <string name="best_value">最超值</string>
     <string name="empty_meals_title">盘子还是空的</string>
     <string name="empty_meals_body">准备好后拍照或搜索一餐吧。</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">开启温和支持时，热量目标会隐藏。</string>
     <string name="pv_title">哪些数据会离开你的手机</string>
     <string name="pv_intro">你的餐食、照片、断食记录和健康回答都保存在这部手机上。只有以下内容可能离开手机：</string>
-    <string name="pv_gemini">Google Gemini：你扫描的餐食照片，仅在你添加了自己的 Gemini 密钥时。</string>
-    <string name="pv_cloud">云端营养服务：你扫描的餐食照片，仅在已设置该服务时。</string>
     <string name="pv_billing">Google Play 结算：你的购买和订阅状态，由 Google Play 处理。</string>
-    <string name="pv_appcheck">Firebase App Check 与匿名登录：设备校验和一个随机 ID，用于保护未来的 AI 功能。不含姓名或邮箱。</string>
     <string name="pv_crash">崩溃日志：此版本不收集。如果以后加入，将由你选择是否开启。</string>
     <string name="pv_on">已启用</string>
     <string name="pv_off">未启用</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

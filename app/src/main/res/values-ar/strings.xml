@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">تعديل القيم يدويًا</string>
     <string name="an_cloud">واجهة تغذية سحابية (ترسل الصورة إلى الخادم المُعد)</string>
-    <string name="an_cloud_nc">واجهة تغذية سحابية (غير مُعدة — يُستخدم التحليل على الجهاز)</string>
-    <string name="an_on_device">على الجهاز (تسميات ML Kit + قاعدة بيانات الأطعمة)</string>
     <string name="avg_kcal">متوسط السعرات/يوم</string>
     <string name="avg_protein">متوسط البروتين</string>
     <string name="avg_water">متوسط الماء</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">خارج النافذة</string>
     <string name="per_month">شهريًا</string>
     <string name="per_year">سنويًا</string>
-    <string name="photo_privacy">تبقى الصور على هذا الجهاز. يتم التحليل على الجهاز افتراضيًا.</string>
     <string name="plan_monthly">شهري</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">سنوي</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">إيقاف</string>
     <string name="rm_auto_note">الوضع التلقائي يعمل خلال رمضان (تقويم أم القرى؛ قد تختلف الرؤية المحلية بيوم).</string>
     <string name="rm_city">المدينة لمواقيت الصلاة</string>
-    <string name="an_gemini">رؤية Gemini السحابية (مفتاح API الخاص بك)</string>
     <string name="gemini_key">مفتاح Gemini API</string>
-    <string name="gemini_ready">تم ضبط المفتاح. تُرسل الصور إلى Google فقط عند تحليل وجبة.</string>
-    <string name="gemini_missing">لا يوجد مفتاح — يُستخدم المحلل على الجهاز.</string>
-    <string name="gemini_privacy">يُحفظ المفتاح على هذا الجهاز فقط. تُرسل الصور إلى Gemini API من Google وفق شروط حسابك.</string>
     <string name="best_value">أفضل قيمة</string>
     <string name="empty_meals_title">طبقك فارغ</string>
     <string name="empty_meals_body">صوّر وجبة أو ابحث عنها عندما تكون مستعدًا.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">أهداف السعرات مخفية أثناء تفعيل الدعم اللطيف.</string>
     <string name="pv_title">ما الذي يغادر هاتفك</string>
     <string name="pv_intro">وجباتك وصورك وصيامك وإجاباتك الصحية تبقى على هذا الهاتف. فقط ما يلي قد يغادره:</string>
-    <string name="pv_gemini">Google Gemini: صورة الوجبة التي تمسحها، فقط إذا أضفت مفتاح Gemini الخاص بك.</string>
-    <string name="pv_cloud">خدمة التغذية السحابية: صورة الوجبة التي تمسحها، فقط إذا تم إعدادها.</string>
     <string name="pv_billing">الفوترة في Google Play: عملية الشراء وحالة الاشتراك، وتتولاها Google Play.</string>
-    <string name="pv_appcheck">Firebase App Check وتسجيل الدخول المجهول: فحص للجهاز ومعرّف عشوائي لحماية ميزات الذكاء الاصطناعي المستقبلية. لا اسم ولا بريد إلكتروني.</string>
     <string name="pv_crash">سجلات الأعطال: لا تُجمع في هذا الإصدار. إذا أُضيفت لاحقًا فستكون باختيارك.</string>
     <string name="pv_on">مفعّل</string>
     <string name="pv_off">غير مفعّل</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

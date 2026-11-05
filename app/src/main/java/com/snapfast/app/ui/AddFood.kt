@@ -64,7 +64,10 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
     val est = scan.estimate
     if (est != null || scan.analyzing) {
         MealResultV12(vm, est, scan.photoPath, scan.analyzing, scan.fitsWindow, onRetake = { vm.discardScan(); capture(false) },
-            onSave = { vm.saveScan(); hint = "" }, onDiscard = { vm.discardScan() })
+            onSave = { vm.saveScan(); hint = "" }, onDiscard = { vm.discardScan() },
+            onManual = { vm.discardScan(); tab = 2; typing = true },
+            onBarcode = { vm.discardScan(); tab = 1; typing = true },
+            onPremium = openPaywall)
         return
     }
     if (!typing) {

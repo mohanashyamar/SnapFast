@@ -124,7 +124,7 @@ data class Settings(
     val remindersOn: Boolean = false,
     val premium: Boolean = false,
     val mockBilling: Boolean = true,
-    val analyzer: String = "on_device",       // on_device | cloud
+    val analyzer: String = com.snapfast.app.ai.AnalyzerIds.GROK, // grok | gemini | on_device (debug only)
     val onboarded: Boolean = false,
     val profile: Profile = Profile(),
     val activeFastStart: Long = 0L,           // >0 while a manual fast is running
@@ -191,7 +191,7 @@ class SettingsStore(ctx: Context) {
         remindersOn = sp.getBoolean("reminders", false),
         premium = sp.getBoolean("premium", false),
         mockBilling = sp.getBoolean("mockBilling", true),
-        analyzer = sp.getString("analyzer", "on_device")!!.let { if (it == "cloud_stub") "cloud" else it },
+        analyzer = com.snapfast.app.ai.AnalyzerIds.migrate(sp.getString("analyzer", null)),
         onboarded = sp.getBoolean("onboarded", false),
         profile = Profile(
             weightKg = sp.getFloat("wKg", 70f), heightCm = sp.getFloat("hCm", 170f), age = sp.getInt("age", 30),

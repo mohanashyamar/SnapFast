@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">மதிப்புகளைக் கைமுறையாகச் சரிசெய்</string>
     <string name="an_cloud">கிளவுட் ஊட்டச்சத்து API (அமைத்த சர்வருக்குப் புகைப்படத்தை அனுப்பும்)</string>
-    <string name="an_cloud_nc">கிளவுட் ஊட்டச்சத்து API (அமைக்கப்படவில்லை — சாதனப் பகுப்பாய்வு பயன்படும்)</string>
-    <string name="an_on_device">சாதனத்தில் (ML Kit லேபிள்கள் + உணவுத் தரவுத்தளம்)</string>
     <string name="avg_kcal">சராசரி கிலோகலோரி/நாள்</string>
     <string name="avg_protein">சராசரி புரதம்</string>
     <string name="avg_water">சராசரி நீர்</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">நேரத்திற்கு வெளியே</string>
     <string name="per_month">மாதத்திற்கு</string>
     <string name="per_year">வருடத்திற்கு</string>
-    <string name="photo_privacy">புகைப்படங்கள் இந்தச் சாதனத்திலேயே இருக்கும். இயல்பாகப் பகுப்பாய்வு சாதனத்திலேயே நடக்கும்.</string>
     <string name="plan_monthly">மாதாந்திரம்</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">வருடாந்திரம்</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">நிறுத்து</string>
     <string name="rm_auto_note">தானியங்கு பயன்முறை ரமலானில் இயங்கும் (உம்மு அல்-குரா நாட்காட்டி; உள்ளூர் பிறை பார்த்தல் ஒரு நாள் மாறலாம்).</string>
     <string name="rm_city">தொழுகை நேரங்களுக்கான நகரம்</string>
-    <string name="an_gemini">Gemini கிளவுட் பார்வை (உங்கள் API விசை)</string>
     <string name="gemini_key">Gemini API விசை</string>
-    <string name="gemini_ready">விசை அமைக்கப்பட்டது. உணவைப் பகுப்பாய்வு செய்யும்போது மட்டுமே புகைப்படங்கள் Google-க்கு அனுப்பப்படும்.</string>
-    <string name="gemini_missing">இன்னும் விசை இல்லை — சாதனத்திலுள்ள பகுப்பாய்வி பயன்படுத்தப்படுகிறது.</string>
-    <string name="gemini_privacy">விசை இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படும். புகைப்படங்கள் உங்கள் கணக்கு விதிமுறைகளின்படி Google Gemini API-க்குச் செல்லும்.</string>
     <string name="best_value">சிறந்த மதிப்பு</string>
     <string name="empty_meals_title">உங்கள் தட்டு காலியாக உள்ளது</string>
     <string name="empty_meals_body">தயாரானதும் உணவைப் படமெடுங்கள் அல்லது தேடுங்கள்.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">மென்மையான ஆதரவு இயக்கத்தில் இருக்கும்போது கலோரி இலக்குகள் மறைக்கப்படும்.</string>
     <string name="pv_title">உங்கள் ஃபோனை விட்டு என்ன வெளியேறுகிறது</string>
     <string name="pv_intro">உங்கள் உணவுகள், புகைப்படங்கள், விரதங்கள் மற்றும் உடல்நலப் பதில்கள் இந்த ஃபோனிலேயே இருக்கும். இவை மட்டுமே வெளியேறலாம்:</string>
-    <string name="pv_gemini">Google Gemini: நீங்கள் ஸ்கேன் செய்யும் உணவுப் புகைப்படம், உங்கள் சொந்த Gemini key-ஐச் சேர்த்திருந்தால் மட்டும்.</string>
-    <string name="pv_cloud">கிளவுட் ஊட்டச்சத்து சேவை: நீங்கள் ஸ்கேன் செய்யும் உணவுப் புகைப்படம், அமைக்கப்பட்டிருந்தால் மட்டும்.</string>
     <string name="pv_billing">Google Play Billing: உங்கள் வாங்குதல் மற்றும் சந்தா நிலை, Google Play கையாளுகிறது.</string>
-    <string name="pv_appcheck">Firebase App Check மற்றும் அநாமதேய உள்நுழைவு: எதிர்கால AI அம்சங்களைப் பாதுகாக்கும் சாதனச் சரிபார்ப்பும் ஒரு சீரற்ற ID-யும். பெயர் அல்லது மின்னஞ்சல் இல்லை.</string>
     <string name="pv_crash">கிராஷ் பதிவுகள்: இந்தப் பதிப்பில் சேகரிக்கப்படுவதில்லை. பின்னர் சேர்க்கப்பட்டால், உங்கள் விருப்பப்படி மட்டுமே.</string>
     <string name="pv_on">இயக்கத்தில்</string>
     <string name="pv_off">இயக்கத்தில் இல்லை</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">Ajustar valores manualmente</string>
     <string name="an_cloud">API de nutrição na nuvem (envia a foto ao servidor configurado)</string>
-    <string name="an_cloud_nc">API de nutrição na nuvem (não configurada — usa a análise no dispositivo)</string>
-    <string name="an_on_device">No dispositivo (rótulos do ML Kit + banco de alimentos)</string>
     <string name="avg_kcal">Média kcal/dia</string>
     <string name="avg_protein">Proteína média</string>
     <string name="avg_water">Água média</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">fora da janela</string>
     <string name="per_month">por mês</string>
     <string name="per_year">por ano</string>
-    <string name="photo_privacy">As fotos ficam neste dispositivo. A análise é feita no dispositivo por padrão.</string>
     <string name="plan_monthly">Mensal</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">Anual</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">Desligado</string>
     <string name="rm_auto_note">O modo auto liga no Ramadã (calendário Umm al-Qura; a observação local pode variar um dia).</string>
     <string name="rm_city">Cidade para horários de oração</string>
-    <string name="an_gemini">Visão em nuvem Gemini (sua chave de API)</string>
     <string name="gemini_key">Chave da API Gemini</string>
-    <string name="gemini_ready">Chave definida. As fotos só vão para o Google quando você analisa uma refeição.</string>
-    <string name="gemini_missing">Sem chave ainda — o analisador do aparelho é usado.</string>
-    <string name="gemini_privacy">A chave fica só neste aparelho. As fotos vão para a API Gemini do Google conforme os termos da sua conta.</string>
     <string name="best_value">Melhor custo-benefício</string>
     <string name="empty_meals_title">Seu prato está vazio</string>
     <string name="empty_meals_body">Fotografe ou pesquise uma refeição quando quiser.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">As metas de calorias ficam ocultas enquanto o apoio gentil está ativado.</string>
     <string name="pv_title">O que sai do seu celular</string>
     <string name="pv_intro">Suas refeições, fotos, jejuns e respostas de saúde ficam neste celular. Só isto pode sair:</string>
-    <string name="pv_gemini">Google Gemini: a foto da refeição que você escaneia, só se você adicionou sua própria chave do Gemini.</string>
-    <string name="pv_cloud">Serviço de nutrição na nuvem: a foto da refeição que você escaneia, só se estiver configurado.</string>
     <string name="pv_billing">Faturamento do Google Play: sua compra e o status da assinatura, cuidados pelo Google Play.</string>
-    <string name="pv_appcheck">Firebase App Check e login anônimo: uma verificação do aparelho e um ID aleatório que protegem futuros recursos de IA. Sem nome nem e-mail.</string>
     <string name="pv_crash">Registros de falhas: não são coletados nesta versão. Se forem adicionados depois, serão opcionais.</string>
     <string name="pv_on">Ativo</string>
     <string name="pv_off">Inativo</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

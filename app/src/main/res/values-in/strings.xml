@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">Sesuaikan nilai secara manual</string>
     <string name="an_cloud">API nutrisi cloud (mengirim foto ke server yang dikonfigurasi)</string>
-    <string name="an_cloud_nc">API nutrisi cloud (belum dikonfigurasi — memakai analisis di perangkat)</string>
-    <string name="an_on_device">Di perangkat (label ML Kit + basis data makanan)</string>
     <string name="avg_kcal">Rata-rata kkal/hari</string>
     <string name="avg_protein">Rata-rata protein</string>
     <string name="avg_water">Rata-rata air</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">di luar jendela</string>
     <string name="per_month">per bulan</string>
     <string name="per_year">per tahun</string>
-    <string name="photo_privacy">Foto tetap di perangkat ini. Analisis berjalan di perangkat secara default.</string>
     <string name="plan_monthly">Bulanan</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">Tahunan</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">Mati</string>
     <string name="rm_auto_note">Otomatis aktif saat Ramadan (dihitung dengan kalender Umm al-Qura; penetapan Kementerian Agama/sidang isbat bisa berbeda sehari — ikuti ketetapan setempat).</string>
     <string name="rm_city">Kota untuk jadwal salat</string>
-    <string name="an_gemini">Visi cloud Gemini (kunci API-mu)</string>
     <string name="gemini_key">Kunci API Gemini</string>
-    <string name="gemini_ready">Kunci diatur. Foto dikirim ke Google hanya saat kamu menganalisis makanan.</string>
-    <string name="gemini_missing">Belum ada kunci — penganalisis di perangkat digunakan.</string>
-    <string name="gemini_privacy">Kunci hanya disimpan di perangkat ini. Foto dikirim ke Gemini API Google sesuai ketentuan akunmu.</string>
     <string name="best_value">Paling hemat</string>
     <string name="empty_meals_title">Piringmu kosong</string>
     <string name="empty_meals_body">Foto atau cari makanan saat kamu siap.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">Target kalori disembunyikan selama dukungan lembut aktif.</string>
     <string name="pv_title">Apa yang keluar dari ponsel Anda</string>
     <string name="pv_intro">Makanan, foto, puasa, dan jawaban kesehatan Anda tetap di ponsel ini. Hanya ini yang bisa keluar:</string>
-    <string name="pv_gemini">Google Gemini: foto makanan yang Anda pindai, hanya jika Anda menambahkan kunci Gemini sendiri.</string>
-    <string name="pv_cloud">Layanan nutrisi cloud: foto makanan yang Anda pindai, hanya jika sudah disiapkan.</string>
     <string name="pv_billing">Google Play Billing: pembelian dan status langganan Anda, ditangani oleh Google Play.</string>
-    <string name="pv_appcheck">Firebase App Check dan masuk anonim: pemeriksaan perangkat dan ID acak yang melindungi fitur AI mendatang. Tanpa nama atau email.</string>
     <string name="pv_crash">Log error: tidak dikumpulkan di versi ini. Jika ditambahkan nanti, akan bersifat opsional.</string>
     <string name="pv_on">Aktif</string>
     <string name="pv_off">Tidak aktif</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

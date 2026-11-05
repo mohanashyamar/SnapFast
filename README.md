@@ -7,7 +7,7 @@ Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · Google Play Bi
 | Area | What it does |
 |---|---|
 | Snap a meal | Uses the system camera through the `TakePicture` contract, so the app needs no CAMERA permission. The photo is saved to app-private storage. A `MealAnalyzer` produces a name, kcal and P/C/F, which you can edit before saving. The app shows whether the meal is **inside the eating window** and **fits today's calorie target**. |
-| Analyzer | `OnDeviceMealAnalyzer` runs ML Kit image labeling (bundled model, offline) and maps the labels to a small built-in `FoodDb` of typical per-serving values. An optional text hint takes priority. If nothing matches, it falls back to "Mixed meal". `CloudMealAnalyzerStub` is a placeholder for a real vision or nutrition API. **The estimates are rough heuristics, not real nutrition AI.** |
+| Analyzer | Meal photos are analyzed online. The default is Grok, via the SnapFast vision proxy (`NUTRITION_API_URL`). The xAI key stays on the server. Gemini is an optional alternate. A photo that is not food is rejected. The app does not invent a Mixed meal. Barcode scanning still uses on-device ML Kit. See `docs/AI_VISION.md`. |
 | Fasting | Protocols 16:8, 18:6, OMAD (23:1), 5:2 (pick the low days, 500 kcal target) and Custom (12–23 h fast, Premium). You set when the eating window opens. The live ring timer shows the countdown to the next phase change. |
 | Today | Window status and countdown, remaining kcal and macros, streak, today's meals with a delete button. |
 | Streak | Consecutive days with at least 1 meal, all meals inside the window, and calories at or under the target. |
@@ -23,7 +23,8 @@ snapfast/
 ├─ app/src/main/java/com/snapfast/app/
 │  ├─ SnapFastApp.kt          # manual DI container
 │  ├─ MainActivity.kt         # nav scaffold (Today/Snap/Timer/Progress/Settings) + paywall
-│  ├─ ai/MealAnalyzer.kt      # interface, on-device analyzer, FoodDb, cloud stub
+│  ├─ ai/MealAnalyzer.kt      # MealEstimate, FoodDb, Gemini alternate
+│  ├─ ai/VisionMeal.kt       # Grok proxy client and JSON contract
 │  ├─ data/Data.kt            # Room entity/DAO/DB + SettingsStore (SharedPreferences)
 │  ├─ domain/Fasting.kt       # protocols, window/phase math, streak
 │  ├─ billing/Billing.kt      # Play Billing wrapper + mock
@@ -37,8 +38,8 @@ snapfast/
 
 ## Optional configuration (local.properties, never committed)
 ```properties
-NUTRITION_API_URL=https://your-backend.example.com/analyze   # cloud nutrition analyzer (contract in ai/MealAnalyzer.kt)
-NUTRITION_API_KEY=...                                        # sent as "Authorization: Bearer"
+NUTRITION_API_URL=https://your-vision-proxy.example.com      # SnapFast vision proxy (see proxy/vision/README.md)
+NUTRITION_API_KEY=...                                        # optional dev header X-SnapFast-Key, never an xAI key
 VERIFY_URL=https://your-backend.example.com/verify           # purchase verification (see server/README.md)
 ```
 Values are compiled into BuildConfig. Anything in an APK can be extracted, so use a key that only works against your own proxy, not a third-party master key.
@@ -56,8 +57,8 @@ Or open the folder in Android Studio and press Run. The emulator camera works wi
 Release build: create a keystore and add a `signingConfigs` block (not included), then run `./gradlew bundleRelease`. Release builds set `MOCK_BILLING=false`.
 
 ## Known limitations
-- Calorie and macro values come from label matching against about 13 food categories. They can be wrong, so users should edit them. Portion size is not estimated.
-- The cloud analyzer is a stub. It calls the on-device analyzer and makes no network call.
+- Online meal estimates are approximate. If the photo is not food, or the phone is offline, the app shows an error instead of invented macros.
+- The vision proxy in `proxy/vision/` is a stub until it is deployed and `NUTRITION_API_URL` is set. Without that URL, meal photo analysis reports that it is unavailable.
 - The eating window follows a fixed daily schedule. There is no manual "start/stop fast now".
 - Real billing has not been tested. It needs a Play Console app and subscription product, and there is no server-side receipt verification.
 - Ads are placeholders. There are no onboarding, export, cloud sync or localization yet.

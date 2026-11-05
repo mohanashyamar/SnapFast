@@ -24,7 +24,7 @@ https://support.google.com/googleplay/android-developer/answer/9842756 · https:
 https://support.google.com/googleplay/android-developer/answer/10787469
 - Does the app collect or share user data? **Yes**, but only optional and limited data:
   - Device or other IDs (Firebase anonymous ID + App Check). Only once Firebase is configured. Purpose: app functionality, fraud prevention/security. Not shared.
-  - Photos. Only if the user adds their own Gemini key or a cloud analyzer. Processed ephemerally. Optional.
+  - Photos. When the user analyzes a meal photo online (Grok via SnapFast by default; Gemini only if selected). Not stored by SnapFast. User-initiated.
   - Purchase history is handled by Google Play.
 - Everything else (fasts, meals, weight, cycle, health answers, food preferences, the ED answer) stays **on the device**, so it is **not "collected"**.
 - Encrypted in transit: **Yes**. Users can request deletion: **Yes**, in the app via Settings → delete all data. There is no account.

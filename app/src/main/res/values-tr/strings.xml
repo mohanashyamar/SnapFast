@@ -10,8 +10,6 @@
     <string name="add_item">+ %1$s</string>
     <string name="adjust_manual">Değerleri elle ayarla</string>
     <string name="an_cloud">Bulut beslenme API\'si (fotoğrafı yapılandırılan sunucuya gönderir)</string>
-    <string name="an_cloud_nc">Bulut beslenme API\'si (yapılandırılmadı — cihazda analiz kullanılır)</string>
-    <string name="an_on_device">Cihazda (ML Kit etiketleri + yiyecek veritabanı)</string>
     <string name="avg_kcal">Ort. kcal/gün</string>
     <string name="avg_protein">Ort. protein</string>
     <string name="avg_water">Ort. su</string>
@@ -152,7 +150,6 @@
     <string name="outside_window_short">pencere dışında</string>
     <string name="per_month">aylık</string>
     <string name="per_year">yıllık</string>
-    <string name="photo_privacy">Fotoğraflar bu cihazda kalır. Analiz varsayılan olarak cihazda yapılır.</string>
     <string name="plan_monthly">Aylık</string>
     <string name="plan_price">%1$s — %2$s %3$s</string>
     <string name="plan_yearly">Yıllık</string>
@@ -387,11 +384,7 @@
     <string name="rm_off">Kapalı</string>
     <string name="rm_auto_note">Otomatik mod Ramazan’da açılır (Ümmü’l-Kurâ takvimiyle hesaplanır; Diyanet takvimi bir gün farklı olabilir, yerel takvimi esas al).</string>
     <string name="rm_city">Namaz vakitleri için şehir</string>
-    <string name="an_gemini">Gemini bulut görüntü analizi (kendi API anahtarın)</string>
     <string name="gemini_key">Gemini API anahtarı</string>
-    <string name="gemini_ready">Anahtar ayarlandı. Fotoğraflar yalnızca bir öğünü analiz ettiğinde Google’a gönderilir.</string>
-    <string name="gemini_missing">Henüz anahtar yok — cihaz içi analiz kullanılıyor.</string>
-    <string name="gemini_privacy">Anahtar yalnızca bu cihazda saklanır. Fotoğraflar hesabının koşullarına göre Google Gemini API’ye gider.</string>
     <string name="best_value">En avantajlı</string>
     <string name="empty_meals_title">Tabağın boş</string>
     <string name="empty_meals_body">Hazır olduğunda bir öğünü fotoğrafla veya ara.</string>
@@ -709,12 +702,12 @@
     <string name="ed_targets_hidden">Nazik destek açıkken kalori hedefleri gizlenir.</string>
     <string name="pv_title">Telefonunuzdan neler çıkar</string>
     <string name="pv_intro">Öğünleriniz, fotoğraflarınız, oruçlarınız ve sağlık yanıtlarınız bu telefonda kalır. Yalnızca şunlar dışarı çıkabilir:</string>
-    <string name="pv_gemini">Google Gemini: taradığınız yemek fotoğrafı, yalnızca kendi Gemini anahtarınızı eklediyseniz.</string>
-    <string name="pv_cloud">Bulut beslenme hizmeti: taradığınız yemek fotoğrafı, yalnızca kuruluysa.</string>
     <string name="pv_billing">Google Play Faturalandırma: satın alma ve abonelik durumunuz, Google Play tarafından işlenir.</string>
-    <string name="pv_appcheck">Firebase App Check ve anonim giriş: gelecekteki yapay zekâ özelliklerini koruyan bir cihaz kontrolü ve rastgele bir kimlik. Ad veya e-posta yok.</string>
     <string name="pv_crash">Çökme kayıtları: bu sürümde toplanmaz. İleride eklenirse isteğe bağlı olacak.</string>
     <string name="pv_on">Etkin</string>
     <string name="pv_off">Etkin değil</string>
     <!-- /v0.9.1 -->
+    <string name="pv_gemini">Google Gemini: the meal photo, only if you choose Gemini in Settings.</string>
+    <string name="pv_cloud">Grok (xAI), via SnapFast: the meal photo you scan when online analysis is on. SnapFast does not keep the photo. xAI may retain the request for a limited time under its policy.</string>
+    <string name="pv_appcheck">Firebase App Check and anonymous sign-in: a device check and a random ID that protect meal photo analysis. No name or email.</string>
 </resources>

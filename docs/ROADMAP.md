@@ -1,4 +1,7 @@
 
+## Meal vision (in progress)
+Online meal analysis defaults to Grok through a SnapFast proxy. Gemini is optional. Non-food photos are rejected. There is no Mixed-meal fallback. See `docs/AI_VISION.md`.
+
 ## v0.9 — done in 0.9.0 (see CHANGELOG)
 Notes: vrat (Navratri/Ekadashi) foods are tagged but not auto-suggested yet, because the research CSV's vrat suitability is unreliable (e.g. idli for Ekadashi); the Health Connect menstruation import was removed, so cycle data is user-entered only. Diet/allergen tags are estimates and need a nutritionist's review.
 
