@@ -1,0 +1,128 @@
+[
+ {
+  "file": "res/drawable-nodpi/photo_sunrise.webp",
+  "title": "Sunrise sky",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/13922023/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Onboarding step 1"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_clouds.webp",
+  "title": "Pink clouds",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/15099134/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Spare / share-card bg"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_leaves.webp",
+  "title": "Leaves",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/29731003/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Onboarding (spare)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_lemon_water.webp",
+  "title": "Lemon water",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/9004767/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Empty state: fasts"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_berries.webp",
+  "title": "Strawberries and blueberries",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/23884181/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Empty state: meals"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_dew.webp",
+  "title": "Dew on a leaf",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/1692689/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Fast-complete"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_sprout.webp",
+  "title": "Sprout",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/36541765/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Onboarding step 2"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_fruit.webp",
+  "title": "Fruit plate",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/8600567/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Share-card bg (planned)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_oats.webp",
+  "title": "Oats bowl",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/4736808/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Empty state: recent foods"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_dates.webp",
+  "title": "Dates bowl",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/40209706/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Share-card bg (planned)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_citrus.webp",
+  "title": "Dried citrus",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/30291266/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Share-card bg (planned)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_botanical.webp",
+  "title": "Botanical leaves",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/10722266/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Dark-mode bg (planned)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_mint.webp",
+  "title": "Mint leaves",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/13632808/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Share-card bg (planned)"
+ },
+ {
+  "file": "res/drawable-nodpi/photo_mist.webp",
+  "title": "Morning mist",
+  "author": "TO CONFIRM (Pexels page blocked automated read)",
+  "source": "https://www.pexels.com/photo/39826666/",
+  "licence": "Pexels License",
+  "date_checked": "2026-11-05",
+  "used_in": "Dark-mode bg (planned)"
+ }
+]

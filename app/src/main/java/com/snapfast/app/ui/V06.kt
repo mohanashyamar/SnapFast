@@ -1,5 +1,7 @@
 package com.snapfast.app.ui
 
+import androidx.compose.ui.graphics.luminance
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -98,9 +100,9 @@ internal fun Illustration(kind: Illo, modifier: Modifier = Modifier.size(120.dp)
 }
 
 @Composable
-internal fun EmptyState(kind: Illo, title: String, body: String) {
+internal fun EmptyState(kind: Illo, title: String, body: String, @androidx.annotation.DrawableRes photo: Int? = null) {
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Illustration(kind)
+        if (photo != null) PhotoHero(photo, 150.dp, scrim = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.45f else 0f) else Illustration(kind)
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
@@ -286,7 +288,7 @@ internal fun FastHistoryCard(fasts: List<FastEntity>, onDelete: (FastEntity) -> 
     val c = MaterialTheme.colorScheme
     val dt = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm")
     SectionCard(stringResource(R.string.s_fast_history)) {
-        if (fasts.isEmpty()) { EmptyState(Illo.HOURGLASS, stringResource(R.string.empty_fasts_title), stringResource(R.string.empty_fasts_body)); return@SectionCard }
+        if (fasts.isEmpty()) { EmptyState(Illo.HOURGLASS, stringResource(R.string.empty_fasts_title), stringResource(R.string.empty_fasts_body), Photos.fasts); return@SectionCard }
         val zone = ZoneId.systemDefault(); val today = LocalDate.now()
         val byDay = fasts.groupBy { Instant.ofEpochMilli(it.endMs).atZone(zone).toLocalDate() }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

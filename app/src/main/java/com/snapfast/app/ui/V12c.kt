@@ -191,6 +191,9 @@ internal fun FastEndMoment(hours: Double, gentle: Boolean, still: Boolean, onClo
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize()) {
             SkyBackground(Sky(Color(0xFF3A3F8F), Color(0xFFE6A4A8), Color(0xFFFFD9A8), Cream), still, false)
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(Photos.fastDone), null, Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = 0.55f)
+            // Cream wash keeps the navy text at >= 4.5:1 over the photo in light and dark mode.
+            Box(Modifier.matchParentSize().background(Cream.copy(alpha = 0.62f)))
             Column(Modifier.fillMaxSize().systemBarsPadding().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Canvas(Modifier.size(220.dp).clearAndSetSemantics {}) {
                     val c = Offset(size.width / 2, size.height / 2); val g = grow.value

@@ -112,4 +112,6 @@
         <item>Steady and kind to yourself. Lovely work.</item>
         <item>Every fast is a small promise kept.</item>
     </string-array>
+    <string name="v13_onb_plain">Snap your meals, time your fasts, and see gentle progress. That\'s it.</string>
+    <string name="v13_just_start">Just start</string>
 </resources>

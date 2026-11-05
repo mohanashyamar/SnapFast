@@ -193,7 +193,7 @@ fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, 
         }
         if (!s.pregnantOrBf && (ramadan || (st.inEatingWindow && today.isEmpty()))) item { BreakFastIdeas(vm, com.snapfast.app.ai.FoodDb.cuisine, ramadan, onSnap) }
         item { Text(stringResource(R.string.s_today_s_meals), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-        if (today.isEmpty()) item { EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.empty_meals_body)) }
+        if (today.isEmpty()) item { EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.empty_meals_body), Photos.meals) }
         items(today, key = { it.id }) { m -> MealRow(m, onRelog = { vm.relog(m) }, onDelete = { vm.deleteMeal(m) }) }
         item { PillButton(stringResource(R.string.v11_snap), onSnap, Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = { Icon(Icons.Filled.CameraAlt, null) }) }
     }

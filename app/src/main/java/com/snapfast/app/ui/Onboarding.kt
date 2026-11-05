@@ -21,45 +21,40 @@ import com.snapfast.app.domain.TargetCalculator
 @Composable
 fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() -> Unit)? = null,
                      appearance: com.snapfast.app.data.AppearanceStore? = null, premium: Boolean = false, dark: Boolean = false, yearlyPrice: String? = null) {
-    // First run: 4 short steps (welcome/feel → theme → profile). Editing later: profile only.
-    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 4) }
-    val total = 5
-    if (step < 4) {
+    // v1.3 first run: 3 short steps (welcome → your way → targets), big buttons, plain words, "Just start" skip.
+    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 2) }
+    val total = 3
+    if (step < 2) {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             LinearProgressIndicator(progress = { (step + 1) / total.toFloat() }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
             Text(stringResource(R.string.step_x, step + 1, total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (step == 0) {
-                    Text(stringResource(R.string.s_welcome_to_snapfast), style = MaterialTheme.typography.displaySmall)
-                    Text(stringResource(R.string.pos_tagline), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    PromiseCards()
+                    PhotoHero(Photos.onboarding[0], 300.dp) {
+                        Text(stringResource(R.string.s_welcome_to_snapfast), style = MaterialTheme.typography.headlineLarge, color = androidx.compose.ui.graphics.Color.White,
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomStart).padding(20.dp))
+                    }
+                    Text(stringResource(R.string.v13_onb_plain), style = MaterialTheme.typography.titleMedium)
                     yearlyPrice?.let { WelcomePriceNote(it) }
-                } else if (step == 1) {
+                } else {
+                    PhotoHero(Photos.onboarding[2], 180.dp)
                     Text(stringResource(R.string.v12_onb_faith), style = MaterialTheme.typography.headlineMedium)
                     Text(stringResource(R.string.v12_onb_faith_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     appearance?.let { a -> val look by a.state.collectAsStateWithLifecycle(); FaithPicker(look.faith) { a.setFaith(it) } }
-                } else if (step == 2) {
-                    Text(stringResource(R.string.v12_onb_numbers), style = MaterialTheme.typography.headlineMedium)
-                    Text(stringResource(R.string.v12_onb_numbers_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.v12_onb_numbers), style = MaterialTheme.typography.titleLarge)
                     appearance?.let { a -> val look by a.state.collectAsStateWithLifecycle(); GentleSwitch(look.gentle) { a.setGentle(it) } }
-                } else {
-                    Text(stringResource(R.string.onb_theme), style = MaterialTheme.typography.headlineMedium)
-                    Text(stringResource(R.string.onb_theme_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    appearance?.let { a ->
-                        val look by a.state.collectAsStateWithLifecycle()
-                        // Premium themes are locked here; they can be unlocked from Settings later.
-                        ThemePicker(look.palette, premium, dark, onPick = { a.setPalette(it.id) }, onLocked = {})
-                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step > 0) OutlinedButton(onClick = { step-- }, Modifier.weight(1f).heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.back)) }
                 PillButton(stringResource(R.string.next), { step++ }, Modifier.weight(1f))
             }
+            // Skip everything: sensible default targets, editable later in Settings.
+            TextButton(onClick = { onDone(initial) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.v13_just_start), style = MaterialTheme.typography.titleMedium) }
         }
         return
     }
-    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 3 } } else null)
+    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 1 } } else null)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,7 +74,7 @@ private fun OnboardingProfile(initial: Profile, onDone: (Profile) -> Unit, onSki
     Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onBack != null) {
             LinearProgressIndicator(progress = { 1f }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
-            Text(stringResource(R.string.step_x, 5, 5), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.step_x, 3, 3), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.s_your_daily_targets), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.s_a_few_details_to_set_your_daily_targets_))

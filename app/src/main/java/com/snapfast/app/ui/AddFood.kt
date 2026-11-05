@@ -131,7 +131,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
             else -> {
                 val meals by vm.meals.collectAsStateWithLifecycle()
                 val recent = vm.recentDistinct(meals)
-                if (recent.isEmpty()) EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.no_recent))
+                if (recent.isEmpty()) EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.no_recent), Photos.recent)
                 recent.forEach { m -> MealRow(m, onRelog = { vm.relog(m) }) }
             }
         }
