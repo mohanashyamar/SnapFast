@@ -75,7 +75,7 @@ internal fun SnapQuick(vm: MainViewModel, est: MealEstimate, photoPath: String?,
 
 /** v1.1 optional account card (top of Settings). Hidden when Firebase isn't configured. The app works fully signed out. */
 @Composable
-internal fun AccountCard(vm: MainViewModel) {
+internal fun AccountCard(vm: MainViewModel?) {
     if (!com.snapfast.app.security.Account.available) return
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
@@ -114,8 +114,8 @@ internal fun AccountCard(vm: MainViewModel) {
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
             Text(stringResource(R.string.v11_passphrase_note), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { vm.cloudBackup(phrase.toCharArray()) }, enabled = phrase.length >= 8, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v11_cloud_save)) }
-                OutlinedButton(onClick = { vm.cloudRestore(phrase.toCharArray()) }, enabled = phrase.length >= 8, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v11_cloud_restore)) }
+                Button(onClick = { vm?.cloudBackup(phrase.toCharArray()) }, enabled = vm != null && phrase.length >= 8, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v11_cloud_save)) }
+                OutlinedButton(onClick = { vm?.cloudRestore(phrase.toCharArray()) }, enabled = vm != null && phrase.length >= 8, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v11_cloud_restore)) }
             }
             TextButton(onClick = { run { com.snapfast.app.security.Account.signOut(ctx) } }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v11_sign_out)) }
             var confirm by remember { mutableStateOf(false) }

@@ -35,17 +35,17 @@ All processed WebP q78, max 1080 px, 960 KB total. Visually checked: no people, 
 
 | Title | File | Author | Source | Licence | Checked | Used in |
 |---|---|---|---|---|---|---|
-| Sunrise sky | res/drawable-nodpi/photo_sunrise.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/13922023/ | Pexels License | 2026-11-05 | Onboarding step 1 |
-| Pink clouds | res/drawable-nodpi/photo_clouds.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/15099134/ | Pexels License | 2026-11-05 | Spare / share-card bg |
-| Leaves | res/drawable-nodpi/photo_leaves.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/29731003/ | Pexels License | 2026-11-05 | Onboarding (spare) |
-| Lemon water | res/drawable-nodpi/photo_lemon_water.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/9004767/ | Pexels License | 2026-11-05 | Empty state: fasts |
-| Strawberries and blueberries | res/drawable-nodpi/photo_berries.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/23884181/ | Pexels License | 2026-11-05 | Empty state: meals |
-| Dew on a leaf | res/drawable-nodpi/photo_dew.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/1692689/ | Pexels License | 2026-11-05 | Fast-complete |
-| Sprout | res/drawable-nodpi/photo_sprout.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/36541765/ | Pexels License | 2026-11-05 | Onboarding step 2 |
-| Fruit plate | res/drawable-nodpi/photo_fruit.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/8600567/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
-| Oats bowl | res/drawable-nodpi/photo_oats.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/4736808/ | Pexels License | 2026-11-05 | Empty state: recent foods |
-| Dates bowl | res/drawable-nodpi/photo_dates.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/40209706/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
-| Dried citrus | res/drawable-nodpi/photo_citrus.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/30291266/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
-| Botanical leaves | res/drawable-nodpi/photo_botanical.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/10722266/ | Pexels License | 2026-11-05 | Dark-mode bg (planned) |
-| Mint leaves | res/drawable-nodpi/photo_mint.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/13632808/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
-| Morning mist | res/drawable-nodpi/photo_mist.webp | TO CONFIRM (Pexels page blocked automated read) | https://www.pexels.com/photo/39826666/ | Pexels License | 2026-11-05 | Dark-mode bg (planned) |
+| Sunrise sky | res/drawable-nodpi/photo_sunrise.webp | shyam mishra | https://www.pexels.com/photo/13922023/ | Pexels License | 2026-11-05 | Onboarding step 1 |
+| Pink clouds | res/drawable-nodpi/photo_clouds.webp | CECILE HOURNAU | https://www.pexels.com/photo/15099134/ | Pexels License | 2026-11-05 | Spare / share-card bg |
+| Leaves | res/drawable-nodpi/photo_leaves.webp | Gianluca Buonaiuto | https://www.pexels.com/photo/29731003/ | Pexels License | 2026-11-05 | Onboarding (spare) |
+| Lemon water | res/drawable-nodpi/photo_lemon_water.webp | olia danilevich | https://www.pexels.com/photo/9004767/ | Pexels License | 2026-11-05 | Empty state: fasts |
+| Strawberries and blueberries | res/drawable-nodpi/photo_berries.webp | Christina & Peter | https://www.pexels.com/photo/23884181/ | Pexels License | 2026-11-05 | Empty state: meals |
+| Dew on a leaf | res/drawable-nodpi/photo_dew.webp | Samer Daboul | https://www.pexels.com/photo/1692689/ | Pexels License | 2026-11-05 | Fast-complete |
+| Sprout | res/drawable-nodpi/photo_sprout.webp | Ana Morais | https://www.pexels.com/photo/36541765/ | Pexels License | 2026-11-05 | Onboarding step 2 |
+| Fruit plate | res/drawable-nodpi/photo_fruit.webp | Bình food_diary | https://www.pexels.com/photo/8600567/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
+| Oats bowl | res/drawable-nodpi/photo_oats.webp | Kaboompics (to verify) | https://www.pexels.com/photo/4736808/ | Pexels License | 2026-11-05 | Empty state: recent foods |
+| Dates bowl | res/drawable-nodpi/photo_dates.webp | Jahra Tasfia Reza | https://www.pexels.com/photo/40209706/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
+| Dried citrus | res/drawable-nodpi/photo_citrus.webp | Filippo Pinsoglio | https://www.pexels.com/photo/30291266/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
+| Botanical leaves | res/drawable-nodpi/photo_botanical.webp | Nothing Ahead | https://www.pexels.com/photo/10722266/ | Pexels License | 2026-11-05 | Dark-mode bg (planned) |
+| Mint leaves | res/drawable-nodpi/photo_mint.webp | Suki Lee | https://www.pexels.com/photo/13632808/ | Pexels License | 2026-11-05 | Share-card bg (planned) |
+| Morning mist | res/drawable-nodpi/photo_mist.webp | Darya Grey_Owl | https://www.pexels.com/photo/39826666/ | Pexels License | 2026-11-05 | Dark-mode bg (planned) |

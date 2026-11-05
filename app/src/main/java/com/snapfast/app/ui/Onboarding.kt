@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,9 +23,10 @@ import com.snapfast.app.domain.TargetCalculator
 fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() -> Unit)? = null,
                      appearance: com.snapfast.app.data.AppearanceStore? = null, premium: Boolean = false, dark: Boolean = false, yearlyPrice: String? = null) {
     // v1.3 first run: 3 short steps (welcome → your way → targets), big buttons, plain words, "Just start" skip.
-    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 2) }
-    val total = 3
-    if (step < 2) {
+    var step by rememberSaveable { mutableIntStateOf(if (onSkip == null) 0 else 3) }
+    var agreed by rememberSaveable { mutableStateOf(false) }
+    val total = 4
+    if (step < 3) {
         Column(Modifier.fillMaxSize().systemBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             LinearProgressIndicator(progress = { (step + 1) / total.toFloat() }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
             Text(stringResource(R.string.step_x, step + 1, total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -36,6 +38,21 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
                     }
                     Text(stringResource(R.string.v13_onb_plain), style = MaterialTheme.typography.titleMedium)
                     yearlyPrice?.let { WelcomePriceNote(it) }
+                } else if (step == 2) {
+                    // Health acknowledgement (always) + optional account (only when Firebase is configured).
+                    Text(stringResource(R.string.v13_onb_safety), style = MaterialTheme.typography.headlineMedium)
+                    Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(stringResource(R.string.medical_disclaimer), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(agreed, role = androidx.compose.ui.semantics.Role.Checkbox) { agreed = it },
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(agreed, null); Spacer(Modifier.width(12.dp)); Text(stringResource(R.string.v13_onb_agree), style = MaterialTheme.typography.bodyLarge)
+                    }
+                    if (agreed && com.snapfast.app.security.Account.available) {
+                        Text(stringResource(R.string.v13_onb_account), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.v13_onb_account_sub), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        AccountCard(null)
+                    }
                 } else {
                     PhotoHero(Photos.onboarding[2], 180.dp)
                     Text(stringResource(R.string.v12_onb_faith), style = MaterialTheme.typography.headlineMedium)
@@ -47,14 +64,15 @@ fun OnboardingScreen(initial: Profile, onDone: (Profile) -> Unit, onSkip: (() ->
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step > 0) OutlinedButton(onClick = { step-- }, Modifier.weight(1f).heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.back)) }
-                PillButton(stringResource(R.string.next), { step++ }, Modifier.weight(1f))
+                PillButton(stringResource(if (step == 2 && com.snapfast.app.security.Account.available) R.string.v13_continue_no_account else R.string.next), { step++ }, Modifier.weight(1f), enabled = step != 2 || agreed)
             }
-            // Skip everything: sensible default targets, editable later in Settings.
-            TextButton(onClick = { onDone(initial) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.v13_just_start), style = MaterialTheme.typography.titleMedium) }
+            // Skip to defaults (editable in Settings); the health acknowledgement is still required.
+            if (step < 2) TextButton(onClick = { step = 2 }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.v13_just_start), style = MaterialTheme.typography.titleMedium) }
+            else if (agreed) TextButton(onClick = { onDone(initial) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.v13_just_start), style = MaterialTheme.typography.titleMedium) }
         }
         return
     }
-    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 1 } } else null)
+    OnboardingProfile(initial, onDone, onSkip, if (onSkip == null) { { step = 2 } } else null)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,7 +92,7 @@ private fun OnboardingProfile(initial: Profile, onDone: (Profile) -> Unit, onSki
     Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onBack != null) {
             LinearProgressIndicator(progress = { 1f }, Modifier.fillMaxWidth().height(6.dp), strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
-            Text(stringResource(R.string.step_x, 3, 3), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.step_x, 4, 4), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.s_your_daily_targets), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.s_a_few_details_to_set_your_daily_targets_))

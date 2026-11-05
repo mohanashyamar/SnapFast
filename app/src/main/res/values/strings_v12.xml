@@ -114,4 +114,9 @@
     </string-array>
     <string name="v13_onb_plain">Snap your meals, time your fasts, and see gentle progress. That\'s it.</string>
     <string name="v13_just_start">Just start</string>
+    <string name="v13_onb_safety">Your health comes first</string>
+    <string name="v13_onb_agree">I understand and will talk to my doctor if any of this applies to me.</string>
+    <string name="v13_onb_account">Keep your data safe (optional)</string>
+    <string name="v13_onb_account_sub">Sign in to back up your data, encrypted. You can skip this and sign in later from Settings.</string>
+    <string name="v13_continue_no_account">Continue without account</string>
 </resources>
