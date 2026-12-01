@@ -121,7 +121,7 @@ fun AppScaffold(vm: MainViewModel, wide: Boolean = false, onBuyPremium: (String)
             enterTransition = { snapEnter(still) }, exitTransition = { snapExit(still) },
             popEnterTransition = { snapEnter(still) }, popExitTransition = { snapExit(still) }) {
             composable("today") { SharedScope(this) { com.snapfast.app.ui.TodayV12(vm, onTimer = { nav.navigate("timer") }, onJournal = { go("snap") }, onSnap = { nav.navigate("add") }, onJourney = { nav.navigate("journey") }) } }
-            composable("snap") { SharedScope(this) { com.snapfast.app.ui.JournalV12(vm, onAdd = { nav.navigate("add") }) } }
+            composable("snap") { SharedScope(this) { com.snapfast.app.ui.JournalV12(vm, onAdd = { nav.navigate("add") }, onEdit = { m -> vm.editLoggedMeal(m); nav.navigate("add") }) } }
             composable("add") { SharedScope(this) { Box(Modifier.statusBarsPadding()) { SnapScreen(vm, openPaywall) } } }
             composable("timer") { SharedScope(this) { com.snapfast.app.ui.TimerV12(vm, openPaywall, onBack = { nav.popBackStack() }, onJourney = { nav.navigate("stages") }) } }
             composable("stages") { com.snapfast.app.ui.StagesJourneyV12(vm) { nav.popBackStack() } }

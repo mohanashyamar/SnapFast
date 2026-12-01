@@ -20,6 +20,23 @@ object PersonaPainter {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
 
+    /** Widget and share cards. Faith and cultural symbols stay off these surfaces. */
+    fun drawsSymbol(persona: Persona) = persona == Persona.LANTERN || persona == Persona.DIYA || persona == Persona.OLIVE || persona == Persona.LOTUS
+
+    fun drawPublic(c: Canvas, persona: Persona, w: Float, h: Float, col: ArtColors, progress: Float,
+                   phase: Float = 0f, burst: Float = 0f, resting: Boolean = false, paused: Boolean = false) {
+        if (drawsSymbol(persona)) neutralNight(c, w, h, col) else draw(c, persona, w, h, col, progress, phase, burst, resting, paused)
+    }
+
+    /** Full moon and round stars. The same neutral night used for every faith mode on Today. */
+    private fun neutralNight(c: Canvas, w: Float, h: Float, col: ArtColors) {
+        c.save()
+        val s = min(w, h); c.translate((w - s) / 2f, (h - s) / 2f); c.scale(s / 100f, s / 100f)
+        fill(a(col.primary, .35f)); c.drawCircle(68f, 28f, 12f, p)
+        fill(a(col.onSurface, .9f)); c.drawCircle(22f, 22f, 1.6f, p); c.drawCircle(40f, 14f, 1.2f, p); c.drawCircle(18f, 40f, 1.1f, p); c.drawCircle(78f, 48f, 1.3f, p)
+        c.restore()
+    }
+
     fun draw(c: Canvas, persona: Persona, w: Float, h: Float, col: ArtColors, progress: Float,
              phase: Float = 0f, burst: Float = 0f, resting: Boolean = false, paused: Boolean = false) {
         val pr = progress.coerceIn(0f, 1f)

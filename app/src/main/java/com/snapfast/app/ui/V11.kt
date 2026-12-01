@@ -13,9 +13,9 @@ import com.snapfast.app.ai.MealEstimate
 import com.snapfast.app.domain.*
 import kotlinx.coroutines.launch
 
-/** Luminance of a small copy of the photo for the blur / low-light / glare check (on-device only). */
+/** Luminance of a small oriented copy of the photo for the blur / low-light / glare check (on-device only). */
 internal fun photoIssues(path: String): Set<PhotoIssue> = runCatching {
-    val b = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = 8 }) ?: return emptySet()
+    val b = com.snapfast.app.ai.MealJpeg.decodePreview(path, 256) ?: return emptySet()
     val sc = android.graphics.Bitmap.createScaledBitmap(b, 128, (128f * b.height / b.width).toInt().coerceAtLeast(3), true)
     val px = IntArray(sc.width * sc.height); sc.getPixels(px, 0, sc.width, 0, 0, sc.width, sc.height)
     val lum = IntArray(px.size) { val c = px[it]; (((c shr 16) and 255) * 299 + ((c shr 8) and 255) * 587 + (c and 255) * 114) / 1000 }
@@ -51,9 +51,11 @@ internal fun SnapQuick(vm: MainViewModel, est: MealEstimate, photoPath: String?,
     var fat by remember(photoPath, est.name) { mutableStateOf<FatAnswer?>(null) }
     var cream by remember(photoPath, est.name) { mutableStateOf(false) }
     fun apply(p: Float = est.portion) {
-        vm.updateEstimate(est.copy(portion = p, addedFatG = AddedFat.grams(prior, fat ?: FatAnswer.USUAL, cream, p), fatAnswered = fat != null))
+        // No oil is added until the user picks an answer. USUAL is not the default.
+        val answer = fat ?: AddedFat.BEFORE_CHOICE
+        vm.updateEstimate(est.copy(portion = p, addedFatG = AddedFat.grams(prior, answer, cream, p), fatAnswered = fat != null || cream))
     }
-    LaunchedEffect(est.name) { if (!est.fatAnswered && est.addedFatG == 0f) apply() } // pre-fill from the dish prior
+    Text(stringResource(R.string.v13_fat_default), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(stringResource(R.string.v11_portion_q), style = MaterialTheme.typography.titleMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(PortionChip.SMALL to R.string.v11_p_small, PortionChip.USUAL to R.string.v11_p_usual, PortionChip.LARGE to R.string.v11_p_large, PortionChip.DOUBLE to R.string.v11_p_double).forEach { (pc, l) ->

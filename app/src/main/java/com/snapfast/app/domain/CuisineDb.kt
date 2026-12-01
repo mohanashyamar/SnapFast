@@ -82,6 +82,21 @@ object CuisineDb {
         return pool.filter { d -> val w = norm(d.names["en"] ?: "").split(" ").toSet(); ls.any { l -> l in w || (l.contains(' ') && norm(d.names["en"] ?: "").contains(l)) } }
     }
 
+    /**
+     * Dish whose name is the same string as [name], ignoring case, punctuation, and a parenthetical.
+     * A partial word overlap must not replace the model's macros. When several cuisines share the
+     * name, the user's cuisine wins; otherwise only a single hit is used.
+     */
+    fun exactMatch(name: String, cuisine: String?): Dish? {
+        val n = canonical(name)
+        if (n.length < 3) return null
+        val hits = dishes.filter { d -> d.names.values.any { canonical(it) == n } }
+        if (hits.isEmpty()) return null
+        return hits.firstOrNull { it.cuisine == cuisine } ?: hits.singleOrNull()
+    }
+
+    private fun canonical(s: String) = norm(s.substringBefore("(")).replace(Regex("\\s+"), " ").trim()
+
     /** Best dish for a free-text name (e.g. from cloud vision): exact/contained name, then word overlap ≥ 60 %. */
     fun bestMatch(name: String, cuisine: String?): Dish? {
         val n = norm(name).trim(); if (n.isEmpty()) return null

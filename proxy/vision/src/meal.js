@@ -19,9 +19,20 @@ Rules:
   gulf, us, uk, de, fr, es, br, mx, tr, id, in_n, in_s, jp, or an empty string.
 - Respect dietary context only if the user hint asks for it (for example vegetarian).
   Do not add religious symbols or faith branding in any field.
-- Max 4 items. Estimate grams from visible volume versus a typical plate or bowl.
+- Up to 8 items. List each distinct food you can see. A thali, mezze, or mixed plate
+  must not be collapsed into one item. If more than 8 foods are visible, keep the 8 largest.
+- Estimate grams from visible volume. When a plate, bowl, spoon, fork, or hand is visible,
+  use it as a scale. A typical dinner plate is about 25 cm across. Use -1 for any weight
+  or macro you will not stand behind.
+- Drinks: treat millilitres as grams (1 ml = 1 g) and name the drink. A sauce, oil, or ghee
+  that is visibly separate is its own item. Do not add oil the photo does not show.
+- Packaged food: when a nutrition facts label is readable, copy calories, protein,
+  carbohydrate, and fat from that label for the printed serving, and set grams to that
+  serving. Do not replace printed numbers with a visual guess.
 - Estimates are approximate wellness figures, not medical advice.
 - Reply with JSON matching the schema only.`;
+
+export const MAX_ITEMS = 8;
 
 export const MEAL_SCHEMA = {
   type: "object",
@@ -120,7 +131,7 @@ export function normalizeMeal(raw) {
       items: [],
     };
   }
-  const kept = rawItems.filter((it) => !isSilentMixedMeal(it)).slice(0, 4);
+  const kept = rawItems.filter((it) => !isSilentMixedMeal(it)).slice(0, MAX_ITEMS);
   if (rawItems.length > 0 && kept.length === 0) {
     return {
       is_food: false,

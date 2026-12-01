@@ -702,6 +702,17 @@
     <string name="hc_continue">Continue</string>
     <string name="hc_about">Please consult your doctor before fasting, especially if you have a health condition, take medicine, are pregnant or breastfeeding, or are under 18.</string>
     <string name="hc_long">Long fasts need extra care. Please check with your doctor first, drink water, and stop if you feel unwell.</string>
+    <string name="v13_quality_title">This photo may be hard to read</string>
+    <string name="v13_quality_proceed">Analyze anyway</string>
+    <string name="v13_axis_kcal">Calories (kcal)</string>
+    <string name="v13_axis_grams">Grams per day</string>
+    <string name="v13_axis_days">Days</string>
+    <string name="v13_axis_kg">Kilograms</string>
+    <string name="v13_edit_items">Items on this plate</string>
+    <string name="v13_grams_less">25 g less</string>
+    <string name="v13_grams_more">25 g more</string>
+    <string name="v13_edit_meal">Edit %1$s</string>
+    <string name="v13_fat_default">Oil is left as the estimate shows it. Add extra only if you cooked with more.</string>
 
     <!-- v0.9.1 -->
     <string name="tp_title">Price, before you decide</string>

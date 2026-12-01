@@ -32,7 +32,8 @@ object Backup {
     fun toJson(d: BackupData): String = JSONObject().apply {
         put("app", "SnapFast"); put("version", VERSION); put("exportedAt", System.currentTimeMillis())
         put("meals", JSONArray(d.meals.map { JSONObject().put("t", it.timestamp).put("name", it.name).put("kcal", it.calories)
-            .put("p", it.proteinG.toDouble()).put("c", it.carbsG.toDouble()).put("f", it.fatG.toDouble()).put("inWindow", it.withinWindow).put("src", it.source) }))
+            .put("p", it.proteinG.toDouble()).put("c", it.carbsG.toDouble()).put("f", it.fatG.toDouble()).put("inWindow", it.withinWindow).put("src", it.source)
+            .put("items", it.itemsJson) }))
         put("fasts", JSONArray(d.fasts.map { JSONObject().put("start", it.startMs).put("end", it.endMs).put("target", it.targetHours).put("protocol", it.protocolId) }))
         put("water", JSONArray(d.water.map { JSONObject().put("t", it.timestamp).put("ml", it.ml) }))
         put("weights", JSONArray(d.weights.map { JSONObject().put("t", it.timestamp).put("kg", it.kg.toDouble()).put("src", it.source) }))
@@ -48,7 +49,8 @@ object Backup {
         return BackupData(
             arr("meals").map { MealEntity(timestamp = it.getLong("t"), name = it.getString("name"), calories = it.getInt("kcal"),
                 proteinG = it.getDouble("p").toFloat(), carbsG = it.getDouble("c").toFloat(), fatG = it.getDouble("f").toFloat(),
-                photoPath = null, withinWindow = it.optBoolean("inWindow", true), source = it.optString("src", "restore")) },
+                photoPath = null, withinWindow = it.optBoolean("inWindow", true), source = it.optString("src", "restore"),
+                itemsJson = it.optString("items", "")) },
             arr("fasts").map { FastEntity(startMs = it.getLong("start"), endMs = it.getLong("end"), targetHours = it.getInt("target"), protocolId = it.optString("protocol", "16:8")) },
             arr("water").map { WaterEntity(timestamp = it.getLong("t"), ml = it.getInt("ml")) },
             arr("weights").map { WeightEntity(timestamp = it.getLong("t"), kg = it.getDouble("kg").toFloat(), source = it.optString("src", "manual")) },

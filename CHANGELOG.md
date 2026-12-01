@@ -1,8 +1,14 @@
 # Changelog
 
+## 1.3.0
+- **Snap accuracy:** portrait photos are rotated from EXIF before resize and preview. The long edge stays at 1024 px and the JPEG stays under 900 KB. Blur, darkness, and glare are checked before the paid request.
+- **Macros:** an exact dish-database name can replace the model numbers. A loose name cannot. Extra oil stays at zero until the user picks an amount. Plates keep up to 8 items. The camera screen accepts a dish hint. Item grams can be edited on the result, and the breakdown is stored with the meal.
+- **Quota:** a free scan is used only for a successful food analysis, on the phone and in the Worker. A timeout or HTTP 5xx is retried once.
+- **Cleanup:** widgets and share cards use the same neutral night as Today for faith modes. Progress has no ad slot. Version 1.3.0.
+- **Vision proxy:** the Worker at `https://snapfast-vision.snapfast-mohanashyam.workers.dev` was healthy on 1 Dec 2026 (`ready: true`, App Check staged and not verified, zero-data retention off). This repo does not bake that URL. Redeploy so the 8-item prompt and success-only quota match this release. The xAI key is not in the app.
+
 ## Unreleased
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.
-- **Vision proxy, not deployed:** production checks for the key, model pin, quota, CORS, and rate limit. Release builds clear the dev proxy header. The first meal photo asks before it leaves the phone. Until `NUTRITION_API_URL` is set, analysis is unavailable. App Check JWTs are not verified.
 
 ## 1.2.0 — 2026-11-05 ("Sky and light" redesign; prerelease)
 - **Today is a sky:** a full-screen dawn, midday, dusk or night gradient that follows your fast, with a sun or moon on a thin arc, one big Fraunces number and a single pill Start/End button in thumb reach. Tap the arc to open the Timer.

@@ -214,6 +214,35 @@ test("quota and per-minute rate limit return structured errors", async () => {
   assert.equal((await blocked.json()).error, "rate_limited");
 });
 
+test("a non-food result does not spend the daily scan", async () => {
+  const quotaEnv = prod({ DAILY_QUOTA: "1", RATE_PER_MINUTE: "10" });
+  const rejected = await handle(post(mealBody, APP_CHECK), quotaEnv, { fetch: xai(blanket) });
+  assert.equal(rejected.status, 200);
+  assert.equal((await rejected.json()).is_food, false);
+  const food = await handle(post(mealBody, APP_CHECK), quotaEnv, { fetch: xai(rice) });
+  assert.equal(food.status, 200);
+  assert.equal((await food.json()).is_food, true);
+  const third = await handle(post(mealBody, APP_CHECK), quotaEnv, { fetch: xai(rice) });
+  assert.equal(third.status, 429);
+  assert.equal((await third.json()).error, "quota");
+});
+
+test("a provider failure does not spend the daily scan", async () => {
+  const quotaEnv = prod({ DAILY_QUOTA: "1", RATE_PER_MINUTE: "10" });
+  const down = await handle(post(mealBody, APP_CHECK), quotaEnv, {
+    fetch: async () => new Response("no", { status: 500 }),
+  });
+  assert.equal(down.status, 502);
+  const food = await handle(post(mealBody, APP_CHECK), quotaEnv, { fetch: xai(rice) });
+  assert.equal(food.status, 200);
+});
+
+test("the entry module exports only the default fetch handler", async () => {
+  const mod = await import("../src/index.js");
+  assert.deepEqual(Object.keys(mod).sort(), ["default"]);
+  assert.equal(typeof mod.default.fetch, "function");
+});
+
 test("unknown provider, kill switch, and thrown secrets stay out of the response and the log", async () => {
   let calls = 0;
   const logs = [];

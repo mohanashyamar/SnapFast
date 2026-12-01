@@ -38,7 +38,7 @@ class FastingWidget : GlanceAppWidget() {
         // v1.0: static persona stage image (Glance is not an animation surface). Gentle/ED mode: no percentage.
         val persona = com.snapfast.app.domain.Personas.resolve(s, false)
         val bmp = android.graphics.Bitmap.createBitmap(160, 160, android.graphics.Bitmap.Config.ARGB_8888)
-        com.snapfast.app.ui.art.PersonaPainter.draw(android.graphics.Canvas(bmp), persona, 160f, 160f,
+        com.snapfast.app.ui.art.PersonaPainter.drawPublic(android.graphics.Canvas(bmp), persona, 160f, 160f,
             com.snapfast.app.ui.art.ArtColors(0xFF9CCC65.toInt(), 0xFF80CBC4.toInt(), 0xFFFFCC80.toInt(), 0xFF263238.toInt(), 0xFFFFFFFF.toInt()),
             if (st.inEatingWindow) 0f else st.progress, resting = false)
         val gentle = s.edSafeguard

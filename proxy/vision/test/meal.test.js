@@ -78,5 +78,18 @@ test("instruction forbids invented macros and stays faith-neutral", () => {
   const p = INSTRUCTION.toLowerCase();
   assert.equal(p.includes("do not invent"), true);
   assert.equal(p.includes("is_food=false"), true);
+  assert.equal(p.includes("up to 8 items"), true);
+  assert.equal(p.includes("nutrition facts"), true);
+  assert.equal(p.includes("do not add oil"), true);
   for (const word of ["allah", "ramadan", "bible", "quran"]) assert.equal(p.includes(word), false);
+});
+
+test("more than eight foods keep the first eight", () => {
+  const items = Array.from({ length: 9 }, (_, i) => ({
+    name: `Food ${i + 1}`, grams: 40, calories: 50, protein_g: 2, carbs_g: 6, fat_g: 1,
+  }));
+  const meal = normalizeMeal({ is_food: true, confidence: 0.9, items });
+  assert.equal(meal.items.length, 8);
+  assert.equal(meal.items[0].name, "Food 1");
+  assert.equal(meal.items[7].name, "Food 8");
 });

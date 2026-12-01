@@ -18,7 +18,7 @@ object ShareCard {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val cx = w / 2f; val cy = 520f; val r = 300f
         if (c.persona != null && c.art != null) { // v1.0 share card: art only, no body data
-            cv.save(); cv.translate(cx - 360f, 80f); com.snapfast.app.ui.art.PersonaPainter.draw(cv, c.persona, 720f, 720f, c.art, 1f); cv.restore()
+            cv.save(); cv.translate(cx - 360f, 80f); com.snapfast.app.ui.art.PersonaPainter.drawPublic(cv, c.persona, 720f, 720f, c.art, 1f); cv.restore()
             p.style = Paint.Style.FILL; p.color = c.onBg; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); p.textSize = 80f
             cv.drawText(c.headline, cx, 900f, p); p.typeface = Typeface.DEFAULT; p.textSize = 52f; drawWrapped(cv, c.sub, cx, 1010f, w - 160f, p)
             p.textSize = 40f; p.alpha = 170; cv.drawText(c.footer, cx, h - 90f, p); return bmp

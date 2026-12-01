@@ -25,7 +25,7 @@ data class Product(
  * Only the barcode or search text is sent. Data is crowd-sourced and may be incomplete.
  */
 object OpenFoodFacts {
-    private const val UA = "SnapFast/0.3 (Android; https://github.com/your-org/snapfast)"
+    private const val UA = "SnapFast/1.3 (Android; https://github.com/mohanashyamar/SnapFast)"
     private const val FIELDS = "code,product_name,brands,nutriments,serving_quantity"
 
     suspend fun byBarcode(code: String): Product? = withContext(Dispatchers.IO) {

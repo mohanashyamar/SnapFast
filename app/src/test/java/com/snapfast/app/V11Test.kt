@@ -29,4 +29,10 @@ class V11Test {
         assertTrue(wide.high - wide.low > r.high - r.low); assertEquals(0, wide.low % 10)
     }
     @Test fun portions() = assertEquals(listOf(0.7f, 1f, 1.4f, 2f), PortionChip.entries.map { it.factor })
+    @Test fun qualityIssuesHoldTheUpload() {
+        assertTrue(PhotoQuality.holdUpload(setOf(PhotoIssue.BLUR)))
+        assertFalse(PhotoQuality.holdUpload(emptySet()))
+        assertEquals(FatAnswer.NONE, AddedFat.BEFORE_CHOICE)
+        assertEquals(0f, AddedFat.grams(FatPriors.Level.HIGH, AddedFat.BEFORE_CHOICE, false, 1f), 0.01f)
+    }
 }

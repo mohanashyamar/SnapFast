@@ -78,6 +78,10 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         go?.invoke()
     }
     val est = scan.estimate
+    if (scan.qualityHold.isNotEmpty() && est == null && !scan.analyzing) {
+        QualityHold(scan.photoPath, scan.qualityHold, onRetake = { vm.discardScan(); capture(false) }, onProceed = { vm.proceedAfterQuality() })
+        return
+    }
     if (est != null || scan.analyzing) {
         MealResultV12(vm, est, scan.photoPath, scan.analyzing, scan.fitsWindow, onRetake = { vm.discardScan(); capture(false) },
             onSave = { vm.saveScan(); hint = "" }, onDiscard = { vm.discardScan() },
@@ -89,6 +93,7 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
     if (!typing) {
         Box(Modifier.fillMaxSize()) {
             SnapCaptureV12(if (s.premium) null else stringResource(R.string.free_scans, used, FREE_SCANS_PER_DAY),
+                hint, { hint = it },
                 onShutter = { gateMealPhoto { capture(false) } },
                 onGallery = { gateMealPhoto { gallery.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } },
                 onBarcode = { capture(true) }) {
@@ -160,6 +165,22 @@ fun SnapScreen(vm: MainViewModel, openPaywall: () -> Unit) {
         }
     }
         if (askConsent) VisionConsentDialog(s.analyzer == "gemini", { agreeConsent() }) { askConsent = false; afterConsent = null }
+    }
+}
+
+@Composable
+private fun QualityHold(path: String?, issues: Set<com.snapfast.app.domain.PhotoIssue>, onRetake: () -> Unit, onProceed: () -> Unit) {
+    val bmp = androidx.compose.runtime.remember(path) { path?.let { runCatching { com.snapfast.app.ai.MealJpeg.decodePreview(it, 512)?.asImageBitmap() }.getOrNull() } }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.v13_quality_title), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(when {
+            com.snapfast.app.domain.PhotoIssue.DARK in issues -> R.string.v11_q_dark
+            com.snapfast.app.domain.PhotoIssue.GLARE in issues -> R.string.v11_q_glare
+            else -> R.string.v11_q_blur
+        }))
+        if (bmp != null) Image(bmp, stringResource(R.string.meal_photo), Modifier.fillMaxWidth().height(240.dp), contentScale = ContentScale.Crop)
+        Button(onRetake, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.v11_retake)) }
+        TextButton(onProceed, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.v13_quality_proceed)) }
     }
 }
 
