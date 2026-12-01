@@ -44,6 +44,8 @@ VERIFY_URL=https://your-backend.example.com/verify           # purchase verifica
 ```
 Values are compiled into BuildConfig. Anything in an APK can be extracted, so use a key that only works against your own proxy, not a third-party master key.
 
+Staging (side-by-side package `com.snapfast.app.staging`, Firebase project `snapfast-staging`, App Distribution) is separate from production. Keys and the steps are in [docs/STAGING_AND_DISTRIBUTION.md](docs/STAGING_AND_DISTRIBUTION.md). `./gradlew assembleStaging` does not need Firebase credentials.
+
 ## Build and run
 Requirements: JDK 17 and the Android SDK (platform 35, build-tools 35). Android Studio Ladybug or newer works.
 ```bash

@@ -1,7 +1,10 @@
 .gradle/
 build/
 app/build/
-local.properties
+# Machine-local SDK path and secrets. Commit templates only (*.example).
+local.properties*
+!local.properties.example
+!*.example
 *.iml
 .idea/
 .kotlin/
@@ -13,3 +16,12 @@ dist/
 *.p12
 *.pem
 google-services.json
+# Copy of .firebaserc.example (firebase use). May name a private prod project.
+.firebaserc
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-firebase-adminsdk-*.json
+*service-account*.json
+*serviceAccount*.json

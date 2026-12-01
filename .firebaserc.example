@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "snapfast-staging",
+    "staging": "snapfast-staging",
+    "prod": "your-production-project-id"
+  }
+}

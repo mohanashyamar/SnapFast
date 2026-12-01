@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Staging builds:** a `staging` build (`com.snapfast.app.staging`, launcher name SnapFast Staging, mock billing) can target the `snapfast-staging` Firebase project and be uploaded with Firebase App Distribution. Credentials stay in `local.properties`. See docs/STAGING_AND_DISTRIBUTION.md.
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.
 - **Vision proxy, not deployed:** production checks for the key, model pin, quota, CORS, and rate limit. Release builds clear the dev proxy header. The first meal photo asks before it leaves the phone. Until `NUTRITION_API_URL` is set, analysis is unavailable. App Check JWTs are not verified.
 

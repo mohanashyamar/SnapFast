@@ -1,5 +1,7 @@
 # Firebase setup (optional account and cloud safe copy)
 
+Production setup for `com.snapfast.app`. Pre-launch device testing uses a different Firebase project and package. See [STAGING_AND_DISTRIBUTION.md](STAGING_AND_DISTRIBUTION.md).
+
 The account card stays **hidden** until these values exist. Without them the app builds and works fully signed out.
 All values go in `local.properties` (gitignored). Never commit them.
 
