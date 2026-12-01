@@ -43,7 +43,7 @@ internal val PlateTones = listOf(Sage, Terracotta, Color(0xFFE8C07A), Color(0xFF
 
 /** Full-bleed capture screen: night backdrop, corner-bracket frame, hint pill, round shutter, gallery and tips pills, and an optional skippable checklist. */
 @Composable
-internal fun SnapCaptureV12(scansLine: String?, onShutter: () -> Unit, onGallery: () -> Unit, onBarcode: () -> Unit, extra: @Composable ColumnScope.() -> Unit) {
+internal fun SnapCaptureV12(scansLine: String?, hint: String, onHint: (String) -> Unit, onShutter: () -> Unit, onGallery: () -> Unit, onBarcode: () -> Unit, extra: @Composable ColumnScope.() -> Unit) {
     var checklist by rememberSaveable { mutableStateOf(true) }
     val night = Color(0xFF0B0F2E)
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(night, Color(0xFF1C2366))))) {
@@ -61,6 +61,8 @@ internal fun SnapCaptureV12(scansLine: String?, onShutter: () -> Unit, onGallery
                 drawCircle(Cream.copy(alpha = 0.06f), size.minDimension * 0.36f)
             }
             Text(stringResource(R.string.v12_frame_hint), color = CreamDim, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+            OutlinedTextField(hint, onHint, label = { Text(stringResource(R.string.hint_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Cream, unfocusedTextColor = Cream, focusedLabelColor = CreamDim, unfocusedLabelColor = CreamDim, cursorColor = Cream, focusedBorderColor = Cream, unfocusedBorderColor = CreamDim))
             scansLine?.let { Text(it, color = CreamDim, style = MaterialTheme.typography.bodyMedium) }
             Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +155,7 @@ internal fun MealResultV12(
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth()) { IconButton(onClick = onDiscard, Modifier.size(48.dp)) { PetalIcon(Petals.Close, stringResource(R.string.discard)) } }
-            val bmp = remember(photoPath) { photoPath?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() }.getOrNull() } }
+            val bmp = remember(photoPath) { photoPath?.let { runCatching { com.snapfast.app.ai.MealJpeg.decodePreview(it, 512)?.asImageBitmap() }.getOrNull() } }
             Box(Modifier.size(220.dp).clip(CircleShape).background(Sage.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
                 if (bmp != null) Image(bmp, stringResource(R.string.meal_photo), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else PetalIcon(Petals.Meal, null, size = 72.dp, accent = Terracotta)
@@ -198,9 +200,23 @@ internal fun MealResultV12(
                 PlateRing(est, gentle, sel) { sel = it }
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.v13_edit_items), style = MaterialTheme.typography.titleMedium, modifier = Modifier.fillMaxWidth())
                 est.items.forEachIndexed { i, it ->
-                    PillRow(Petals.Leaf, it.name, color = if (sel == i) PlateTones[i % PlateTones.size].copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow, summary = if (gentle || !it.macrosKnown) null else stringResource(R.string.v12_item_line, (it.grams * est.portion).toInt(), (it.kcal * est.portion).toInt()),
-                        trailing = { Box(Modifier.size(14.dp).clip(CircleShape).background(PlateTones[i % PlateTones.size])) })
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (sel == i) PlateTones[i % PlateTones.size].copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text(it.name, style = MaterialTheme.typography.titleMedium)
+                        if (!gentle && it.macrosKnown) Text(stringResource(R.string.v12_item_line, (it.grams * est.portion).toInt(), (it.kcal * est.portion).toInt()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(onClick = { vm.setItemGrams(i, it.grams - 25) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v13_grams_less)) }
+                            TextButton(onClick = { vm.setItemGrams(i, it.grams + 25) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.v13_grams_more)) }
+                            TextButton(onClick = { vm.removeItem(i) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cd_remove, it.name)) }
+                        }
+                    }
+                }
+                if (est.suggestions.isNotEmpty()) {
+                    Text(stringResource(R.string.s_suggested_corrections), style = MaterialTheme.typography.titleSmall)
+                    est.suggestions.forEach { f ->
+                        TextButton(onClick = { vm.addItem(f) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.add_item, f.name)) }
+                    }
                 }
             }
             if (est.items.all { it.macrosKnown }) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { SnapQuick(vm, est, photoPath, onRetake) }

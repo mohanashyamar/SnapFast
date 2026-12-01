@@ -21,8 +21,8 @@ android {
         applicationId = "com.snapfast.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.2.0"
+        versionCode = 17
+        versionName = "1.3.0"
         // Set to false (or override per build type) to use real Google Play Billing.
         buildConfigField("boolean", "MOCK_BILLING", "true")
         // SnapFast vision proxy (Grok). The xAI key stays on the server. NUTRITION_API_KEY is an optional dev proxy header, never an xAI key.
@@ -93,6 +93,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.navigation:navigation-compose:2.8.4")

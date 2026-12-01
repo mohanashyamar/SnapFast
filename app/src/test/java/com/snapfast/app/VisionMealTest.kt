@@ -1,7 +1,9 @@
 package com.snapfast.app
 
 import com.snapfast.app.ai.*
+import com.snapfast.app.domain.AddedFat
 import com.snapfast.app.domain.CuisineDb
+import com.snapfast.app.domain.FatAnswer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -106,11 +108,102 @@ class VisionMealTest {
         assertEquals(VisionPrompts.prompt(null, null), GeminiVisionAnalyzer.prompt(null, null))
     }
 
-    @Test fun scaledSizeKeepsShortEdgeReadable() {
+    @Test fun scaledSizeCapsTheLongEdge() {
         assertEquals(1024 to 768, MealJpeg.scaledSize(4000, 3000))
-        assertEquals(2560 to 512, MealJpeg.scaledSize(4000, 800))
+        assertEquals(1024 to 205, MealJpeg.scaledSize(4000, 800))
         assertEquals(800 to 600, MealJpeg.scaledSize(800, 600))
         assertEquals(200 to 100, MealJpeg.scaledSize(200, 100))
+    }
+
+    @Test fun uprightSizeSwapsAxesForPortraitExif() {
+        assertEquals(3000 to 4000, MealJpeg.uprightSize(4000, 3000, 6))
+        assertEquals(3000 to 4000, MealJpeg.uprightSize(4000, 3000, 8))
+        assertEquals(4000 to 3000, MealJpeg.uprightSize(4000, 3000, 1))
+        assertEquals(768 to 1024, MealJpeg.scaledSize(3000, 4000))
+        assertTrue(MealJpeg.swapsAxes(5))
+        assertFalse(MealJpeg.swapsAxes(3))
+    }
+
+    @Test fun looseNameKeepsModelMacros() {
+        loadDb()
+        val json = """
+            {"is_food":true,"confidence":0.9,"items":[
+              {"name":"Spiced chicken rice bowl","grams":400,"calories":610,"protein_g":28,"carbs_g":70,"fat_g":22}
+            ]}
+        """.trimIndent()
+        val e = VisionMealParser.parse(json, "gulf", "grok")
+        assertEquals(610, e.items[0].kcal)
+        assertFalse(e.source.endsWith("+db"))
+        assertEquals("grok", e.source)
+    }
+
+    @Test fun ninthItemIsDropped() {
+        val items = (1..9).joinToString(",") { i ->
+            """{"name":"Food $i","grams":50,"calories":40,"protein_g":1,"carbs_g":6,"fat_g":1}"""
+        }
+        val e = VisionMealParser.parse("""{"is_food":true,"confidence":0.9,"items":[$items]}""", null, "grok")
+        assertEquals(MealItems.MAX, e.items.size)
+        assertEquals("Food 1", e.items.first().name)
+        assertEquals("Food 8", e.items.last().name)
+    }
+
+    @Test fun promptAsksForLabelsScaleAndEightItems() {
+        val p = VisionPrompts.instruction.lowercase()
+        assertTrue(p.contains("up to 8 items"))
+        assertTrue(p.contains("nutrition facts"))
+        assertTrue(p.contains("25 cm"))
+        assertTrue(p.contains("do not add oil"))
+        for (word in listOf("allah", "ramadan", "bible", "quran", "scripture")) assertFalse(p.contains(word))
+    }
+
+    @Test fun retryOnceOnServerErrorAndNotOnReject() = runBlocking {
+        var calls = 0
+        val flaky = VisionTransport { _, _, _, _, _ ->
+            calls++
+            if (calls == 1) VisionHttp(502, "upstream") else VisionHttp(200, """{"is_food":true,"confidence":0.9,"items":[{"name":"Rice","grams":180,"calories":230,"protein_g":4,"carbs_g":50,"fat_g":1}]}""")
+        }
+        val ok = client(flaky).analyzeJpeg("grok", byteArrayOf(1), null)
+        assertEquals(2, calls)
+        assertEquals(MealVisionStatus.OK, ok.status)
+        assertEquals(230, ok.calories)
+
+        calls = 0
+        val down = VisionTransport { _, _, _, _, _ -> calls++; VisionHttp(502, "upstream") }
+        val failed = client(down).analyzeJpeg("grok", byteArrayOf(1), null)
+        assertEquals(VisionRetry.ATTEMPTS, calls)
+        assertEquals("failed", failed.errorCode)
+
+        calls = 0
+        val reject = VisionTransport { _, _, _, _, _ -> calls++; VisionHttp(200, fixture("blanket-reject.json").decodeToString()) }
+        assertEquals(MealVisionStatus.REJECT, client(reject).analyzeJpeg("grok", byteArrayOf(1), null).status)
+        assertEquals(1, calls)
+    }
+
+    @Test fun quotaCountsFoodOnly() {
+        val food = MealEstimate(listOf(MealItem("Rice", 180, 230, 4f, 50f, 1f)), confidence = 0.8f, labels = listOf("Rice"), source = "grok")
+        val review = food.copy(needsUserReview = true, confidence = 0.4f)
+        assertTrue(ScanAccounting.countsTowardQuota(food))
+        assertTrue(ScanAccounting.countsTowardQuota(review))
+        assertFalse(ScanAccounting.countsTowardQuota(MealEstimate.problem("timeout", "grok")))
+        val reject = VisionMealParser.parse(fixture("blanket-reject.json").decodeToString(), null, "grok")
+        assertFalse(ScanAccounting.countsTowardQuota(reject))
+    }
+
+    @Test fun itemsRoundTripAndOilStaysOffUntilChosen() {
+        val est = MealEstimate(listOf(MealItem("Rice", 200, 260, 5f, 56f, 1f)), confidence = 0.9f, labels = listOf("Rice"), source = "grok")
+        assertEquals(AddedFat.BEFORE_CHOICE, FatAnswer.NONE)
+        assertEquals(0f, est.addedFatG, 0.01f)
+        assertEquals(260, est.forLog().sumOf { it.kcal })
+        val heavier = est.withGrams(0, 100)
+        assertEquals(100, heavier.items[0].grams)
+        assertEquals(130, heavier.items[0].kcal)
+        val saved = MealItems.encode(heavier.forLog())
+        val back = MealItems.decode(saved)
+        assertEquals(heavier.items[0].name, back[0].name)
+        assertEquals(100, back[0].grams)
+        assertEquals(130, back[0].kcal)
+        assertTrue(MealItems.decode("").isEmpty())
+        assertEquals("ALTER TABLE `meals` ADD COLUMN `itemsJson` TEXT NOT NULL DEFAULT ''", com.snapfast.app.data.SnapFastDb.MIGRATION_3_4_SQL)
     }
 
     @Test fun grokClientPostsProviderAndHonorsErrors() = runBlocking {

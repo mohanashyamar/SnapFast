@@ -16,6 +16,35 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
 
+/** Saved plate rows. Capped at [MAX] so a thali is not truncated to four foods. */
+object MealItems {
+    const val MAX = 8
+    fun encode(items: List<MealItem>): String {
+        val arr = org.json.JSONArray()
+        items.forEach { it ->
+            arr.put(org.json.JSONObject()
+                .put("name", it.name).put("grams", it.grams).put("kcal", it.kcal)
+                .put("p", it.p.toDouble()).put("c", it.c.toDouble()).put("f", it.f.toDouble())
+                .put("known", it.macrosKnown))
+        }
+        return arr.toString()
+    }
+    fun decode(json: String): List<MealItem> {
+        if (json.isBlank()) return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(json)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                MealItem(
+                    o.optString("name").ifBlank { "Food" }, o.optInt("grams"), o.optInt("kcal"),
+                    o.optDouble("p").toFloat(), o.optDouble("c").toFloat(), o.optDouble("f").toFloat(),
+                    o.optBoolean("known", true),
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+}
+
 /** One component of a plate, for ONE standard portion. [macrosKnown] is false when the model left numbers unset. */
 data class MealItem(
     val name: String, val grams: Int, val kcal: Int, val p: Float, val c: Float, val f: Float,
@@ -64,6 +93,31 @@ data class MealEstimate(
     /** Journal add stays off for rejects, errors, and estimates whose macros were left blank. */
     val canLog: Boolean get() = (status == MealVisionStatus.OK || status == MealVisionStatus.REVIEW) &&
         items.isNotEmpty() && items.all { it.macrosKnown }
+
+    /** Portion-adjusted items plus any extra oil the user explicitly added. This is what gets saved. */
+    fun forLog(): List<MealItem> {
+        val scaled = items.map { it ->
+            val k = portion
+            MealItem(
+                it.name, (it.grams * k).roundToInt(), (it.kcal * k).roundToInt(),
+                it.p * k, it.c * k, it.f * k, it.macrosKnown,
+            )
+        }
+        if (addedFatG <= 0f) return scaled
+        return scaled + MealItem("Added oil", 0, (addedFatG * 9f).roundToInt(), 0f, 0f, addedFatG, true)
+    }
+
+    /** Change one item's grams and scale its macros with it. */
+    fun withGrams(index: Int, grams: Int): MealEstimate {
+        if (index !in items.indices) return this
+        val g = grams.coerceIn(1, 4000)
+        val it = items[index]
+        val next = if (it.grams <= 0) it.copy(grams = g) else {
+            val k = g.toFloat() / it.grams
+            it.copy(grams = g, kcal = (it.kcal * k).roundToInt(), p = it.p * k, c = it.c * k, f = it.f * k)
+        }
+        return copy(items = items.toMutableList().also { list -> list[index] = next })
+    }
 
     /** Replace one item with a suggested food (user correction). */
     fun replaceItem(index: Int, food: Food) = copy(items = items.toMutableList().also {

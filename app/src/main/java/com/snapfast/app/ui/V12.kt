@@ -340,7 +340,7 @@ fun TodayV12(vm: MainViewModel, onTimer: () -> Unit, onJournal: () -> Unit, onSn
                         Text(stringResource(R.string.v12_meals_today), style = MaterialTheme.typography.titleMedium)
                         today.sortedByDescending { it.timestamp }.take(4).forEach { m ->
                             Row(Modifier.fillMaxWidth().clip(CircleShape).background(Cream.copy(alpha = 0.10f)).clickable { onJournal() }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                val bmp = remember(m.photoPath) { m.photoPath?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap() }.getOrNull() } }
+                                val bmp = remember(m.photoPath) { m.photoPath?.let { runCatching { com.snapfast.app.ai.MealJpeg.decodePreview(it, 256)?.asImageBitmap() }.getOrNull() } }
                                 Box(Modifier.size(44.dp).clip(CircleShape).background(Sage.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
                                     if (bmp != null) Image(bmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else PetalIcon(Petals.Meal, null, tint = Cream, accent = Cream) }
                                 Text(m.name, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
@@ -420,7 +420,7 @@ fun TimerV12(vm: MainViewModel, openPaywall: () -> Unit, onBack: () -> Unit, onJ
 // ------------------------------------------------------------------ Journal (timeline)
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun JournalV12(vm: MainViewModel, onAdd: () -> Unit) {
+fun JournalV12(vm: MainViewModel, onEdit: (com.snapfast.app.data.MealEntity) -> Unit = {}, onAdd: () -> Unit) {
     val meals by vm.meals.collectAsStateWithLifecycle()
     val gentle = LocalGentle.current
     val zone = ZoneId.systemDefault()
@@ -454,7 +454,7 @@ fun JournalV12(vm: MainViewModel, onAdd: () -> Unit) {
                     Text(when (day) { t -> stringResource(R.string.v12_today); t.minusDays(1) -> stringResource(R.string.v12_yesterday); else -> day.format(DateTimeFormatter.ofPattern("EEEE d MMMM")) },
                         style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp).semantics { heading() })
                 }
-                items(list, key = { it.id }) { m -> JournalRow(m, gentle, onRelog = { vm.relog(m) }) }
+                items(list, key = { it.id }) { m -> JournalRow(m, gentle, onRelog = { vm.relog(m) }, onEdit = { onEdit(m) }) }
             }
         }
         }
@@ -475,10 +475,10 @@ private fun SunRefresh(frac: Float, refreshing: Boolean, modifier: Modifier) {
 @Composable private fun isSystemDark() = MaterialTheme.colorScheme.background.luminance() < 0.3f
 
 @Composable
-private fun JournalRow(m: MealEntity, gentle: Boolean, onRelog: () -> Unit) {
+private fun JournalRow(m: MealEntity, gentle: Boolean, onRelog: () -> Unit, onEdit: () -> Unit) {
     val time = Instant.ofEpochMilli(m.timestamp).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        val bmp = remember(m.photoPath) { m.photoPath?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it, android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 })?.asImageBitmap() }.getOrNull() } }
+        val bmp = remember(m.photoPath) { m.photoPath?.let { runCatching { com.snapfast.app.ai.MealJpeg.decodePreview(it, 256)?.asImageBitmap() }.getOrNull() } }
         Box(Modifier.size(56.dp).clip(CircleShape).background(Sage.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
             if (bmp != null) Image(bmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else PetalIcon(Petals.Meal, null, size = 28.dp, accent = Terracotta)
         }
@@ -486,6 +486,7 @@ private fun JournalRow(m: MealEntity, gentle: Boolean, onRelog: () -> Unit) {
             Text(m.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
             Text(if (gentle) time else "$time  ·  " + stringResource(R.string.v12_kcal, m.calories), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        IconButton(onClick = onEdit, Modifier.size(48.dp)) { PetalIcon(Petals.Info, stringResource(R.string.v13_edit_meal, m.name)) }
         IconButton(onClick = onRelog, Modifier.size(48.dp)) { PetalIcon(Petals.Plus, stringResource(R.string.v12_relog, m.name)) }
     }
 }
@@ -644,7 +645,7 @@ internal val CREDITS = listOf(
     Credit("Photo: Botanical leaves", "Nothing Ahead on Pexels", "https://www.pexels.com/photo/10722266/", "Pexels License (free commercial use, attribution not required). Checked 2026-11-05"),
     Credit("Photo: Mint leaves", "Suki Lee on Pexels", "https://www.pexels.com/photo/13632808/", "Pexels License (free commercial use, attribution not required). Checked 2026-11-05"),
     Credit("Photo: Morning mist", "Darya Grey_Owl on Pexels", "https://www.pexels.com/photo/39826666/", "Pexels License (free commercial use, attribution not required). Checked 2026-11-05"),
-    Credit("AndroidX, Jetpack Compose, Material 3, Room, WorkManager, DataStore, Glance, CameraX, Credentials", "The Android Open Source Project", "https://developer.android.com/jetpack/androidx", "Apache License 2.0"),
+    Credit("AndroidX, Jetpack Compose, Material 3, Room, WorkManager, DataStore, Glance, ExifInterface, Credentials", "The Android Open Source Project", "https://developer.android.com/jetpack/androidx", "Apache License 2.0"),
     Credit("Kotlin, kotlinx.coroutines", "JetBrains", "https://github.com/JetBrains/kotlin", "Apache License 2.0"),
     Credit("Firebase Android SDK (Auth, Firestore)", "Google", "https://github.com/firebase/firebase-android-sdk", "Apache License 2.0"),
     Credit("Google Play services, Play Billing, ML Kit", "Google", "https://developers.google.com/android/guides/overview", "Android Software Development Kit License / Google APIs Terms"),

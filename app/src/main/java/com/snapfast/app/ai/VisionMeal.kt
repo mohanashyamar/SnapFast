@@ -3,13 +3,16 @@ package com.snapfast.app.ai
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.ConnectivityManager
+import androidx.exifinterface.media.ExifInterface
 import android.net.NetworkCapabilities
 import android.net.Uri
 import com.snapfast.app.domain.CuisineDb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -54,7 +57,16 @@ object VisionPrompts {
           gulf, us, uk, de, fr, es, br, mx, tr, id, in_n, in_s, jp, or an empty string.
         - Respect dietary context only if the user hint asks for it (for example vegetarian).
           Do not add religious symbols or faith branding in any field.
-        - Max 4 items. Estimate grams from visible volume versus a typical plate or bowl.
+        - Up to 8 items. List each distinct food you can see. A thali, mezze, or mixed plate
+          must not be collapsed into one item. If more than 8 foods are visible, keep the 8 largest.
+        - Estimate grams from visible volume. When a plate, bowl, spoon, fork, or hand is visible,
+          use it as a scale. A typical dinner plate is about 25 cm across. Use -1 for any weight
+          or macro you will not stand behind.
+        - Drinks: treat millilitres as grams (1 ml = 1 g) and name the drink. A sauce, oil, or ghee
+          that is visibly separate is its own item. Do not add oil the photo does not show.
+        - Packaged food: when a nutrition facts label is readable, copy calories, protein,
+          carbohydrate, and fat from that label for the printed serving, and set grams to that
+          serving. Do not replace printed numbers with a visual guess.
         - Estimates are approximate wellness figures, not medical advice.
         - Reply with JSON matching the schema only.
     """.trimIndent()
@@ -97,7 +109,7 @@ object VisionMealParser {
         var confidence = o.optDouble("confidence", if (isFood) 0.6 else 0.0).toFloat().coerceIn(0f, 1f)
         val reject = if (!o.has("reject_reason") || o.isNull("reject_reason")) null
             else o.optString("reject_reason").trim().takeIf { it.isNotEmpty() }
-        val indexes = (0 until (arr?.length() ?: 0)).filter { i -> !isSilentFallback(arr!!.getJSONObject(i)) }.take(4)
+        val indexes = (0 until (arr?.length() ?: 0)).filter { i -> !isSilentFallback(arr!!.getJSONObject(i)) }.take(MealItems.MAX)
         if (isFood && (arr?.length() ?: 0) > 0 && indexes.isEmpty()) {
             return MealEstimate(
                 items = emptyList(),
@@ -126,7 +138,7 @@ object VisionMealParser {
             val it = arr!!.getJSONObject(i)
             val name = it.optString("name").ifBlank { "Food" }
             val grams = positiveInt(it, "grams")
-            val dish = CuisineDb.bestMatch(name, cuisine)
+            val dish = CuisineDb.exactMatch(name, cuisine)
             if (dish != null && grams > 0) {
                 dbHits++
                 val k = grams.toFloat() / dish.grams
@@ -277,8 +289,17 @@ class VisionProxyClient(
             putAll(extraHeaders())
             if (proxyKey.isNotBlank()) put("X-SnapFast-Key", proxyKey)
         }
+        try {
+            postOnce(provider, headers, body)
+        } catch (t: Throwable) {
+            if (!VisionRetry.retryable(t)) throw t
+            postOnce(provider, headers, body)
+        }
+    }
+
+    private fun postOnce(provider: String, headers: Map<String, String>, body: String): MealEstimate {
         val res = transport.post(url, headers, body, 10_000, 30_000)
-        when (res.code) {
+        return when (res.code) {
             429 -> {
                 val kind = runCatching { JSONObject(res.body).optString("error") }.getOrDefault("")
                 MealEstimate.problem(if (kind == "rate_limited") "rate" else "quota", provider)
@@ -287,6 +308,22 @@ class VisionProxyClient(
             else -> throw VisionHttpException(res.code)
         }
     }
+}
+
+/** One extra attempt for a dropped connection or a 5xx. A reject, a 4xx, and quota are not retried. */
+object VisionRetry {
+    const val ATTEMPTS = 2
+    fun retryable(t: Throwable): Boolean = when (t) {
+        is VisionHttpException -> t.code in 500..599
+        is java.net.SocketTimeoutException, is java.io.InterruptedIOException -> true
+        else -> false
+    }
+}
+
+/** A food result with items spends a free scan. A reject or a transport failure does not. */
+object ScanAccounting {
+    fun countsTowardQuota(est: MealEstimate): Boolean =
+        est.errorCode == null && est.isFood && est.items.isNotEmpty()
 }
 
 /** Default meal analyzer: POST a resized JPEG to the SnapFast proxy with provider=grok. */
@@ -353,22 +390,102 @@ object DeviceNetwork {
     }
 }
 
-/** Resize a meal photo, re-encode as JPEG (this drops EXIF, including location), and keep the short edge readable. */
+/**
+ * Orient a meal photo from EXIF, cap the long edge, and re-encode as JPEG.
+ * Re-encoding drops EXIF, including location. The long edge never grows past [MAX_EDGE],
+ * and the file stays under [MAX_JPEG_BYTES] so base64 fits the Worker limit.
+ */
 object MealJpeg {
-    fun scaledSize(w: Int, h: Int, maxEdge: Int = 1024, minShort: Int = 512): Pair<Int, Int> {
+    const val MAX_EDGE = 1024
+    /** Worker rejects base64 above 1_500_000 characters (~1.1 MB of JPEG). */
+    const val MAX_JPEG_BYTES = 900_000
+
+    /** ExifInterface orientations 5–8 swap width and height. */
+    fun swapsAxes(orientation: Int): Boolean = orientation == 5 || orientation == 6 || orientation == 7 || orientation == 8
+
+    fun uprightSize(w: Int, h: Int, orientation: Int): Pair<Int, Int> =
+        if (swapsAxes(orientation)) h to w else w to h
+
+    fun scaledSize(w: Int, h: Int, maxEdge: Int = MAX_EDGE): Pair<Int, Int> {
         if (w <= 0 || h <= 0) return 1 to 1
         val long = maxOf(w, h).toFloat()
-        val short = minOf(w, h).toFloat()
-        var scale = if (long > maxEdge) maxEdge / long else 1f
-        if (short >= minShort && short * scale < minShort) scale = minShort / short
-        return (w * scale).toInt().coerceAtLeast(1) to (h * scale).toInt().coerceAtLeast(1)
+        val scale = if (long > maxEdge) maxEdge / long else 1f
+        return (w * scale).roundToInt().coerceAtLeast(1) to (h * scale).roundToInt().coerceAtLeast(1)
     }
 
-    fun encode(ctx: Context, photo: Uri, maxEdge: Int = 1024, quality: Int = 80): ByteArray {
-        val bmp = ctx.contentResolver.openInputStream(photo)!!.use { BitmapFactory.decodeStream(it) }
-            ?: error("unreadable photo")
-        val (nw, nh) = scaledSize(bmp.width, bmp.height, maxEdge)
-        val scaled = if (nw != bmp.width || nh != bmp.height) Bitmap.createScaledBitmap(bmp, nw, nh, true) else bmp
-        return ByteArrayOutputStream().also { scaled.compress(Bitmap.CompressFormat.JPEG, quality, it) }.toByteArray()
+    fun encode(ctx: Context, photo: Uri, maxEdge: Int = MAX_EDGE, quality: Int = 80, maxBytes: Int = MAX_JPEG_BYTES): ByteArray {
+        val raw = ctx.contentResolver.openInputStream(photo)?.use { it.readBytes() } ?: error("unreadable photo")
+        val orientation = runCatching {
+            ExifInterface(ByteArrayInputStream(raw)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        return encodeBytes(raw, orientation, maxEdge, quality, maxBytes)
+    }
+
+    /** Preview and quality checks use the same orientation as the upload. */
+    fun decodePreview(path: String, maxEdge: Int = MAX_EDGE): Bitmap? = runCatching {
+        val orientation = ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        val raw = java.io.File(path).readBytes()
+        bitmapFrom(raw, orientation, maxEdge)
+    }.getOrNull()
+
+    internal fun encodeBytes(raw: ByteArray, orientation: Int, maxEdge: Int = MAX_EDGE, quality: Int = 80, maxBytes: Int = MAX_JPEG_BYTES): ByteArray {
+        val upright = bitmapFrom(raw, orientation, maxEdge) ?: error("unreadable photo")
+        var edge = maxEdge
+        var q = quality
+        var current = scaleTo(upright, edge)
+        var out = compress(current, q)
+        while (out.size > maxBytes && q > 45) {
+            q -= 10
+            out = compress(current, q)
+        }
+        while (out.size > maxBytes && edge > 480) {
+            edge = (edge * 0.75f).toInt()
+            current = scaleTo(upright, edge)
+            out = compress(current, q.coerceAtLeast(45))
+        }
+        return out
+    }
+
+    private fun bitmapFrom(raw: ByteArray, orientation: Int, maxEdge: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val (uw, uh) = uprightSize(bounds.outWidth, bounds.outHeight, orientation)
+        val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize(maxOf(uw, uh), maxEdge) }
+        val decoded = BitmapFactory.decodeByteArray(raw, 0, raw.size, opts) ?: return null
+        return applyOrientation(decoded, orientation)
+    }
+
+    private fun scaleTo(src: Bitmap, maxEdge: Int): Bitmap {
+        val (nw, nh) = scaledSize(src.width, src.height, maxEdge)
+        return if (nw != src.width || nh != src.height) Bitmap.createScaledBitmap(src, nw, nh, true) else src
+    }
+
+    private fun sampleSize(longEdge: Int, maxEdge: Int): Int {
+        var sample = 1
+        var edge = longEdge.coerceAtLeast(1)
+        while (edge / 2 >= maxEdge && sample < 16) {
+            sample *= 2
+            edge /= 2
+        }
+        return sample
+    }
+
+    private fun compress(bmp: Bitmap, quality: Int): ByteArray =
+        ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(40, 100), it) }.toByteArray()
+
+    private fun applyOrientation(src: Bitmap, orientation: Int): Bitmap {
+        val m = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> m.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> m.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> m.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.preScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.preScale(1f, -1f)
+            ExifInterface.ORIENTATION_TRANSPOSE -> { m.postRotate(90f); m.preScale(-1f, 1f) }
+            ExifInterface.ORIENTATION_TRANSVERSE -> { m.postRotate(270f); m.preScale(-1f, 1f) }
+            else -> return src
+        }
+        return Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
     }
 }

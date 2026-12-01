@@ -1,7 +1,7 @@
 # SnapFast: AI photo meal tracker for intermittent fasting (MVP)
 
 Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · Google Play Billing · ML Kit (on-device)
-`applicationId com.snapfast.app` · minSdk 26 · target/compileSdk 35 · version 0.2.0 (see CHANGELOG.md)
+`applicationId com.snapfast.app` · minSdk 26 · target/compileSdk 35 · version 1.3.0 (see CHANGELOG.md)
 
 ## Features
 | Area | What it does |
@@ -13,7 +13,7 @@ Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · Google Play Bi
 | Streak | Consecutive days with at least 1 meal, all meals inside the window, and calories at or under the target. |
 | Progress | A 7-day calorie bar chart with a target line, drawn with Compose Canvas. Premium adds 30-day macro lines and window adherence. |
 | Reminders | Optional WorkManager notification at the next window open or close. It reschedules itself and asks for POST_NOTIFICATIONS on Android 13+. |
-| Freemium | Free: 3 scans per day and the standard protocols. Premium: unlimited scans, advanced analytics, custom plans, no ad placeholders. |
+| Freemium | Free: 3 successful food scans per day and the standard protocols. A reject or a failed request does not use a scan. Premium: unlimited scans, advanced analytics, custom plans. Ramadan features stay free. |
 | Billing | `BillingManager` wraps Play Billing 7 (subscription id `snapfast_premium`). In **mock mode** (debug builds, `BuildConfig.MOCK_BILLING`), Subscribe flips Premium locally, and Settings has a mock-premium switch. |
 | Privacy | Local-only data, no account, no analytics, `allowBackup=false`, and a "Delete all my data" button. Draft policy: `docs/PRIVACY_POLICY.md`. |
 
@@ -58,10 +58,10 @@ Release build: create a keystore and add a `signingConfigs` block (not included)
 
 ## Known limitations
 - Online meal estimates are approximate. If the photo is not food, or the phone is offline, the app shows an error instead of invented macros.
-- The vision proxy in `proxy/vision/` is not deployed. Set `XAI_API_KEY`, the KV namespace, and `NUTRITION_API_URL` using that folder's README. Without the URL, meal photo analysis reports that it is unavailable. Release builds do not embed the xAI key or the dev proxy header.
-- The eating window follows a fixed daily schedule. There is no manual "start/stop fast now".
+- The vision proxy is deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev` (health check 200 on 1 Dec 2026; App Check staged and not verified; zero-data retention off). This repo does not bake that URL in. Set `NUTRITION_API_URL` for a release build, and redeploy the Worker after this branch so the 8-item prompt and success-only quota are live. Release builds do not embed the xAI key or the dev proxy header.
+- The eating window follows the chosen protocol. The app also has a start and end control for the current fast.
 - Real billing has not been tested. It needs a Play Console app and subscription product, and there is no server-side receipt verification.
-- Ads are placeholders. There are no onboarding, export, cloud sync or localization yet.
+- There is no ad SDK. Onboarding, a local backup, and optional account sign-in (off until Firebase is configured) are in the v1.3 app. English is the supported UI language.
 - The debug APK is about 64 MB, mostly because of the bundled ML Kit model and the unminified debug build. A release AAB with R8 will be much smaller. Switching to the unbundled `play-services-mlkit-image-labeling` would shrink it further.
 
 ## Next steps: monetization

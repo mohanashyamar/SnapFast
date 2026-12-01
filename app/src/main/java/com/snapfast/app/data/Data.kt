@@ -21,6 +21,8 @@ data class MealEntity(
     val photoPath: String?,
     val withinWindow: Boolean,
     val source: String, // "mlkit", "heuristic", "cloud", "manual", "barcode", "search", "relog"
+    /** JSON from [com.snapfast.app.ai.MealItems]. Empty on meals logged before v1.3. */
+    @ColumnInfo(defaultValue = "''") val itemsJson: String = "",
 )
 
 /** One completed (or abandoned) manual fast. */
@@ -65,6 +67,8 @@ interface MealDao {
     @Query("SELECT * FROM meals WHERE timestamp >= :from ORDER BY timestamp DESC")
     fun mealsSince(from: Long): Flow<List<MealEntity>>
     @Insert suspend fun insert(meal: MealEntity): Long
+    @Update suspend fun update(meal: MealEntity)
+    @Query("SELECT * FROM meals WHERE id = :id") suspend fun byId(id: Long): MealEntity?
     @Delete suspend fun delete(meal: MealEntity)
     @Query("DELETE FROM meals") suspend fun deleteAll()
 }
@@ -79,7 +83,7 @@ interface FastDao {
     @Query("DELETE FROM fasts") suspend fun deleteAll()
 }
 
-@Database(entities = [MealEntity::class, FastEntity::class, WaterEntity::class, WeightEntity::class], version = 3, exportSchema = true)
+@Database(entities = [MealEntity::class, FastEntity::class, WaterEntity::class, WeightEntity::class], version = 4, exportSchema = true)
 abstract class SnapFastDb : RoomDatabase() {
     abstract fun mealDao(): MealDao
     abstract fun fastDao(): FastDao
@@ -96,8 +100,14 @@ abstract class SnapFastDb : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `weights` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timestamp` INTEGER NOT NULL, `kg` REAL NOT NULL, `source` TEXT NOT NULL)")
             }
         }
+        const val MIGRATION_3_4_SQL = "ALTER TABLE `meals` ADD COLUMN `itemsJson` TEXT NOT NULL DEFAULT ''"
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(MIGRATION_3_4_SQL)
+            }
+        }
         fun create(ctx: Context) = Room.databaseBuilder(ctx, SnapFastDb::class.java, "snapfast.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
     }
 }
 

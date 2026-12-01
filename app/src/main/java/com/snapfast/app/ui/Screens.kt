@@ -33,6 +33,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -73,15 +76,6 @@ internal fun fmt(d: Duration): String {
 }
 
 @Composable
-internal fun AdBanner(premium: Boolean) {
-    if (premium) return
-    // Placeholder only — no ad SDK is included.
-    Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth().height(50.dp)) {
-        Box(contentAlignment = Alignment.Center) { Text(stringResource(R.string.s_ad_placeholder_removed_with_premium), style = MaterialTheme.typography.labelMedium) }
-    }
-}
-
-@Composable
 internal fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -96,106 +90,6 @@ private fun MacroBar(label: String, value: Float, target: Int, unit: String) {
     Column {
         Row { Text(label, Modifier.weight(1f)); Text(stringResource(R.string.macro_row, value.toInt(), target, unit, (target - value).toInt().coerceAtLeast(0))) }
         LinearProgressIndicator(progress = { (value / target.coerceAtLeast(1)).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp), strokeCap = StrokeCap.Round)
-    }
-}
-
-@Composable
-fun TodayScreen(vm: MainViewModel, onSnap: () -> Unit, openPaywall: () -> Unit, onJourney: () -> Unit = {}) {
-    @Suppress("UNUSED_VARIABLE") val fastsForStreak by vm.fasts.collectAsStateWithLifecycle() // recompose streak when fasts change
-    val s by vm.settings.collectAsStateWithLifecycle()
-    val meals by vm.meals.collectAsStateWithLifecycle()
-    val water by vm.water.collectAsStateWithLifecycle()
-    val gentle = com.snapfast.app.ui.theme.LocalGentle.current
-    val now = nowTicker()
-    val st = FastingEngine.status(s, now)
-    val today = vm.todayMeals(meals)
-    val c = MaterialTheme.colorScheme
-    val ramadan = ramadanActive(s.ramadanMode, LocalDate.now())
-    val coach by vm.coach.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Text(greeting(), style = MaterialTheme.typography.headlineLarge)
-            Text(Protocol.of(s.protocolId).label, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
-        }
-        if (coach.isNotEmpty()) item { CoachCard(coach) { vm.dismissCoach() } }
-        if (s.pregnantOrBf) item { PregnancyNotice() }
-        if (ramadan && !s.pregnantOrBf) item { RamadanHero(vm, s.cityId, now) }
-        // v1.1: one hero (theme art inside the ring) and one main action.
-        if (!ramadan && !s.pregnantOrBf) item {
-            BentoTile(Modifier.fillMaxWidth(), container = c.primaryContainer) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(if (st.inEatingWindow) R.string.eating_window_open else R.string.fasting),
-                        style = MaterialTheme.typography.titleLarge, color = c.onPrimaryContainer)
-                    FastingRing(st.progress, 270.dp, modifier = Modifier.sharedHero("fast_ring")) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            PersonaHero(vm, s, st.progress, s.activeFastStart > 0 || !st.inEatingWindow, 110.dp)
-                            st.nextChange?.let { Text(fmtShort(Duration.between(now, it)), style = MaterialTheme.typography.headlineLarge, color = c.onPrimaryContainer) }
-                            Text(stringResource(if (st.inEatingWindow) R.string.until_fast else R.string.until_eating),
-                                style = MaterialTheme.typography.bodyMedium, color = c.onPrimaryContainer)
-                        }
-                    }
-                }
-            }
-        }
-        if (!s.pregnantOrBf) item {
-            val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-            if (s.activeFastStart > 0) OutlinedButton(onClick = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); vm.endFast() },
-                Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = androidx.compose.foundation.shape.CircleShape) { Text(stringResource(R.string.v11_end_fast), style = MaterialTheme.typography.titleMedium) }
-            else PillButton(stringResource(R.string.v11_start_fast), { vm.startFast() }, Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = { Icon(Icons.Filled.PlayArrow, null) })
-        }
-        item { SeasonCard(vm, s) }
-        if (!s.pregnantOrBf) item { WeekCard(vm, s) }
-        // Two-up tiles.
-        item {
-            // Stack the two tiles at large font scales / narrow screens so words never break mid-word.
-            val stack = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
-            val tileMod = if (stack) Modifier.fillMaxWidth() else Modifier
-            AdaptiveTwoUp(stack) { m ->
-                BentoTile(m.then(tileMod), container = c.secondaryContainer) {
-                    Icon(Icons.Filled.Restaurant, null, tint = c.onSecondaryContainer)
-                    Text(stringResource(R.string.nourish), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
-                    val kcal = today.sumOf { it.calories }
-                    Text(when {
-                        today.isEmpty() -> stringResource(R.string.nourish_none)
-                        gentle -> stringResource(R.string.nourish_some, today.size)
-                        else -> stringResource(R.string.kcal_left, (st.calorieTarget - kcal).coerceAtLeast(0))
-                    }, style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer)
-                    if (!gentle) LinearProgressIndicator(progress = { (kcal / st.calorieTarget.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f) },
-                        Modifier.fillMaxWidth().height(6.dp), color = c.primary, trackColor = c.surface.copy(alpha = .6f), strokeCap = StrokeCap.Round)
-                }
-                val ml = vm.waterToday(water)
-                BentoTile(m.then(tileMod), container = c.tertiaryContainer, onClick = { vm.addWater(250) }) {
-                    WaterGlass(ml, s.waterTargetMl, stillArt(s))
-                    Text(stringResource(R.string.water_short), style = MaterialTheme.typography.titleSmall, color = c.onTertiaryContainer)
-                    Text(stringResource(R.string.water_today, ml, s.waterTargetMl), style = MaterialTheme.typography.bodyMedium, color = c.onTertiaryContainer)
-                    Text(stringResource(R.string.water_btn, 250), style = MaterialTheme.typography.labelLarge, color = c.onTertiaryContainer)
-                }
-            }
-        }
-        // Everything else folds into one "Today's notes" row.
-        item {
-            var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-            BentoTile(Modifier.fillMaxWidth(), onClick = { open = !open }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.v11_notes), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, stringResource(if (open) R.string.v11_hide else R.string.v11_show))
-                }
-                if (open) {
-                    TodayProgramTile(vm, onJourney)
-                    if (s.observances.isNotEmpty()) ObservanceTile(s)
-                    if (s.cycleOn && !s.pregnantOrBf) CycleTile(s.lastPeriodDay, s.cycleLength, FastingEngine.manualTargetHours(s))
-                    if (s.quizDone && s.quizExp.isNotEmpty() && !s.pregnantOrBf && !ramadan) PlanCard(vm, s)
-                    if (!gentle) MacroRings(today.sumOf { it.proteinG.toDouble() }.toFloat(), today.sumOf { it.carbsG.toDouble() }.toFloat(), today.sumOf { it.fatG.toDouble() }.toFloat(),
-                    s.proteinTarget, s.carbsTarget, s.fatTarget)
-                }
-            }
-        }
-        if (!s.pregnantOrBf && (ramadan || (st.inEatingWindow && today.isEmpty()))) item { BreakFastIdeas(vm, com.snapfast.app.ai.FoodDb.cuisine, ramadan, onSnap) }
-        item { Text(stringResource(R.string.s_today_s_meals), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
-        if (today.isEmpty()) item { EmptyState(Illo.PLATE, stringResource(R.string.empty_meals_title), stringResource(R.string.empty_meals_body), Photos.meals) }
-        items(today, key = { it.id }) { m -> MealRow(m, onRelog = { vm.relog(m) }, onDelete = { vm.deleteMeal(m) }) }
-        item { PillButton(stringResource(R.string.v11_snap), onSnap, Modifier.fillMaxWidth().heightIn(min = 56.dp), icon = { Icon(Icons.Filled.CameraAlt, null) }) }
     }
 }
 
@@ -337,31 +231,55 @@ private fun FastHistory(vm: MainViewModel) {
 }
 
 @Composable
-internal fun BarChart(values: List<Float>, target: Float, modifier: Modifier) {
+internal fun BarChart(values: List<Float>, target: Float, modifier: Modifier, yAxis: String = "") {
     val bar = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.secondary
-    Canvas(modifier) {
+    val label = MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(modifier.semantics { if (yAxis.isNotEmpty()) contentDescription = yAxis }) {
         val max = (values.maxOrNull() ?: 0f).coerceAtLeast(target) * 1.1f
         if (max <= 0f || values.isEmpty()) return@Canvas
-        val w = size.width / values.size
+        val left = if (yAxis.isEmpty()) 0f else 36.dp.toPx()
+        val plotW = (size.width - left).coerceAtLeast(1f)
+        val w = plotW / values.size
         values.forEachIndexed { i, v ->
             val h = size.height * (v / max)
-            drawRoundRect(bar, Offset(i * w + w * 0.15f, size.height - h), Size(w * 0.7f, h), CornerRadius(6f))
+            drawRoundRect(bar, Offset(left + i * w + w * 0.15f, size.height - h), Size(w * 0.7f, h), CornerRadius(6f))
         }
         val ty = size.height * (1 - target / max)
-        drawLine(line, Offset(0f, ty), Offset(size.width, ty), strokeWidth = 4f)
+        drawLine(line, Offset(left, ty), Offset(size.width, ty), strokeWidth = 4f)
+        if (yAxis.isNotEmpty()) {
+            drawIntoCanvas { canvas ->
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = label.toArgb(); textSize = 11.dp.toPx()
+                }
+                canvas.nativeCanvas.drawText(max.toInt().toString(), 0f, paint.textSize, paint)
+                canvas.nativeCanvas.drawText("0", 0f, size.height - 4f, paint)
+            }
+        }
     }
 }
 
 @Composable
-internal fun LineChart(series: List<Pair<List<Float>, Color>>, modifier: Modifier) {
-    Canvas(modifier) {
+internal fun LineChart(series: List<Pair<List<Float>, Color>>, modifier: Modifier, yAxis: String = "") {
+    val label = MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(modifier.semantics { if (yAxis.isNotEmpty()) contentDescription = yAxis }) {
         val max = series.flatMap { it.first }.maxOrNull()?.coerceAtLeast(1f) ?: return@Canvas
+        val left = if (yAxis.isEmpty()) 0f else 36.dp.toPx()
+        val plotW = (size.width - left).coerceAtLeast(1f)
         series.forEach { (vals, color) ->
             if (vals.size < 2) return@forEach
-            val dx = size.width / (vals.size - 1)
+            val dx = plotW / (vals.size - 1)
             for (i in 1 until vals.size) drawLine(color,
-                Offset((i - 1) * dx, size.height * (1 - vals[i - 1] / max)), Offset(i * dx, size.height * (1 - vals[i] / max)), strokeWidth = 5f)
+                Offset(left + (i - 1) * dx, size.height * (1 - vals[i - 1] / max)), Offset(left + i * dx, size.height * (1 - vals[i] / max)), strokeWidth = 5f)
+        }
+        if (yAxis.isNotEmpty()) {
+            drawIntoCanvas { canvas ->
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = label.toArgb(); textSize = 11.dp.toPx()
+                }
+                canvas.nativeCanvas.drawText(max.toInt().toString(), 0f, paint.textSize, paint)
+                canvas.nativeCanvas.drawText("0", 0f, size.height - 4f, paint)
+            }
         }
     }
 }
@@ -385,7 +303,9 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
         TextButton(onClick = { more = !more }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (more) R.string.v11_less_charts else R.string.v11_more_charts)) }
         if (more) {
         SectionCard(stringResource(R.string.s_calories_last_7_days)) {
-            BarChart(week.map { it.second }, s.calorieTarget.toFloat(), Modifier.fillMaxWidth().height(160.dp))
+            Text(stringResource(R.string.v13_axis_kcal), style = MaterialTheme.typography.labelMedium)
+            BarChart(week.map { it.second }, s.calorieTarget.toFloat(), Modifier.fillMaxWidth().height(160.dp), yAxis = stringResource(R.string.v13_axis_kcal))
+            Text(stringResource(R.string.v13_axis_days), style = MaterialTheme.typography.labelMedium)
             Row { week.forEach { Text(it.first.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall) } }
             Text(stringResource(R.string.line_target, s.calorieTarget, week.map { it.second }.average().toInt()))
         }
@@ -399,8 +319,10 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
             val f = remember(meals) { vm.dailyTotals(30) { it.fatG } }
             val cal30 = remember(meals) { vm.dailyTotals(30) }
             SectionCard(stringResource(R.string.s_advanced_macros_30_days)) {
+                Text(stringResource(R.string.v13_axis_grams), style = MaterialTheme.typography.labelMedium)
                 LineChart(listOf(p.map { it.second } to Color(0xFF43A047), c.map { it.second } to Color(0xFFFFA000), f.map { it.second } to Color(0xFFE53935)),
-                    Modifier.fillMaxWidth().height(160.dp))
+                    Modifier.fillMaxWidth().height(160.dp), yAxis = stringResource(R.string.v13_axis_grams))
+                Text(stringResource(R.string.v13_axis_days), style = MaterialTheme.typography.labelMedium)
                 Text(stringResource(R.string.s_green_protein_amber_carbs_red_fat_g_day), style = MaterialTheme.typography.bodySmall)
             }
             SectionCard(stringResource(R.string.s_advanced_window_adherence_30_days)) {
@@ -415,7 +337,6 @@ fun ProgressScreen(vm: MainViewModel, openPaywall: () -> Unit, onJourney: () -> 
             }
         }
         }
-        AdBanner(s.premium)
     }
 }
 

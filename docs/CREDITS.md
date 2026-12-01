@@ -22,7 +22,7 @@ No stock imagery, no third-party icon packs and no religious or holy imagery are
 ## Libraries
 | Library | Source | Licence | Checked |
 |---|---|---|---|
-| AndroidX (Core, Activity, Lifecycle, Navigation, Room, WorkManager, DataStore, Glance, CameraX, Credentials) | https://developer.android.com/jetpack/androidx | Apache 2.0 | 2026-11-05 |
+| AndroidX (Core, Activity, Lifecycle, Navigation, Room, WorkManager, DataStore, Glance, ExifInterface, Credentials) | https://developer.android.com/jetpack/androidx | Apache 2.0 | 2026-12-01 |
 | Jetpack Compose and Material 3 | https://developer.android.com/jetpack/compose | Apache 2.0 | 2026-11-05 |
 | Kotlin stdlib and kotlinx.coroutines | https://github.com/JetBrains/kotlin | Apache 2.0 | 2026-11-05 |
 | Firebase Android SDK (Auth, Firestore) | https://github.com/firebase/firebase-android-sdk | Apache 2.0 | 2026-11-05 |

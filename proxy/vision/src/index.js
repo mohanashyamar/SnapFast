@@ -7,7 +7,7 @@
  * Request logic lives in handler.js. Meal bytes, dish names, and secrets
  * are not logged or stored here.
  *
- * This Worker is not deployed by CI. There is no live URL until you follow README.md.
+ * CI does not deploy this Worker. The live host is documented in README.md.
  */
 
 import { handleRequest } from "./handler.js";

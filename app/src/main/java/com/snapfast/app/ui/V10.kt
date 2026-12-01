@@ -75,44 +75,6 @@ internal fun PersonaArt(persona: Persona, progress: Float, still: Boolean, size:
     }
 }
 
-/** Today / Timer hero: persona art, stage label (words, never colour alone), and one-shot moments with haptics. */
-@Composable
-internal fun PersonaHero(vm: MainViewModel, s: Settings, progress: Float, fasting: Boolean, size: Dp = 180.dp) {
-    val gentle = com.snapfast.app.ui.theme.LocalGentle.current
-    val persona = vm.persona(s)
-    val moment by vm.moment.collectAsStateWithLifecycle()
-    val still = stillArt(s)
-    val view = LocalView.current
-    val rest = vm.restToday(s); val paused = !fasting && vm.paused(s)
-    val pr = if (fasting) progress else 0f
-    val stage = Personas.stage(pr)
-    val goal = moment == Moment.GOAL || (fasting && stage == 4)
-    val name = stringResource(personaName(persona))
-    val stageText = stringResource(STAGES[if (goal) 4 else stage])
-    val desc = when {
-        rest -> stringResource(R.string.v10_rest_desc)
-        paused -> stringResource(R.string.v10_paused_desc)
-        gentle || !fasting -> stringResource(R.string.v10_art_desc, name, stageText)
-        else -> stringResource(R.string.v10_art_desc_pct, name, stageText, (pr * 100).toInt())
-    }
-    LaunchedEffect(moment) {
-        HapticsMap.forMoment(moment)?.let { view.performHapticFeedback(HapticsMap.supported(it, android.os.Build.VERSION.SDK_INT)) }
-        if (moment != Moment.IDLE) { delay(6000); vm.consumeMoment() }
-    }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PersonaArt(persona, pr, still, size, desc, goal, rest, paused)
-        Text(if (rest) stringResource(R.string.v10_rest_desc) else if (paused) stringResource(R.string.v10_paused_desc) else "$name · $stageText",
-            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        when (moment) {
-            Moment.EARLY_END -> Text(stringResource(R.string.v10_early), style = MaterialTheme.typography.bodyMedium)
-            Moment.GOAL -> Text(stringResource(R.string.v10_goal), style = MaterialTheme.typography.bodyMedium)
-            Moment.FAST_START -> Text(stringResource(R.string.v10_started), style = MaterialTheme.typography.bodyMedium)
-            Moment.REPAIRED -> Text(stringResource(R.string.v10_repaired), style = MaterialTheme.typography.bodyMedium)
-            else -> {}
-        }
-    }
-}
-
 /** "This week" card: replaces the streak as the hero metric. Paused, never broken; one free repair a week; rest days count. */
 @Composable
 internal fun WeekCard(vm: MainViewModel, s: Settings) {

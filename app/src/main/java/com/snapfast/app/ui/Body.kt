@@ -58,6 +58,7 @@ fun WeightCard(vm: MainViewModel) {
             val first = series.first(); val last = series.last()
             val desc = stringResource(R.string.weight_chart_desc, first.kg, last.kg, series.size)
             // Plot relative to the min so small changes are visible.
+            Text(stringResource(R.string.v13_axis_kg), style = MaterialTheme.typography.labelMedium)
             LineChart(listOf(series.map { it.kg - min + 0.5f } to MaterialTheme.colorScheme.primary),
                 Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = desc })
             Text(stringResource(R.string.weight_range, min, max,

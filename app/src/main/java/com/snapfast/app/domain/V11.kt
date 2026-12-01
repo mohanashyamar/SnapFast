@@ -28,6 +28,9 @@ object PhotoQuality {
         if (v < BLUR_VARIANCE && PhotoIssue.DARK !in out) out += PhotoIssue.BLUR
         return out
     }
+
+    /** Hold the photo on the phone until the user retakes or chooses to analyze anyway. */
+    fun holdUpload(issues: Set<PhotoIssue>): Boolean = issues.isNotEmpty()
 }
 
 /** Added cooking fat ("hidden fat") priors per regional dish. Values PENDING DIETITIAN REVIEW (estimates). */
@@ -48,6 +51,8 @@ enum class FatAnswer(val factor: Float) { NONE(0f), LITTLE(0.5f), USUAL(1f), LOT
 
 object AddedFat {
     const val CREAM_G = 8f
+    /** Used until the user taps an oil answer. Never [FatAnswer.USUAL]. */
+    val BEFORE_CHOICE = FatAnswer.NONE
     fun grams(prior: FatPriors.Level, answer: FatAnswer, cream: Boolean, portion: Float): Float =
         (prior.typicalG * answer.factor + (if (cream) CREAM_G else 0f)) * portion.coerceIn(0.25f, 3f)
 }

@@ -37,6 +37,11 @@ data class ScanState(
     val photo: Uri? = null, val photoPath: String? = null,
     val analyzing: Boolean = false, val estimate: MealEstimate? = null,
     val fitsWindow: Boolean = true, val fitsCalories: Boolean = true,
+    /** Set when blur, darkness, or glare should be confirmed before the paid request. */
+    val qualityHold: Set<com.snapfast.app.domain.PhotoIssue> = emptySet(),
+    val pendingHint: String? = null,
+    /** Non-null when the result screen is editing a meal already in the journal. */
+    val editingId: Long? = null,
 )
 
 class MainViewModel(private val app: SnapFastApp) : ViewModel() {
@@ -87,18 +92,35 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
             _scan.value = ScanState(photo = uri, photoPath = path, estimate = MealEstimate.problem("quota", "client"))
             return
         }
+        viewModelScope.launch {
+            val issues = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { photoIssues(path) }
+            if (com.snapfast.app.domain.PhotoQuality.holdUpload(issues)) {
+                _scan.value = ScanState(photo = uri, photoPath = path, qualityHold = issues, pendingHint = hint)
+            } else analyzeHeld(uri, path, hint)
+        }
+    }
+
+    /** User chose to analyze a photo that failed the on-device quality check. */
+    fun proceedAfterQuality() {
+        val s = _scan.value
+        val uri = s.photo ?: return
+        val path = s.photoPath ?: return
+        analyzeHeld(uri, path, s.pendingHint)
+    }
+
+    private fun analyzeHeld(uri: Uri, path: String, hint: String?) {
         _scan.value = ScanState(photo = uri, photoPath = path, analyzing = true)
         viewModelScope.launch {
             val est = runCatching { app.analyzer.analyze(uri, hint) }.getOrElse {
                 MealEstimate.problem(com.snapfast.app.ai.visionErrorCode(it), "client")
             }
-            if (est.errorCode == null) {
+            if (com.snapfast.app.ai.ScanAccounting.countsTowardQuota(est)) {
                 app.settings.incrementScans(); _scansToday.value = app.settings.scansToday()
             }
             val s = settings.value
             val st = FastingEngine.status(s)
             val eaten = todayMeals().sumOf { it.calories }
-            _scan.value = _scan.value.copy(analyzing = false, estimate = est,
+            _scan.value = _scan.value.copy(analyzing = false, estimate = est, qualityHold = emptySet(),
                 fitsWindow = st.inEatingWindow, fitsCalories = eaten + est.calories <= st.calorieTarget)
         }
     }
@@ -119,7 +141,8 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
     fun setPortion(x: Float) = _scan.value.estimate?.let { updateEstimate(it.copy(portion = x)) }
     fun replaceItem(i: Int, f: Food) = _scan.value.estimate?.let { updateEstimate(it.replaceItem(i, f)) }
     fun addItem(f: Food) = _scan.value.estimate?.let { updateEstimate(it.addItem(f)) }
-    fun removeItem(i: Int) = _scan.value.estimate?.let { if (it.items.size > 1) updateEstimate(it.removeItem(i)) }
+    fun removeItem(i: Int) = _scan.value.estimate?.let { updateEstimate(it.removeItem(i)) }
+    fun setItemGrams(i: Int, grams: Int) = _scan.value.estimate?.let { updateEstimate(it.withGrams(i, grams)) }
 
     // ---- Manual fasting ----
     fun startFast() { updateSettings { it.copy(activeFastStart = System.currentTimeMillis()) }; _moment.value = com.snapfast.app.domain.Moment.FAST_START }
@@ -153,13 +176,29 @@ class MainViewModel(private val app: SnapFastApp) : ViewModel() {
         val sc = _scan.value; val e = sc.estimate ?: return
         if (!e.canLog) return
         viewModelScope.launch {
-            val m = MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
-                calories = e.calories, proteinG = e.proteinG, carbsG = e.carbsG, fatG = e.fatG,
-                photoPath = sc.photoPath, withinWindow = sc.fitsWindow, source = e.source)
+            val itemsJson = com.snapfast.app.ai.MealItems.encode(e.forLog())
+            val editing = sc.editingId
+            if (editing != null) {
+                val prev = app.db.mealDao().byId(editing) ?: return@launch
+                app.db.mealDao().update(prev.copy(name = e.name, calories = e.calories, proteinG = e.proteinG,
+                    carbsG = e.carbsG, fatG = e.fatG, itemsJson = itemsJson, source = e.source))
+            } else {
+                val m = MealEntity(timestamp = System.currentTimeMillis(), name = e.name,
+                    calories = e.calories, proteinG = e.proteinG, carbsG = e.carbsG, fatG = e.fatG,
+                    photoPath = sc.photoPath, withinWindow = sc.fitsWindow, source = e.source, itemsJson = itemsJson)
+                app.db.mealDao().insert(m); pushMeal(m)
+            }
             _coach.value = previewTips(e)
-            app.db.mealDao().insert(m); pushMeal(m)
             _scan.value = ScanState()
         }
+    }
+
+    /** Open a saved meal on the result screen with its item rows, when they were stored. */
+    fun editLoggedMeal(m: MealEntity) {
+        val stored = com.snapfast.app.ai.MealItems.decode(m.itemsJson)
+        val items = stored.ifEmpty { listOf(com.snapfast.app.ai.MealItem(m.name, 0, m.calories, m.proteinG, m.carbsG, m.fatG)) }
+        val e = MealEstimate(items, 1f, 0.9f, items.map { it.name }, m.source.ifBlank { "edit" }, isFood = true)
+        _scan.value = ScanState(photoPath = m.photoPath, estimate = e, fitsWindow = m.withinWindow, editingId = m.id)
     }
 
     // ---- Barcode / search / re-log ----

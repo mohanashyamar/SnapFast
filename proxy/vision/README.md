@@ -2,7 +2,9 @@
 
 Cloudflare Worker that accepts a meal photo from the Android app and calls xAI. The product xAI key stays in the Worker secret `XAI_API_KEY`. It is never put in the app.
 
-**This proxy is not deployed.** This repository does not contain a live URL, and CI does not call xAI. Until you finish the steps below and set `NUTRITION_API_URL` on a release build, the app says meal analysis is unavailable. It does not invent a Mixed meal.
+A production Worker is already deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. On 1 Dec 2026, `GET /health` returned HTTP 200 with `ready: true`, model `grok-4.3`, App Check `staged` (not verified), quota on KV, and `zdr: false`. This repository does not store that URL or the xAI key. CI does not call xAI. A release build still needs `NUTRITION_API_URL` or the app says meal analysis is unavailable. It does not invent a Mixed meal.
+
+Redeploy after pulling this branch so the live script matches it: up to 8 items, nutrition-label instructions, and a daily quota that increments only after `is_food: true`. The per-minute rate limit still counts every attempt. The entry file exports only `default.fetch`.
 
 ## What you must set
 
@@ -11,7 +13,7 @@ Cloudflare Worker that accepts a meal photo from the Android app and calls xAI. 
 | `XAI_API_KEY` | `wrangler secret put XAI_API_KEY --env production` | Yes. This is the only xAI key. |
 | `GROK_MODEL` | `wrangler.jsonc` `env.production.vars` | Yes. Pinned to `grok-4.3` (or `grok-4.7`). Other model ids are rejected. |
 | `QUOTA_KV` | KV binding, see below | Yes, unless you set `QUOTA_DISABLED=true`. |
-| `DAILY_QUOTA` | var, default `30` | Yes with KV. Counts accepted requests per uid, or per IP when the app has no Firebase uid. The app still caps free users at 3. |
+| `DAILY_QUOTA` | var, default `30` | Yes with KV. Counts successful food analyses per uid, or per IP when the app has no Firebase uid. Rejects and provider failures do not count. The app still caps free users at 3 successful scans. |
 | `RATE_PER_MINUTE` | var, default `6` | Uses the same KV namespace. |
 | `VISION_ENV` | var `production` | Yes for the production env. |
 | `APP_CHECK_MODE` | var, default `staged` | `staged` does not require a token. `enforce` only checks that `X-Firebase-AppCheck` is present. Neither mode verifies the JWT. |

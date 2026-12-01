@@ -86,13 +86,13 @@ export async function handleRequest(request, env, deps = {}) {
   const uid = request.headers.get("X-SnapFast-Uid") || "";
   const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
 
+  let daily = null;
   try {
     if (await limited(env, identity, "rl", rateLimitPerMinute(env), minuteBucket(), 120)) {
       return respond("rate_limited", cors.headers);
     }
-    if (await limited(env, identity, "q", dailyCap(env), dayBucket(), 172800)) {
-      return respond("quota", cors.headers);
-    }
+    daily = await quotaPeek(env, identity, "q", dailyCap(env), dayBucket());
+    if (daily.blocked) return respond("quota", cors.headers);
   } catch {
     log({ level: "error", message: "quota_kv_error" });
     if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
@@ -102,6 +102,13 @@ export async function handleRequest(request, env, deps = {}) {
     const meal = provider === "gemini"
       ? await callGemini(env, image, mime, hint, cuisine, fetchImpl)
       : await callGrok(env, image, mime, hint, cuisine, uid, fetchImpl);
+    if (meal.is_food) {
+      try {
+        await quotaCommit(env, daily, 172800);
+      } catch {
+        log({ level: "error", message: "quota_kv_error" });
+      }
+    }
     log({
       message: "vision_done",
       provider,
@@ -203,17 +210,28 @@ async function counterKey(kind, identity, bucket) {
 }
 
 /**
- * Returns true when the count is already at the cap. A cap of 0 means the check is off.
- * An allowed request consumes one slot before the provider call, so a retry loop cannot
- * multiply xAI spend. Provider failures still count toward the cap.
+ * Rate limit: consume a slot before the provider call so a retry loop cannot
+ * hammer xAI. Daily quota is separate: [quotaPeek] only reads, and [quotaCommit]
+ * runs after a successful food result. Rejects and provider failures do not
+ * spend a daily scan.
  */
 async function limited(env, identity, kind, cap, bucket, ttl) {
-  if (!(cap > 0) || !env.QUOTA_KV) return false;
+  const state = await quotaPeek(env, identity, kind, cap, bucket);
+  if (state.blocked) return true;
+  await quotaCommit(env, state, ttl);
+  return false;
+}
+
+async function quotaPeek(env, identity, kind, cap, bucket) {
+  if (!(cap > 0) || !env.QUOTA_KV) return { blocked: false, key: null, n: 0 };
   const key = await counterKey(kind, identity, bucket);
   const n = Number(await env.QUOTA_KV.get(key) || "0");
-  if (n >= cap) return true;
-  await env.QUOTA_KV.put(key, String(n + 1), { expirationTtl: ttl });
-  return false;
+  return { blocked: n >= cap, key, n };
+}
+
+async function quotaCommit(env, state, ttl) {
+  if (!state || !state.key || !env.QUOTA_KV) return;
+  await env.QUOTA_KV.put(state.key, String(state.n + 1), { expirationTtl: ttl });
 }
 
 async function sha256(text) {
@@ -228,7 +246,7 @@ async function callGrok(env, image, mime, hint, cuisine, uid, fetchImpl) {
     model,
     store: false,
     temperature: 0.2,
-    max_output_tokens: 1024,
+    max_output_tokens: 1536,
     input: [
       { role: "system", content: INSTRUCTION },
       {
@@ -268,7 +286,7 @@ async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
         { inline_data: { mime_type: mime, data: image } },
       ],
     }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1024 },
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1536 },
   };
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetchImpl(url, {
