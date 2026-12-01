@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { handle } from "../src/index.js";
+import { handleRequest as handle } from "../src/handler.js";
 import { healthBody, logLine, redact, validateEnv } from "../src/guard.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
