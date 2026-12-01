@@ -1,3 +1,5 @@
+import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
+import java.io.File
 import java.util.Properties
 
 val localProps = Properties().apply {
@@ -5,13 +7,27 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 /** Reads a value from local.properties, then the environment; never hardcode secrets. */
-fun secret(name: String): String = (localProps.getProperty(name) ?: System.getenv(name) ?: "").replace("\"", "")
+fun secret(name: String): String = (localProps.getProperty(name) ?: System.getenv(name) ?: "").replace("\"", "").trim()
+
+/** Staging keys win. A blank staging key falls back to the shared key so local builds still configure. */
+fun stagingSecret(stagingName: String, sharedName: String): String {
+    val specific = secret(stagingName)
+    return if (specific.isNotBlank()) specific else secret(sharedName)
+}
+
+/** Absolute path of a secret that names an existing file, or null. Missing credentials must not fail configuration. */
+fun existingSecretFile(name: String): File? {
+    val path = secret(name)
+    if (path.isBlank()) return null
+    return listOf(File(path), rootProject.file(path)).firstOrNull { it.isFile }
+}
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("com.google.firebase.appdistribution")
 }
 
 android {
@@ -61,6 +77,37 @@ android {
     }
     buildTypes {
         debug { buildConfigField("boolean", "MOCK_BILLING", "true") }
+        // Pre-launch APK: com.snapfast.app.staging, installed beside production. Debuggable so App Check can use the debug provider.
+        create("staging") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "MOCK_BILLING", "true")
+            buildConfigField("String", "NUTRITION_API_URL", "\"${stagingSecret("STAGING_NUTRITION_API_URL", "NUTRITION_API_URL")}\"")
+            buildConfigField("String", "FIREBASE_APP_ID", "\"${stagingSecret("STAGING_FIREBASE_APP_ID", "FIREBASE_APP_ID")}\"")
+            buildConfigField("String", "FIREBASE_API_KEY", "\"${stagingSecret("STAGING_FIREBASE_API_KEY", "FIREBASE_API_KEY")}\"")
+            buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${stagingSecret("STAGING_FIREBASE_PROJECT_ID", "FIREBASE_PROJECT_ID")}\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${stagingSecret("STAGING_GOOGLE_WEB_CLIENT_ID", "GOOGLE_WEB_CLIENT_ID")}\"")
+            firebaseAppDistribution {
+                artifactType = "APK"
+                groups = secret("FIREBASE_TESTER_GROUPS").ifBlank { "internal-testers" }
+                val notesFile = existingSecretFile("RELEASE_NOTES_FILE")
+                if (notesFile != null) {
+                    releaseNotesFile = notesFile.absolutePath
+                } else {
+                    val notes = secret("RELEASE_NOTES")
+                    if (notes.isNotBlank()) releaseNotes = notes
+                }
+                // Do not fall back to FIREBASE_APP_ID. That value may be the production Android app.
+                val distributionAppId = secret("FIREBASE_STAGING_APP_ID").ifBlank { secret("STAGING_FIREBASE_APP_ID") }
+                if (distributionAppId.isNotBlank()) appId = distributionAppId
+                val credentials = existingSecretFile("FIREBASE_SERVICE_CREDENTIALS")
+                    ?: existingSecretFile("GOOGLE_APPLICATION_CREDENTIALS")
+                if (credentials != null) serviceCredentialsFile = credentials.absolutePath
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -80,6 +127,15 @@ android {
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests { isIncludeAndroidResources = true; all { it.systemProperty("roborazzi.test.record", "true"); it.maxHeapSize = "2g" } } }
     buildFeatures { compose = true; buildConfig = true }
+}
+
+val inheritedFirebaseProject = secret("FIREBASE_PROJECT_ID")
+if (secret("STAGING_FIREBASE_PROJECT_ID").isBlank() && inheritedFirebaseProject.isNotBlank() && inheritedFirebaseProject != "snapfast-staging") {
+    logger.warn(
+        "SnapFast staging will use FIREBASE_PROJECT_ID=$inheritedFirebaseProject. " +
+            "Set STAGING_FIREBASE_PROJECT_ID=snapfast-staging (and the other STAGING_FIREBASE_* keys) " +
+            "so pre-launch builds do not talk to another Firebase project."
+    )
 }
 
 dependencies {
@@ -120,6 +176,8 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
+    // Custom build type: no generated stagingImplementation accessor. Same debug provider as src/staging.
+    add("stagingImplementation", "com.google.firebase:firebase-appcheck-debug")
     testImplementation("junit:junit:4.13.2")
     // JVM screenshot tests (no emulator): Robolectric native graphics + Roborazzi
     testImplementation("org.robolectric:robolectric:4.14.1")

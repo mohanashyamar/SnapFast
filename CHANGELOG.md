@@ -8,6 +8,7 @@
 - **Vision proxy:** the Worker at `https://snapfast-vision.snapfast-mohanashyam.workers.dev` was healthy on 1 Dec 2026 (`ready: true`, App Check staged and not verified, zero-data retention off). This repo does not bake that URL. Redeploy so the 8-item prompt and success-only quota match this release. The xAI key is not in the app.
 
 ## Unreleased
+- **Staging builds:** a `staging` build (`com.snapfast.app.staging`, launcher name SnapFast Staging, mock billing) can target the `snapfast-staging` Firebase project and be uploaded with Firebase App Distribution. Credentials stay in `local.properties`. See docs/STAGING_AND_DISTRIBUTION.md.
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.
 
 ## 1.2.0 — 2026-11-05 ("Sky and light" redesign; prerelease)
