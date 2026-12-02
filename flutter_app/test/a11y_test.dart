@@ -10,6 +10,7 @@ import 'package:snapfast/app.dart';
 import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
 import 'package:snapfast/domain/fasting.dart';
+import 'package:snapfast/features/timer_screen.dart';
 import 'package:snapfast/domain/rhythm.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
@@ -365,27 +366,60 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('key screens do not overflow at 360 by 640', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 640));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets('key screens do not overflow on small phones', (tester) async {
+    addTearDown(() {
+      tester.binding.setSurfaceSize(null);
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
 
-    Future<void> visit(double scale) async {
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      await tester.pumpWidget(
-        app(const Settings(onboarded: true, healthAck: true)),
-      );
+    Future<void> settled(String reason) async {
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      for (final tab in ['Journal', 'Progress', 'Me', 'Today']) {
-        await tester.tap(find.text(tab));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: '$tab at ${scale}x');
-      }
+      expect(tester.takeException(), isNull, reason: reason);
     }
 
-    await visit(1);
-    await visit(2);
-    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    Widget timer() {
+      return ProviderScope(
+        overrides: [
+          settingsSeedProvider.overrideWithValue(const Settings(onboarded: true, healthAck: true)),
+          settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+          dbProvider.overrideWithValue(SnapFastDb.memory()),
+        ],
+        child: chrome(TimerScreen(now: DateTime(2026, 12, 2, 10))),
+      );
+    }
+
+    for (final size in const [Size(320, 568), Size(360, 640)]) {
+      await tester.binding.setSurfaceSize(size);
+      for (final scale in const [1.0, 2.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final label = '${size.width.toInt()}x${size.height.toInt()} at ${scale}x';
+        await tester.pumpWidget(app(const Settings(onboarded: true, healthAck: true)));
+        await settled('Today $label');
+        for (final tab in ['Journal', 'Progress', 'Me']) {
+          await tester.tap(find.text(tab));
+          await settled('$tab $label');
+        }
+        await tester.tap(find.text('Today').last);
+        await settled('Today tab $label');
+        await tester.pumpWidget(app(const Settings()));
+        await settled('Onboarding $label');
+        await tester.pumpWidget(timer());
+        await settled('Timer $label');
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  testWidgets('the raised Snap button top half opens Snap', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app(const Settings(onboarded: true, healthAck: true)));
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(find.byKey(const Key('snap-tab')));
+    await tester.tapAt(Offset(rect.center.dx, rect.top + 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Photo'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
   });

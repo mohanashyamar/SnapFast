@@ -74,7 +74,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return FScaffold(
       header: const FHeader(title: Text('Progress')),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        physics: SnapScroll.physics,
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: ref.watch(settingsProvider.select((s) => s.faith))),
           const SizedBox(height: 12),
@@ -86,7 +87,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          SingleChildScrollView(
+          SnapFade(
+            child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
@@ -98,6 +100,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(width: 8),
                 PillButton(label: 'Weight', selected: metric == 3, onPress: () => setState(() => metric = 3)),
               ],
+            ),
             ),
           ),
           const SizedBox(height: 10),
@@ -123,22 +126,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 MicroLabel(title),
                 const SizedBox(height: 4),
-                Text('Last $days days', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+                Text('Last $days days', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 const SizedBox(height: 12),
                 SizedBox(height: 190, child: _chart(chosen, gentle)),
                 const SizedBox(height: 8),
-                FButton(
+                SnapButton(
                   variant: .outline,
-                  onPress: () => showFSheet<void>(
+                  onPress: () => showSnapSheet<void>(
                     context: context,
-                    side: .btt,
-                    mainAxisMaxRatio: 0.72,
-                    builder: (sheet) => Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      child: _weightSheet(weights),
-                    ),
+                    title: 'Weight',
+                    child: Builder(builder: (sheet) => _weightSheet(weights, sheet)),
                   ),
-                  child: const Text('+ Log weight'),
+                  label: '+ Log weight',
                 ),
               ],
             ),
@@ -150,7 +149,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 const MicroLabel('Consistency'),
                 const SizedBox(height: 8),
-                Text('A quiet day pauses. It does not wipe the week.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+                Text('A quiet day pauses. It does not wipe the week.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
                 const SizedBox(height: 12),
                 HeatStrip(marks: marks, hideCounts: gentle),
               ],
@@ -190,32 +189,30 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: TextStyle(color: SnapColors.of(context).label, fontSize: 11)),
+            Text(label, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
             const SizedBox(height: 4),
-            Text(value, style: const TextStyle(fontSize: 14, fontFeatures: [FontFeature.tabularFigures()])),
+            Text(value, style: SnapType.figures(SnapType.value)),
           ],
         ),
       ),
     );
   }
 
-  Widget _weightSheet(List<WeightRow> weights) {
+  Widget _weightSheet(List<WeightRow> weights, BuildContext sheet) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MicroLabel('Weight'),
-        const SizedBox(height: 8),
         FTextField(control: .managed(controller: weightInput), label: const Text('Kilograms'), keyboardType: TextInputType.number),
         const SizedBox(height: 8),
-        FButton(
+        SnapButton(
           onPress: () async {
             final kg = double.tryParse(weightInput.text.replaceAll(',', '.'));
             if (kg == null || kg < 30 || kg > 300) return;
             await ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, kg);
-            if (!mounted) return;
-            weightInput.clear();
+            if (!sheet.mounted) return;
+            Navigator.of(sheet).pop();
           },
-          child: const Text('Log weight'),
+          label: 'Log weight',
         ),
         const SizedBox(height: 8),
         for (final row in weights.take(5))
@@ -223,7 +220,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             padding: const EdgeInsets.only(top: 6),
             child: Row(
               children: [
-                Expanded(child: Text('${row.kg} kg', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                Expanded(child: Text('${row.kg} kg', style: SnapType.figures(SnapType.body))),
                 FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWeight(row.id), child: const Text('Delete')),
               ],
             ),
@@ -253,7 +250,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               for (final spot in touched)
                 LineTooltipItem(
                   hideNumbers ? (spot.y > 0 ? 'Logged' : 'Quiet') : spot.y.toInt().toString(),
-                  TextStyle(color: colors.text, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
+                  SnapType.figures(SnapType.caption.copyWith(color: colors.text)),
                 ),
             ],
           ),
@@ -264,8 +261,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 36,
-              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toInt().toString(), style: TextStyle(color: colors.label, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()])),
+              reservedSize: 44,
+              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toInt().toString(), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label))),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -275,7 +272,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               getTitlesWidget: (value, meta) {
                 final i = value.round();
                 if (i < 0 || i >= series.length) return const SizedBox.shrink();
-                return Text('${i + 1}', style: TextStyle(color: colors.label, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()]));
+                return Text('${i + 1}', style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)));
               },
             ),
           ),

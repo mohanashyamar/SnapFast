@@ -63,6 +63,128 @@ class TapTarget extends StatelessWidget {
   }
 }
 
+class SnapNavRow extends StatelessWidget {
+  const SnapNavRow({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    return Semantics(
+      button: true,
+      label: title,
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              Icon(icon, size: SnapIcon.row, color: SnapPalette.of(context).fasting),
+              const SizedBox(width: SnapSpace.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: SnapType.body),
+                    Text(subtitle, style: SnapType.caption.copyWith(color: colors.label)),
+                  ],
+                ),
+              ),
+              Icon(FLucideIcons.chevronRight, size: SnapIcon.row, color: colors.label),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SnapFade extends StatelessWidget {
+  const SnapFade({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0x00000000), Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
+        stops: [0, 0.06, 0.94, 1],
+      ).createShader(bounds),
+      child: child,
+    );
+  }
+}
+
+class SnapSheet extends StatelessWidget {
+  const SnapSheet({super.key, required this.title, required this.child, this.expand = false});
+
+  final String title;
+  final Widget child;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    final grabber = Center(
+      child: Container(
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(color: colors.hairline, borderRadius: BorderRadius.circular(SnapRadius.pill)),
+      ),
+    );
+    final heading = Text(title, style: SnapType.sectionTitle);
+    if (expand) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: inset),
+        child: Column(
+          children: [
+            const SizedBox(height: SnapSpace.s2),
+            grabber,
+            const SizedBox(height: SnapSpace.s3),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4), child: Align(alignment: Alignment.centerLeft, child: heading)),
+            const SizedBox(height: SnapSpace.s3),
+            Expanded(child: child),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s6 + inset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grabber,
+          const SizedBox(height: SnapSpace.s3),
+          heading,
+          const SizedBox(height: SnapSpace.s3),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+Future<T?> showSnapSheet<T>({required BuildContext context, required String title, required Widget child, bool expand = false}) {
+  return showFSheet<T>(
+    context: context,
+    side: .btt,
+    mainAxisMaxRatio: expand ? 0.92 : null,
+    avoidBottomInset: false,
+    builder: (sheet) => SnapSheet(title: title, expand: expand, child: child),
+  );
+}
+
 class MicroLabel extends StatelessWidget {
   const MicroLabel(this.text, {super.key, this.color});
 
@@ -90,7 +212,7 @@ class HairlineCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(SnapRadius.card),
         border: Border.all(color: colors.hairline),
       ),
       child: ClipRRect(
@@ -120,7 +242,7 @@ class RecessedBox extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.recess,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SnapRadius.recess),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -153,7 +275,7 @@ class PillButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: on ? palette.fasting : colors.sheet,
-          borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(SnapRadius.pill),
           border: Border.all(color: on ? palette.fasting : colors.hairline),
         ),
         child: Text(
@@ -189,9 +311,8 @@ class Meter extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: TextStyle(color: colors.text, fontSize: 13))),
-              if (detail != null)
-                Text(detail!, style: TextStyle(color: colors.label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
+              Expanded(child: Text(label, style: SnapType.caption.copyWith(color: colors.text))),
+              if (detail != null) Text(detail!, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label))),
             ],
           ),
           const SizedBox(height: 6),
@@ -264,11 +385,7 @@ class StageTrack extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         hideNumbers ? stage.label : '${stage.fromHours}',
-                        style: TextStyle(
-                          color: stage == current ? palette.fasting : colors.label,
-                          fontSize: 10,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: SnapType.figures(SnapType.caption.copyWith(color: stage == current ? palette.fasting : colors.label)),
                       ),
                     ],
                   ),

@@ -42,6 +42,8 @@ void main() {
         expect(ratio(palette.meal, colors.card), greaterThanOrEqualTo(4.5), reason: '$id meal on card dark=$dark');
         expect(ratio(colors.label, colors.canvas), greaterThanOrEqualTo(4.5), reason: 'label on canvas dark=$dark');
         expect(ratio(colors.label, colors.card), greaterThanOrEqualTo(4.5), reason: 'label on card dark=$dark');
+        expect(ratio(SnapTokens.pause, colors.canvas), greaterThanOrEqualTo(3), reason: 'pause on canvas dark=$dark');
+        expect(ratio(SnapTokens.pause, colors.card), greaterThanOrEqualTo(3), reason: 'pause on card dark=$dark');
       }
     }
     expect(ratio(SnapColors.lightColors.label, const Color(0xFFFFFFFF)), greaterThanOrEqualTo(4.5));

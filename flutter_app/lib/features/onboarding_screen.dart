@@ -9,6 +9,7 @@ import '../domain/targets.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
+import '../widgets/chrome.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
@@ -52,7 +53,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _go(int next) {
     setState(() => step = next);
-    page.jumpToPage(next);
+    if (HapticsService.reduceMotionOf(context)) {
+      page.jumpToPage(next);
+      return;
+    }
+    page.animateToPage(next, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
   }
 
   void _next() {
@@ -112,23 +117,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _signIn() {
-    return showFSheet<void>(
+    return showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.72,
-      builder: (sheet) => Consumer(
+      title: 'Sign in',
+      child: Consumer(
         builder: (context, ref, _) {
           final hub = ref.watch(meHubProvider);
           final account = ref.watch(accountProvider);
           return ListenableBuilder(
             listenable: hub,
-            builder: (context, _) => Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: Column(
+            builder: (context, _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Sign in', style: SnapType.sectionTitle),
-                  const SizedBox(height: 8),
                   if (hub.notice != null) Text(hub.notice!, style: SnapType.body),
                   if (!account.configured) const Text('This build has no Firebase project.', style: SnapType.body),
                   const SizedBox(height: 8),
@@ -139,7 +139,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ],
                 ],
               ),
-            ),
           );
         },
       ),
@@ -190,21 +189,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: Row(
               children: [
                 if (step > 0) ...[
-                  Expanded(child: FButton(variant: .outline, onPress: () => _go(step - 1), child: const Text('Back'))),
+                  Expanded(child: SnapButton(variant: .outline, onPress: () => _go(step - 1), label: 'Back')),
                   const SizedBox(width: 8),
                 ],
-                Expanded(child: FButton(key: const Key('ob-next'), onPress: blocked ? null : _next, child: Text(step == 7 ? 'Start' : 'Continue'))),
+                Expanded(child: SnapButton(key: const Key('ob-next'), onPress: blocked ? null : _next, label: step == 7 ? 'Start' : 'Continue')),
               ],
             ),
           ),
           if (step == 0)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: FButton(
+              child: SnapButton(
                 key: const Key('ob-just-start'),
                 variant: .outline,
                 onPress: () => _go(4),
-                child: const Text('Just start'),
+                label: 'Just start',
               ),
             ),
         ],
@@ -383,14 +382,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       ],
       const SizedBox(height: 12),
-      FButton(variant: .ghost, onPress: _signIn, child: const Text('Already have an account? Sign in')),
+      SnapButton(variant: .ghost, onPress: _signIn, label: 'Already have an account? Sign in'),
     ]);
   }
 
   Widget _choice(String label, bool selected, VoidCallback onPress) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: FButton(variant: selected ? .primary : .outline, onPress: onPress, child: Text(label)),
+      child: SnapButton(variant: selected ? .primary : .outline, onPress: onPress, label: label),
     );
   }
 

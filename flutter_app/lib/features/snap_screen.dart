@@ -189,11 +189,11 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
 
   Future<void> _show(MealEstimate estimate) async {
     if (!mounted) return;
-    await showFSheet<void>(
+    await showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.92,
-      builder: (context) => MealEditor(
+      title: 'Meal',
+      expand: true,
+      child: Builder(builder: (context) => MealEditor(
         draft: MealDraft(estimate: estimate, photo: _lastJpeg),
         gentle: ref.read(settingsProvider).gentle,
         onRetake: () {
@@ -219,7 +219,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
           }
           if (context.mounted) Navigator.of(context).pop();
         },
-      ),
+      )),
     );
   }
 
@@ -230,7 +230,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       childPad: false,
       header: FHeader.nested(
         title: const Text('Snap'),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -324,7 +324,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         Positioned(
           left: 16,
           right: 16,
-          bottom: 24,
+          bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
           child: Column(
             children: [
               if (_hintOpen)
@@ -370,11 +370,11 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     return ColoredBox(
       color: SnapTokens.canvas,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 64, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 64, 16, 24 + MediaQuery.viewInsetsOf(context).bottom),
         children: [
           FTextField(control: .managed(controller: _query), label: const Text('Search dishes and packaged food')),
           const SizedBox(height: 8),
-          SingleChildScrollView(
+          SnapFade(child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
@@ -393,6 +393,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 ],
               ],
             ),
+          ),
           ),
           const SizedBox(height: 8),
           FButton(onPress: _busy ? null : _search, child: const Text('Search')),

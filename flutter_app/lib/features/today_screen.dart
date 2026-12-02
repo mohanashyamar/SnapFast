@@ -137,10 +137,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     }).toList();
     final ymd = clock.year * 10000 + clock.month * 100 + clock.day;
     return FScaffold(
-      header: FHeader(title: Text(_date(clock), style: SnapType.sectionTitle)),
+      header: FHeader(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Today', style: SnapType.sectionTitle),
+            Text(_date(clock), style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          ],
+        ),
+      ),
       child: ListView(
+        physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
           Wrap(
             spacing: 8,
@@ -153,7 +163,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ),
           if (ramadan) ...[
             const SizedBox(height: 6),
-            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()])),
+            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
           ],
           if (_toast != null) ...[
             const SizedBox(height: 8),
@@ -416,15 +426,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Future<void> _protocols(BuildContext context) {
-    return showFSheet<void>(
+    return showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.36,
-      builder: (sheet) => Consumer(
+      title: 'Protocol',
+      child: Consumer(
         builder: (context, ref, _) {
           final settings = ref.watch(settingsProvider);
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          return SizedBox(
+            height: 56,
             child: SingleChildScrollView(
               key: const Key('protocol-pills'),
               scrollDirection: Axis.horizontal,
@@ -452,21 +461,19 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Future<void> _guide(BuildContext context, Settings settings) {
-    return showFSheet<void>(
+    return showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.72,
-      builder: (sheet) => Consumer(
+      title: 'Field guide',
+      expand: true,
+      child: Consumer(
         builder: (context, ref, _) {
           final rows = ref.watch(stageDiscoveryProvider).value ?? const <StageDiscovery>[];
           final known = rows.map((row) => row.stage).toSet();
           final visible = [for (final stage in Stage.values) if (RhythmRules.stageVisible(stage, gentle: settings.gentle, cap: settings.gentleSupport, faith: false)) stage];
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              const Text('Field guide', style: SnapType.sectionTitle),
-              const SizedBox(height: 8),
-              Text(FastingEngine.stageNote, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
+              Text(FastingEngine.stageNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
               for (final stage in visible)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
@@ -493,44 +500,27 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Future<void> _macros(BuildContext context, double protein, double carbs, double fat, int eaten, int target) {
-    return showFSheet<void>(
+    return showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.46,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Today', style: SnapType.sectionTitle),
-            const SizedBox(height: 8),
-            Text('$eaten of $target kcal', style: SnapType.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
-            const SizedBox(height: 8),
-            Text('Protein ${protein.round()} g', style: SnapType.body),
-            Text('Carbs ${carbs.round()} g', style: SnapType.body),
-            Text('Fat ${fat.round()} g', style: SnapType.body),
-          ],
-        ),
+      title: 'Today',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$eaten of $target kcal', style: SnapType.figures(SnapType.body)),
+          const SizedBox(height: 8),
+          Text('Protein ${protein.round()} g', style: SnapType.figures(SnapType.body)),
+          Text('Carbs ${carbs.round()} g', style: SnapType.figures(SnapType.body)),
+          Text('Fat ${fat.round()} g', style: SnapType.figures(SnapType.body)),
+        ],
       ),
     );
   }
 
   Future<void> _done(BuildContext context, double hours) {
-    return showFSheet<void>(
+    return showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.4,
-      builder: (sheet) => Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Fast complete', style: SnapType.sectionTitle),
-            const SizedBox(height: 8),
-            Text('You kept the fast for ${_elapsed(hours)}.', style: SnapType.body),
-          ],
-        ),
-      ),
+      title: 'Fast complete',
+      child: Text('You kept the fast for ${_elapsed(hours)}.', style: SnapType.figures(SnapType.body)),
     );
   }
 

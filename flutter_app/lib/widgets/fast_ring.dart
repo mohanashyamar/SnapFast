@@ -51,13 +51,16 @@ class FastRing extends StatelessWidget {
             tick: colors.label,
           ),
           child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(center, key: centerKey, style: TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
-                const SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(color: colors.label, fontSize: 12)),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(center, key: centerKey, style: SnapType.figures(TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500))),
+                  const SizedBox(height: 4),
+                  Text(subtitle, style: SnapType.caption.copyWith(color: colors.label)),
+                ],
+              ),
             ),
           ),
         ),

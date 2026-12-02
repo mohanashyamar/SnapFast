@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,27 +43,56 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/me',
               builder: (context, state) => const MeScreen(),
               routes: [
-                GoRoute(path: 'account', builder: (context, state) => const AccountPage()),
-                GoRoute(path: 'pro', builder: (context, state) => const ProPage()),
-                GoRoute(path: 'fasting', builder: (context, state) => const FastingSettingsPage()),
-                GoRoute(path: 'food', builder: (context, state) => const FoodPage()),
-                GoRoute(path: 'appearance', builder: (context, state) => const AppearancePage()),
-                GoRoute(path: 'reminders', builder: (context, state) => const RemindersPage()),
-                GoRoute(path: 'gentle', builder: (context, state) => const GentlePage()),
-                GoRoute(path: 'devices', builder: (context, state) => const DevicesPage()),
-                GoRoute(path: 'credits', builder: (context, state) => const CreditsPage()),
+                GoRoute(path: 'account', pageBuilder: (context, state) => _slide(state, const AccountPage())),
+                GoRoute(path: 'pro', pageBuilder: (context, state) => _slide(state, const ProPage())),
+                GoRoute(path: 'fasting', pageBuilder: (context, state) => _slide(state, const FastingSettingsPage())),
+                GoRoute(path: 'food', pageBuilder: (context, state) => _slide(state, const FoodPage())),
+                GoRoute(path: 'appearance', pageBuilder: (context, state) => _slide(state, const AppearancePage())),
+                GoRoute(path: 'reminders', pageBuilder: (context, state) => _slide(state, const RemindersPage())),
+                GoRoute(path: 'gentle', pageBuilder: (context, state) => _slide(state, const GentlePage())),
+                GoRoute(path: 'devices', pageBuilder: (context, state) => _slide(state, const DevicesPage())),
+                GoRoute(path: 'credits', pageBuilder: (context, state) => _slide(state, const CreditsPage())),
               ],
             ),
           ]),
         ],
       ),
       GoRoute(path: '/timer', builder: (context, state) => const TimerScreen()),
-      GoRoute(path: '/snap', builder: (context, state) => const SnapScreen()),
+      GoRoute(path: '/snap', pageBuilder: (context, state) => _fade(state, const SnapScreen())),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+Duration get _motion => Platform.environment['FLUTTER_TEST'] == 'true' ? Duration.zero : const Duration(milliseconds: 280);
+
+CustomTransitionPage<void> _slide(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: _motion,
+    reverseTransitionDuration: _motion,
+    child: child,
+    transitionsBuilder: (context, animation, secondary, child) {
+      if (MediaQuery.of(context).disableAnimations) return child;
+      final offset = Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+      return SlideTransition(position: offset, child: FadeTransition(opacity: animation, child: child));
+    },
+  );
+}
+
+CustomTransitionPage<void> _fade(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: _motion,
+    reverseTransitionDuration: _motion,
+    child: child,
+    transitionsBuilder: (context, animation, secondary, child) {
+      if (MediaQuery.of(context).disableAnimations) return child;
+      return FadeTransition(opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic), child: child);
+    },
+  );
+}
 
 class _SettingsRefresh extends ChangeNotifier {
   _SettingsRefresh(Ref ref) {

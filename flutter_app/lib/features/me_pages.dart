@@ -28,7 +28,7 @@ class MePage extends StatelessWidget {
     return FScaffold(
       header: FHeader.nested(
         title: Text(title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -532,7 +532,7 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.2.2+27', style: TextStyle(fontSize: 15)),
+        const Text('SnapFast 2.3.0+28', style: SnapType.body),
         const SizedBox(height: 8),
         Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         for (final entry in packageLicenses.entries)
