@@ -4,6 +4,8 @@ import '../domain/fasting.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
+bool snapDark(BuildContext context) => SnapCanvas.darkOf(context);
+
 class MicroLabel extends StatelessWidget {
   const MicroLabel(this.text, {super.key, this.color = SnapTokens.label});
 
@@ -14,7 +16,7 @@ class MicroLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text.toUpperCase(),
-      style: TextStyle(color: color, fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600),
+      style: SnapType.micro.copyWith(color: color),
     );
   }
 }
@@ -27,11 +29,41 @@ class HairlineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = snapDark(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: SnapTokens.card,
+        color: dark ? SnapTokens.card : SnapTokens.cardLight,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: dark ? SnapTokens.hairline : SnapTokens.hairlineLight),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(17),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(color: dark ? SnapTokens.litEdge : SnapTokens.litEdgeLight, child: const SizedBox(height: 1)),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RecessedBox extends StatelessWidget {
+  const RecessedBox({super.key, required this.child, this.padding = const EdgeInsets.all(12)});
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = snapDark(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? SnapTokens.recess : SnapTokens.recessLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SnapTokens.hairline),
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -64,7 +96,7 @@ class PillButton extends StatelessWidget {
           label,
           style: TextStyle(
             color: !enabled ? SnapTokens.pause : (on ? palette.ink : SnapTokens.text),
-            fontSize: 13,
+            fontSize: SnapType.label.fontSize,
             fontWeight: FontWeight.w600,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

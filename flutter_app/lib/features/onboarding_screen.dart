@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
-import '../domain/quiz.dart';
+import '../domain/rhythm.dart';
 import '../domain/targets.dart';
+import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
+import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -33,36 +34,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   var experience = 'new';
   var wakeHour = 7;
   var mainMeal = 'lunch';
-  var cuisineId = '';
-  final regions = <String>{};
-  final foodPrefs = <String>{};
-  final observances = <String>{};
   final weight = TextEditingController(text: '70');
   final height = TextEditingController(text: '170');
   final age = TextEditingController(text: '30');
-
-  @override
-  void initState() {
-    super.initState();
-    for (final controller in [weight, height, age]) {
-      controller.addListener(() {
-        if (mounted) setState(() {});
-      });
-    }
-  }
+  final page = PageController();
+  final wakeWheel = FixedExtentScrollController(initialItem: 3);
 
   @override
   void dispose() {
     weight.dispose();
     height.dispose();
     age.dispose();
+    page.dispose();
+    wakeWheel.dispose();
     super.dispose();
   }
 
+  void _go(int next) {
+    setState(() => step = next);
+    page.jumpToPage(next);
+  }
+
   void _next() {
-    if (step == 2 && !ack) return;
-    if (step < 3) {
-      setState(() => step += 1);
+    if (step == 4 && !ack) return;
+    if (step < 7) {
+      _go(step + 1);
       return;
     }
     _finish();
@@ -108,10 +104,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           pregnant: pregnant,
           protocolId: protocolId,
           eatingStartMinute: eatingStartMinute,
-          cuisineId: cuisineId,
-          regions: regions,
-          foodPrefs: foodPrefs,
-          observances: observances,
           quizWake: wakeHour * 60,
           quizExp: experience,
           quizMain: mainMeal,
@@ -135,24 +127,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Sign in', style: TextStyle(fontSize: 16)),
+                  const Text('Sign in', style: SnapType.sectionTitle),
                   const SizedBox(height: 8),
-                  if (hub.notice != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(hub.notice!)),
-                  if (!account.configured)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 8),
-                      child: Text('This build has no Firebase project.'),
-                    ),
+                  if (hub.notice != null) Text(hub.notice!, style: SnapType.body),
+                  if (!account.configured) const Text('This build has no Firebase project.', style: SnapType.body),
+                  const SizedBox(height: 8),
                   FButton(variant: .outline, onPress: hub.google, child: const Text('Continue with Google')),
                   if (account.configured) ...[
                     const SizedBox(height: 8),
-                    FTextField(control: .managed(controller: hub.email), label: const Text('Email'), keyboardType: TextInputType.emailAddress),
-                    const SizedBox(height: 8),
-                    FTextField(control: .managed(controller: hub.password), label: const Text('Password'), obscureText: true),
-                    const SizedBox(height: 8),
-                    FButton(onPress: () => hub.run(() => account.signInEmail(hub.email.text, hub.password.text)), child: const Text('Email sign in')),
-                    const SizedBox(height: 8),
-                    FButton(variant: .ghost, onPress: () => hub.run(account.signInAnonymous), child: const Text('Anonymous id for scans')),
+                    FButton(onPress: () => hub.run(account.signInAnonymous), child: const Text('Anonymous id for scans')),
                   ],
                 ],
               ),
@@ -165,304 +148,279 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final blocked = step == 4 && !ack;
     return FScaffold(
-      header: FHeader(title: Text(_title)),
+      header: FHeader(title: Text(_title, style: SnapType.sectionTitle)),
       child: Column(
         children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Row(
+              key: const Key('ob-steps'),
               children: [
-                Row(
-                  key: const Key('ob-steps'),
-                  children: [
-                    for (var i = 0; i < 4; i++)
-                      Expanded(
-                        child: Container(
-                          height: 4,
-                          margin: const EdgeInsets.only(right: 6),
-                          color: i <= step ? SnapTokens.fasting : SnapTokens.hairline,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(_body, style: const TextStyle(fontSize: 15, height: 1.4)),
-                const SizedBox(height: 20),
-                ..._controls(),
-                const SizedBox(height: 12),
+                for (var i = 0; i < 8; i++)
+                  Expanded(
+                    child: Container(
+                      height: 4,
+                      margin: const EdgeInsets.only(right: 4),
+                      color: i <= step ? SnapTokens.fasting : SnapTokens.hairline,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: PageView(
+              controller: page,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _welcome(),
+                _feel(),
+                _wake(),
+                _modes(),
+                _health(),
+                _body(),
+                _building(),
+                _plan(),
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    if (step > 0) ...[
-                      Expanded(child: FButton(variant: .outline, onPress: () => setState(() => step -= 1), child: const Text('Back'))),
-                      const SizedBox(width: 8),
-                    ],
-                    Expanded(child: FButton(key: const Key('ob-next'), onPress: _next, child: Text(step == 3 ? 'Start' : 'Continue'))),
-                  ],
-                ),
-                if (step == 0) ...[
-                  const SizedBox(height: 8),
-                  FButton(
-                    key: const Key('ob-just-start'),
-                    variant: .outline,
-                    onPress: () => setState(() => step = 2),
-                    child: const Text('Just start'),
-                  ),
-                  const SizedBox(height: 4),
-                  FButton(variant: .ghost, onPress: _signIn, child: const Text('Already have an account? Sign in')),
+                if (step > 0) ...[
+                  Expanded(child: FButton(variant: .outline, onPress: () => _go(step - 1), child: const Text('Back'))),
+                  const SizedBox(width: 8),
                 ],
+                Expanded(child: FButton(key: const Key('ob-next'), onPress: blocked ? null : _next, child: Text(step == 7 ? 'Start' : 'Continue'))),
               ],
             ),
           ),
+          if (step == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: FButton(
+                key: const Key('ob-just-start'),
+                variant: .outline,
+                onPress: () => _go(4),
+                child: const Text('Just start'),
+              ),
+            ),
         ],
       ),
     );
   }
 
   String get _title => switch (step) {
-        0 => 'SnapFast',
+        0 => 'Welcome',
         1 => 'How fasting should feel',
-        2 => 'Health acknowledgement',
-        _ => 'Your targets',
+        2 => 'Wake and main meal',
+        3 => 'Your modes',
+        4 => 'Health acknowledgement',
+        5 => 'Body basics',
+        6 => 'Building your rhythm',
+        _ => 'Your plan',
       };
 
-  String get _body => switch (step) {
-        0 => 'A quiet fasting timer and a meal camera. Missed days pause. Nothing here is medical advice.',
-        1 => 'Gentle mode hides calorie numbers. Faith fasting is free, including Ramadan, and it has no points, levels, or religious imagery.',
-        2 => 'Fasting is not right for everyone. This acknowledgement is required before the app opens.',
-        _ => 'Mifflin–St Jeor estimate. You can change it later. Not a prescription.',
-      };
-
-  List<Widget> _controls() {
-    final current = switch (step) {
-      1 => [
-          FSwitch(value: gentle, onChange: (v) => setState(() => gentle = v), label: const Text('Gentle mode')),
-          const SizedBox(height: 12),
-          FSwitch(value: gentleSupport, onChange: (v) => setState(() => gentleSupport = v), label: const Text('Cap fasts at 14 hours')),
-          const SizedBox(height: 12),
-          FSwitch(value: faith, onChange: (v) => setState(() => faith = v), label: const Text('Faith fasting')),
-          const SizedBox(height: 12),
-          FSwitch(value: pregnant, onChange: (v) => setState(() => pregnant = v), label: const Text('Pregnancy, fasting off')),
-          const SizedBox(height: 12),
-          const Text('The 14 hour cap is the eating-disorder support limit. Long fasts stay off while it is on.', style: TextStyle(color: SnapTokens.label, fontSize: 12, height: 1.35)),
-          const SizedBox(height: 12),
-          const Text('Experience', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final item in const [('new', 'New'), ('some', 'Some'), ('regular', 'Regular')])
-                FButton(
-                  variant: experience == item.$1 ? .primary : .outline,
-                  onPress: () => setState(() {
-                    experience = item.$1;
-                    protocolId = QuizPlanner.protocolFor(item.$1);
-                    if (gentleSupport && !FastingEngine.protocolAllowed(Protocol.of(protocolId), gentleSupport: true)) protocolId = '14:10';
-                  }),
-                  child: Text(item.$2),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text('Observances', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final item in const [('ramadan', 'Ramadan'), ('navratri', 'Navratri'), ('ekadashi', 'Ekadashi'), ('lent', 'Lent'), ('orthodox_lent', 'Orthodox Lent')])
-                FButton(
-                  variant: observances.contains(item.$1) ? .primary : .outline,
-                  onPress: () => setState(() => observances.contains(item.$1) ? observances.remove(item.$1) : observances.add(item.$1)),
-                  child: Text(item.$2),
-                ),
-            ],
-          ),
-        ],
-      2 => [
-          FCheckbox(
-            key: const Key('ob-ack'),
-            value: ack,
-            onChange: (v) => setState(() => ack = v),
-            label: const Text('I understand this is not medical advice'),
-          ),
-          if (!ack) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Tick the acknowledgement to continue.', style: TextStyle(color: SnapTokens.error, fontSize: 12))),
-        ],
-      3 => [
-          FTextField(control: .managed(controller: weight), label: const Text('Weight, kg'), keyboardType: TextInputType.number),
-          const SizedBox(height: 12),
-          FTextField(control: .managed(controller: height), label: const Text('Height, cm'), keyboardType: TextInputType.number),
-          const SizedBox(height: 12),
-          FTextField(control: .managed(controller: age), label: const Text('Age'), keyboardType: TextInputType.number),
-          const SizedBox(height: 12),
-          _choice('Sex', sex, const ['male', 'female'], (v) => sex = v),
-          _choice('Goal', goal, const ['lose', 'maintain', 'gain'], (v) => goal = v),
-          _choice('Activity', activity, const ['sedentary', 'light', 'moderate', 'active', 'very'], (v) => activity = v),
-          const SizedBox(height: 8),
-          const Text('Wake and main meal', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final hour in [5, 6, 7, 8, 9])
-                FButton(
-                  variant: wakeHour == hour ? .primary : .outline,
-                  onPress: () => setState(() {
-                    wakeHour = hour;
-                    eatingStartMinute = QuizPlanner.eatingStart(experience: experience, mainMeal: mainMeal, wakeMinute: hour * 60);
-                  }),
-                  child: Text('$hour:00'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final meal in const ['breakfast', 'lunch', 'dinner'])
-                FButton(
-                  variant: mainMeal == meal ? .primary : .outline,
-                  onPress: () => setState(() {
-                    mainMeal = meal;
-                    eatingStartMinute = QuizPlanner.eatingStart(experience: experience, mainMeal: meal, wakeMinute: wakeHour * 60);
-                  }),
-                  child: Text(meal),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text('Cuisine', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final id in CuisineDb.cuisines)
-                FButton(
-                  variant: cuisineId == id ? .primary : .outline,
-                  onPress: () => setState(() => cuisineId = id),
-                  child: Text(CuisineDb.labels[id] ?? id),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text('Food preferences', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final pref in const ['vegetarian', 'vegan', 'jain', 'halal', 'no_pork', 'no_beef', 'no_alcohol', 'no_egg'])
-                FButton(
-                  variant: foodPrefs.contains(pref) ? .primary : .outline,
-                  onPress: () => setState(() => foodPrefs.contains(pref) ? foodPrefs.remove(pref) : foodPrefs.add(pref)),
-                  child: Text(pref.replaceAll('_', ' ')),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text('Places', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final country in const ['AE', 'SA', 'US', 'GB', 'DE', 'FR', 'ES', 'BR', 'MX', 'TR', 'ID', 'IN', 'JP', 'PK', 'EG', 'CN', 'MY', 'RU'])
-                FButton(
-                  variant: regions.any((r) => r == country || r.startsWith('$country/')) ? .primary : .outline,
-                  onPress: () => setState(() {
-                    if (regions.contains(country)) {
-                      regions.remove(country);
-                    } else {
-                      regions.add(country);
-                    }
-                  }),
-                  child: Text(country),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('Protocol', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final protocol in Protocol.all)
-                FButton(
-                  variant: protocolId == protocol.id ? .primary : .outline,
-                  onPress: FastingEngine.protocolAllowed(protocol, gentleSupport: gentleSupport) ? () => setState(() => protocolId = protocol.id) : null,
-                  child: Text(protocol.label),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              FButton(variant: .outline, onPress: () => setState(() => eatingStartMinute = (eatingStartMinute - 60 + 1440) % 1440), child: const Text('−1 h')),
-              const SizedBox(width: 8),
-              Text('Eating window ${eatingStartMinute ~/ 60}:${(eatingStartMinute % 60).toString().padLeft(2, '0')}', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-              const SizedBox(width: 8),
-              FButton(variant: .outline, onPress: () => setState(() => eatingStartMinute = (eatingStartMinute + 60) % 1440), child: const Text('+1 h')),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const SizedBox(height: 12),
-          Text(_preview(), style: const TextStyle(color: SnapTokens.meal)),
-        ],
-      _ => <Widget>[],
-    };
-    return current;
+  Widget _pad(List<Widget> children) {
+    return ListView(padding: const EdgeInsets.all(20), children: children);
   }
 
-  Widget _choice(String label, String value, List<String> options, ValueChanged<String> onPick) {
+  Widget _welcome() {
+    return _pad([
+      const Text('A quiet fasting timer and a meal camera.', style: SnapType.body),
+      const SizedBox(height: 16),
+      const Center(
+        child: StageDial(
+          hours: 6,
+          stages: Stage.values,
+          finish: DialFinish.obsidian,
+          headline: 'Early',
+          center: '6:00',
+          onTap: _noop,
+          size: 220,
+        ),
+      ),
+    ]);
+  }
+
+  Widget _feel() {
+    return _pad([
+      const Text('How familiar does fasting feel?', style: SnapType.body),
+      const SizedBox(height: 12),
+      _choice('New to fasting', experience == 'new', () => setState(() => experience = 'new')),
+      _choice('Some practice', experience == 'some', () => setState(() => experience = 'some')),
+      _choice('At ease', experience == 'steady', () => setState(() => experience = 'steady')),
+    ]);
+  }
+
+  Widget _wake() {
+    return _pad([
+      const Text('When do you usually wake?', style: SnapType.body),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 120,
+        child: ListWheelScrollView.useDelegate(
+          itemExtent: 36,
+          controller: wakeWheel,
+          onSelectedItemChanged: (index) => setState(() => wakeHour = index + 4),
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: 8,
+            builder: (context, index) => Center(child: Text('${index + 4}:00', style: SnapType.sectionTitle.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text('Main meal', style: SnapType.label.copyWith(color: SnapTokens.label)),
+      const SizedBox(height: 8),
+      _choice('Breakfast', mainMeal == 'breakfast', () => setState(() => mainMeal = 'breakfast')),
+      _choice('Lunch', mainMeal == 'lunch', () => setState(() => mainMeal = 'lunch')),
+      _choice('Dinner', mainMeal == 'dinner', () => setState(() => mainMeal = 'dinner')),
+    ]);
+  }
+
+  Widget _modes() {
+    return _pad([
+      const Text('Choose what should stay quiet.', style: SnapType.body),
+      const SizedBox(height: 12),
+      _choice('Gentle mode hides numbers', gentle, () => setState(() => gentle = !gentle)),
+      _choice('Faith fasting, no points or levels', faith, () => setState(() => faith = !faith)),
+      _choice('Cap fasts at 14 hours', gentleSupport, () => setState(() => gentleSupport = !gentleSupport)),
+      _choice('Pregnancy, fasting off', pregnant, () => setState(() => pregnant = !pregnant)),
+    ]);
+  }
+
+  Widget _health() {
+    return _pad([
+      const Text('Fasting is not right for everyone. This acknowledgement is required before the app opens.', style: SnapType.body),
+      const SizedBox(height: 16),
+      FSwitch(
+        key: const Key('ob-ack'),
+        value: ack,
+        onChange: (value) => setState(() => ack = value),
+        label: const Text('I understand this is not medical advice'),
+      ),
+    ]);
+  }
+
+  Widget _body() {
+    return _pad([
+      const Text('Optional. You can change this later.', style: SnapType.body),
+      const SizedBox(height: 12),
+      _stepper('Weight', weight, 1),
+      _stepper('Height', height, 1),
+      _stepper('Age', age, 1),
+      const SizedBox(height: 8),
+      Text('Body', style: SnapType.label.copyWith(color: SnapTokens.label)),
+      _choice('Woman', sex == 'female', () => setState(() => sex = 'female')),
+      _choice('Man', sex == 'male', () => setState(() => sex = 'male')),
+      Text('Aim', style: SnapType.label.copyWith(color: SnapTokens.label)),
+      _choice('Lose a little', goal == 'lose', () => setState(() => goal = 'lose')),
+      _choice('Stay steady', goal == 'maintain', () => setState(() => goal = 'maintain')),
+      _choice('Gain a little', goal == 'gain', () => setState(() => goal = 'gain')),
+      Text('Days', style: SnapType.label.copyWith(color: SnapTokens.label)),
+      _choice('Restful', activity == 'sedentary', () => setState(() => activity = 'sedentary')),
+      _choice('Light', activity == 'light', () => setState(() => activity = 'light')),
+      _choice('Steady', activity == 'moderate', () => setState(() => activity = 'moderate')),
+      _choice('Active', activity == 'active', () => setState(() => activity = 'active')),
+      _choice('Lively', activity == 'very', () => setState(() => activity = 'very')),
+      if (gentle) ...[
+        const SizedBox(height: 8),
+        FButton(variant: .outline, onPress: () => _go(6), child: const Text('Skip')),
+      ],
+    ]);
+  }
+
+  Widget _building() {
+    return _pad([
+      const Text('Reading your answers', style: SnapType.body),
+      const SizedBox(height: 8),
+      const Text('Setting the window', style: SnapType.body),
+      const SizedBox(height: 8),
+      const Text('Your plan is ready', style: SnapType.body),
+    ]);
+  }
+
+  Widget _plan() {
+    final motion = HapticsService.motionAllowed(context);
+    return _pad([
+      if (!gentle)
+        Center(
+          child: StageDial(
+            hours: motion ? 8 : 8,
+            stages: RhythmRules.dialStages(gentle: gentle, cap: gentleSupport, faith: faith),
+            finish: DialFinish.obsidian,
+            headline: faith ? 'Fasting' : 'Early',
+            center: gentle || faith ? 'Fasting' : '8:00',
+            onTap: _noop,
+            size: 200,
+          ),
+        ),
+      if (!gentle) ...[
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            FButton(variant: .outline, onPress: () => setState(() => eatingStartMinute = (eatingStartMinute - 60 + 1440) % 1440), child: const Text('-1 h')),
+            const SizedBox(width: 8),
+            const Text('Window', style: SnapType.body),
+            const SizedBox(width: 8),
+            FButton(variant: .outline, onPress: () => setState(() => eatingStartMinute = (eatingStartMinute + 60) % 1440), child: const Text('+1 h')),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final protocol in Protocol.all)
+              if (FastingEngine.protocolAllowed(protocol, gentleSupport: gentleSupport))
+                FButton(
+                  variant: protocolId == protocol.id ? .primary : .outline,
+                  onPress: () => setState(() => protocolId = protocol.id),
+                  child: Text(protocol.label),
+                ),
+          ],
+        ),
+      ],
+      const SizedBox(height: 12),
+      FButton(variant: .ghost, onPress: _signIn, child: const Text('Already have an account? Sign in')),
+    ]);
+  }
+
+  Widget _choice(String label, bool selected, VoidCallback onPress) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      child: FButton(variant: selected ? .primary : .outline, onPress: onPress, child: Text(label)),
+    );
+  }
+
+  Widget _stepper(String label, TextEditingController controller, int delta) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
         children: [
-          Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
-          for (final option in options)
-            FButton(
-              variant: value == option ? .primary : .outline,
-              onPress: () => setState(() => onPick(option)),
-              child: Text(option),
-            ),
+          Expanded(child: Text(label, style: SnapType.body)),
+          FButton(
+            variant: .outline,
+            onPress: () {
+              final next = (double.tryParse(controller.text) ?? 0) - delta;
+              controller.text = next.toStringAsFixed(0);
+            },
+            child: const Text('−'),
+          ),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(controller.text, style: SnapType.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
+          FButton(
+            variant: .outline,
+            onPress: () {
+              final next = (double.tryParse(controller.text) ?? 0) + delta;
+              controller.text = next.toStringAsFixed(0);
+            },
+            child: const Text('+'),
+          ),
         ],
       ),
     );
   }
-
-  String _preview() {
-    final profile = Profile(
-      weightKg: double.tryParse(weight.text) ?? 0,
-      heightCm: double.tryParse(height.text) ?? 0,
-      age: int.tryParse(age.text) ?? 0,
-      sex: sex == 'female' ? Sex.female : Sex.male,
-      goal: switch (goal) {
-        'lose' => Goal.lose,
-        'gain' => Goal.gain,
-        _ => Goal.maintain,
-      },
-      activity: switch (activity) {
-        'sedentary' => Activity.sedentary,
-        'moderate' => Activity.moderate,
-        'active' => Activity.active,
-        'very' => Activity.veryActive,
-        _ => Activity.light,
-      },
-    );
-    if (!profile.valid) return 'Enter a realistic weight, height, and age.';
-    if (gentle) return 'Targets stay hidden in gentle mode.';
-    final t = TargetCalculator.compute(profile);
-    return '${t.calories} kcal · P ${t.proteinG} g · C ${t.carbsG} g · F ${t.fatG} g';
-  }
 }
+
+void _noop() {}

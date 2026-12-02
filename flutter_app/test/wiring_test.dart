@@ -45,8 +45,7 @@ void main() {
     await _reveal(tester, find.byKey(const Key('water-250')));
     await tester.tap(find.byKey(const Key('water-250')));
     await tester.pumpAndSettle();
-    await _reveal(tester, find.byKey(const Key('water-500')));
-    await tester.tap(find.byKey(const Key('water-500')));
+    await tester.longPress(find.byKey(const Key('water-250')));
     await tester.pumpAndSettle();
     final water = await harness.db.allWater();
     expect(water.map((row) => row.ml).toList(), [500, 250]);
@@ -221,8 +220,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ob-ack')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('ob-next')));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      if (find.text('Start').hitTestable().evaluate().isNotEmpty) break;
+      await tester.tap(find.byKey(const Key('ob-next')));
+      await tester.pumpAndSettle();
+    }
     await _reveal(tester, find.text('Start'));
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();

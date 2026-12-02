@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,13 +12,17 @@ import '../data/settings.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/prayer.dart';
-import '../state/providers.dart';
 import '../domain/quiz.dart';
+import '../domain/rhythm.dart';
+import '../platform/haptics.dart';
+import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
-import '../widgets/fast_ring.dart';
+import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
+import '../widgets/stage_dial.dart';
+import '../widgets/water_vessel.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.now});
@@ -28,18 +35,74 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
-class _TodayBody extends ConsumerWidget {
+class _TodayBody extends ConsumerStatefulWidget {
   const _TodayBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TodayBody> createState() => _TodayBodyState();
+}
+
+class _TodayBodyState extends ConsumerState<_TodayBody> {
+  String? _toast;
+  Timer? _toastTimer;
+  var _goalNoted = false;
+
+  @override
+  void dispose() {
+    _toastTimer?.cancel();
+    super.dispose();
+  }
+
+  void _toastFor(String message) {
+    _toastTimer?.cancel();
+    setState(() => _toast = message);
+    _toastTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _toast = null);
+    });
+  }
+
+  Future<void> _sync(Settings settings, double hours, List<MealStamp> stamps, int meals, int waterDays, bool hadFast, int goodWeek) async {
+    if (settings.faith) return;
+    final db = ref.read(dbProvider);
+    final at = DateTime.now().millisecondsSinceEpoch;
+    final knownStages = (await db.allStages()).map((row) => row.stage).toSet();
+    for (final stage in Stage.values) {
+      if (!RhythmRules.stageVisible(stage, gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith)) continue;
+      if (hours + 0.01 < stage.fromHours || stage.fromHours == 0) continue;
+      if (knownStages.add(stage.name)) {
+        await db.unlockStage(stage.name, at);
+        if (mounted) _toastFor(stage.label);
+        if (mounted) await HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
+      }
+    }
+    final owned = (await db.allMilestones()).map((row) => row.id).toSet();
+    final earned = RhythmRules.newlyEarned(
+      faith: settings.faith,
+      hadFast: hadFast,
+      goodThisWeek: goodWeek,
+      meals: meals,
+      waterGoalDays: waterDays,
+      already: owned,
+    );
+    for (final id in earned) {
+      await db.unlockMilestone(id, at);
+      final finish = DialFinish.earnedBy(id);
+      if (finish != null) await db.unlockFinish(finish, at);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final clock = LiveClock.read(context);
     final settings = ref.watch(settingsProvider);
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
+    final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
+    final milestones = ref.watch(milestoneProvider).value ?? const <Milestone>[];
     final status = FastingEngine.status(settings.fasting, clock);
+    final hours = FastingEngine.elapsedHours(status, clock);
+    final stage = FastingEngine.stageAt(status.inEatingWindow || status.fastingOff ? 0 : hours);
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
-    final count = FastingEngine.streak(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock);
     final todayMeals = meals.where((m) => DayKey.same(m.timestamp, clock)).toList();
     final eaten = todayMeals.fold<int>(0, (a, m) => a + m.calories);
     final protein = todayMeals.fold<double>(0, (a, m) => a + m.proteinG);
@@ -47,103 +110,271 @@ class _TodayBody extends ConsumerWidget {
     final fat = todayMeals.fold<double>(0, (a, m) => a + m.fatG);
     final drunk = water.where((w) => DayKey.same(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
     final ramadan = Hijri.isRamadan(clock, settings.ramadanMode);
-    final target = status.calorieTarget;
-    final palette = SnapPalette.of(context);
+    final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+    final yMark = FastingEngine.markDay(day: yesterday, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays);
+    final stages = RhythmRules.dialStages(gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith);
+    final animate = HapticsService.motionAllowed(context);
+    final weekStart = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
+    final weekMarks = [
+      for (var i = 0; i < 7; i++)
+        FastingEngine.markDay(day: weekStart.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays),
+    ];
+    final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
+    final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
+    unawaited(_sync(settings, status.inEatingWindow || status.fastingOff ? 0 : hours, stamps, meals.length, waterDays, fasts.isNotEmpty || settings.activeFastStartMs > 0, goodWeek));
+    if (drunk >= settings.waterTarget && settings.waterTarget > 0 && !_goalNoted) {
+      _goalNoted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        _toastFor('Water goal met');
+        await HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
+      });
+    }
+    final morning = milestones.where((row) {
+      final at = DateTime.fromMillisecondsSinceEpoch(row.unlockedAt);
+      final prior = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+      return at.year == prior.year && at.month == prior.month && at.day == prior.day;
+    }).toList();
+    final ymd = clock.year * 10000 + clock.month * 100 + clock.day;
     return FScaffold(
-      header: const FHeader(title: Text('Today')),
+      header: FHeader(title: Text(_date(clock), style: SnapType.sectionTitle)),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 120),
+        scrollCacheExtent: const ScrollCacheExtent.pixels(900),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
         children: [
           Row(
             children: [
-              if (!settings.faith) Expanded(child: _week(clock, stamps, settings)),
-              const SizedBox(width: 8),
-              FButton(
-                key: const Key('protocol-open'),
-                variant: .outline,
-                onPress: () => _protocols(context),
-                child: Text(Protocol.of(settings.protocolId).label),
-              ),
+              Expanded(child: Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapTokens.label))),
+              FButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), child: Text(Protocol.of(settings.protocolId).label)),
             ],
           ),
-          if (settings.gentle || settings.faith) ...[
-            const SizedBox(height: 8),
-            Text(_banner(settings), style: const TextStyle(fontSize: 12, height: 1.3, color: SnapTokens.label)),
+          if (ramadan) ...[
+            const SizedBox(height: 6),
+            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()])),
           ],
-          const SizedBox(height: 8),
-          HairlineCard(
-            padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Expanded(child: _TodayRing()),
-                if (!settings.hideNumbers)
-                  Expanded(
-                    child: FastRing(
-                      size: 132,
-                      centerSize: 22,
-                      ringKey: const Key('calorie-ring'),
-                      centerKey: null,
-                      progress: target == 0 ? 0 : eaten / target,
-                      elapsedHours: 0,
-                      goalHours: 1,
-                      color: palette.meal,
-                      center: '$eaten',
-                      subtitle: target == 0 ? 'Calories' : 'of $target',
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _macro('Protein', settings.hideNumbers ? null : '${protein.round()} g', settings.proteinTarget == 0 ? 0 : protein / settings.proteinTarget, SnapTokens.meal),
-              const SizedBox(width: 8),
-              _macro('Carbs', settings.hideNumbers ? null : '${carbs.round()} g', settings.carbTarget == 0 ? 0 : carbs / settings.carbTarget, SnapTokens.text),
-              const SizedBox(width: 8),
-              _macro('Fat', settings.hideNumbers ? null : '${fat.round()} g', settings.fatTarget == 0 ? 0 : fat / settings.fatTarget, SnapTokens.fat),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _waterTile(context, ref, settings, drunk)),
-              const SizedBox(width: 8),
-              Expanded(child: _sideTile(context, ref, settings, clock, stamps, count, ramadan)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const MicroLabel('Today\'s meals'),
-          const SizedBox(height: 8),
-          if (todayMeals.isEmpty)
+          if (_toast != null) ...[
+            const SizedBox(height: 8),
+            Text(_toast!, style: SnapType.label.copyWith(color: SnapPalette.of(context).fasting)),
+          ],
+          if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
+            const SizedBox(height: 8),
             HairlineCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(child: Text('Nothing logged yet. A photo is one tap away.', style: TextStyle(color: SnapTokens.label, fontSize: 13))),
-                  FButton(variant: .outline, onPress: () => context.push('/snap'), child: const Text('Snap')),
+                  const Text('A quiet step from yesterday', style: SnapType.body),
+                  const SizedBox(height: 6),
+                  Text(_milestoneLine(morning.first.id), style: SnapType.label.copyWith(color: SnapTokens.label)),
+                  const SizedBox(height: 8),
+                  FButton(variant: .outline, onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(rhythmSeen: ymd)), child: const Text('Got it')),
                 ],
               ),
             ),
-          for (final meal in todayMeals.take(4))
+          ],
+          if (clock.weekday == DateTime.sunday && !settings.faith)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: HairlineCard(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.only(top: 8),
+              child: RhythmCard(
+                marks: weekMarks,
+                days: [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))],
+                gentle: settings.gentle,
+                faith: false,
+              ),
+            ),
+          const SizedBox(height: 8),
+          Center(
+            child: StageAura(
+              color: stageHue(stage),
+              animate: animate,
+              child: ClockBuilder(
+                builder: (context, now) {
+                  final live = FastingEngine.status(settings.fasting, now);
+                  final liveHours = FastingEngine.elapsedHours(live, now);
+                  final liveStage = FastingEngine.stageAt(live.inEatingWindow || live.fastingOff ? 0 : liveHours);
+                  final liveHeadline = settings.gentle || settings.faith ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting') : liveStage.label;
+                  final liveCenter = settings.gentle || settings.faith
+                      ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
+                      : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
+                  return StageDial(
+                    hours: live.inEatingWindow || live.fastingOff ? 0 : liveHours,
+                    stages: stages,
+                    finish: DialFinish.of(settings.dialFinish),
+                    headline: liveHeadline,
+                    center: liveCenter,
+                    onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _cta(context, ref, settings, status, clock),
+          Center(
+            child: GestureDetector(
+              onTap: () => context.push('/timer'),
+              child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: WaterVessel(
+                  fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
+                  label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideNumbers ? 'Water' : '$drunk ml'),
+                  goalMet: drunk >= settings.waterTarget && settings.waterTarget > 0,
+                  animate: animate,
+                  onAdd250: () => _addWater(context, ref, settings, 250),
+                  onAdd500: () => _addWater(context, ref, settings, 500),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (!settings.faith)
+                Expanded(child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks)),
+              if (!settings.hideNumbers) ...[
+                const SizedBox(width: 8),
+                FButton(
+                  variant: .outline,
+                  onPress: () => _macros(context, protein, carbs, fat, eaten, status.calorieTarget),
+                  child: Text('$eaten kcal'),
+                ),
+              ],
+            ],
+          ),
+          if (!settings.hideScores)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays)} days with rhythm',
+                key: const Key('streak-count'),
+                style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          const SizedBox(height: 16),
+          const Text('Today\'s meals', style: SnapType.sectionTitle),
+          const SizedBox(height: 8),
+          if (todayMeals.isEmpty)
+            RecessedBox(child: Text('Nothing logged yet. A photo is one tap away.', style: SnapType.body.copyWith(color: SnapTokens.label))),
+          for (final meal in todayMeals)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ColoredBox(
+                color: meal.withinWindow ? SnapTokens.meal.withValues(alpha: 0.08) : const Color(0x00000000),
+                child: HairlineCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(
                   children: [
-                    Expanded(child: Text(meal.name, style: const TextStyle(fontSize: 15))),
-                    if (!settings.hideNumbers)
-                      Text('${meal.calories}', style: const TextStyle(color: SnapTokens.meal, fontFeatures: [FontFeature.tabularFigures()])),
+                    _thumb(meal),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(meal.name, style: SnapType.body)),
+                    Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()])),
                   ],
+                ),
                 ),
               ),
             ),
         ],
       ),
     );
+  }
+
+  Future<void> _addWater(BuildContext context, WidgetRef ref, Settings settings, int ml) async {
+    final base = LiveClock.read(context).millisecondsSinceEpoch;
+    await ref.read(dbProvider).insertWater(ml == 500 ? base + 1 : base, ml);
+    if (!context.mounted) return;
+    await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+  }
+
+  Widget _cta(BuildContext context, WidgetRef ref, Settings settings, FastingStatus status, DateTime clock) {
+    if (status.fastingOff || status.inEatingWindow) {
+      return FButton(onPress: () => context.push('/snap'), child: const Text('Snap a meal'));
+    }
+    if (status.manualFast) {
+      return FButton(
+        onPress: () async {
+          final now = LiveClock.read(context);
+          final elapsed = FastingEngine.elapsedHours(status, now);
+          await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: settings.activeFastStartMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
+          if (!context.mounted) return;
+          await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+          if (!context.mounted) return;
+          if (settings.faith) {
+            _toastFor('Fast complete');
+            return;
+          }
+          if (elapsed + 0.05 >= status.targetHours && status.targetHours > 0) {
+            await HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
+            if (!context.mounted) return;
+            await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+            if (!context.mounted) return;
+            await _done(context, elapsed);
+          }
+        },
+        child: const Text('End fast'),
+      );
+    }
+    return FButton(
+      onPress: () {
+        final now = LiveClock.read(context);
+        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+      },
+      child: const Text('Start fast'),
+    );
+  }
+
+  Widget _stones(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, DateTime weekStart, List<DayMark> marks) {
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+    final canRepair = WeeklyRepair.left(settings.repairWeek, settings.repairsUsed, clock) > 0;
+    return Row(
+      key: const Key('week-dots'),
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < 7; i++)
+          _stone(
+            letters[i],
+            marks[i],
+            onMend: canRepair && _sameDay(weekStart.add(Duration(days: i)), yesterday) && marks[i] == DayMark.miss
+                ? () {
+                    final day = WeeklyRepair.ymd(yesterday);
+                    final week = WeeklyRepair.weekStart(clock);
+                    ref.read(settingsProvider.notifier).patch((s) {
+                      final used = s.repairWeek == week ? s.repairsUsed + 1 : 1;
+                      return s.copyWith(repairWeek: week, repairsUsed: used, repairedDays: {...s.repairedDays, day});
+                    });
+                  }
+                : null,
+          ),
+      ],
+    );
+  }
+
+  Widget _stone(String letter, DayMark mark, {VoidCallback? onMend}) {
+    final color = mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause;
+    return GestureDetector(
+      onTap: onMend,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 28, minHeight: 48),
+        child: Column(
+          children: [
+            Text(letter, style: SnapType.micro.copyWith(color: SnapTokens.label)),
+            const SizedBox(height: 4),
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _thumb(MealRow meal) {
+    final path = meal.photoPath;
+    if (path != null && File(path).existsSync()) {
+      return ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(path), width: 36, height: 36, fit: BoxFit.cover));
+    }
+    return Container(width: 10, height: 10, decoration: BoxDecoration(color: SnapTokens.meal, borderRadius: BorderRadius.circular(99)));
   }
 
   Future<void> _protocols(BuildContext context) {
@@ -182,221 +413,118 @@ class _TodayBody extends ConsumerWidget {
     );
   }
 
-  Widget _macro(String label, String? detail, double value, Color color) {
-    return Expanded(
-      child: HairlineCard(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+  Future<void> _guide(BuildContext context, Settings settings) {
+    return showFSheet<void>(
+      context: context,
+      side: .btt,
+      mainAxisMaxRatio: 0.72,
+      builder: (sheet) => Consumer(
+        builder: (context, ref, _) {
+          final rows = ref.watch(stageDiscoveryProvider).value ?? const <StageDiscovery>[];
+          final known = rows.map((row) => row.stage).toSet();
+          final visible = [for (final stage in Stage.values) if (RhythmRules.stageVisible(stage, gentle: settings.gentle, cap: settings.gentleSupport, faith: false)) stage];
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
+              const Text('Field guide', style: SnapType.sectionTitle),
+              const SizedBox(height: 8),
+              Text(FastingEngine.stageNote, style: SnapType.label.copyWith(color: SnapTokens.label)),
+              for (final stage in visible)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: HairlineCard(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(stage.label, style: SnapType.body),
+                        const SizedBox(height: 4),
+                        Text(
+                          known.contains(stage.name) ? (settings.gentle ? FastingEngine.stageNoteFor(stage) : '${stage.fromHours} h  ·  ${FastingEngine.stageNoteFor(stage)}') : 'Not crossed yet.',
+                          style: SnapType.label.copyWith(color: SnapTokens.label),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _macros(BuildContext context, double protein, double carbs, double fat, int eaten, int target) {
+    return showFSheet<void>(
+      context: context,
+      side: .btt,
+      mainAxisMaxRatio: 0.46,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 11)),
-            const SizedBox(height: 4),
-            Text(detail ?? 'Logged', style: const TextStyle(fontSize: 13, fontFeatures: [FontFeature.tabularFigures()])),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: SizedBox(
-                height: 4,
-                child: Stack(
-                  children: [
-                    const ColoredBox(color: SnapTokens.sheet, child: SizedBox.expand()),
-                    FractionallySizedBox(
-                      widthFactor: value.clamp(0, 1).toDouble(),
-                      child: ColoredBox(color: color),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            const Text('Today', style: SnapType.sectionTitle),
+            const SizedBox(height: 8),
+            Text('$eaten of $target kcal', style: SnapType.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+            const SizedBox(height: 8),
+            Text('Protein ${protein.round()} g', style: SnapType.body),
+            Text('Carbs ${carbs.round()} g', style: SnapType.body),
+            Text('Fat ${fat.round()} g', style: SnapType.body),
           ],
         ),
       ),
     );
   }
 
-  Widget _waterTile(BuildContext context, WidgetRef ref, Settings settings, int drunk) {
-    return HairlineCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const MicroLabel('Water'),
-          const SizedBox(height: 6),
-          Text(settings.hideNumbers ? 'Logged today' : '$drunk / ${settings.waterTarget} ml', style: const TextStyle(fontSize: 13, fontFeatures: [FontFeature.tabularFigures()])),
-          const SizedBox(height: 8),
-          FButton(
-            key: const Key('water-250'),
-            variant: .outline,
-            onPress: () => ref.read(dbProvider).insertWater(LiveClock.read(context).millisecondsSinceEpoch, 250),
-            child: const Text('+250 ml'),
-          ),
-          const SizedBox(height: 6),
-          FButton(
-            key: const Key('water-500'),
-            variant: .outline,
-            onPress: () => ref.read(dbProvider).insertWater(LiveClock.read(context).millisecondsSinceEpoch, 500),
-            child: const Text('+500 ml'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sideTile(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, int count, bool ramadan) {
-    final times = ramadan ? PrayerCalc.day(clock, City.byId(settings.cityId)).label : null;
-    return HairlineCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MicroLabel(ramadan ? 'Suhoor and iftar' : 'Streak'),
-          const SizedBox(height: 6),
-          if (times != null)
-            Text(times, style: const TextStyle(fontSize: 13, height: 1.3, fontFeatures: [FontFeature.tabularFigures()]))
-          else if (!settings.hideScores)
-            Text('$count day streak', key: const Key('streak-count'), style: const TextStyle(fontSize: 13, fontFeatures: [FontFeature.tabularFigures()]))
-          else
-            const Text('A quiet count. Numbers stay off.', style: TextStyle(color: SnapTokens.label, fontSize: 12, height: 1.3)),
-          if (_canRepair(settings, clock, stamps)) ...[
-            const SizedBox(height: 8),
-            FButton(
-              key: const Key('repair-yesterday'),
-              variant: .outline,
-              onPress: () {
-                final pressed = LiveClock.read(context);
-                final yesterday = DateTime(pressed.year, pressed.month, pressed.day).subtract(const Duration(days: 1));
-                final day = WeeklyRepair.ymd(yesterday);
-                final week = WeeklyRepair.weekStart(clock);
-                ref.read(settingsProvider.notifier).patch((s) {
-                  final used = s.repairWeek == week ? s.repairsUsed + 1 : 1;
-                  return s.copyWith(repairWeek: week, repairsUsed: used, repairedDays: {...s.repairedDays, day});
-                });
-              },
-              child: const Text('Repair yesterday'),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _banner(Settings settings) {
-    if (settings.gentle && settings.faith) return 'Gentle mode hides numbers. Faith fasting has no points or levels.';
-    if (settings.gentle) return 'Gentle mode is on. Calorie numbers stay hidden.';
-    return 'Faith fasting is on. No points or levels.';
-  }
-
-  bool _canRepair(Settings settings, DateTime clock, List<MealStamp> stamps) {
-    if (WeeklyRepair.left(settings.repairWeek, settings.repairsUsed, clock) <= 0) return false;
-    final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
-    final mark = FastingEngine.markDay(
-      day: yesterday,
-      meals: stamps,
-      settings: settings.fasting,
-      hideCalorieMiss: settings.hideNumbers,
-      repairedDays: settings.repairedDays,
-    );
-    return mark == DayMark.miss;
-  }
-
-  Widget _week(DateTime clock, List<MealStamp> stamps, Settings settings) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    return Row(
-      key: const Key('week-dots'),
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        for (var i = 0; i < 7; i++)
-          Column(
-            children: [
-              Text(letters[i], style: const TextStyle(color: SnapTokens.label, fontSize: 10)),
-              const SizedBox(height: 4),
-              _dot(FastingEngine.markDay(day: start.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays)),
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _dot(DayMark mark) {
-    final color = switch (mark) {
-      DayMark.good => SnapTokens.fasting,
-      DayMark.pause => SnapTokens.pause,
-      DayMark.miss => SnapTokens.pause,
-    };
-    return Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
-  }
-}
-
-class _TodayRing extends ConsumerWidget {
-  const _TodayRing();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
-    final pregnant = ref.watch(settingsProvider.select((s) => s.pregnant));
-    final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
-    final startMs = ref.watch(settingsProvider.select((s) => s.activeFastStartMs));
-    final protocolId = ref.watch(settingsProvider.select((s) => s.protocolId));
-    return ClockBuilder(
-      builder: (context, clock) {
-        final status = FastingEngine.status(fasting, clock);
-        final elapsed = FastingEngine.elapsedHours(status, clock);
-        final stage = FastingEngine.stageAt(status.inEatingWindow || status.fastingOff ? 0 : elapsed);
-        final center = gentle
-            ? (status.fastingOff || status.inEatingWindow ? 'Eating' : 'Fasting')
-            : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
-        final palette = SnapPalette.of(context);
-        return Column(
+  Future<void> _done(BuildContext context, double hours) {
+    return showFSheet<void>(
+      context: context,
+      side: .btt,
+      mainAxisMaxRatio: 0.4,
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: () => context.push('/timer'),
-              child: FastRing(
-                size: 132,
-                centerSize: 22,
-                progress: status.fastingOff ? 0 : (status.inEatingWindow ? 0 : status.progress),
-                elapsedHours: elapsed,
-                goalHours: status.targetHours,
-                color: status.inEatingWindow ? palette.meal : palette.fasting,
-                center: center,
-                subtitle: status.fastingOff ? 'Paused' : stage.label,
-              ),
-            ),
-            const SizedBox(height: 4),
-            GestureDetector(
-              onTap: () => context.push('/timer'),
-              child: const Text('Open timer', style: TextStyle(color: SnapTokens.label, fontSize: 11)),
-            ),
-            const SizedBox(height: 6),
-            if (pregnant)
-              const Text('Fasting is off.', style: TextStyle(color: SnapTokens.label, fontSize: 11))
-            else if (status.manualFast)
-              FButton(
-                variant: .outline,
-                onPress: () async {
-                  final now = LiveClock.read(context);
-                  await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(
-                        startMs: startMs,
-                        endMs: Value(now.millisecondsSinceEpoch),
-                        targetHours: status.targetHours,
-                        protocolId: protocolId,
-                      ));
-                  if (!context.mounted) return;
-                  await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
-                },
-                child: const Text('End fast'),
-              )
-            else
-              FButton(
-                onPress: () {
-                  final now = LiveClock.read(context);
-                  ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
-                },
-                child: const Text('Start fast'),
-              ),
+            const Text('Fast complete', style: SnapType.sectionTitle),
+            const SizedBox(height: 8),
+            Text('You kept the fast for ${_elapsed(hours)}.', style: SnapType.body),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
+
+  String _milestoneLine(String id) => switch (id) {
+        'first_fast' => 'The first fast is kept. Brushed is ready in Appearance.',
+        'rhythm_week' => 'A full week of rhythm. Aurora is ready in Appearance.',
+        'meals_10' => 'Ten meals snapped. Ember is ready in Appearance.',
+        _ => 'Seven days met the water goal.',
+      };
+
+  int _waterGoalDays(List<WaterRow> water, int target, DateTime clock) {
+    if (target <= 0) return 0;
+    final totals = <int, int>{};
+    for (final row in water) {
+      final day = DateTime.fromMillisecondsSinceEpoch(row.timestamp);
+      final key = day.year * 10000 + day.month * 100 + day.day;
+      totals[key] = (totals[key] ?? 0) + row.ml;
+    }
+    return totals.values.where((ml) => ml >= target).length;
+  }
+
+  String _elapsed(double hours) {
+    final minutes = (hours * 60).round().clamp(0, 24 * 60);
+    return '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
+  }
+
+  String _hm(DateTime time) => '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+
+  String _date(DateTime time) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[time.month - 1]} ${time.day}';
+  }
+
+  bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 }

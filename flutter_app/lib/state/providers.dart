@@ -78,6 +78,21 @@ final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvide
 
 final waterProvider = StreamProvider<List<WaterRow>>((ref) => ref.watch(dbProvider).watchWater());
 
+final stageDiscoveryProvider = StreamProvider<List<StageDiscovery>>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.stageDiscoveries).watch();
+});
+
+final milestoneProvider = StreamProvider<List<Milestone>>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.milestones).watch();
+});
+
+final finishProvider = StreamProvider<List<Cosmetic>>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.cosmetics).watch();
+});
+
 final weightsProvider = StreamProvider<List<WeightRow>>((ref) => ref.watch(dbProvider).watchWeights());
 
 final customFoodsProvider = StreamProvider<List<CustomFoodRow>>((ref) => ref.watch(dbProvider).watchCustomFoods());

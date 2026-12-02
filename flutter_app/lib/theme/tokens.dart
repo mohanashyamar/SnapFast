@@ -31,6 +31,41 @@ class SnapTokens {
   static const fatLight = Color(0xFF8A5A10);
   static const pauseLight = Color(0xFF8B97A6);
   static const errorLight = Color(0xFFA33B42);
+
+  static const litEdge = Color(0x33F2F5F7);
+  static const litEdgeLight = Color(0xFFFFFFFF);
+  static const recess = Color(0xFF080B0E);
+  static const recessLight = Color(0xFFE4E9EE);
+}
+
+class SnapType {
+  const SnapType._();
+
+  static const displayTimer = TextStyle(fontSize: 46, fontWeight: FontWeight.w500, fontFeatures: [FontFeature.tabularFigures()]);
+  static const stageTitle = TextStyle(fontSize: 26, fontWeight: FontWeight.w600, height: 1.15);
+  static const sectionTitle = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
+  static const body = TextStyle(fontSize: 15, height: 1.35);
+  static const label = TextStyle(fontSize: 12, height: 1.3);
+  static const micro = TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600);
+}
+
+class SnapSprings {
+  const SnapSprings._();
+
+  static const settle = SpringDescription(mass: 1, stiffness: 220, damping: 22);
+  static const slosh = SpringDescription(mass: 1, stiffness: 140, damping: 12);
+  static const reveal = SpringDescription(mass: 1, stiffness: 90, damping: 16);
+}
+
+class SnapCanvas extends InheritedWidget {
+  const SnapCanvas({super.key, required this.dark, required super.child});
+
+  final bool dark;
+
+  static bool darkOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SnapCanvas>()?.dark ?? true;
+
+  @override
+  bool updateShouldNotify(SnapCanvas oldWidget) => dark != oldWidget.dark;
 }
 
 class SnapThemes {
