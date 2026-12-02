@@ -105,8 +105,53 @@ class SnapType {
   static const stageTitle = TextStyle(fontSize: 26, fontWeight: FontWeight.w600, height: 1.15);
   static const sectionTitle = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
   static const body = TextStyle(fontSize: 15, height: 1.35);
+  static const value = TextStyle(fontSize: 16, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]);
   static const label = TextStyle(fontSize: 12, height: 1.3);
-  static const micro = TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600);
+  static const caption = TextStyle(fontSize: 12, height: 1.3, fontWeight: FontWeight.w500);
+  static const micro = TextStyle(fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600);
+
+  static TextStyle figures(TextStyle style) => style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+}
+
+class SnapSpace {
+  const SnapSpace._();
+
+  static const s1 = 4.0;
+  static const s2 = 8.0;
+  static const s3 = 12.0;
+  static const s4 = 16.0;
+  static const s5 = 20.0;
+  static const s6 = 24.0;
+  static const s8 = 32.0;
+}
+
+class SnapRadius {
+  const SnapRadius._();
+
+  static const card = 18.0;
+  static const recess = 16.0;
+  static const pill = 999.0;
+}
+
+class SnapIcon {
+  const SnapIcon._();
+
+  static const row = 18.0;
+  static const tab = 22.0;
+  static const header = 24.0;
+}
+
+class SnapInsets {
+  const SnapInsets._();
+
+  /// Clears the raised Snap control and the tab bar on every main tab.
+  static const bottom = 120.0;
+}
+
+class SnapScroll {
+  const SnapScroll._();
+
+  static const physics = ClampingScrollPhysics();
 }
 
 class SnapSprings {

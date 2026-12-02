@@ -166,7 +166,7 @@ class _TimerLive extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: FButton(
+                child: SnapButton(
                   variant: .outline,
                   onPress: () async {
                     final now = LiveClock.read(context);
@@ -180,7 +180,7 @@ class _TimerLive extends ConsumerWidget {
                     if (!context.mounted) return;
                     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
                   },
-                  child: const Text('End fast'),
+                  label: 'End fast',
                 ),
               ),
             ],
@@ -190,16 +190,16 @@ class _TimerLive extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'Started ${status.fastStartedAt!.hour.toString().padLeft(2, '0')}:${status.fastStartedAt!.minute.toString().padLeft(2, '0')}',
-                style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
+                style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
               ),
             ),
         ] else
-          FButton(
+          SnapButton(
             onPress: () {
               final now = LiveClock.read(context);
               ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
             },
-            child: const Text('Start fast'),
+            label: 'Start fast',
           ),
         if (!settings.faith) ...[
           const SizedBox(height: 16),

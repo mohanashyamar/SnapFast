@@ -44,11 +44,13 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     return FScaffold(
       header: const FHeader(title: Text('Journal')),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+        physics: SnapScroll.physics,
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           SizedBox(
             height: 64,
-            child: ListView(
+            child: SnapFade(
+              child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
                 for (var i = 0; i < 7; i++)
@@ -61,6 +63,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     ),
                   ),
               ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -87,7 +90,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             HairlineCard(
               child: Text(
                 gentle ? _gentleDay(dayMeals.length, dayFasts.length) : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
-                style: TextStyle(fontFeatures: gentle ? null : const [FontFeature.tabularFigures()]),
+                style: gentle ? SnapType.body : SnapType.figures(SnapType.body),
               ),
             ),
             const SizedBox(height: 12),
@@ -99,7 +102,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 child: HairlineCard(
                   child: Row(
                     children: [
-                      Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                      Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: SnapType.figures(SnapType.body))),
                       FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
                     ],
                   ),
@@ -111,7 +114,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 child: HairlineCard(
                   child: Row(
                     children: [
-                      Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                      Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: SnapType.figures(SnapType.body))),
                       FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
                     ],
                   ),
@@ -208,11 +211,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, MealRow meal, bool gentle) async {
-    await showFSheet<void>(
+    await showSnapSheet<void>(
       context: context,
-      side: .btt,
-      mainAxisMaxRatio: 0.92,
-      builder: (sheet) => MealEditor(
+      title: 'Meal',
+      expand: true,
+      child: Builder(
+        builder: (sheet) => MealEditor(
         draft: MealDraft(estimate: estimateFromMeal(meal), mealId: meal.id),
         gentle: gentle,
         onDelete: () async {
@@ -231,6 +235,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               ));
           if (sheet.mounted) Navigator.of(sheet).pop();
         },
+      ),
       ),
     );
   }
