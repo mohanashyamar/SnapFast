@@ -182,10 +182,21 @@ class _DialPainter extends CustomPainter {
   bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages;
 }
 
-Color stageHue(Stage stage) => switch (stage) {
+Color stageHue(Stage stage, {required bool dark}) {
+  if (dark) {
+    return switch (stage) {
       Stage.fed => const Color(0xFF3CB4E8),
       Stage.early => const Color(0xFF7EC8E3),
       Stage.fatBurn => const Color(0xFF1FBF86),
       Stage.ketosis => const Color(0xFFE0A84A),
       Stage.autophagy => const Color(0xFFC5C8F5),
     };
+  }
+  return switch (stage) {
+    Stage.fed => const Color(0xFF0C6E93),
+    Stage.early => const Color(0xFF2F7A78),
+    Stage.fatBurn => const Color(0xFF0E7A56),
+    Stage.ketosis => const Color(0xFF8A5A10),
+    Stage.autophagy => const Color(0xFF4B4F9C),
+  };
+}

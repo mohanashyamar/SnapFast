@@ -85,8 +85,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           if (segment == 0) ...[
             HairlineCard(
               child: Text(
-                gentle ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
-                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                gentle ? _gentleDay(dayMeals.length, dayFasts.length) : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+                style: TextStyle(fontFeatures: gentle ? null : const [FontFeature.tabularFigures()]),
               ),
             ),
             const SizedBox(height: 12),
@@ -182,7 +182,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             if (items.isNotEmpty) ...[
               const SizedBox(height: 8),
               for (final item in items)
-                Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+                Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
             ],
             const SizedBox(height: 8),
             FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
@@ -335,7 +335,7 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
         children: [
           const MicroLabel('This week'),
           const SizedBox(height: 8),
-          const Text('A private check-in. It is not a score.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Text('A private check-in. It is not a score.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           const SizedBox(height: 10),
           _picks('Energy', const ['Low', 'Steady', 'Bright'], energy, (v) => setState(() => energy = v)),
           _picks('Mood', const ['Heavy', 'Okay', 'Light'], mood, (v) => setState(() => mood = v)),
@@ -348,7 +348,7 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
                 : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(reflection: WeeklyNote.save(s.reflection, DateTime.now(), energy!, mood!, helped!))),
             child: const Text('Save reflection'),
           ),
-          if (saved.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Saved on this phone.', style: TextStyle(color: SnapTokens.label, fontSize: 12))),
+          if (saved.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Saved on this phone.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12))),
         ],
       ),
     );
@@ -361,11 +361,18 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Text(label, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           for (var i = 0; i < options.length; i++)
             PillButton(label: options[i], selected: selected == i, onPress: () => onPick(i)),
         ],
       ),
     );
   }
+}
+
+String _gentleDay(int meals, int fasts) {
+  if (meals == 0 && fasts == 0) return 'A quiet day.';
+  if (meals > 0 && fasts > 0) return 'Meals and a fast are on this day.';
+  if (fasts > 0) return 'A fast is logged.';
+  return 'Meals are logged.';
 }

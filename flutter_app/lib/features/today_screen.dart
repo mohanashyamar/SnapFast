@@ -144,13 +144,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapTokens.label))),
+              Expanded(child: Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapColors.of(context).label))),
               FButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), child: Text(Protocol.of(settings.protocolId).label)),
             ],
           ),
           if (ramadan) ...[
             const SizedBox(height: 6),
-            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()])),
+            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()])),
           ],
           if (_toast != null) ...[
             const SizedBox(height: 8),
@@ -165,7 +165,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 children: [
                   const Text('A quiet step from yesterday', style: SnapType.body),
                   const SizedBox(height: 6),
-                  Text(_milestoneLine(morning.first.id), style: SnapType.label.copyWith(color: SnapTokens.label)),
+                  Text(_milestoneLine(morning.first.id), style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
                   const SizedBox(height: 8),
                   FButton(variant: .outline, onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(rhythmSeen: ymd)), child: const Text('Got it')),
                 ],
@@ -185,7 +185,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 8),
           Center(
             child: StageAura(
-              color: stageHue(stage),
+              color: stageHue(stage, dark: SnapColors.of(context).dark),
               animate: animate,
               child: ClockBuilder(
                 builder: (context, now) {
@@ -249,14 +249,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               child: Text(
                 '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays)} days with rhythm',
                 key: const Key('streak-count'),
-                style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()]),
+                style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()]),
               ),
             ),
           const SizedBox(height: 16),
           const Text('Today\'s meals', style: SnapType.sectionTitle),
           const SizedBox(height: 8),
           if (todayMeals.isEmpty)
-            RecessedBox(child: Text('Nothing logged yet. A photo is one tap away.', style: SnapType.body.copyWith(color: SnapTokens.label))),
+            RecessedBox(child: Text('Nothing logged yet. A photo is one tap away.', style: SnapType.body.copyWith(color: SnapColors.of(context).label))),
           for (final meal in todayMeals)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -269,7 +269,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     _thumb(meal),
                     const SizedBox(width: 10),
                     Expanded(child: Text(meal.name, style: SnapType.body)),
-                    Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.label.copyWith(color: SnapTokens.label, fontFeatures: const [FontFeature.tabularFigures()])),
+                    Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()])),
                   ],
                 ),
                 ),
@@ -359,7 +359,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         constraints: const BoxConstraints(minWidth: 28, minHeight: 48),
         child: Column(
           children: [
-            Text(letter, style: SnapType.micro.copyWith(color: SnapTokens.label)),
+            Text(letter, style: SnapType.micro.copyWith(color: SnapColors.of(context).label)),
             const SizedBox(height: 4),
             Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
             if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
@@ -428,7 +428,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             children: [
               const Text('Field guide', style: SnapType.sectionTitle),
               const SizedBox(height: 8),
-              Text(FastingEngine.stageNote, style: SnapType.label.copyWith(color: SnapTokens.label)),
+              Text(FastingEngine.stageNote, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
               for (final stage in visible)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
@@ -441,7 +441,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                         const SizedBox(height: 4),
                         Text(
                           known.contains(stage.name) ? (settings.gentle ? FastingEngine.stageNoteFor(stage) : '${stage.fromHours} h  ·  ${FastingEngine.stageNoteFor(stage)}') : 'Not crossed yet.',
-                          style: SnapType.label.copyWith(color: SnapTokens.label),
+                          style: SnapType.label.copyWith(color: SnapColors.of(context).label),
                         ),
                       ],
                     ),

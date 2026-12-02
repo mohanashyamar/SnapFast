@@ -32,8 +32,9 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: SnapTokens.hairline))),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.hairline))),
       child: SafeArea(
         top: false,
         child: SizedBox(
@@ -62,7 +63,7 @@ class _Bar extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: SnapPalette.of(context).fasting,
                         shape: BoxShape.circle,
-                        border: Border.all(color: SnapTokens.canvas, width: 3),
+                        border: Border.all(color: colors.canvas, width: 3),
                       ),
                       child: SizedBox(
                         width: 58,
@@ -83,7 +84,7 @@ class _Bar extends StatelessWidget {
   Widget _tab(BuildContext context, int i, IconData icon, String label) {
     final palette = SnapPalette.of(context);
     final selected = index == i;
-    final color = selected ? palette.fasting : SnapTokens.label;
+    final color = selected ? palette.fasting : SnapColors.of(context).label;
     return Expanded(
       child: GestureDetector(
         onTap: () => onTab(i),

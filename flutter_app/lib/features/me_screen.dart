@@ -86,7 +86,7 @@ class MeScreen extends ConsumerWidget {
             _MeRow(
               icon: FLucideIcons.info,
               title: 'About & Credits',
-              subtitle: '2.2.0 · open-source licenses',
+              subtitle: '2.2.1 · open-source licenses',
               onTap: () => context.go('/me/credits'),
             ),
           ],
@@ -119,11 +119,11 @@ class _MeRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: const TextStyle(fontSize: 14, height: 1.1)),
-                  Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 11, height: 1.1)),
+                  Text(subtitle, style: TextStyle(color: SnapColors.of(context).label, fontSize: 11, height: 1.1)),
                 ],
               ),
             ),
-            const Text('›', style: TextStyle(color: SnapTokens.label, fontSize: 18)),
+            Text('›', style: TextStyle(color: SnapColors.of(context).label, fontSize: 18)),
           ],
         ),
       ),

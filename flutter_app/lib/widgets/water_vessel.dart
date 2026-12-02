@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
 class WaterVessel extends StatefulWidget {
@@ -71,13 +72,25 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
         constraints: const BoxConstraints(minHeight: 48),
         child: AnimatedBuilder(
           animation: Listenable.merge([_slosh, ?_shimmer]),
-          builder: (context, _) => CustomPaint(
-            painter: _WavePainter(fill: widget.fill, slosh: _slosh.value, shimmer: _shimmer?.value ?? 0, goalMet: widget.goalMet),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Text(widget.label, style: SnapType.label.copyWith(color: SnapTokens.text)),
-            ),
-          ),
+          builder: (context, _) {
+            final colors = SnapColors.of(context);
+            return CustomPaint(
+              painter: _WavePainter(
+                fill: widget.fill,
+                slosh: _slosh.value,
+                shimmer: _shimmer?.value ?? 0,
+                goalMet: widget.goalMet,
+                recess: colors.recess,
+                wave: SnapPalette.of(context).meal,
+                ink: colors.text,
+                edge: colors.litEdge,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Text(widget.label, style: SnapType.label.copyWith(color: colors.text)),
+              ),
+            );
+          },
         ),
       ),
     );
@@ -85,17 +98,21 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter({required this.fill, required this.slosh, required this.shimmer, required this.goalMet});
+  _WavePainter({required this.fill, required this.slosh, required this.shimmer, required this.goalMet, required this.recess, required this.wave, required this.ink, required this.edge});
 
   final double fill;
   final double slosh;
   final double shimmer;
   final bool goalMet;
+  final Color recess;
+  final Color wave;
+  final Color ink;
+  final Color edge;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16));
-    canvas.drawRRect(rrect, Paint()..color = SnapTokens.recess);
+    canvas.drawRRect(rrect, Paint()..color = recess);
     canvas.save();
     canvas.clipRRect(rrect);
     final level = size.height * (1 - fill.clamp(0, 1));
@@ -108,11 +125,11 @@ class _WavePainter extends CustomPainter {
     path
       ..lineTo(size.width, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..color = SnapTokens.meal.withValues(alpha: 0.85));
+    canvas.drawPath(path, Paint()..color = wave.withValues(alpha: 0.85));
     if (goalMet && shimmer > 0) {
       canvas.drawRRect(
         rrect,
-        Paint()..color = SnapTokens.text.withValues(alpha: (1 - (shimmer - 0.5).abs() * 2).clamp(0, 0.35)),
+        Paint()..color = ink.withValues(alpha: (1 - (shimmer - 0.5).abs() * 2).clamp(0, 0.35)),
       );
     }
     canvas.restore();
@@ -121,10 +138,10 @@ class _WavePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = SnapTokens.litEdge,
+        ..color = edge,
     );
   }
 
   @override
-  bool shouldRepaint(_WavePainter oldDelegate) => oldDelegate.fill != fill || oldDelegate.slosh != slosh || oldDelegate.shimmer != shimmer;
+  bool shouldRepaint(_WavePainter oldDelegate) => oldDelegate.fill != fill || oldDelegate.slosh != slosh || oldDelegate.shimmer != shimmer || oldDelegate.wave != wave || oldDelegate.recess != recess;
 }

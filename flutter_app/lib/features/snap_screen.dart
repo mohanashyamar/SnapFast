@@ -26,10 +26,11 @@ import 'persist.dart';
 part 'snap_chrome.dart';
 
 class SnapScreen extends ConsumerStatefulWidget {
-  const SnapScreen({super.key, this.client, this.foods});
+  const SnapScreen({super.key, this.client, this.foods, this.initialMessage});
 
   final VisionClient? client;
   final OpenFoodFacts? foods;
+  final String? initialMessage;
 
   @override
   ConsumerState<SnapScreen> createState() => _SnapScreenState();
@@ -52,7 +53,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   @override
   void initState() {
     super.initState();
-    _openCamera();
+    _message = widget.initialMessage;
+    if (widget.initialMessage == null) _openCamera();
   }
 
   Future<void> _openCamera() async {
@@ -240,7 +242,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
             top: 8,
             child: Center(
               child: DecoratedBox(
-                decoration: BoxDecoration(color: const Color(0xCC0A0D10), borderRadius: BorderRadius.circular(999), border: Border.all(color: SnapTokens.hairline)),
+                decoration: BoxDecoration(color: const Color(0xCC0A0D10), borderRadius: BorderRadius.circular(999), border: Border.all(color: SnapColors.of(context).hairline)),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
                   child: Row(
@@ -262,7 +264,10 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
               top: 64,
               child: HairlineCard(
                 padding: const EdgeInsets.all(12),
-                child: Text(_message!, style: const TextStyle(color: SnapTokens.error, fontSize: 13)),
+                child: Text(
+                  _message!,
+                  style: TextStyle(color: snapNoticeColor(_message!, SnapColors.of(context)), fontSize: 13),
+                ),
               ),
             ),
         ],
@@ -404,7 +409,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(dish.english),
-                          if (dish.place.isNotEmpty) Text(dish.place, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+                          if (dish.place.isNotEmpty) Text(dish.place, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -454,4 +459,14 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     );
   }
 }
+
+bool snapNoticeIsCalm(String message) {
+  return message == 'Free scans are used for today.' ||
+      message == 'Allow meal analysis in Me before snapping.' ||
+      message == 'No product for that barcode.' ||
+      message == 'Nothing matched.' ||
+      message == 'Camera unavailable. You can still pick a photo.';
+}
+
+Color snapNoticeColor(String message, SnapColors colors) => snapNoticeIsCalm(message) ? colors.notice : colors.error;
 

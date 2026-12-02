@@ -153,7 +153,7 @@ class _MealEditorState extends State<MealEditor> {
               children: [
                 _pill('${range.low}–${range.high}', SnapTokens.meal),
                 _pill('P ${estimate.proteinG.round()}', SnapTokens.meal),
-                _pill('C ${estimate.carbsG.round()}', SnapTokens.text),
+                _pill('C ${estimate.carbsG.round()}', SnapColors.of(context).text),
                 _pill('F ${estimate.fatG.round()}', SnapTokens.fat),
               ],
             ),
@@ -202,7 +202,7 @@ class _MealEditorState extends State<MealEditor> {
                 ),
             ],
           ),
-          if (oil == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapTokens.label, fontSize: 12))),
+          if (oil == null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12))),
         ],
         const SizedBox(height: 16),
         FButton(
@@ -226,7 +226,7 @@ class _MealEditorState extends State<MealEditor> {
   Widget _pill(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: SnapTokens.sheet, borderRadius: BorderRadius.circular(99), border: Border.all(color: SnapTokens.hairline)),
+      decoration: BoxDecoration(color: SnapColors.of(context).sheet, borderRadius: BorderRadius.circular(99), border: Border.all(color: SnapColors.of(context).hairline)),
       child: Text(text, style: TextStyle(color: color, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
     );
   }
@@ -265,7 +265,7 @@ class _MealEditorState extends State<MealEditor> {
               ],
             ),
             if (!widget.gentle && item.macrosKnown)
-              Text('${item.kcal} kcal  ·  P ${item.p.toStringAsFixed(0)}  ·  C ${item.c.toStringAsFixed(0)}  ·  F ${item.f.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+              Text('${item.kcal} kcal  ·  P ${item.p.toStringAsFixed(0)}  ·  C ${item.c.toStringAsFixed(0)}  ·  F ${item.f.toStringAsFixed(0)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
             if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
           ],
         ),

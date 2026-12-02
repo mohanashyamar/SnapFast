@@ -100,7 +100,7 @@ class AccountPage extends ConsumerWidget {
             FButton(variant: .ghost, onPress: () => hub.run(account.signOut), child: const Text('Sign out')),
           ],
           const SizedBox(height: 12),
-          const Text('Password of at least 8 characters. Photos and keys stay on this phone. Anonymous accounts cannot write a backup.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Text('Password of at least 8 characters. Photos and keys stay on this phone. Anonymous accounts cannot write a backup.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
           const SizedBox(height: 8),
@@ -147,9 +147,9 @@ class ProPage extends ConsumerWidget {
           FButton(key: const Key('pro-yearly'), onPress: () => hub.buy(BillingLogic.yearly), child: const Text('Yearly')),
           const SizedBox(height: 8),
           FButton(key: const Key('pro-restore'), variant: .outline, onPress: hub.restore, child: const Text('Restore purchases')),
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('Pro is the snapfast_premium subscription, with monthly and yearly plans. There are no ads.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Pro is the snapfast_premium subscription, with monthly and yearly plans. There are no ads.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
         ],
       ),
@@ -217,7 +217,7 @@ class FastingSettingsPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const Text('Faith fasting times', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         Wrap(
           spacing: 8,
           children: [
@@ -257,7 +257,7 @@ class FoodPage extends ConsumerWidget {
     return MePage(
       title: 'Food & Cuisines',
       children: [
-        const Text('Cuisine', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Text('Cuisine', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -277,7 +277,7 @@ class FoodPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text('Places', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Text('Places', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -300,7 +300,7 @@ class FoodPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text('Diet and allergies', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Text('Diet and allergies', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -363,9 +363,9 @@ class AppearancePage extends ConsumerWidget {
                 ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay high contrast.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay high contrast.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
           const SizedBox(height: 10),
           FSwitch(
@@ -376,7 +376,7 @@ class AppearancePage extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+            child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
           FSwitch(
             value: settings.haptics,
@@ -384,7 +384,7 @@ class AppearancePage extends ConsumerWidget {
             onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
           ),
           const SizedBox(height: 10),
-          const Text('Dial finish', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Text('Dial finish', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           const SizedBox(height: 8),
           _finishes(ref, settings),
         ],
@@ -441,9 +441,9 @@ class RemindersPage extends ConsumerWidget {
             label: const Text('Gentle water reminders'),
             onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(hydrationReminders: v)),
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
           const SizedBox(height: 8),
           FButton(key: const Key('notify-test'), variant: .outline, onPress: hub.testNotification, child: const Text('Send test notification')),
@@ -501,7 +501,7 @@ class DevicesPage extends ConsumerWidget {
           if (settings.healthLastSyncMs > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('Last synced ${meClockMs(settings.healthLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+              child: Text('Last synced ${meClockMs(settings.healthLastSyncMs)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
             ),
           const SizedBox(height: 8),
           FButton(key: const Key('health-connect'), variant: .outline, onPress: hub.connectHealth, child: const Text('Connect')),
@@ -514,7 +514,7 @@ class DevicesPage extends ConsumerWidget {
           if (settings.wearLastSyncMs > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('Last synced ${meClockMs(settings.wearLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+              child: Text('Last synced ${meClockMs(settings.wearLastSyncMs)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
             ),
           const SizedBox(height: 8),
           FButton(key: const Key('wear-sync'), variant: .outline, onPress: hub.syncWear, child: const Text('Sync watch now')),
@@ -532,9 +532,9 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.2.0+25', style: TextStyle(fontSize: 15)),
+        const Text('SnapFast 2.2.1+26', style: TextStyle(fontSize: 15)),
         const SizedBox(height: 8),
-        const Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         for (final entry in packageLicenses.entries)
           Padding(
             padding: const EdgeInsets.only(top: 6),
