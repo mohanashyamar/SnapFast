@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../debug_log.dart';
+
 class DeviceFacts {
   const DeviceFacts({this.sdkInt = 0, this.packageName = '', this.webClientId = ''});
 
@@ -18,7 +20,8 @@ class DeviceFacts {
       final pkg = await channel.invokeMethod<String>('packageName') ?? '';
       final web = await channel.invokeMethod<String>('webClientId') ?? '';
       return DeviceFacts(sdkInt: sdk, packageName: pkg, webClientId: web);
-    } catch (_) {
+    } catch (error) {
+      debugNote('device facts', error);
       return const DeviceFacts();
     }
   }

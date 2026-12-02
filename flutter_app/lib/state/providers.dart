@@ -67,7 +67,9 @@ final wearGatewayProvider = Provider<WearGateway>((ref) {
 
 final billingGatewayProvider = Provider<BillingGateway>((ref) {
   if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryBillingGateway();
-  return PluginBillingGateway();
+  final gateway = PluginBillingGateway();
+  ref.onDispose(gateway.dispose);
+  return gateway;
 });
 
 final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvider).watchMeals());

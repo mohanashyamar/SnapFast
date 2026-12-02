@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'debug_log.dart';
 import 'platform/host.dart';
 import 'platform/wallpaper.dart';
 import 'router.dart';
@@ -74,7 +75,9 @@ class _WallpaperState extends State<_Wallpaper> {
         _light = core.toColorScheme();
         _dark = core.toColorScheme(brightness: Brightness.dark);
       });
-    } catch (_) {}
+    } catch (error) {
+      debugNote('wallpaper palette', error);
+    }
   }
 
   @override

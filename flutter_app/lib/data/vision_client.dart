@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../domain/cuisine.dart';
+import '../debug_log.dart';
 import '../domain/vision.dart';
 
 class VisionHeaders {
@@ -92,7 +93,9 @@ class VisionClient {
     try {
       final o = jsonDecode(body);
       if (o is Map && o['error'] is String) return o['error'] as String;
-    } catch (_) {}
+    } catch (error) {
+      debugNote('vision error field', error);
+    }
     return '';
   }
 }

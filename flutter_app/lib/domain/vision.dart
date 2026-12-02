@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import 'cuisine.dart';
 
 class MealItem {
@@ -69,8 +71,9 @@ class MealItems {
     try {
       final arr = jsonDecode(raw);
       if (arr is! List) return const [];
-      return arr.whereType<Map>().map((e) => MealItem.fromJson(Map<String, dynamic>.from(e))).toList();
-    } catch (_) {
+      return [for (final row in arr) if (row is Map) MealItem.fromJson(Map<String, dynamic>.from(row))];
+    } catch (error) {
+      if (kDebugMode) debugPrint('SnapFast meal items: ${error.runtimeType}');
       return const [];
     }
   }
@@ -214,7 +217,7 @@ class VisionMealParser {
       };
       return MealEstimate.problem(code, source);
     }
-    final arr = (o['items'] is List) ? (o['items'] as List) : const [];
+    final arr = (o['items'] is List) ? (o['items'] as List<dynamic>) : const <dynamic>[];
     final isFood = o.containsKey('is_food') ? o['is_food'] == true : arr.isNotEmpty;
     var confidence = ((o['confidence'] as num?)?.toDouble() ?? (isFood ? 0.6 : 0.0)).clamp(0.0, 1.0);
     final reject = (o['reject_reason'] as String?)?.trim();

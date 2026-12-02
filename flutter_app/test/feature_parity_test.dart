@@ -15,7 +15,7 @@ void main() {
     expect(db.search('x'), isEmpty);
 
     final csv = LocalExport.mealsCsv([
-      MealRow(id: 1, timestamp: 0, name: 'Rice, bowl', calories: 180, proteinG: 4, carbsG: 40, fatG: 1, photoPath: null, withinWindow: true, source: 'manual', itemsJson: ''),
+      const MealRow(id: 1, timestamp: 0, name: 'Rice, bowl', calories: 180, proteinG: 4, carbsG: 40, fatG: 1, photoPath: null, withinWindow: true, source: 'manual', itemsJson: ''),
     ]);
     expect(csv, contains('time,name,kcal'));
     expect(csv, contains('"Rice, bowl"'));

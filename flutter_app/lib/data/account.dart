@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../config.dart';
+import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../platform/google_client.dart';
 import 'vision_client.dart';
@@ -53,7 +54,9 @@ class AccountService {
     var appCheck = '';
     try {
       appCheck = await FirebaseAppCheck.instance.getToken() ?? '';
-    } catch (_) {}
+    } catch (error) {
+      debugNote('app check', error);
+    }
     var current = FirebaseAuth.instance.currentUser;
     current ??= (await FirebaseAuth.instance.signInAnonymously()).user;
     final token = await current?.getIdToken() ?? '';

@@ -35,8 +35,17 @@ class Dish {
 }
 
 class CuisineDb {
-  CuisineDb(this.dishes);
+  CuisineDb(this.dishes) {
+    for (final dish in dishes) {
+      _byName.putIfAbsent(CuisineDb.canonical(dish.english), () => []).add(dish);
+    }
+  }
+
   final List<Dish> dishes;
+  final Map<String, List<Dish>> _byName = {};
+  Map<String, List<String>>? _catalog;
+  static String? _parsedKey;
+  static CuisineDb? _parsed;
 
   static const cuisines = ['gulf', 'us', 'uk', 'de', 'fr', 'es', 'br', 'mx', 'tr', 'id', 'in_n', 'in_s', 'jp'];
 
@@ -58,7 +67,13 @@ class CuisineDb {
   };
 
   static CuisineDb parse(String raw, [String? more]) {
-    return CuisineDb([..._rows(raw), if (more != null) ..._rows(more)]);
+    final key = more == null ? raw : '$raw\u0000$more';
+    final cached = _parsed;
+    if (cached != null && _parsedKey == key) return cached;
+    final db = CuisineDb([..._rows(raw), if (more != null) ..._rows(more)]);
+    _parsedKey = key;
+    _parsed = db;
+    return db;
   }
 
   static List<Dish> _rows(String raw) {
@@ -91,12 +106,14 @@ class CuisineDb {
   }
 
   Map<String, List<String>> catalog() {
+    final cached = _catalog;
+    if (cached != null) return cached;
     final out = <String, Set<String>>{};
     for (final dish in dishes) {
       if (dish.country.isEmpty) continue;
       out.putIfAbsent(dish.country, () => {}).add(dish.region);
     }
-    return {for (final entry in out.entries) entry.key: (entry.value.where((r) => r.isNotEmpty).toList()..sort())};
+    return _catalog = {for (final entry in out.entries) entry.key: (entry.value.where((region) => region.isNotEmpty).toList()..sort())};
   }
 
   List<Dish> search(String query, {String? cuisine, Set<String> regions = const {}, Set<String> blockedTags = const {}, int limit = 12}) {
@@ -177,7 +194,7 @@ class CuisineDb {
   Dish? exactMatch(String name, String? cuisine) {
     final n = canonical(name);
     if (n.length < 3) return null;
-    final hits = dishes.where((d) => canonical(d.english) == n).toList();
+    final hits = _byName[n] ?? const <Dish>[];
     if (hits.isEmpty) return null;
     if (cuisine != null) {
       for (final hit in hits) {

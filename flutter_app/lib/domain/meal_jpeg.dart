@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 class MealJpeg {
@@ -49,6 +48,12 @@ class MealJpeg {
     return img.copyResize(src, width: size.$1, height: size.$2, interpolation: img.Interpolation.linear);
   }
 
+  /// Runs [encode] off the UI isolate.
+  static Future<Uint8List> encodeAsync(Uint8List raw) => compute(encodeMealJpeg, raw);
+
+  /// Runs [luminance] off the UI isolate.
+  static Future<(List<int>, int, int)> luminanceAsync(Uint8List raw) => compute(sampleMealLuminance, raw);
+
   /// Luminance of a small copy, used by the blur / dark / glare check.
   static (List<int>, int, int) luminance(Uint8List raw, {int sample = 128}) {
     final decoded = img.decodeImage(raw);
@@ -66,3 +71,7 @@ class MealJpeg {
     return (lum, small.width, small.height);
   }
 }
+
+Uint8List encodeMealJpeg(Uint8List raw) => MealJpeg.encode(raw);
+
+(List<int>, int, int) sampleMealLuminance(Uint8List raw) => MealJpeg.luminance(raw);

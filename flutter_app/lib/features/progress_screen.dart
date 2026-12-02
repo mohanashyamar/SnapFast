@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../data/db.dart';
+import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
@@ -30,12 +31,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
+    final premium = ref.watch(settingsProvider.select((s) => s.premium));
+    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
+    final repaired = ref.watch(settingsProvider.select((s) => s.repairedDays));
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final weights = ref.watch(weightsProvider).value ?? const <WeightRow>[];
-    final days = want30 && settings.premium ? 30 : 7;
+    final days = want30 && premium ? 30 : 7;
     final clock = widget.now ?? DateTime.now();
     final series = _series(meals, clock, days);
     final fastSeries = _fastHours(fasts, clock, days);
@@ -46,9 +50,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         FastingEngine.markDay(
           day: DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i)),
           meals: stamps,
-          settings: settings.fasting,
-          hideCalorieMiss: settings.hideNumbers,
-          repairedDays: settings.repairedDays,
+          settings: fasting,
+          hideCalorieMiss: gentle,
+          repairedDays: repaired,
         ),
     ];
     return FScaffold(
@@ -60,7 +64,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             children: [
               PillButton(label: '7 days', selected: days == 7, onPress: () => setState(() => want30 = false)),
               const SizedBox(width: 8),
-              PillButton(label: '30 days', selected: days == 30, enabled: settings.premium, onPress: () => setState(() => want30 = true)),
+              PillButton(label: '30 days', selected: days == 30, enabled: premium, onPress: () => setState(() => want30 = true)),
             ],
           ),
           const SizedBox(height: 12),
@@ -68,19 +72,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MicroLabel(settings.hideNumbers ? 'Meals' : 'Calories'),
+                MicroLabel(gentle ? 'Meals' : 'Calories'),
                 const SizedBox(height: 4),
                 Text('Last $days days', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
                 const SizedBox(height: 12),
-                SizedBox(height: 190, child: _chart(series, settings.hideNumbers)),
+                SizedBox(height: 190, child: _chart(series, gentle)),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          _metricCard(settings.hideNumbers ? 'Fasts' : 'Fasting hours', fastSeries, settings.hideNumbers),
+          _metricCard(gentle ? 'Fasts' : 'Fasting hours', fastSeries, gentle),
           const SizedBox(height: 12),
-          _metricCard(settings.hideNumbers ? 'Water' : 'Water, ml', waterSeries, settings.hideNumbers),
-          if (!settings.hideNumbers) ...[
+          _metricCard(gentle ? 'Water' : 'Water, ml', waterSeries, gentle),
+          if (!gentle) ...[
             const SizedBox(height: 12),
             _weightCard(weights),
           ],
@@ -97,7 +101,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ],
             ),
           ),
-          if (!settings.premium) ...[
+          if (!premium) ...[
             const SizedBox(height: 12),
             const HairlineCard(
               child: Text('30-day charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'),
@@ -109,35 +113,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 
   List<int> _series(List<MealRow> meals, DateTime clock, int days) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
-    return [
-      for (var i = 0; i < days; i++)
-        meals.where((m) {
-          final t = DateTime.fromMillisecondsSinceEpoch(m.timestamp);
-          final day = start.add(Duration(days: i));
-          return t.year == day.year && t.month == day.month && t.day == day.day;
-        }).fold<int>(0, (a, m) => a + m.calories),
-    ];
+    return DayKey.sum([for (final meal in meals) (ms: meal.timestamp, value: meal.calories)], clock, days);
   }
 
   List<int> _fastHours(List<FastRow> fasts, DateTime clock, int days) {
-    return _foldDays(clock, days, (day) {
-      return fasts.where((fast) => _same(fast.startMs, day) && fast.endMs != null).fold<int>(0, (sum, fast) => sum + ((fast.endMs! - fast.startMs) / 3600000).round());
-    });
+    return DayKey.sum([
+      for (final fast in fasts)
+        if (fast.endMs != null) (ms: fast.startMs, value: ((fast.endMs! - fast.startMs) / 3600000).round()),
+    ], clock, days);
   }
 
   List<int> _water(List<WaterRow> water, DateTime clock, int days) {
-    return _foldDays(clock, days, (day) => water.where((drop) => _same(drop.timestamp, day)).fold<int>(0, (sum, drop) => sum + drop.ml));
-  }
-
-  List<int> _foldDays(DateTime clock, int days, int Function(DateTime day) value) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
-    return [for (var i = 0; i < days; i++) value(start.add(Duration(days: i)))];
-  }
-
-  bool _same(int ms, DateTime day) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    return t.year == day.year && t.month == day.month && t.day == day.day;
+    return DayKey.sum([for (final drop in water) (ms: drop.timestamp, value: drop.ml)], clock, days);
   }
 
   Widget _metricCard(String label, List<int> series, bool hideNumbers) {
@@ -154,11 +141,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 
   Widget _weightCard(List<WeightRow> weights) {
-    final series = _foldDays(widget.now ?? DateTime.now(), want30 && ref.read(settingsProvider).premium ? 30 : 7, (day) {
-      final logged = weights.where((row) => _same(row.timestamp, day)).toList();
-      if (logged.isEmpty) return 0;
-      return logged.first.kg.round();
-    });
+    final days = want30 && ref.watch(settingsProvider.select((s) => s.premium)) ? 30 : 7;
+    final series = DayKey.latest([for (final row in weights) (ms: row.timestamp, value: row.kg.round())], widget.now ?? DateTime.now(), days);
     return HairlineCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +156,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               final kg = double.tryParse(weightInput.text.replaceAll(',', '.'));
               if (kg == null || kg < 30 || kg > 300) return;
               await ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, kg);
+              if (!mounted) return;
               weightInput.clear();
             },
             child: const Text('Log weight'),
@@ -199,7 +184,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final spots = [
       for (var i = 0; i < series.length; i++) FlSpot(i.toDouble(), hideNumbers ? (series[i] > 0 ? 1 : 0) : series[i].toDouble()),
     ];
-    return LineChart(
+    return RepaintBoundary(
+      child: LineChart(
       LineChartData(
         minY: 0,
         maxY: hideNumbers ? (series.any((v) => v > 0) ? 2 : 1) : maxY,
@@ -256,6 +242,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

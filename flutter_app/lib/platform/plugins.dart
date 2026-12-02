@@ -10,6 +10,7 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../debug_log.dart';
 import 'billing.dart';
 import 'health_sync.dart';
 import 'notification_gateway.dart';
@@ -26,7 +27,8 @@ class PluginNotificationGateway implements NotificationGateway {
     try {
       final info = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(info.identifier));
-    } catch (_) {
+    } catch (error) {
+      debugNote('local timezone', error);
       tz.setLocalLocation(tz.UTC);
     }
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -212,7 +214,8 @@ class PluginWearGateway implements WearGateway {
       final raw = await _channel.invokeMapMethod<String, Object?>('status');
       final nodes = (raw?['nodes'] as num?)?.toInt() ?? 0;
       return WearStatus(paired: raw?['paired'] == true, nodes: nodes);
-    } catch (_) {
+    } catch (error) {
+      debugNote('wear status', error);
       return const WearStatus(paired: false, nodes: 0, note: 'No watch is paired.');
     }
   }
@@ -221,7 +224,8 @@ class PluginWearGateway implements WearGateway {
   Future<bool> push(WearPayload payload) async {
     try {
       return await _channel.invokeMethod<bool>('sync', payload.toMap()) == true;
-    } catch (_) {
+    } catch (error) {
+      debugNote('wear sync', error);
       return false;
     }
   }
@@ -256,10 +260,14 @@ class PluginBillingGateway implements BillingGateway {
     });
   }
 
+  void dispose() {
+    unawaited(_sub?.cancel());
+    _sub = null;
+  }
+
   @override
   void listen(void Function(BillingOutcome outcome) onUpdate) {
     _onUpdate = onUpdate;
-    if (_sub == null) return;
   }
 
   @override
@@ -303,7 +311,8 @@ class PluginBillingGateway implements BillingGateway {
     try {
       await _iap.buyNonConsumable(purchaseParam: param);
     } catch (error) {
-      return BillingOutcome(premium: false, phase: 'error', message: '$error');
+      debugNote('billing purchase', error);
+      return const BillingOutcome(premium: false, phase: 'error', message: 'The purchase did not finish.');
     }
     return const BillingOutcome(premium: false, phase: 'pending', message: 'Purchase started.');
   }

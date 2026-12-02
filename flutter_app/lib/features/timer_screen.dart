@@ -20,18 +20,17 @@ class TimerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return LiveClock(now: now, builder: (clock) => _page(context, ref, clock));
+    return LiveClock(now: now, child: const _TimerBody());
   }
+}
 
-  Widget _page(BuildContext context, WidgetRef ref, DateTime clock) {
-    final settings = ref.watch(settingsProvider);
+class _TimerBody extends ConsumerWidget {
+  const _TimerBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider.select((s) => (protocolId: s.protocolId, gentleSupport: s.gentleSupport, customFastHours: s.customFastHours, gentle: s.gentle)));
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
-    final status = FastingEngine.status(settings.fasting, clock);
-    final elapsed = FastingEngine.elapsedHours(status, clock);
-    final stage = FastingEngine.stageAt(status.inEatingWindow ? 0 : elapsed);
-    final center = settings.hideNumbers
-        ? (status.inEatingWindow ? 'Eating' : 'Fasting')
-        : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
 
     return FScaffold(
       header: FHeader.nested(
@@ -43,85 +42,7 @@ class TimerScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Center(
-            child: FastRing(
-              size: 220,
-              progress: status.inEatingWindow ? 0 : status.progress,
-              elapsedHours: elapsed,
-              goalHours: status.targetHours,
-              color: SnapPalette.of(context).fasting,
-              center: center,
-              subtitle: settings.hideNumbers ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : stage.label,
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (settings.pregnant)
-            const Text('Fasting targets are off while pregnancy mode is on.')
-          else if (status.manualFast) ...[
-            Row(
-              children: [
-                FButton(
-                  variant: .outline,
-                  onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: s.activeFastStartMs - const Duration(hours: 1).inMilliseconds)),
-                  child: const Text('−1 h'),
-                ),
-                const SizedBox(width: 8),
-                FButton(
-                  variant: .outline,
-                  onPress: () => ref.read(settingsProvider.notifier).patch((s) {
-                    final next = s.activeFastStartMs + const Duration(hours: 1).inMilliseconds;
-                    final capped = next > clock.millisecondsSinceEpoch ? clock.millisecondsSinceEpoch : next;
-                    return s.copyWith(activeFastStartMs: capped);
-                  }),
-                  child: const Text('+1 h'),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FButton(
-                    variant: .outline,
-                    onPress: () async {
-                      final db = ref.read(dbProvider);
-                      await db.insertFast(FastRowsCompanion.insert(
-                        startMs: settings.activeFastStartMs,
-                        endMs: Value(clock.millisecondsSinceEpoch),
-                        targetHours: status.targetHours,
-                        protocolId: settings.protocolId,
-                      ));
-                      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
-                    },
-                    child: const Text('End fast'),
-                  ),
-                ),
-              ],
-            ),
-            if (!settings.hideNumbers && status.fastStartedAt != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  'Started ${status.fastStartedAt!.hour.toString().padLeft(2, '0')}:${status.fastStartedAt!.minute.toString().padLeft(2, '0')}',
-                  style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
-                ),
-              ),
-          ] else
-            FButton(
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: clock.millisecondsSinceEpoch)),
-              child: const Text('Start fast'),
-            ),
-          const SizedBox(height: 16),
-          StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.hideNumbers),
-          const SizedBox(height: 16),
-          HairlineCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MicroLabel(stage.label),
-                const SizedBox(height: 8),
-                Text(FastingEngine.stageNoteFor(stage), style: const TextStyle(fontSize: 15, height: 1.4)),
-                const SizedBox(height: 8),
-                Text(FastingEngine.stageNote, style: const TextStyle(color: SnapTokens.label, fontSize: 12, height: 1.4)),
-              ],
-            ),
-          ),
+          const _TimerLive(),
           const SizedBox(height: 18),
           const MicroLabel('Protocol'),
           const SizedBox(height: 10),
@@ -173,7 +94,7 @@ class TimerScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        settings.hideNumbers ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h',
+                        settings.gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h',
                         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
                       ),
                     ),
@@ -185,5 +106,114 @@ class TimerScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+class _TimerLive extends ConsumerWidget {
+  const _TimerLive();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId)));
+    return ClockBuilder(builder: (context, clock) {
+    final status = FastingEngine.status(settings.fasting, clock);
+    final elapsed = FastingEngine.elapsedHours(status, clock);
+    final stage = FastingEngine.stageAt(status.inEatingWindow ? 0 : elapsed);
+    final center = settings.gentle
+        ? (status.inEatingWindow ? 'Eating' : 'Fasting')
+        : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: FastRing(
+            size: 220,
+            progress: status.inEatingWindow ? 0 : status.progress,
+            elapsedHours: elapsed,
+            goalHours: status.targetHours,
+            color: SnapPalette.of(context).fasting,
+            center: center,
+            subtitle: settings.gentle ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : stage.label,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (settings.pregnant)
+          const Text('Fasting targets are off while pregnancy mode is on.')
+        else if (status.manualFast) ...[
+          Row(
+            children: [
+              FButton(
+                variant: .outline,
+                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: s.activeFastStartMs - const Duration(hours: 1).inMilliseconds)),
+                child: const Text('−1 h'),
+              ),
+              const SizedBox(width: 8),
+              FButton(
+                variant: .outline,
+                onPress: () {
+                  final now = LiveClock.read(context);
+                  ref.read(settingsProvider.notifier).patch((s) {
+                    final next = s.activeFastStartMs + const Duration(hours: 1).inMilliseconds;
+                    final capped = next > now.millisecondsSinceEpoch ? now.millisecondsSinceEpoch : next;
+                    return s.copyWith(activeFastStartMs: capped);
+                  });
+                },
+                child: const Text('+1 h'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FButton(
+                  variant: .outline,
+                  onPress: () async {
+                    final now = LiveClock.read(context);
+                    final db = ref.read(dbProvider);
+                    await db.insertFast(FastRowsCompanion.insert(
+                      startMs: settings.activeFastStartMs,
+                      endMs: Value(now.millisecondsSinceEpoch),
+                      targetHours: status.targetHours,
+                      protocolId: settings.protocolId,
+                    ));
+                    if (!context.mounted) return;
+                    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+                  },
+                  child: const Text('End fast'),
+                ),
+              ),
+            ],
+          ),
+          if (!settings.gentle && status.fastStartedAt != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Started ${status.fastStartedAt!.hour.toString().padLeft(2, '0')}:${status.fastStartedAt!.minute.toString().padLeft(2, '0')}',
+                style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+            ),
+        ] else
+          FButton(
+            onPress: () {
+              final now = LiveClock.read(context);
+              ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+            },
+            child: const Text('Start fast'),
+          ),
+        const SizedBox(height: 16),
+        StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle),
+        const SizedBox(height: 16),
+        HairlineCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MicroLabel(stage.label),
+              const SizedBox(height: 8),
+              Text(FastingEngine.stageNoteFor(stage), style: const TextStyle(fontSize: 15, height: 1.4)),
+              const SizedBox(height: 8),
+              const Text(FastingEngine.stageNote, style: TextStyle(color: SnapTokens.label, fontSize: 12, height: 1.4)),
+            ],
+          ),
+        ),
+      ],
+    );
+    });
   }
 }
