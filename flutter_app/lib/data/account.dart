@@ -1,0 +1,101 @@
+import 'dart:typed_data';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+import '../config.dart';
+import '../domain/backup.dart';
+
+class AccountService {
+  bool get configured => AppConfig.firebaseConfigured;
+
+  User? get user {
+    if (!configured) return null;
+    return FirebaseAuth.instance.currentUser;
+  }
+
+  bool get canBackup {
+    final u = user;
+    return u != null && !u.isAnonymous;
+  }
+
+  Future<UserCredential> signInEmail(String email, String password) async {
+    final auth = FirebaseAuth.instance;
+    try {
+      return await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
+        return auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
+      }
+      rethrow;
+    }
+  }
+
+  Future<UserCredential> signInGoogle() async {
+    if (AppConfig.googleWebClientId.isEmpty) {
+      throw StateError('Google sign-in needs GOOGLE_WEB_CLIENT_ID');
+    }
+    await GoogleSignIn.instance.initialize(serverClientId: AppConfig.googleWebClientId);
+    final account = await GoogleSignIn.instance.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) throw StateError('Google did not return an id token');
+    return FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
+  }
+
+  Future<UserCredential> signInAnonymous() => FirebaseAuth.instance.signInAnonymously();
+
+  Future<void> signOut() async {
+    if (AppConfig.googleWebClientId.isNotEmpty) {
+      await GoogleSignIn.instance.signOut();
+    }
+    await FirebaseAuth.instance.signOut();
+  }
+
+  Future<void> upload(Uint8List bytes) async {
+    if (!canBackup) throw StateError('Sign in with email or Google before backup');
+    final parts = BackupChunks.split(bytes);
+    final uid = user!.uid;
+    final db = FirebaseFirestore.instance;
+    await db.collection('users').doc(uid).collection('backup').doc('meta').set({
+      'parts': parts.length,
+      'updatedAt': FieldValue.serverTimestamp(),
+      'v': 1,
+    });
+    for (var i = 0; i < parts.length; i++) {
+      await db.collection('users').doc(uid).collection('chunks').doc('$i').set({'d': Blob(parts[i])});
+    }
+  }
+
+  Future<Uint8List> download() async {
+    if (!canBackup) throw StateError('Sign in with email or Google before restore');
+    final uid = user!.uid;
+    final db = FirebaseFirestore.instance;
+    final meta = await db.collection('users').doc(uid).collection('backup').doc('meta').get();
+    final parts = (meta.data()?['parts'] as num?)?.toInt() ?? 0;
+    if (parts <= 0) return Uint8List(0);
+    if (parts > BackupChunks.maxParts) throw StateError('backup has $parts parts');
+    final chunks = <Uint8List>[];
+    for (var i = 0; i < parts; i++) {
+      final doc = await db.collection('users').doc(uid).collection('chunks').doc('$i').get();
+      final raw = doc.data()?['d'];
+      if (raw is! Blob) throw StateError('missing chunk $i');
+      if (raw.bytes.length > BackupChunks.maxChunk) throw StateError('chunk $i is too large');
+      chunks.add(Uint8List.fromList(raw.bytes));
+    }
+    return BackupChunks.join(chunks);
+  }
+
+  Future<void> deleteAccount() async {
+    final u = user;
+    if (u == null || u.isAnonymous) return;
+    final uid = u.uid;
+    final db = FirebaseFirestore.instance;
+    final chunks = await db.collection('users').doc(uid).collection('chunks').get();
+    for (final doc in chunks.docs) {
+      await doc.reference.delete();
+    }
+    await db.collection('users').doc(uid).collection('backup').doc('meta').delete();
+    await u.delete();
+  }
+}

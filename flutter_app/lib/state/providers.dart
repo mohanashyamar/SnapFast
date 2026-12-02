@@ -1,0 +1,51 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../domain/cuisine.dart';
+import '../domain/vision.dart';
+import '../data/account.dart';
+import '../data/db.dart';
+import '../data/settings.dart';
+
+final settingsSeedProvider = Provider<Settings>((ref) => const Settings());
+
+final settingsStoreProvider = Provider<SettingsStore>((ref) => MemorySettingsStore());
+
+final dbProvider = Provider<SnapFastDb>((ref) => SnapFastDb.memory());
+
+final accountProvider = Provider<AccountService>((ref) => AccountService());
+
+final cuisineProvider = FutureProvider<CuisineDb>((ref) async {
+  final raw = await rootBundle.loadString('assets/dishes.json');
+  return CuisineDb.parse(raw);
+});
+
+class SettingsController extends Notifier<Settings> {
+  @override
+  Settings build() => ref.watch(settingsSeedProvider);
+
+  Future<void> update(Settings next) async {
+    state = next;
+    await ref.read(settingsStoreProvider).save(next);
+  }
+
+  Future<void> patch(Settings Function(Settings) change) => update(change(state));
+
+  Future<bool> noteScan(MealEstimate estimate, DateTime now) async {
+    if (!ScanAccounting.countsTowardQuota(estimate)) return false;
+    final key = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final used = state.scansDay == key ? state.scansToday : 0;
+    await update(state.copyWith(scansDay: key, scansToday: used + 1));
+    return true;
+  }
+}
+
+final settingsProvider = NotifierProvider<SettingsController, Settings>(SettingsController.new);
+
+final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvider).watchMeals());
+
+final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvider).watchFasts());
+
+final waterProvider = StreamProvider<List<WaterRow>>((ref) => ref.watch(dbProvider).watchWater());
+
+final customFoodsProvider = StreamProvider<List<CustomFoodRow>>((ref) => ref.watch(dbProvider).watchCustomFoods());

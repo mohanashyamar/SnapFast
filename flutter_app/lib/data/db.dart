@@ -1,0 +1,125 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+part 'db.g.dart';
+
+class MealRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get timestamp => integer()();
+  TextColumn get name => text()();
+  IntColumn get calories => integer()();
+  RealColumn get proteinG => real()();
+  RealColumn get carbsG => real()();
+  RealColumn get fatG => real()();
+  TextColumn get photoPath => text().nullable()();
+  BoolColumn get withinWindow => boolean().withDefault(const Constant(true))();
+  TextColumn get source => text().withDefault(const Constant('manual'))();
+  TextColumn get itemsJson => text().withDefault(const Constant(''))();
+}
+
+class FastRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get startMs => integer()();
+  IntColumn get endMs => integer().nullable()();
+  IntColumn get targetHours => integer()();
+  TextColumn get protocolId => text()();
+}
+
+class WaterRows extends Table {
+  @override
+  String get tableName => 'water';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get timestamp => integer()();
+  IntColumn get ml => integer()();
+}
+
+class WeightRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get timestamp => integer()();
+  RealColumn get kg => real()();
+  TextColumn get source => text().withDefault(const Constant('manual'))();
+}
+
+class CustomFoodRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  IntColumn get grams => integer()();
+  IntColumn get kcal => integer()();
+  RealColumn get proteinG => real()();
+  RealColumn get carbsG => real()();
+  RealColumn get fatG => real()();
+}
+
+@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows])
+class SnapFastDb extends _$SnapFastDb {
+  SnapFastDb(super.e);
+
+  SnapFastDb.memory() : super(NativeDatabase.memory());
+
+  @override
+  int get schemaVersion => 1;
+
+  static Future<SnapFastDb> open() async {
+    return SnapFastDb(LazyDatabase(() async {
+      final dir = await getApplicationDocumentsDirectory();
+      return NativeDatabase(File(p.join(dir.path, 'snapfast.db')));
+    }));
+  }
+
+  Future<List<MealRow>> allMeals() => (select(mealRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Stream<List<MealRow>> watchMeals() => (select(mealRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
+
+  Future<int> insertMeal(MealRowsCompanion row) => into(mealRows).insert(row);
+
+  Future<bool> replaceMeal(MealRow row) => update(mealRows).replace(row);
+
+  Future<int> deleteMeal(int id) => (delete(mealRows)..where((t) => t.id.equals(id))).go();
+
+  Future<List<FastRow>> allFasts() => (select(fastRows)..orderBy([(t) => OrderingTerm.desc(t.startMs)])).get();
+
+  Stream<List<FastRow>> watchFasts() => (select(fastRows)..orderBy([(t) => OrderingTerm.desc(t.startMs)])).watch();
+
+  Future<int> insertFast(FastRowsCompanion row) => into(fastRows).insert(row);
+
+  Future<int> insertWater(int timestamp, int ml) => into(waterRows).insert(WaterRowsCompanion.insert(timestamp: timestamp, ml: ml));
+
+  Future<List<WaterRow>> allWater() => (select(waterRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Stream<List<WaterRow>> watchWater() => (select(waterRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
+
+  Future<int> insertWeight(int timestamp, double kg) =>
+      into(weightRows).insert(WeightRowsCompanion.insert(timestamp: timestamp, kg: kg));
+
+  Future<List<WeightRow>> allWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Future<int> insertCustomFood(CustomFoodRowsCompanion row) => into(customFoodRows).insert(row);
+
+  Future<List<CustomFoodRow>> allCustomFoods() => select(customFoodRows).get();
+
+  Stream<List<CustomFoodRow>> watchCustomFoods() => select(customFoodRows).watch();
+
+  Future<void> restoreMeals(List<MealRowsCompanion> rows) async {
+    final existing = await allMeals();
+    for (final row in rows) {
+      final t = row.timestamp.value;
+      final name = row.name.value;
+      final dup = existing.any((m) => m.timestamp == t && m.name == name);
+      if (!dup) await into(mealRows).insert(row);
+    }
+  }
+
+  Future<void> restoreFasts(List<FastRowsCompanion> rows) async {
+    final existing = await allFasts();
+    for (final row in rows) {
+      final start = row.startMs.value;
+      if (existing.any((f) => f.startMs == start)) continue;
+      await into(fastRows).insert(row);
+    }
+  }
+}
