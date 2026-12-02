@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../config.dart';
+import 'vision_client.dart';
 import '../domain/backup.dart';
 
 class AccountService {
@@ -44,6 +46,19 @@ class AccountService {
   }
 
   Future<UserCredential> signInAnonymous() => FirebaseAuth.instance.signInAnonymously();
+
+  /// App Check token, Firebase id token, and uid. The vision Worker keys quota off the uid.
+  Future<VisionHeaders> visionHeaders() async {
+    if (!configured) return const VisionHeaders();
+    var appCheck = '';
+    try {
+      appCheck = await FirebaseAppCheck.instance.getToken() ?? '';
+    } catch (_) {}
+    var current = FirebaseAuth.instance.currentUser;
+    current ??= (await FirebaseAuth.instance.signInAnonymously()).user;
+    final token = await current?.getIdToken() ?? '';
+    return VisionHeaders(appCheck: appCheck, bearer: token, uid: current?.uid ?? '');
+  }
 
   Future<void> signOut() async {
     if (AppConfig.googleWebClientId.isNotEmpty) {

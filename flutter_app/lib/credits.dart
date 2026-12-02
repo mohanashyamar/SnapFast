@@ -20,6 +20,7 @@ const packageLicenses = <String, String>{
   'http': 'BSD-3-Clause',
   'firebase_core': 'BSD-3-Clause',
   'firebase_auth': 'BSD-3-Clause',
+  'firebase_app_check': 'BSD-3-Clause',
   'cloud_firestore': 'BSD-3-Clause',
   'google_sign_in': 'BSD-3-Clause',
   'shared_preferences': 'BSD-3-Clause',

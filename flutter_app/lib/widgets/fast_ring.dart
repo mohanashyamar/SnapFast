@@ -70,6 +70,11 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
+    final glow = Paint()
+      ..shader = RadialGradient(
+        colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
+      ).createShader(Rect.fromCircle(center: c, radius: radius));
+    canvas.drawCircle(c, radius * 0.78, glow);
     canvas.drawCircle(c, radius, stroke..color = track);
     canvas.drawArc(
       Rect.fromCircle(center: c, radius: radius),
@@ -81,7 +86,7 @@ class _RingPainter extends CustomPainter {
     final tick = Paint()
       ..color = SnapTokens.label
       ..strokeWidth = 2;
-    for (final hour in [4, 12]) {
+    for (final hour in [4, 12, 18, 24]) {
       if (hour >= goalHours) continue;
       final a = -math.pi / 2 + 2 * math.pi * (hour / goalHours);
       final inner = Offset(c.dx + math.cos(a) * (radius - 8), c.dy + math.sin(a) * (radius - 8));

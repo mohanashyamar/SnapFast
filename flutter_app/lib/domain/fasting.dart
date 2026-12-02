@@ -207,6 +207,21 @@ class FastingEngine {
     return 0;
   }
 
+  static Stage? nextStage(double hours) {
+    for (final stage in Stage.values) {
+      if (stage.fromHours > hours + 0.01) return stage;
+    }
+    return null;
+  }
+
+  static String stageNoteFor(Stage stage) => switch (stage) {
+        Stage.fed => 'You just ate. Digestion is still underway.',
+        Stage.early => 'Stored carbohydrate is still the main fuel.',
+        Stage.fatBurn => 'The body starts drawing more on stored fat.',
+        Stage.ketosis => 'Ketone production often rises after a long fast.',
+        Stage.autophagy => 'Cellular recycling is discussed around a full day. Rough averages only.',
+      };
+
   static Stage stageAt(double hours) {
     if (hours >= 24) return Stage.autophagy;
     if (hours >= 18) return Stage.ketosis;
@@ -229,8 +244,11 @@ class FastingEngine {
     required FastingInput settings,
     required bool hideCalorieMiss,
     Set<DateTime> restDays = const {},
+    Set<int> repairedDays = const {},
   }) {
     final date = DateTime(day.year, day.month, day.day);
+    final ymd = date.year * 10000 + date.month * 100 + date.day;
+    if (repairedDays.contains(ymd)) return DayMark.good;
     if (restDays.any((d) => d.year == date.year && d.month == date.month && d.day == date.day)) {
       return DayMark.pause;
     }

@@ -85,4 +85,21 @@ class OpenFoodFacts {
     if (o is! Map || o['status'] != 1 || o['product'] is! Map) return null;
     return PackagedFood.parse(Map<String, dynamic>.from(o['product'] as Map), digits);
   }
+
+  Future<List<PackagedFood>> search(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return const [];
+    final uri = Uri.parse(
+      'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=12&fields=$_fields&search_terms=${Uri.encodeQueryComponent(q)}',
+    );
+    final res = await _http.get(uri, headers: {'User-Agent': userAgent}).timeout(const Duration(seconds: 15));
+    if (res.statusCode < 200 || res.statusCode >= 300) return const [];
+    final o = jsonDecode(res.body);
+    final products = o is Map ? o['products'] : null;
+    if (products is! List) return const [];
+    return [
+      for (final row in products)
+        if (row is Map) PackagedFood.parse(Map<String, dynamic>.from(row), null),
+    ].whereType<PackagedFood>().toList();
+  }
 }
