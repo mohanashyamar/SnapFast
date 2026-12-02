@@ -142,10 +142,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
         children: [
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(child: Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapColors.of(context).label))),
-              FButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), child: Text(Protocol.of(settings.protocolId).label)),
+              Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapColors.of(context).label)),
+              SnapButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), label: Protocol.of(settings.protocolId).label),
             ],
           ),
           if (ramadan) ...[
@@ -154,7 +157,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
           if (_toast != null) ...[
             const SizedBox(height: 8),
-            Text(_toast!, style: SnapType.label.copyWith(color: SnapPalette.of(context).fasting)),
+            Semantics(liveRegion: true, child: Text(_toast!, style: SnapType.label.copyWith(color: SnapPalette.of(context).fasting))),
           ],
           if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
             const SizedBox(height: 8),
@@ -202,6 +205,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     finish: DialFinish.of(settings.dialFinish),
                     headline: liveHeadline,
                     center: liveCenter,
+                    gentle: settings.gentle,
+                    faith: settings.faith,
+                    cap: settings.gentleSupport,
+                    eating: live.inEatingWindow || live.fastingOff,
                     onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
                   );
                 },
@@ -211,9 +218,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 8),
           _cta(context, ref, settings, status, clock),
           Center(
-            child: GestureDetector(
-              onTap: () => context.push('/timer'),
-              child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
+            child: Semantics(
+              button: true,
+              label: 'Open timer',
+              excludeSemantics: true,
+              child: TapTarget(
+                onTap: () => context.push('/timer'),
+                child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -230,19 +242,28 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   onAdd500: () => _addWater(context, ref, settings, 500),
                 ),
               ),
-              const SizedBox(width: 8),
-              if (!settings.faith)
-                Expanded(child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks)),
-              if (!settings.hideNumbers) ...[
+              if (!settings.faith) ...[
                 const SizedBox(width: 8),
-                FButton(
-                  variant: .outline,
-                  onPress: () => _macros(context, protein, carbs, fat, eaten, status.calorieTarget),
-                  child: Text('$eaten kcal'),
+                Expanded(
+                  child: SizedBox(
+                    height: _stoneBand(context),
+                    child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
+                  ),
                 ),
               ],
             ],
           ),
+          if (!settings.hideNumbers) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FButton(
+                variant: .outline,
+                onPress: () => _macros(context, protein, carbs, fat, eaten, status.calorieTarget),
+                child: Text('$eaten kcal'),
+              ),
+            ),
+          ],
           if (!settings.hideScores)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -289,10 +310,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
 
   Widget _cta(BuildContext context, WidgetRef ref, Settings settings, FastingStatus status, DateTime clock) {
     if (status.fastingOff || status.inEatingWindow) {
-      return FButton(onPress: () => context.push('/snap'), child: const Text('Snap a meal'));
+      return SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal');
     }
     if (status.manualFast) {
-      return FButton(
+      return SnapButton(
+        label: 'End fast',
         onPress: () async {
           final now = LiveClock.read(context);
           final elapsed = FastingEngine.elapsedHours(status, now);
@@ -312,25 +334,34 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             await _done(context, elapsed);
           }
         },
-        child: const Text('End fast'),
       );
     }
-    return FButton(
+    return SnapButton(
+      label: 'Start fast',
       onPress: () {
         final now = LiveClock.read(context);
         ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
       },
-      child: const Text('Start fast'),
     );
+  }
+
+  double _stoneBand(BuildContext context) {
+    final line = MediaQuery.textScalerOf(context).scale(SnapType.micro.fontSize!);
+    final band = line * 2 + 28;
+    return band < 48 ? 48 : band;
   }
 
   Widget _stones(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, DateTime weekStart, List<DayMark> marks) {
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
     final canRepair = WeeklyRepair.left(settings.repairWeek, settings.repairsUsed, clock) > 0;
-    return Row(
+    final good = marks.where((mark) => mark == DayMark.good).length;
+    return Semantics(
+      label: settings.gentle || settings.faith ? 'Weekly rhythm. Filled stones kept a rhythm. Slate stones are rest days.' : 'Weekly rhythm. $good days with rhythm.',
+      child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
       key: const Key('week-dots'),
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (var i = 0; i < 7; i++)
           _stone(
@@ -348,18 +379,25 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 : null,
           ),
       ],
+      ),
+      ),
     );
   }
 
   Widget _stone(String letter, DayMark mark, {VoidCallback? onMend}) {
     final color = mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause;
-    return GestureDetector(
-      onTap: onMend,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 28, minHeight: 48),
+    final quiet = SnapColors.of(context);
+    return Semantics(
+      button: onMend != null,
+      label: onMend != null ? 'Mend yesterday' : (mark == DayMark.good ? '$letter, rhythm day' : '$letter, rest day'),
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onMend,
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(letter, style: SnapType.micro.copyWith(color: SnapColors.of(context).label)),
+            Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
             const SizedBox(height: 4),
             Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
             if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),

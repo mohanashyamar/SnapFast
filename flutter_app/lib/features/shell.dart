@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/chrome.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -37,10 +38,11 @@ class _Bar extends StatelessWidget {
       decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.hairline))),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
           child: Stack(
             clipBehavior: Clip.none,
+            alignment: Alignment.center,
             children: [
               Row(
                 children: [
@@ -56,7 +58,11 @@ class _Bar extends StatelessWidget {
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: GestureDetector(
+                  child: Semantics(
+                    button: true,
+                    label: 'Snap a meal',
+                    excludeSemantics: true,
+                    child: GestureDetector(
                     key: const Key('snap-tab'),
                     onTap: onSnap,
                     child: DecoratedBox(
@@ -70,6 +76,7 @@ class _Bar extends StatelessWidget {
                         height: 58,
                         child: Icon(FLucideIcons.camera, color: SnapPalette.of(context).ink),
                       ),
+                    ),
                     ),
                   ),
                 ),
@@ -86,16 +93,36 @@ class _Bar extends StatelessWidget {
     final selected = index == i;
     final color = selected ? palette.fasting : SnapColors.of(context).label;
     return Expanded(
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
         onTap: () => onTab(i),
         behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(color: color, fontSize: 12)),
+            Container(
+              width: 16,
+              height: 3,
+              decoration: BoxDecoration(
+                color: selected ? palette.fasting : const Color(0x00000000),
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            const SizedBox(height: 4),
+            SnapScale.clamp(
+              context,
+              1.3,
+              Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 12)),
+            ),
           ],
+        ),
         ),
       ),
     );
