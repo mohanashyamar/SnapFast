@@ -1,7 +1,12 @@
+import 'dart:io';
+
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'platform/host.dart';
+import 'platform/wallpaper.dart';
 import 'router.dart';
 import 'state/providers.dart';
 import 'theme/palettes.dart';
@@ -15,6 +20,7 @@ class SnapFastApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final themeName = ref.watch(settingsProvider.select((s) => s.theme));
     final paletteId = ref.watch(settingsProvider.select((s) => s.palette));
+    final materialYou = ref.watch(settingsProvider.select((s) => s.materialYou));
     final mode = switch (themeName) {
       'light' => ThemeMode.light,
       'system' => ThemeMode.system,
@@ -28,19 +34,66 @@ class SnapFastApp extends ConsumerWidget {
       theme: ThemeData(brightness: Brightness.light, useMaterial3: true),
       darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
       builder: (context, child) {
-        final dark = Theme.of(context).brightness == Brightness.dark;
-        final palette = SnapPalettes.resolve(paletteId, dark: dark);
-        final base = dark ? SnapThemes.dark : SnapThemes.light;
-        final data = FThemeData(
-          touch: true,
-          debugLabel: base.debugLabel,
-          colors: base.colors.copyWith(primary: palette.fasting, primaryForeground: palette.ink),
-        );
-        return FTheme(
-          data: data,
-          child: SnapPaletteScope(palette: palette, child: child ?? const SizedBox.shrink()),
+        return _Wallpaper(
+          enabled: materialYou,
+          paletteId: paletteId,
+          child: PlatformHost(child: child ?? const SizedBox.shrink()),
         );
       },
+    );
+  }
+}
+
+class _Wallpaper extends StatefulWidget {
+  const _Wallpaper({required this.enabled, required this.paletteId, required this.child});
+
+  final bool enabled;
+  final String paletteId;
+  final Widget child;
+
+  @override
+  State<_Wallpaper> createState() => _WallpaperState();
+}
+
+class _WallpaperState extends State<_Wallpaper> {
+  ColorScheme? _light;
+  ColorScheme? _dark;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.environment['FLUTTER_TEST'] == 'true') return;
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final core = await DynamicColorPlugin.getCorePalette();
+      if (!mounted || core == null) return;
+      setState(() {
+        _light = core.toColorScheme();
+        _dark = core.toColorScheme(brightness: Brightness.dark);
+      });
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    var palette = SnapPalettes.resolve(widget.paletteId, dark: dark);
+    if (widget.enabled) {
+      final scheme = dark ? _dark : _light;
+      palette = WallpaperAccent.adapt(palette, scheme?.primary, dark: dark);
+    }
+    final base = dark ? SnapThemes.dark : SnapThemes.light;
+    final data = FThemeData(
+      touch: true,
+      debugLabel: base.debugLabel,
+      colors: base.colors.copyWith(primary: palette.fasting, primaryForeground: palette.ink),
+    );
+    return FTheme(
+      data: data,
+      child: SnapPaletteScope(palette: palette, child: widget.child),
     );
   }
 }

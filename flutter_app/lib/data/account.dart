@@ -6,8 +6,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../config.dart';
-import 'vision_client.dart';
 import '../domain/backup.dart';
+import '../platform/google_client.dart';
+import 'vision_client.dart';
 
 class AccountService {
   bool get configured => AppConfig.firebaseConfigured;
@@ -34,14 +35,13 @@ class AccountService {
     }
   }
 
-  Future<UserCredential> signInGoogle() async {
-    if (AppConfig.googleWebClientId.isEmpty) {
-      throw StateError('Google sign-in needs GOOGLE_WEB_CLIENT_ID');
-    }
-    await GoogleSignIn.instance.initialize(serverClientId: AppConfig.googleWebClientId);
+  Future<UserCredential> signInGoogle({String? resourceClientId}) async {
+    final id = GoogleClientId.resolve(dartDefine: AppConfig.googleWebClientId, resource: resourceClientId);
+    if (id.isEmpty) throw SnapGoogleException(GoogleClientId.missingNotice);
+    await GoogleSignIn.instance.initialize(serverClientId: id);
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
-    if (idToken == null || idToken.isEmpty) throw StateError('Google did not return an id token');
+    if (idToken == null || idToken.isEmpty) throw SnapGoogleException('Google did not return an id token');
     return FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
   }
 

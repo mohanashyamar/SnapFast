@@ -1,5 +1,98 @@
 package com.snapfast.app
 
+import android.os.Build
+import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.MessageEvent
+import com.google.android.gms.wearable.PutDataMapRequest
+import com.google.android.gms.wearable.Wearable
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private var wearChannel: MethodChannel? = null
+    private val messageListener = MessageClient.OnMessageReceivedListener { event: MessageEvent ->
+        if (event.path == "/snapfast/action") {
+            wearChannel?.invokeMethod("onAction", event.data.toString(Charsets.UTF_8))
+        }
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.snapfast.app/platform")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "sdkInt" -> result.success(Build.VERSION.SDK_INT)
+                    "packageName" -> result.success(packageName)
+                    "webClientId" -> {
+                        val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+                        result.success(if (id == 0) "" else getString(id))
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        val wear = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.snapfast.app/wear")
+        wearChannel = wear
+        wear.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "status" -> status(result)
+                "sync" -> sync(call.arguments, result)
+                else -> result.notImplemented()
+            }
+        }
+        Wearable.getMessageClient(this).addListener(messageListener)
+    }
+
+    override fun onDestroy() {
+        runCatching { Wearable.getMessageClient(this).removeListener(messageListener) }
+        super.onDestroy()
+    }
+
+    private fun status(result: MethodChannel.Result) {
+        Wearable.getNodeClient(this).connectedNodes
+            .addOnSuccessListener { nodes ->
+                result.success(mapOf("paired" to nodes.isNotEmpty(), "nodes" to nodes.size))
+            }
+            .addOnFailureListener {
+                result.success(mapOf("paired" to false, "nodes" to 0))
+            }
+    }
+
+    private fun sync(arguments: Any?, result: MethodChannel.Result) {
+        val data = arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        runCatching {
+            val request = PutDataMapRequest.create("/snapfast/fast").apply {
+                dataMap.putLong("activeStart", data.long("activeStart"))
+                dataMap.putInt("targetH", data.int("targetH"))
+                dataMap.putInt("fastH", data.int("fastH"))
+                dataMap.putInt("eatStartMin", data.int("eatStartMin"))
+                dataMap.putString("protocol", data["protocol"]?.toString() ?: "")
+                dataMap.putBoolean("inWindow", data["inWindow"] == true)
+                dataMap.putLong("at", data.long("at"))
+                dataMap.putInt("streak", data.int("streak"))
+                dataMap.putInt("kcal", data.int("kcal"))
+                dataMap.putInt("kcalTarget", data.int("kcalTarget"))
+                dataMap.putInt("waterMl", data.int("waterMl"))
+                dataMap.putInt("waterTarget", data.int("waterTarget"))
+                dataMap.putBoolean("active", data["active"] == true)
+            }.asPutDataRequest().setUrgent()
+            Wearable.getDataClient(this).putDataItem(request)
+                .addOnSuccessListener { result.success(true) }
+                .addOnFailureListener { result.success(false) }
+        }.onFailure { result.success(false) }
+    }
+}
+
+private fun Map<*, *>.long(key: String): Long = when (val value = this[key]) {
+    is Long -> value
+    is Int -> value.toLong()
+    is Number -> value.toLong()
+    else -> 0L
+}
+
+private fun Map<*, *>.int(key: String): Int = when (val value = this[key]) {
+    is Int -> value
+    is Long -> value.toInt()
+    is Number -> value.toInt()
+    else -> 0
+}

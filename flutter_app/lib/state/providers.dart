@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,11 @@ import '../domain/vision.dart';
 import '../data/account.dart';
 import '../data/db.dart';
 import '../data/settings.dart';
+import '../platform/billing.dart';
+import '../platform/health_sync.dart';
+import '../platform/notification_gateway.dart';
+import '../platform/plugins.dart';
+import '../platform/wear.dart';
 
 final settingsSeedProvider = Provider<Settings>((ref) => const Settings());
 
@@ -42,6 +49,26 @@ class SettingsController extends Notifier<Settings> {
 }
 
 final settingsProvider = NotifierProvider<SettingsController, Settings>(SettingsController.new);
+
+final notificationGatewayProvider = Provider<NotificationGateway>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryNotificationGateway();
+  return PluginNotificationGateway();
+});
+
+final healthGatewayProvider = Provider<HealthGateway>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryHealthGateway();
+  return PluginHealthGateway();
+});
+
+final wearGatewayProvider = Provider<WearGateway>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryWearGateway();
+  return PluginWearGateway();
+});
+
+final billingGatewayProvider = Provider<BillingGateway>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryBillingGateway();
+  return PluginBillingGateway();
+});
 
 final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvider).watchMeals());
 
