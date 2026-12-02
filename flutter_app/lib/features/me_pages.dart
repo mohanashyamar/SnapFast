@@ -1,0 +1,513 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
+
+import '../credits.dart';
+import '../domain/cuisine.dart';
+import '../domain/fasting.dart';
+import '../domain/prayer.dart';
+import '../platform/billing.dart';
+import '../platform/wallpaper.dart';
+import '../state/providers.dart';
+import '../theme/palettes.dart';
+import '../theme/tokens.dart';
+import 'me_hub.dart';
+
+class MePage extends StatelessWidget {
+  const MePage({super.key, required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return FScaffold(
+      header: FHeader.nested(
+        title: Text(title),
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop())],
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        children: children,
+      ),
+    );
+  }
+}
+
+class MeNotice extends StatelessWidget {
+  const MeNotice(this.notice, {super.key});
+
+  final String? notice;
+
+  @override
+  Widget build(BuildContext context) {
+    if (notice == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(notice!, key: const Key('me-notice')),
+    );
+  }
+}
+
+String meClock(int minute) {
+  final h = (minute ~/ 60) % 24;
+  final m = minute % 60;
+  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+}
+
+String meClockMs(int ms) {
+  final time = DateTime.fromMillisecondsSinceEpoch(ms);
+  return '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} ${meClock(time.hour * 60 + time.minute)}';
+}
+
+class AccountPage extends ConsumerWidget {
+  const AccountPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hub = ref.watch(meHubProvider);
+    final settings = ref.watch(settingsProvider);
+    final account = ref.watch(accountProvider);
+    return ListenableBuilder(
+      listenable: hub,
+      builder: (context, _) => MePage(
+        title: 'Account & Backup',
+        children: [
+          MeNotice(hub.notice),
+          FSwitch(
+            value: settings.visionConsent,
+            label: const Text('Allow meal photo analysis'),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(visionConsent: v)),
+          ),
+          const SizedBox(height: 8),
+          Text(account.configured ? 'Firebase is configured for this build.' : 'Account stays signed out until Firebase is configured for this build.', style: const TextStyle(fontSize: 14)),
+          const SizedBox(height: 8),
+          FButton(key: const Key('google-sign-in'), variant: .outline, onPress: hub.google, child: const Text('Continue with Google')),
+          if (account.configured) ...[
+            const SizedBox(height: 8),
+            FTextField(control: .managed(controller: hub.email), label: const Text('Email'), keyboardType: TextInputType.emailAddress),
+            const SizedBox(height: 8),
+            FTextField(control: .managed(controller: hub.password), label: const Text('Password'), obscureText: true),
+            const SizedBox(height: 8),
+            FButton(onPress: () => hub.run(() => account.signInEmail(hub.email.text, hub.password.text)), child: const Text('Email sign in')),
+            const SizedBox(height: 8),
+            FButton(variant: .ghost, onPress: () => hub.run(account.signInAnonymous), child: const Text('Anonymous id for scans')),
+            const SizedBox(height: 8),
+            FButton(variant: .ghost, onPress: () => hub.run(account.signOut), child: const Text('Sign out')),
+          ],
+          const SizedBox(height: 12),
+          const Text('Password of at least 8 characters. Photos and keys stay on this phone. Anonymous accounts cannot write a backup.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          const SizedBox(height: 8),
+          FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
+          const SizedBox(height: 8),
+          FButton(key: const Key('backup-upload'), variant: .outline, onPress: hub.upload, child: const Text('Back up')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('backup-restore'), variant: .outline, onPress: hub.download, child: const Text('Restore')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
+        ],
+      ),
+    );
+  }
+}
+
+class ProPage extends ConsumerWidget {
+  const ProPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hub = ref.watch(meHubProvider);
+    final settings = ref.watch(settingsProvider);
+    return ListenableBuilder(
+      listenable: hub,
+      builder: (context, _) => MePage(
+        title: 'SnapFast Pro',
+        children: [
+          MeNotice(hub.notice),
+          if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName))
+            FSwitch(
+              value: settings.premium,
+              label: const Text('Staging Pro preview'),
+              description: const Text('Staging and debug only. Unlocks 30-day charts and premium palettes. No charge and no ads.'),
+              onChange: settings.premiumSource == 'store'
+                  ? null
+                  : (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v, premiumSource: v ? 'preview' : '')),
+            ),
+          const SizedBox(height: 8),
+          Text(hub.planLabel('monthly'), style: const TextStyle(fontSize: 14)),
+          const SizedBox(height: 8),
+          FButton(key: const Key('pro-monthly'), variant: .outline, onPress: () => hub.buy(BillingLogic.monthly), child: const Text('Monthly')),
+          const SizedBox(height: 8),
+          Text(hub.planLabel('yearly'), style: const TextStyle(fontSize: 14)),
+          const SizedBox(height: 8),
+          FButton(key: const Key('pro-yearly'), onPress: () => hub.buy(BillingLogic.yearly), child: const Text('Yearly')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('pro-restore'), variant: .outline, onPress: hub.restore, child: const Text('Restore purchases')),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Pro is the snapfast_premium subscription, with monthly and yearly plans. There are no ads.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FastingSettingsPage extends ConsumerWidget {
+  const FastingSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return MePage(
+      title: 'Fasting & Eating Window',
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final protocol in Protocol.all)
+              FButton(
+                variant: settings.protocolId == protocol.id ? .primary : .outline,
+                onPress: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport)
+                    ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id))
+                    : null,
+                child: Text(protocol.label),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            FButton(
+              variant: .outline,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440)),
+              child: const Text('-1 h'),
+            ),
+            const SizedBox(width: 8),
+            Text('Window starts ${meClock(settings.eatingStartMinute)}', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+            const SizedBox(width: 8),
+            FButton(
+              variant: .outline,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440)),
+              child: const Text('+1 h'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            FButton(
+              variant: .outline,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget - 250).clamp(250, 5000))),
+              child: const Text('Goal −'),
+            ),
+            const SizedBox(width: 8),
+            Text(settings.hideNumbers ? 'Water goal' : '${settings.waterTarget} ml', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+            const SizedBox(width: 8),
+            FButton(
+              variant: .outline,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget + 250).clamp(250, 5000))),
+              child: const Text('Goal +'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Text('Faith fasting times', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final mode in ['auto', 'on', 'off'])
+              FButton(
+                variant: settings.ramadanMode == mode ? .primary : .outline,
+                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
+                child: Text(mode),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        FButton(
+          variant: .outline,
+          onPress: () {
+            const cities = City.all;
+            final i = cities.indexWhere((c) => c.id == settings.cityId);
+            final next = cities[(i + 1) % cities.length];
+            ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cityId: next.id));
+          },
+          child: Text(settings.cityId),
+        ),
+      ],
+    );
+  }
+}
+
+class FoodPage extends ConsumerWidget {
+  const FoodPage({super.key});
+
+  static const prefs = ['vegetarian', 'vegan', 'jain', 'halal', 'no_pork', 'no_beef', 'no_alcohol', 'no_egg', 'nuts', 'gluten', 'dairy', 'seafood'];
+  static const places = ['AE', 'SA', 'US', 'GB', 'DE', 'FR', 'ES', 'BR', 'MX', 'TR', 'ID', 'IN', 'JP', 'PK', 'EG', 'CN', 'MY', 'RU'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return MePage(
+      title: 'Food & Cuisines',
+      children: [
+        const Text('Cuisine', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FButton(
+              variant: settings.cuisineId.isEmpty ? .primary : .outline,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cuisineId: '')),
+              child: const Text('All'),
+            ),
+            for (final id in CuisineDb.cuisines)
+              FButton(
+                variant: settings.cuisineId == id ? .primary : .outline,
+                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cuisineId: id)),
+                child: Text(CuisineDb.labels[id] ?? id),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text('Places', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final country in places)
+              FButton(
+                variant: settings.regions.any((r) => r == country || r.startsWith('$country/')) ? .primary : .outline,
+                onPress: () {
+                  final next = {...settings.regions};
+                  if (next.contains(country)) {
+                    next.remove(country);
+                  } else {
+                    next.add(country);
+                  }
+                  ref.read(settingsProvider.notifier).patch((s) => s.copyWith(regions: next));
+                },
+                child: Text(country),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Text('Diet and allergies', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final pref in prefs)
+              FButton(
+                variant: settings.foodPrefs.contains(pref) ? .primary : .outline,
+                onPress: () {
+                  final next = {...settings.foodPrefs};
+                  next.contains(pref) ? next.remove(pref) : next.add(pref);
+                  ref.read(settingsProvider.notifier).patch((s) => s.copyWith(foodPrefs: next));
+                },
+                child: Text(pref.replaceAll('_', ' ')),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class AppearancePage extends ConsumerWidget {
+  const AppearancePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hub = ref.watch(meHubProvider);
+    final settings = ref.watch(settingsProvider);
+    return ListenableBuilder(
+      listenable: hub,
+      builder: (context, _) => MePage(
+        title: 'Appearance',
+        children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final mode in ['dark', 'light', 'system'])
+                FButton(
+                  key: Key('theme-$mode'),
+                  variant: settings.theme == mode ? .primary : .outline,
+                  onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(theme: mode)),
+                  child: Text(mode),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final id in SnapPalettes.ids)
+                FButton(
+                  key: Key('palette-$id'),
+                  variant: settings.palette == id ? .primary : .outline,
+                  onPress: SnapPalettes.resolve(id, dark: true).premium && !settings.premium
+                      ? null
+                      : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(palette: id)),
+                  child: Text(SnapPalettes.resolve(id, dark: true).label),
+                ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay high contrast.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          ),
+          const SizedBox(height: 10),
+          FSwitch(
+            key: const Key('material-you'),
+            value: settings.materialYou,
+            label: const Text('Material You (Wallpaper)'),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(materialYou: v)),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class RemindersPage extends ConsumerWidget {
+  const RemindersPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hub = ref.watch(meHubProvider);
+    final settings = ref.watch(settingsProvider);
+    return ListenableBuilder(
+      listenable: hub,
+      builder: (context, _) => MePage(
+        title: 'Reminders',
+        children: [
+          MeNotice(hub.notice),
+          FSwitch(
+            value: settings.remindersOn,
+            label: const Text('Eating window reminders'),
+            onChange: (v) async {
+              if (v) await ref.read(notificationGatewayProvider).requestPermission();
+              await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: v));
+            },
+          ),
+          FSwitch(
+            value: settings.hydrationReminders,
+            label: const Text('Gentle water reminders'),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(hydrationReminders: v)),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          ),
+          const SizedBox(height: 8),
+          FButton(key: const Key('notify-test'), variant: .outline, onPress: hub.testNotification, child: const Text('Send test notification')),
+        ],
+      ),
+    );
+  }
+}
+
+class GentlePage extends ConsumerWidget {
+  const GentlePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return MePage(
+      title: 'Gentle & Safety',
+      children: [
+        FSwitch(value: settings.gentle, label: const Text('Gentle mode'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(gentle: v))),
+        FSwitch(
+          value: settings.gentleSupport,
+          label: const Text('Cap fasts at 14 hours'),
+          onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(gentleSupport: v, customFastHours: v && s.customFastHours > 14 ? 14 : s.customFastHours)),
+        ),
+        FSwitch(value: settings.faith, label: const Text('Faith fasting'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(faith: v))),
+        FSwitch(value: settings.pregnant, label: const Text('Pregnancy, fasting off'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(pregnant: v))),
+        const SizedBox(height: 12),
+        FButton(
+          variant: .outline,
+          onPress: () async {
+            await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(onboarded: false));
+            if (context.mounted) context.go('/onboarding');
+          },
+          child: const Text('Re-run setup quiz'),
+        ),
+      ],
+    );
+  }
+}
+
+class DevicesPage extends ConsumerWidget {
+  const DevicesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hub = ref.watch(meHubProvider);
+    final settings = ref.watch(settingsProvider);
+    return ListenableBuilder(
+      listenable: hub,
+      builder: (context, _) => MePage(
+        title: 'Health & Wear OS',
+        children: [
+          MeNotice(hub.notice),
+          Text(settings.healthSync ? 'Connected' : 'Not connected', style: const TextStyle(fontSize: 14)),
+          if (settings.healthLastSyncMs > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Last synced ${meClockMs(settings.healthLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ),
+          const SizedBox(height: 8),
+          FButton(key: const Key('health-connect'), variant: .outline, onPress: hub.connectHealth, child: const Text('Connect')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('health-disconnect'), variant: .outline, onPress: hub.disconnectHealth, child: const Text('Disconnect')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('health-sync'), onPress: hub.syncHealth, child: const Text('Sync now')),
+          const SizedBox(height: 16),
+          Text(hub.wear.label, style: const TextStyle(fontSize: 14)),
+          if (settings.wearLastSyncMs > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Last synced ${meClockMs(settings.wearLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ),
+          const SizedBox(height: 8),
+          FButton(key: const Key('wear-sync'), variant: .outline, onPress: hub.syncWear, child: const Text('Sync watch now')),
+        ],
+      ),
+    );
+  }
+}
+
+class CreditsPage extends StatelessWidget {
+  const CreditsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MePage(
+      title: 'About & Credits',
+      children: [
+        const Text('SnapFast 2.1.0+24', style: TextStyle(fontSize: 15)),
+        const SizedBox(height: 8),
+        const Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+        for (final entry in packageLicenses.entries)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('${entry.key} · ${entry.value}', style: const TextStyle(fontSize: 12)),
+          ),
+      ],
+    );
+  }
+}

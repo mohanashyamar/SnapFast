@@ -14,6 +14,9 @@ class FastRing extends StatelessWidget {
     required this.subtitle,
     required this.color,
     this.size = 240,
+    this.centerSize = 40,
+    this.ringKey = const Key('fast-ring'),
+    this.centerKey = const Key('fast-center'),
   });
 
   final double progress;
@@ -23,11 +26,14 @@ class FastRing extends StatelessWidget {
   final String subtitle;
   final Color color;
   final double size;
+  final double centerSize;
+  final Key? ringKey;
+  final Key? centerKey;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      key: const Key('fast-ring'),
+      key: ringKey,
       width: size,
       height: size,
       child: RepaintBoundary(
@@ -43,7 +49,7 @@ class FastRing extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(center, key: const Key('fast-center'), style: TextStyle(color: color, fontSize: 40, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
+                Text(center, key: centerKey, style: TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(height: 4),
                 Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
               ],

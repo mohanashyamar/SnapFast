@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/journal_screen.dart';
+import 'features/me_pages.dart';
 import 'features/me_screen.dart';
 import 'features/onboarding_screen.dart';
 import 'features/progress_screen.dart';
@@ -21,7 +22,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final onboarded = ref.read(settingsProvider).onboarded;
       final loc = state.matchedLocation;
-      final goingHome = loc == '/today' || loc == '/journal' || loc == '/progress' || loc == '/me' || loc == '/timer' || loc == '/snap';
+      final goingHome = loc == '/today' || loc == '/journal' || loc == '/progress' || loc == '/me' || loc.startsWith('/me/') || loc == '/timer' || loc == '/snap';
       if (!onboarded && loc != '/onboarding') return '/onboarding';
       if (onboarded && loc == '/onboarding') return '/today';
       if (onboarded && !goingHome && loc != '/onboarding') return '/today';
@@ -35,7 +36,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/today', builder: (context, state) => const TodayScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/journal', builder: (context, state) => const JournalScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/progress', builder: (context, state) => const ProgressScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/me', builder: (context, state) => const MeScreen())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/me',
+              builder: (context, state) => const MeScreen(),
+              routes: [
+                GoRoute(path: 'account', builder: (context, state) => const AccountPage()),
+                GoRoute(path: 'pro', builder: (context, state) => const ProPage()),
+                GoRoute(path: 'fasting', builder: (context, state) => const FastingSettingsPage()),
+                GoRoute(path: 'food', builder: (context, state) => const FoodPage()),
+                GoRoute(path: 'appearance', builder: (context, state) => const AppearancePage()),
+                GoRoute(path: 'reminders', builder: (context, state) => const RemindersPage()),
+                GoRoute(path: 'gentle', builder: (context, state) => const GentlePage()),
+                GoRoute(path: 'devices', builder: (context, state) => const DevicesPage()),
+                GoRoute(path: 'credits', builder: (context, state) => const CreditsPage()),
+              ],
+            ),
+          ]),
         ],
       ),
       GoRoute(path: '/timer', builder: (context, state) => const TimerScreen()),

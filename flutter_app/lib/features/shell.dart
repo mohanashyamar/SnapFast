@@ -38,26 +38,41 @@ class _Bar extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 64,
-          child: Row(
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              _tab(context, 0, FLucideIcons.house, 'Today'),
-              _tab(context, 1, FLucideIcons.bookOpen, 'Journal'),
-            Expanded(
-              child: Center(
-                child: GestureDetector(
-                  key: const Key('snap-tab'),
-                  onTap: onSnap,
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle),
-                    child: Icon(FLucideIcons.camera, color: SnapPalette.of(context).ink),
+              Row(
+                children: [
+                  _tab(context, 0, FLucideIcons.house, 'Today'),
+                  _tab(context, 1, FLucideIcons.bookOpen, 'Journal'),
+                  const Expanded(child: SizedBox.shrink()),
+                  _tab(context, 2, FLucideIcons.chartLine, 'Progress'),
+                  _tab(context, 3, FLucideIcons.user, 'Me'),
+                ],
+              ),
+              Positioned(
+                top: -22,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: GestureDetector(
+                    key: const Key('snap-tab'),
+                    onTap: onSnap,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: SnapPalette.of(context).fasting,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: SnapTokens.canvas, width: 3),
+                      ),
+                      child: SizedBox(
+                        width: 58,
+                        height: 58,
+                        child: Icon(FLucideIcons.camera, color: SnapPalette.of(context).ink),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-              _tab(context, 2, FLucideIcons.chartLine, 'Progress'),
-              _tab(context, 3, FLucideIcons.user, 'Me'),
             ],
           ),
         ),

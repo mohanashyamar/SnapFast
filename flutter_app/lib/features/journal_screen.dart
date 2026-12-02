@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
 import '../domain/day.dart';
@@ -24,6 +25,8 @@ class JournalScreen extends ConsumerStatefulWidget {
 
 class _JournalScreenState extends ConsumerState<JournalScreen> {
   var offset = 0;
+  var segment = 0;
+  var customOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     return FScaffold(
       header: const FHeader(title: Text('Journal')),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
           SizedBox(
             height: 64,
@@ -60,65 +63,79 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          HairlineCard(
-            child: Text(
-              gentle ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
-              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-            ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              PillButton(label: 'Meals', selected: segment == 0, onPress: () => setState(() => segment = 0)),
+              const SizedBox(width: 8),
+              PillButton(label: 'Photos', selected: segment == 1, onPress: () => setState(() => segment = 1)),
+              const SizedBox(width: 8),
+              PillButton(label: 'Reflection', selected: segment == 2, onPress: () => setState(() => segment = 2)),
+            ],
           ),
-          const SizedBox(height: 16),
-          const MicroLabel('Timeline'),
-          const SizedBox(height: 8),
-          if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) const Text('Nothing logged this day.'),
-          for (final meal in dayMeals) _mealCard(context, meal, gentle, gentle),
-          for (final fast in dayFasts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: HairlineCard(
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              FButton(variant: .outline, onPress: () => setState(() => customOpen = true), child: const Text('+ Custom food')),
+              const SizedBox(width: 8),
+              FButton(variant: .outline, onPress: () => context.push('/snap'), child: const Text('+ Snap')),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (segment == 0) ...[
+            HairlineCard(
+              child: Text(
+                gentle ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) const Text('Nothing logged this day.'),
+            for (final meal in dayMeals) _mealCard(context, meal, gentle, gentle),
+            for (final fast in dayFasts)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: HairlineCard(
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                      FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                    ],
+                  ),
+                ),
+              ),
+            for (final drop in dayWater)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: HairlineCard(
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                      FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 12),
+            const MicroLabel('Log again'),
+            const SizedBox(height: 8),
+            for (final meal in meals.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
-                    Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
-                    FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                    Expanded(child: Text(meal.name)),
+                    FButton(variant: .outline, onPress: () => _relog(ref, meal), child: const Text('Re-log')),
                   ],
                 ),
               ),
-            ),
-          for (final drop in dayWater)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: HairlineCard(
-                child: Row(
-                  children: [
-                    Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
-                    FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
-                  ],
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          const MicroLabel('Log again'),
-          const SizedBox(height: 8),
-          for (final meal in meals.take(4))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(child: Text(meal.name)),
-                  FButton(variant: .outline, onPress: () => _relog(ref, meal), child: const Text('Re-log')),
-                ],
-              ),
-            ),
-          const SizedBox(height: 8),
-          const MicroLabel('Custom foods'),
-          for (final food in foods) ListTileLabel(name: food.name, onAdd: () => _addCustom(ref, food)),
-          const _CustomFoodForm(),
-          const SizedBox(height: 18),
-          const MicroLabel('Album'),
-          const SizedBox(height: 8),
-          _album(meals),
-          const SizedBox(height: 18),
-          const _ReflectionCard(),
+            const SizedBox(height: 8),
+            const MicroLabel('Custom foods'),
+            for (final food in foods) ListTileLabel(name: food.name, onAdd: () => _addCustom(ref, food)),
+            if (customOpen) const _CustomFoodForm(),
+          ],
+          if (segment == 1) _album(meals),
+          if (segment == 2) const _ReflectionCard(),
         ],
       ),
     );
