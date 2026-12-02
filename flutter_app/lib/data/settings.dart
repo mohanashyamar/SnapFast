@@ -59,6 +59,13 @@ class Settings {
     this.repairWeek = 0,
     this.repairsUsed = 0,
     this.repairedDays = const {},
+    this.remindersOn = false,
+    this.hydrationReminders = false,
+    this.materialYou = false,
+    this.healthSync = false,
+    this.healthLastSyncMs = 0,
+    this.wearLastSyncMs = 0,
+    this.premiumSource = '',
   });
 
   final bool onboarded;
@@ -103,6 +110,13 @@ class Settings {
   final int repairWeek;
   final int repairsUsed;
   final Set<int> repairedDays;
+  final bool remindersOn;
+  final bool hydrationReminders;
+  final bool materialYou;
+  final bool healthSync;
+  final int healthLastSyncMs;
+  final int wearLastSyncMs;
+  final String premiumSource;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -186,6 +200,13 @@ class Settings {
     int? repairWeek,
     int? repairsUsed,
     Set<int>? repairedDays,
+    bool? remindersOn,
+    bool? hydrationReminders,
+    bool? materialYou,
+    bool? healthSync,
+    int? healthLastSyncMs,
+    int? wearLastSyncMs,
+    String? premiumSource,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -230,6 +251,13 @@ class Settings {
       repairWeek: repairWeek ?? this.repairWeek,
       repairsUsed: repairsUsed ?? this.repairsUsed,
       repairedDays: repairedDays ?? this.repairedDays,
+      remindersOn: remindersOn ?? this.remindersOn,
+      hydrationReminders: hydrationReminders ?? this.hydrationReminders,
+      materialYou: materialYou ?? this.materialYou,
+      healthSync: healthSync ?? this.healthSync,
+      healthLastSyncMs: healthLastSyncMs ?? this.healthLastSyncMs,
+      wearLastSyncMs: wearLastSyncMs ?? this.wearLastSyncMs,
+      premiumSource: premiumSource ?? this.premiumSource,
     );
   }
 
@@ -276,6 +304,13 @@ class Settings {
         'repairWeek': repairWeek,
         'repairsUsed': repairsUsed,
         'repairedDays': repairedDays.toList(),
+        'reminders': remindersOn,
+        'hydrationReminders': hydrationReminders,
+        'materialYou': materialYou,
+        'healthSync': healthSync,
+        'healthLastSyncMs': healthLastSyncMs,
+        'wearLastSyncMs': wearLastSyncMs,
+        'premiumSource': premiumSource,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -323,6 +358,13 @@ class Settings {
       repairWeek: (o['repairWeek'] as num?)?.toInt() ?? 0,
       repairsUsed: (o['repairsUsed'] as num?)?.toInt() ?? 0,
       repairedDays: _intSet(o['repairedDays']),
+      remindersOn: o['reminders'] == true,
+      hydrationReminders: o['hydrationReminders'] == true,
+      materialYou: o['materialYou'] == true,
+      healthSync: o['healthSync'] == true,
+      healthLastSyncMs: (o['healthLastSyncMs'] as num?)?.toInt() ?? 0,
+      wearLastSyncMs: (o['wearLastSyncMs'] as num?)?.toInt() ?? 0,
+      premiumSource: o['premiumSource'] as String? ?? '',
     );
   }
 }

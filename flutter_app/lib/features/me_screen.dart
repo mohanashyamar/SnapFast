@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,13 @@ import '../domain/cuisine.dart';
 import '../domain/export.dart';
 import '../domain/fasting.dart';
 import '../domain/prayer.dart';
+import '../platform/billing.dart';
+import '../platform/device_facts.dart';
+import '../platform/google_client.dart';
+import '../platform/health_sync.dart';
+import '../platform/reminders.dart';
+import '../platform/wallpaper.dart';
+import '../platform/wear.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -34,6 +42,30 @@ class _MeScreenState extends ConsumerState<MeScreen> {
   final password = TextEditingController();
   final backupPassword = TextEditingController();
   String? notice;
+  DeviceFacts facts = const DeviceFacts();
+  List<StorePlan> plans = const [];
+  WearStatus wear = const WearStatus(paired: false, nodes: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    DeviceFacts.load().then((value) {
+      if (mounted) setState(() => facts = value);
+    });
+    ref.read(billingGatewayProvider).listen((outcome) {
+      if (!mounted) return;
+      setState(() => notice = outcome.message);
+      if (outcome.premium) {
+        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store'));
+      }
+    });
+    ref.read(wearGatewayProvider).status().then((value) {
+      if (mounted) setState(() => wear = value);
+    });
+    ref.read(billingGatewayProvider).load().then((value) {
+      if (mounted) setState(() => plans = value);
+    });
+  }
 
   @override
   void dispose() {
@@ -52,6 +84,7 @@ class _MeScreenState extends ConsumerState<MeScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          if (notice != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(notice!, key: const Key('me-notice'))),
           _group('Faith and Gentle', [
             FSwitch(value: settings.gentle, label: const Text('Gentle mode'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(gentle: v))),
             FSwitch(value: settings.gentleSupport, label: const Text('Cap fasts at 14 hours'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(gentleSupport: v, customFastHours: v && s.customFastHours > 14 ? 14 : s.customFastHours))),
@@ -90,8 +123,41 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             ),
             const Padding(
               padding: EdgeInsets.only(top: 8),
-              child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay the same.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+              child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay high contrast.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
             ),
+            const SizedBox(height: 10),
+            FSwitch(
+              key: const Key('material-you'),
+              value: settings.materialYou,
+              label: const Text('Material You (Wallpaper)'),
+              onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(materialYou: v)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(WallpaperAccent.available(facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          _group('Reminders', [
+            FSwitch(
+              value: settings.remindersOn,
+              label: const Text('Eating window reminders'),
+              onChange: (v) async {
+                if (v) await ref.read(notificationGatewayProvider).requestPermission();
+                await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: v));
+              },
+            ),
+            FSwitch(
+              value: settings.hydrationReminders,
+              label: const Text('Gentle water reminders'),
+              onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(hydrationReminders: v)),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ),
+            const SizedBox(height: 8),
+            FButton(key: const Key('notify-test'), variant: .outline, onPress: _testNotification, child: const Text('Send test notification')),
           ]),
           const SizedBox(height: 12),
           _group('Food and places', [
@@ -208,15 +274,60 @@ class _MeScreenState extends ConsumerState<MeScreen> {
             ),
           ]),
           const SizedBox(height: 12),
+          _group('Health sync', [
+            Text(settings.healthSync ? 'Connected' : 'Not connected', style: const TextStyle(fontSize: 14)),
+            if (settings.healthLastSyncMs > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Last synced ${_clockMs(settings.healthLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+              ),
+            const SizedBox(height: 8),
+            FButton(key: const Key('health-connect'), variant: .outline, onPress: _connectHealth, child: const Text('Connect')),
+            const SizedBox(height: 8),
+            FButton(key: const Key('health-disconnect'), variant: .outline, onPress: _disconnectHealth, child: const Text('Disconnect')),
+            const SizedBox(height: 8),
+            FButton(key: const Key('health-sync'), onPress: _syncHealth, child: const Text('Sync now')),
+          ]),
+          const SizedBox(height: 12),
+          _group('Wear OS companion', [
+            Text(wear.label, style: const TextStyle(fontSize: 14)),
+            if (settings.wearLastSyncMs > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Last synced ${_clockMs(settings.wearLastSyncMs)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+              ),
+            const SizedBox(height: 8),
+            FButton(key: const Key('wear-sync'), variant: .outline, onPress: _syncWear, child: const Text('Sync watch now')),
+          ]),
+          const SizedBox(height: 12),
           _group('Account and encrypted backup', [
             FSwitch(value: settings.visionConsent, label: const Text('Allow meal photo analysis'), onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(visionConsent: v))),
-            FSwitch(
-              value: settings.premium,
-              label: const Text('Premium preview'),
-              description: const Text('Staging only. Unlocks 30-day charts. No charge and no ads.'),
-              onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v)),
+            if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: facts.packageName))
+              FSwitch(
+                value: settings.premium,
+                label: const Text('Staging Pro preview'),
+                description: const Text('Staging and debug only. Unlocks 30-day charts and premium palettes. No charge and no ads.'),
+                onChange: settings.premiumSource == 'store'
+                    ? null
+                    : (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v, premiumSource: v ? 'preview' : '')),
+              ),
+            const SizedBox(height: 8),
+            Text(_planLabel('monthly'), style: const TextStyle(fontSize: 14)),
+            const SizedBox(height: 8),
+            FButton(key: const Key('pro-monthly'), variant: .outline, onPress: () => _buy(BillingLogic.monthly), child: const Text('Monthly')),
+            const SizedBox(height: 8),
+            Text(_planLabel('yearly'), style: const TextStyle(fontSize: 14)),
+            const SizedBox(height: 8),
+            FButton(key: const Key('pro-yearly'), onPress: () => _buy(BillingLogic.yearly), child: const Text('Yearly')),
+            const SizedBox(height: 8),
+            FButton(key: const Key('pro-restore'), variant: .outline, onPress: _restore, child: const Text('Restore purchases')),
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Pro is the snapfast_premium subscription, with monthly and yearly plans. There are no ads.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
             ),
             Text(account.configured ? 'Firebase is configured for this build.' : 'Account stays signed out until Firebase is configured for this build.', style: const TextStyle(fontSize: 14)),
+            const SizedBox(height: 8),
+            FButton(key: const Key('google-sign-in'), variant: .outline, onPress: _google, child: const Text('Continue with Google')),
             if (account.configured) ...[
               const SizedBox(height: 8),
               FTextField(control: .managed(controller: email), label: const Text('Email'), keyboardType: TextInputType.emailAddress),
@@ -224,12 +335,6 @@ class _MeScreenState extends ConsumerState<MeScreen> {
               FTextField(control: .managed(controller: password), label: const Text('Password'), obscureText: true),
               const SizedBox(height: 8),
               FButton(onPress: () => _run(() => account.signInEmail(email.text, password.text)), child: const Text('Email sign in')),
-              const SizedBox(height: 8),
-              FButton(
-                variant: .outline,
-                onPress: AppConfig.googleWebClientId.isEmpty ? null : () => _run(account.signInGoogle),
-                child: const Text('Google'),
-              ),
               const SizedBox(height: 8),
               FButton(variant: .ghost, onPress: () => _run(account.signInAnonymous), child: const Text('Anonymous id for scans')),
               const SizedBox(height: 8),
@@ -278,6 +383,153 @@ class _MeScreenState extends ConsumerState<MeScreen> {
     final h = (minute ~/ 60) % 24;
     final m = minute % 60;
     return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+  }
+
+  String _clockMs(int ms) {
+    final time = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')} ${_clock(time.hour * 60 + time.minute)}';
+  }
+
+  String _planLabel(String id) {
+    final plan = plans.where((item) => item.basePlanId == id).firstOrNull;
+    if (plan == null) return id == 'yearly' ? 'Yearly price from the store' : 'Monthly price from the store';
+    return '${plan.title} ${plan.price}${plan.hasTrial ? ' · 7 day trial' : ''}';
+  }
+
+  Future<void> _testNotification() async {
+    final gateway = ref.read(notificationGatewayProvider);
+    final allowed = await gateway.requestPermission();
+    await gateway.showNow(PlannedNotice(id: ReminderPlanner.testId, title: ReminderPlanner.testTitle, body: ReminderPlanner.testBody, when: DateTime.now()));
+    if (!mounted) return;
+    setState(() => notice = allowed ? 'Test notification sent.' : 'Notification permission is off.');
+  }
+
+  Future<void> _google() async {
+    final id = GoogleClientId.resolve(dartDefine: AppConfig.googleWebClientId, resource: facts.webClientId);
+    if (id.isEmpty) {
+      setState(() => notice = GoogleClientId.missingNotice);
+      return;
+    }
+    final account = ref.read(accountProvider);
+    if (!account.configured) {
+      setState(() => notice = 'This build has no Firebase project.');
+      return;
+    }
+    await _run(() => account.signInGoogle(resourceClientId: id));
+  }
+
+  Future<void> _buy(String basePlanId) async {
+    final outcome = await ref.read(billingGatewayProvider).buy(basePlanId);
+    if (!mounted) return;
+    setState(() => notice = outcome.message);
+    if (outcome.premium) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store'));
+    }
+  }
+
+  Future<void> _restore() async {
+    final outcome = await ref.read(billingGatewayProvider).restore();
+    if (!mounted) return;
+    setState(() => notice = outcome.message);
+    if (outcome.premium) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store'));
+    }
+  }
+
+  Future<void> _connectHealth() async {
+    final gateway = ref.read(healthGatewayProvider);
+    final status = await gateway.availability();
+    if (!status.ready) {
+      if (mounted) setState(() => notice = status.note);
+      return;
+    }
+    final granted = await gateway.connect();
+    if (!granted) {
+      if (mounted) setState(() => notice = 'Health permissions were not granted.');
+      return;
+    }
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: true));
+    if (mounted) setState(() => notice = status.note);
+  }
+
+  Future<void> _disconnectHealth() async {
+    await ref.read(healthGatewayProvider).disconnect();
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: false));
+    if (mounted) setState(() => notice = 'Health sync disconnected.');
+  }
+
+  Future<void> _syncHealth() async {
+    final settings = ref.read(settingsProvider);
+    if (!settings.healthSync) {
+      setState(() => notice = 'Connect health sync first.');
+      return;
+    }
+    final db = ref.read(dbProvider);
+    final meals = await db.allMeals();
+    final water = await db.allWater();
+    final weights = await db.allWeights();
+    final outgoing = HealthSyncPlan.outgoing(
+      meals: [for (final meal in meals) (at: meal.timestamp, name: meal.name, kcal: meal.calories, p: meal.proteinG, c: meal.carbsG, f: meal.fatG)],
+      water: [for (final row in water) (at: row.timestamp, ml: row.ml)],
+      weights: [for (final row in weights) (at: row.timestamp, kg: row.kg)],
+    );
+    final gateway = ref.read(healthGatewayProvider);
+    final wrote = await gateway.push(outgoing);
+    final remote = await gateway.pull();
+    final incoming = HealthSyncPlan.incoming(
+      remote: remote,
+      mealTimes: meals.map((m) => m.timestamp).toSet(),
+      waterTimes: water.map((w) => w.timestamp).toSet(),
+      weightTimes: weights.map((w) => w.timestamp).toSet(),
+      ownPackage: facts.packageName,
+    );
+    for (final row in incoming) {
+      if (row.kind == 'meal') {
+        await db.insertMeal(MealRowsCompanion.insert(timestamp: row.atMs, name: row.name, calories: row.kcal.round(), proteinG: row.protein, carbsG: row.carbs, fatG: row.fat, source: const Value('health')));
+      } else if (row.kind == 'water') {
+        await db.insertWater(row.atMs, row.ml);
+      } else if (row.kind == 'weight') {
+        await db.insertWeight(row.atMs, row.kg);
+      }
+    }
+    final at = DateTime.now().millisecondsSinceEpoch;
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthLastSyncMs: at));
+    if (mounted) setState(() => notice = 'Synced ${wrote + incoming.length} records.');
+  }
+
+  Future<void> _syncWear() async {
+    final settings = ref.read(settingsProvider);
+    final status = await ref.read(wearGatewayProvider).status();
+    final now = DateTime.now();
+    final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
+    final water = ref.read(waterProvider).value ?? const <WaterRow>[];
+    final today = DateTime(now.year, now.month, now.day);
+    final kcal = meals.where((m) => m.timestamp >= today.millisecondsSinceEpoch).fold<int>(0, (sum, m) => sum + m.calories);
+    final ml = water.where((w) => w.timestamp >= today.millisecondsSinceEpoch).fold<int>(0, (sum, w) => sum + w.ml);
+    final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
+    final fasting = FastingEngine.status(settings.fasting, now);
+    final pushed = await ref.read(wearGatewayProvider).push(WearPayload(
+          activeStart: settings.activeFastStartMs,
+          targetH: FastingEngine.manualTargetHours(settings.fasting),
+          fastH: FastingEngine.fastHours(settings.fasting),
+          eatStartMin: settings.eatingStartMinute,
+          protocol: settings.protocolId,
+          inWindow: fasting.inEatingWindow,
+          at: now.millisecondsSinceEpoch,
+          streak: FastingEngine.streak(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: now),
+          kcal: kcal,
+          kcalTarget: settings.calorieTarget,
+          waterMl: ml,
+          waterTarget: settings.waterTarget,
+        ));
+    if (pushed) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(wearLastSyncMs: now.millisecondsSinceEpoch));
+    }
+    if (!mounted) return;
+    setState(() {
+      wear = status;
+      notice = status.paired && pushed ? 'Watch synced.' : status.label;
+    });
   }
 
   Future<void> _run(Future<Object?> Function() action) async {

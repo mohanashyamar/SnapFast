@@ -1,0 +1,98 @@
+/// Local notification copy and schedule. Channel id matches the Kotlin app.
+class PlannedNotice {
+  const PlannedNotice({required this.id, required this.title, required this.body, required this.when});
+
+  final int id;
+  final String title;
+  final String body;
+  final DateTime when;
+}
+
+class ReminderPlanner {
+  const ReminderPlanner._();
+
+  static const channelId = 'fasting';
+  static const channelName = 'Fasting reminders';
+  static const windowOpen = 11;
+  static const windowClose = 12;
+  static const fastTarget = 13;
+  static const suhoor = 15;
+  static const iftar = 16;
+  static const testId = 17;
+  static const hydrationBase = 20;
+
+  static const testTitle = 'SnapFast';
+  static const testBody = 'SnapFast can reach you. This is a test.';
+
+  static List<PlannedNotice> plan({
+    required DateTime now,
+    required bool remindersOn,
+    required int eatingStartMinute,
+    required int fastHours,
+    required int activeFastStartMs,
+    required int targetHours,
+    required bool hydration,
+    required bool ramadan,
+    DateTime? suhoorAt,
+    DateTime? iftarAt,
+  }) {
+    if (!remindersOn) return const [];
+    final eat = fastHours.clamp(0, 23);
+    final window = (24 - eat) * 60;
+    final open = _next(now, eatingStartMinute);
+    final close = _next(now, (eatingStartMinute + window) % 1440);
+    final items = <PlannedNotice>[
+      PlannedNotice(id: windowOpen, title: 'SnapFast', body: 'Your eating window is open. A meal photo is there if you want it.', when: open),
+      PlannedNotice(id: windowClose, title: 'SnapFast', body: 'The eating window has closed. The fast can continue quietly.', when: close),
+    ];
+    if (activeFastStartMs > 0 && targetHours > 0) {
+      final reached = DateTime.fromMillisecondsSinceEpoch(activeFastStartMs).add(Duration(hours: targetHours));
+      if (reached.isAfter(now)) {
+        items.add(PlannedNotice(
+          id: fastTarget,
+          title: 'SnapFast',
+          body: 'The fast reached its planned length. Ending it is optional.',
+          when: reached,
+        ));
+      }
+    }
+    if (hydration && !ramadan) {
+      for (var i = 0; i < 3; i++) {
+        final hour = 10 + i * 4;
+        items.add(PlannedNotice(
+          id: hydrationBase + i,
+          title: 'SnapFast',
+          body: 'A sip of water is available if you want one.',
+          when: _next(now, hour * 60),
+        ));
+      }
+    }
+    if (ramadan && suhoorAt != null && iftarAt != null) {
+      items.add(PlannedNotice(
+        id: suhoor,
+        title: 'SnapFast',
+        body: 'Suhoor time is near. Water and a meal are there if you want them.',
+        when: _ahead(now, suhoorAt),
+      ));
+      items.add(PlannedNotice(
+        id: iftar,
+        title: 'SnapFast',
+        body: 'Iftar time is near. Dates and water are a gentle way to open.',
+        when: _ahead(now, iftarAt),
+      ));
+    }
+    return items;
+  }
+
+  static DateTime _next(DateTime now, int minuteOfDay) {
+    final minute = minuteOfDay % 1440;
+    var at = DateTime(now.year, now.month, now.day, minute ~/ 60, minute % 60);
+    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+    return at;
+  }
+
+  static DateTime _ahead(DateTime now, DateTime at) {
+    if (at.isAfter(now)) return at;
+    return at.add(const Duration(days: 1));
+  }
+}

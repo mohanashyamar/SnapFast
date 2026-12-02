@@ -25,4 +25,11 @@ const packageLicenses = <String, String>{
   'google_sign_in': 'BSD-3-Clause',
   'shared_preferences': 'BSD-3-Clause',
   'pointycastle': 'MIT',
+  'flutter_local_notifications': 'BSD-3-Clause',
+  'timezone': 'BSD-2-Clause',
+  'dynamic_color': 'Apache-2.0',
+  'health': 'MIT',
+  'in_app_purchase': 'BSD-3-Clause',
+  'in_app_purchase_android': 'BSD-3-Clause',
+  'flutter_timezone': 'Apache-2.0',
 };

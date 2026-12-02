@@ -1,0 +1,212 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:snapfast/app.dart';
+import 'package:snapfast/data/db.dart';
+import 'package:snapfast/data/settings.dart';
+import 'package:snapfast/platform/billing.dart';
+import 'package:snapfast/platform/google_client.dart';
+import 'package:snapfast/platform/health_sync.dart';
+import 'package:snapfast/platform/notification_gateway.dart';
+import 'package:snapfast/platform/reminders.dart';
+import 'package:snapfast/platform/wallpaper.dart';
+import 'package:snapfast/platform/wear.dart';
+import 'package:snapfast/state/providers.dart';
+import 'package:snapfast/theme/palettes.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  test('reminders, wear actions, billing, health, wallpaper, and google client id', () {
+    final now = DateTime(2026, 12, 2, 8);
+    final quiet = ReminderPlanner.plan(
+      now: now,
+      remindersOn: false,
+      eatingStartMinute: 12 * 60,
+      fastHours: 16,
+      activeFastStartMs: 0,
+      targetHours: 16,
+      hydration: true,
+      ramadan: true,
+    );
+    expect(quiet, isEmpty);
+
+    final plan = ReminderPlanner.plan(
+      now: now,
+      remindersOn: true,
+      eatingStartMinute: 12 * 60,
+      fastHours: 16,
+      activeFastStartMs: now.subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+      targetHours: 16,
+      hydration: true,
+      ramadan: true,
+      suhoorAt: DateTime(2026, 12, 2, 5, 7),
+      iftarAt: DateTime(2026, 12, 2, 17, 39),
+    );
+    expect(plan.map((item) => item.id), containsAll([
+      ReminderPlanner.windowOpen,
+      ReminderPlanner.windowClose,
+      ReminderPlanner.fastTarget,
+      ReminderPlanner.suhoor,
+      ReminderPlanner.iftar,
+    ]));
+    expect(plan.where((item) => item.id >= ReminderPlanner.hydrationBase), isEmpty);
+    expect(plan.every((item) => RegExp(r'[^\x00-\x7F]').hasMatch(item.body)), isFalse);
+    expect(plan.any((item) => item.body.toLowerCase().contains('guilt')), isFalse);
+
+    expect(WearActions.parse('water'), WearAction.water);
+    expect(WearActions.parse('start'), WearAction.start);
+    expect(WearActions.parse('nope') == null, isTrue);
+    final payload = WearPayload(
+      activeStart: 5,
+      targetH: 16,
+      fastH: 16,
+      eatStartMin: 720,
+      protocol: '16:8',
+      inWindow: false,
+      at: 9,
+      streak: 2,
+      kcal: 400,
+      kcalTarget: 1800,
+      waterMl: 250,
+      waterTarget: 2500,
+    );
+    expect(payload.toMap()['protocol'], '16:8');
+    expect(payload.toMap().containsKey('activeStart'), isTrue);
+    expect(WearPayload.path, '/snapfast/fast');
+
+    final plans = BillingLogic.choose(const [
+      StoreOffer(basePlanId: 'monthly', price: 'US\$4.99', offerToken: 'm'),
+      StoreOffer(basePlanId: 'monthly', offerId: 'trial-7d', price: 'US\$4.99', offerToken: 'mt'),
+      StoreOffer(basePlanId: 'yearly', price: 'US\$29.99', offerToken: 'y'),
+    ]);
+    expect(plans.singleWhere((plan) => plan.basePlanId == 'monthly').hasTrial, isTrue);
+    expect(plans.singleWhere((plan) => plan.basePlanId == 'monthly').offerToken, 'mt');
+    expect(BillingLogic.productId, 'snapfast_premium');
+    expect(BillingLogic.stagingPreviewAllowed(debugMode: false, packageName: 'com.snapfast.app'), isFalse);
+    expect(BillingLogic.stagingPreviewAllowed(debugMode: false, packageName: 'com.snapfast.app.staging'), isTrue);
+    expect(BillingLogic.stagingPreviewAllowed(debugMode: true, packageName: 'com.snapfast.app'), isTrue);
+    expect(BillingLogic.grantsPremium('pending'), isFalse);
+    expect(BillingLogic.grantsPremium('purchased'), isTrue);
+
+    final incoming = HealthSyncPlan.incoming(
+      remote: const [
+        HealthRecord(kind: 'weight', atMs: 3, kg: 70, origin: 'other.app'),
+        HealthRecord(kind: 'weight', atMs: 4, kg: 71, origin: 'com.snapfast.app'),
+      ],
+      mealTimes: const {},
+      waterTimes: const {},
+      weightTimes: const {4},
+      ownPackage: 'com.snapfast.app',
+    );
+    expect(incoming.single.atMs, 3);
+
+    final accent = WallpaperAccent.adapt(SnapPalette.sage, const Color(0xFF9FD3BE), dark: true);
+    expect(accent.fasting, const Color(0xFF9FD3BE));
+    expect(WallpaperAccent.available(30), isFalse);
+    expect(WallpaperAccent.available(31), isTrue);
+    expect(GoogleClientId.resolve(dartDefine: '', resource: 'from-json'), 'from-json');
+    expect(GoogleClientId.resolve(dartDefine: 'from-define', resource: 'from-json'), 'from-define');
+    expect(GoogleClientId.resolve(dartDefine: '  ', resource: ''), isEmpty);
+  });
+
+  testWidgets('settings controls reach notifications, health, wear, billing, and google', (tester) async {
+    final store = MemorySettingsStore();
+    final db = SnapFastDb.memory();
+    final notes = MemoryNotificationGateway();
+    final health = MemoryHealthGateway();
+    final wear = MemoryWearGateway();
+    final billing = MemoryBillingGateway();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        settingsSeedProvider.overrideWithValue(const Settings(onboarded: true, healthAck: true)),
+        settingsStoreProvider.overrideWithValue(store),
+        dbProvider.overrideWithValue(db),
+        notificationGatewayProvider.overrideWithValue(notes),
+        healthGatewayProvider.overrideWithValue(health),
+        wearGatewayProvider.overrideWithValue(wear),
+        billingGatewayProvider.overrideWithValue(billing),
+      ],
+      child: const SnapFastApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Me'));
+    await tester.pumpAndSettle();
+
+    await _reveal(tester, find.byKey(const Key('material-you')));
+    await tester.tap(find.byKey(const Key('material-you')));
+    await tester.pumpAndSettle();
+    expect(store.saved?.materialYou, isTrue);
+    expect(find.text(WallpaperAccent.unavailableNote), findsOneWidget);
+
+    await _reveal(tester, find.text('Send test notification'));
+    await tester.tap(find.text('Send test notification'));
+    await tester.pumpAndSettle();
+    expect(notes.shown?.id, ReminderPlanner.testId);
+    await _top(tester);
+    expect(find.text('Test notification sent.'), findsOneWidget);
+
+    await _reveal(tester, find.byKey(const Key('health-connect')));
+    await tester.tap(find.byKey(const Key('health-connect')));
+    await tester.pumpAndSettle();
+    expect(store.saved?.healthSync, isTrue);
+    await _reveal(tester, find.byKey(const Key('health-sync')));
+    await tester.tap(find.byKey(const Key('health-sync')));
+    await tester.pumpAndSettle();
+    await _top(tester);
+    expect(find.text('Synced 0 records.'), findsOneWidget);
+    expect(store.saved?.healthLastSyncMs, greaterThan(0));
+
+    await _reveal(tester, find.byKey(const Key('wear-sync')));
+    await tester.tap(find.byKey(const Key('wear-sync')));
+    await tester.pumpAndSettle();
+    await _top(tester);
+    expect(find.text('No watch is paired.'), findsWidgets);
+
+    await _reveal(tester, find.byKey(const Key('google-sign-in')));
+    await tester.tap(find.byKey(const Key('google-sign-in')));
+    await tester.pumpAndSettle();
+    await _top(tester);
+    expect(find.textContaining('web OAuth client'), findsOneWidget);
+
+    await _reveal(tester, find.byKey(const Key('pro-yearly')));
+    await tester.tap(find.byKey(const Key('pro-yearly')));
+    await tester.pumpAndSettle();
+    await _top(tester);
+    expect(find.textContaining('snapfast_premium'), findsOneWidget);
+    await _reveal(tester, find.byKey(const Key('pro-restore')));
+    await tester.tap(find.byKey(const Key('pro-restore')));
+    await tester.pumpAndSettle();
+    await _top(tester);
+    expect(find.text('No SnapFast Pro purchase was found.'), findsOneWidget);
+    expect(kDebugMode, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 200));
+  });
+}
+
+Future<void> _top(WidgetTester tester) async {
+  final scrollables = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
+  final visible = scrollables.hitTestable();
+  final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
+  if (handle.evaluate().isEmpty) return;
+  tester.state<ScrollableState>(handle.last).position.jumpTo(0);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _reveal(WidgetTester tester, Finder target) async {
+  for (var i = 0; i < 12; i++) {
+    if (target.hitTestable().evaluate().isNotEmpty) return;
+    final scrollables = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
+    final visible = scrollables.hitTestable();
+    final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
+    if (handle.evaluate().isEmpty) break;
+    await tester.drag(handle.last, const Offset(0, -360));
+    await tester.pumpAndSettle();
+  }
+  expect(target.hitTestable(), findsOneWidget);
+}
