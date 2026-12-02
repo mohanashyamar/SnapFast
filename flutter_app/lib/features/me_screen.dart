@@ -86,7 +86,7 @@ class MeScreen extends ConsumerWidget {
             _MeRow(
               icon: FLucideIcons.info,
               title: 'About & Credits',
-              subtitle: '2.2.1 · open-source licenses',
+              subtitle: '2.2.2 · open-source licenses',
               onTap: () => context.go('/me/credits'),
             ),
           ],
@@ -106,7 +106,11 @@ class _MeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: title,
+      excludeSemantics: true,
+      child: TapTarget(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -126,6 +130,7 @@ class _MeRow extends StatelessWidget {
             Text('›', style: TextStyle(color: SnapColors.of(context).label, fontSize: 18)),
           ],
         ),
+      ),
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:forui/forui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../debug_log.dart';
@@ -62,18 +61,21 @@ class _RhythmCardState extends State<RhythmCard> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          for (final mark in widget.marks.take(7))
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Container(
-                                width: 14,
-                                height: 14,
-                                decoration: BoxDecoration(color: mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause, shape: BoxShape.circle),
+                      Semantics(
+                        label: widget.gentle ? 'Filled stones kept a rhythm. Slate stones are rest days.' : HeatStrip.summary(widget.marks.take(7).toList(), hideCounts: false),
+                        child: Row(
+                          children: [
+                            for (final mark in widget.marks.take(7))
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Container(
+                                  width: 14,
+                                  height: 14,
+                                  decoration: BoxDecoration(color: mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause, shape: BoxShape.circle),
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(recap.well, style: SnapType.body),
@@ -92,7 +94,7 @@ class _RhythmCardState extends State<RhythmCard> {
                   ),
           ),
           const SizedBox(height: 8),
-          FButton(variant: .outline, onPress: _save, child: const Text('Save card')),
+          SnapButton(variant: .outline, onPress: _save, label: 'Save card'),
           if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!, style: SnapType.label.copyWith(color: SnapColors.of(context).label))),
         ],
       ),

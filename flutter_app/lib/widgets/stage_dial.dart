@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
 import '../theme/tokens.dart';
+import 'chrome.dart';
 
 class StageAura extends StatefulWidget {
   const StageAura({super.key, required this.color, required this.animate, required this.child});
@@ -92,6 +93,10 @@ class StageDial extends StatelessWidget {
     required this.center,
     required this.onTap,
     this.size = 268,
+    this.gentle = false,
+    this.faith = false,
+    this.cap = false,
+    this.eating = false,
   });
 
   final double hours;
@@ -101,10 +106,18 @@ class StageDial extends StatelessWidget {
   final String center;
   final VoidCallback onTap;
   final double size;
+  final bool gentle;
+  final bool faith;
+  final bool cap;
+  final bool eating;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: stageDialLabel(hours: hours, gentle: gentle, faith: faith, cap: cap, eating: eating),
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       child: SizedBox(
         width: size,
@@ -115,16 +128,31 @@ class StageDial extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(headline, textAlign: TextAlign.center, style: SnapType.stageTitle),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(headline, textAlign: TextAlign.center, style: SnapType.stageTitle)),
                 const SizedBox(height: 4),
-                Text(center, key: const Key('fast-center'), textAlign: TextAlign.center, style: SnapType.displayTimer),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SnapScale.clamp(
+                    context,
+                    1.15,
+                    Text(center, key: const Key('fast-center'), textAlign: TextAlign.center, style: SnapType.displayTimer),
+                  ),
+                ),
               ],
             ),
           ),
         ),
       ),
+      ),
     );
   }
+}
+
+String stageDialLabel({required double hours, required bool gentle, required bool faith, required bool cap, required bool eating}) {
+  if (gentle || faith) return eating ? 'Eating' : 'Fasting';
+  final stage = FastingEngine.stageAt(eating ? 0 : hours);
+  if (!RhythmRules.stageVisible(stage, gentle: false, cap: cap, faith: false)) return 'Fasting';
+  return '${eating ? 'Eating' : 'Fasting'}, ${stage.label} stage';
 }
 
 class _DialPainter extends CustomPainter {

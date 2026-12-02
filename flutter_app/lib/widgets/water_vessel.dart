@@ -58,7 +58,13 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final calm = waterCopyIsCalm(widget.label);
+    return Semantics(
+      button: true,
+      label: calm ? (widget.goalMet ? 'Water goal met' : 'Water') : 'Water, ${widget.label}',
+      hint: calm ? 'Tap to add a glass. Press and hold to add more.' : 'Tap to add 250 milliliters. Press and hold to add 500 milliliters.',
+      excludeSemantics: true,
+      child: GestureDetector(
       key: const Key('water-250'),
       onTap: () {
         _kick();
@@ -93,9 +99,12 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
           },
         ),
       ),
+      ),
     );
   }
 }
+
+bool waterCopyIsCalm(String label) => !RegExp(r'\d').hasMatch(label);
 
 class _WavePainter extends CustomPainter {
   _WavePainter({required this.fill, required this.slosh, required this.shimmer, required this.goalMet, required this.recess, required this.wave, required this.ink, required this.edge});

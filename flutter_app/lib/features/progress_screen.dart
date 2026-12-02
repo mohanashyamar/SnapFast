@@ -101,14 +101,20 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              _kpi('Total', gentle ? (chosen.any((v) => v > 0) ? 'Logged' : 'Quiet') : '${chosen.fold<int>(0, (a, b) => a + b)}'),
-              const SizedBox(width: 8),
-              _kpi('Average', gentle ? '—' : '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
-              const SizedBox(width: 8),
-              _kpi('Latest', gentle ? (chosen.isNotEmpty && chosen.last > 0 ? 'Logged' : 'Quiet') : '${chosen.isEmpty ? 0 : chosen.last}'),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tile = (constraints.maxWidth - 16) / 3;
+              final width = tile >= 96 ? tile : constraints.maxWidth;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _kpi(width, 'Total', gentle ? (chosen.any((v) => v > 0) ? 'Logged' : 'Quiet') : '${chosen.fold<int>(0, (a, b) => a + b)}'),
+                  _kpi(width, 'Average', gentle ? '—' : '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
+                  _kpi(width, 'Latest', gentle ? (chosen.isNotEmpty && chosen.last > 0 ? 'Logged' : 'Quiet') : '${chosen.isEmpty ? 0 : chosen.last}'),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 10),
           HairlineCard(
@@ -146,7 +152,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(height: 8),
                 Text('A quiet day pauses. It does not wipe the week.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
                 const SizedBox(height: 12),
-                HeatStrip(marks: marks),
+                HeatStrip(marks: marks, hideCounts: gentle),
               ],
             ),
           ),
@@ -176,8 +182,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return DayKey.sum([for (final drop in water) (ms: drop.timestamp, value: drop.ml)], clock, days);
   }
 
-  Widget _kpi(String label, String value) {
-    return Expanded(
+  Widget _kpi(double width, String label, String value) {
+    return SizedBox(
+      width: width,
       child: HairlineCard(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Column(

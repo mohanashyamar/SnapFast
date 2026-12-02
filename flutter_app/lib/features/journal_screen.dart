@@ -64,21 +64,22 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               PillButton(label: 'Meals', selected: segment == 0, onPress: () => setState(() => segment = 0)),
-              const SizedBox(width: 8),
               PillButton(label: 'Photos', selected: segment == 1, onPress: () => setState(() => segment = 1)),
-              const SizedBox(width: 8),
               PillButton(label: 'Reflection', selected: segment == 2, onPress: () => setState(() => segment = 2)),
             ],
           ),
           const SizedBox(height: 10),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              FButton(variant: .outline, onPress: () => setState(() => customOpen = true), child: const Text('+ Custom food')),
-              const SizedBox(width: 8),
-              FButton(variant: .outline, onPress: () => context.push('/snap'), child: const Text('+ Snap')),
+              SnapButton(variant: .outline, onPress: () => setState(() => customOpen = true), label: '+ Custom food'),
+              SnapButton(variant: .outline, onPress: () => context.push('/snap'), label: '+ Snap'),
             ],
           ),
           const SizedBox(height: 12),

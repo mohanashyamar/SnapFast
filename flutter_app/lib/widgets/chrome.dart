@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:forui/forui.dart';
 
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
@@ -6,6 +7,61 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
 bool snapDark(BuildContext context) => SnapCanvas.darkOf(context);
+
+class SnapScale {
+  const SnapScale._();
+
+  static Widget clamp(BuildContext context, double max, Widget child) {
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: max)),
+      child: child,
+    );
+  }
+}
+
+class SnapButton extends StatelessWidget {
+  const SnapButton({super.key, required this.label, required this.onPress, this.variant = .primary});
+
+  final String label;
+  final VoidCallback? onPress;
+  final FButtonVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final raw = constraints.maxWidth;
+        var max = raw.isFinite ? raw - 36 : 320.0;
+        if (max < 48) max = 48;
+        return FButton(
+          variant: variant,
+          mainAxisSize: .min,
+          onPress: onPress,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
+        );
+      },
+    );
+  }
+}
+
+class TapTarget extends StatelessWidget {
+  const TapTarget({super.key, required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: child,
+      ),
+    );
+  }
+}
 
 class MicroLabel extends StatelessWidget {
   const MicroLabel(this.text, {super.key, this.color});
@@ -84,7 +140,13 @@ class PillButton extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final colors = SnapColors.of(context);
     final on = selected && enabled;
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: TapTarget(
       onTap: enabled ? onPress : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -103,6 +165,7 @@ class PillButton extends StatelessWidget {
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
+      ),
       ),
     );
   }
@@ -174,7 +237,11 @@ class StageTrack extends StatelessWidget {
     final stages = [for (final stage in Stage.values) if (RhythmRules.stageVisible(stage, gentle: gentle, cap: cap, faith: faith)) stage];
     if (stages.isEmpty) return const SizedBox.shrink();
     final current = FastingEngine.stageAt(elapsed);
-    return Column(
+    final shown = stages.contains(current) ? current : stages.lastWhere((stage) => stage.fromHours <= elapsed, orElse: () => stages.first);
+    final names = stages.map((stage) => stage.label).join(', ');
+    return Semantics(
+      label: hideNumbers ? 'Stages: $names' : 'Stages: $names. Now ${shown.label}.',
+      child: Column(
       key: const Key('stage-track'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -210,14 +277,25 @@ class StageTrack extends StatelessWidget {
           ],
         ),
       ],
+      ),
     );
   }
 }
 
 class HeatStrip extends StatelessWidget {
-  const HeatStrip({super.key, required this.marks});
+  const HeatStrip({super.key, required this.marks, this.hideCounts = false});
 
   final List<DayMark> marks;
+  final bool hideCounts;
+
+  static String summary(List<DayMark> marks, {required bool hideCounts}) {
+    if (hideCounts) {
+      return marks.any((mark) => mark == DayMark.good) ? 'Filled stones kept a rhythm. Slate stones are rest days.' : 'A quiet stretch of rest days.';
+    }
+    final good = marks.where((mark) => mark == DayMark.good).length;
+    final rest = marks.length - good;
+    return '$good days with rhythm. $rest rest days.';
+  }
 
   static Color colorOf(DayMark mark) => switch (mark) {
         DayMark.good => SnapTokens.fasting,
@@ -227,7 +305,9 @@ class HeatStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = SnapPalette.of(context);
-    return Row(
+    return Semantics(
+      label: summary(marks, hideCounts: hideCounts),
+      child: Row(
       key: const Key('heat-strip'),
       children: [
         for (var i = 0; i < marks.length; i++)
@@ -245,6 +325,7 @@ class HeatStrip extends StatelessWidget {
             ),
           ),
       ],
+      ),
     );
   }
 }

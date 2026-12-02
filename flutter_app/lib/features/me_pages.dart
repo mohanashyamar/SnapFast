@@ -532,7 +532,7 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.2.1+26', style: TextStyle(fontSize: 15)),
+        const Text('SnapFast 2.2.2+27', style: TextStyle(fontSize: 15)),
         const SizedBox(height: 8),
         Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         for (final entry in packageLicenses.entries)
