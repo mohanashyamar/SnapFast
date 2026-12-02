@@ -86,7 +86,7 @@ class MeScreen extends ConsumerWidget {
             _MeRow(
               icon: FLucideIcons.info,
               title: 'About & Credits',
-              subtitle: '2.1.0 · open-source licenses',
+              subtitle: '2.2.0 · open-source licenses',
               onTap: () => context.go('/me/credits'),
             ),
           ],

@@ -96,7 +96,7 @@ class _WallpaperState extends State<_Wallpaper> {
     );
     return FTheme(
       data: data,
-      child: SnapPaletteScope(palette: palette, child: widget.child),
+      child: SnapCanvas(dark: dark, child: SnapPaletteScope(palette: palette, child: widget.child)),
     );
   }
 }

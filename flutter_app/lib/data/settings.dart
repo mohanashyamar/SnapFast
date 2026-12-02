@@ -66,6 +66,9 @@ class Settings {
     this.healthLastSyncMs = 0,
     this.wearLastSyncMs = 0,
     this.premiumSource = '',
+    this.haptics = true,
+    this.dialFinish = 'obsidian',
+    this.rhythmSeen = 0,
   });
 
   final bool onboarded;
@@ -117,6 +120,9 @@ class Settings {
   final int healthLastSyncMs;
   final int wearLastSyncMs;
   final String premiumSource;
+  final bool haptics;
+  final String dialFinish;
+  final int rhythmSeen;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -207,6 +213,9 @@ class Settings {
     int? healthLastSyncMs,
     int? wearLastSyncMs,
     String? premiumSource,
+    bool? haptics,
+    String? dialFinish,
+    int? rhythmSeen,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -258,6 +267,9 @@ class Settings {
       healthLastSyncMs: healthLastSyncMs ?? this.healthLastSyncMs,
       wearLastSyncMs: wearLastSyncMs ?? this.wearLastSyncMs,
       premiumSource: premiumSource ?? this.premiumSource,
+      haptics: haptics ?? this.haptics,
+      dialFinish: dialFinish ?? this.dialFinish,
+      rhythmSeen: rhythmSeen ?? this.rhythmSeen,
     );
   }
 
@@ -311,6 +323,9 @@ class Settings {
         'healthLastSyncMs': healthLastSyncMs,
         'wearLastSyncMs': wearLastSyncMs,
         'premiumSource': premiumSource,
+        'haptics': haptics,
+        'dialFinish': dialFinish,
+        'rhythmSeen': rhythmSeen,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -365,6 +380,9 @@ class Settings {
       healthLastSyncMs: (o['healthLastSyncMs'] as num?)?.toInt() ?? 0,
       wearLastSyncMs: (o['wearLastSyncMs'] as num?)?.toInt() ?? 0,
       premiumSource: o['premiumSource'] as String? ?? '',
+      haptics: o['haptics'] != false,
+      dialFinish: o['dialFinish'] as String? ?? 'obsidian',
+      rhythmSeen: (o['rhythmSeen'] as num?)?.toInt() ?? 0,
     );
   }
 }

@@ -45,6 +45,30 @@ class WeightRows extends Table {
   TextColumn get source => text().withDefault(const Constant('manual'))();
 }
 
+class StageDiscoveries extends Table {
+  TextColumn get stage => text()();
+  IntColumn get unlockedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {stage};
+}
+
+class Milestones extends Table {
+  TextColumn get id => text()();
+  IntColumn get unlockedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Cosmetics extends Table {
+  TextColumn get id => text()();
+  IntColumn get unlockedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 class CustomFoodRows extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -55,14 +79,14 @@ class CustomFoodRows extends Table {
   RealColumn get fatG => real()();
 }
 
-@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows])
+@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows, StageDiscoveries, Milestones, Cosmetics])
 class SnapFastDb extends _$SnapFastDb {
   SnapFastDb(super.e);
 
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -72,8 +96,15 @@ class SnapFastDb extends _$SnapFastDb {
         },
         onUpgrade: (migrator, from, to) async {
           if (from < 2) await _indexes();
+          if (from < 3) await _rhythmTables(migrator);
         },
       );
+
+  Future<void> _rhythmTables(Migrator migrator) async {
+    await migrator.createTable(stageDiscoveries);
+    await migrator.createTable(milestones);
+    await migrator.createTable(cosmetics);
+  }
 
   Future<void> _indexes() async {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_meal_timestamp ON meal_rows (timestamp)');
@@ -138,6 +169,27 @@ class SnapFastDb extends _$SnapFastDb {
       }
     }
   }
+
+  Future<void> unlockStage(String stage, int at) => into(stageDiscoveries).insert(
+        StageDiscoveriesCompanion.insert(stage: stage, unlockedAt: at),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+  Future<List<StageDiscovery>> allStages() => select(stageDiscoveries).get();
+
+  Future<void> unlockMilestone(String id, int at) => into(milestones).insert(
+        MilestonesCompanion.insert(id: id, unlockedAt: at),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+  Future<List<Milestone>> allMilestones() => select(milestones).get();
+
+  Future<void> unlockFinish(String id, int at) => into(cosmetics).insert(
+        CosmeticsCompanion.insert(id: id, unlockedAt: at),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+  Future<List<Cosmetic>> allFinishes() => select(cosmetics).get();
 
   Future<void> restoreFasts(List<FastRowsCompanion> rows) async {
     final existing = {for (final fast in await allFasts()) fast.startMs};

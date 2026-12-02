@@ -1965,6 +1965,641 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
   }
 }
 
+class $StageDiscoveriesTable extends StageDiscoveries
+    with TableInfo<$StageDiscoveriesTable, StageDiscovery> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StageDiscoveriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _stageMeta = const VerificationMeta('stage');
+  @override
+  late final GeneratedColumn<String> stage = GeneratedColumn<String>(
+    'stage',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtMeta = const VerificationMeta(
+    'unlockedAt',
+  );
+  @override
+  late final GeneratedColumn<int> unlockedAt = GeneratedColumn<int>(
+    'unlocked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [stage, unlockedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stage_discoveries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StageDiscovery> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('stage')) {
+      context.handle(
+        _stageMeta,
+        stage.isAcceptableOrUnknown(data['stage']!, _stageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stageMeta);
+    }
+    if (data.containsKey('unlocked_at')) {
+      context.handle(
+        _unlockedAtMeta,
+        unlockedAt.isAcceptableOrUnknown(data['unlocked_at']!, _unlockedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {stage};
+  @override
+  StageDiscovery map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StageDiscovery(
+      stage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stage'],
+      )!,
+      unlockedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StageDiscoveriesTable createAlias(String alias) {
+    return $StageDiscoveriesTable(attachedDatabase, alias);
+  }
+}
+
+class StageDiscovery extends DataClass implements Insertable<StageDiscovery> {
+  final String stage;
+  final int unlockedAt;
+  const StageDiscovery({required this.stage, required this.unlockedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['stage'] = Variable<String>(stage);
+    map['unlocked_at'] = Variable<int>(unlockedAt);
+    return map;
+  }
+
+  StageDiscoveriesCompanion toCompanion(bool nullToAbsent) {
+    return StageDiscoveriesCompanion(
+      stage: Value(stage),
+      unlockedAt: Value(unlockedAt),
+    );
+  }
+
+  factory StageDiscovery.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StageDiscovery(
+      stage: serializer.fromJson<String>(json['stage']),
+      unlockedAt: serializer.fromJson<int>(json['unlockedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'stage': serializer.toJson<String>(stage),
+      'unlockedAt': serializer.toJson<int>(unlockedAt),
+    };
+  }
+
+  StageDiscovery copyWith({String? stage, int? unlockedAt}) => StageDiscovery(
+    stage: stage ?? this.stage,
+    unlockedAt: unlockedAt ?? this.unlockedAt,
+  );
+  StageDiscovery copyWithCompanion(StageDiscoveriesCompanion data) {
+    return StageDiscovery(
+      stage: data.stage.present ? data.stage.value : this.stage,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageDiscovery(')
+          ..write('stage: $stage, ')
+          ..write('unlockedAt: $unlockedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(stage, unlockedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StageDiscovery &&
+          other.stage == this.stage &&
+          other.unlockedAt == this.unlockedAt);
+}
+
+class StageDiscoveriesCompanion extends UpdateCompanion<StageDiscovery> {
+  final Value<String> stage;
+  final Value<int> unlockedAt;
+  final Value<int> rowid;
+  const StageDiscoveriesCompanion({
+    this.stage = const Value.absent(),
+    this.unlockedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StageDiscoveriesCompanion.insert({
+    required String stage,
+    required int unlockedAt,
+    this.rowid = const Value.absent(),
+  }) : stage = Value(stage),
+       unlockedAt = Value(unlockedAt);
+  static Insertable<StageDiscovery> custom({
+    Expression<String>? stage,
+    Expression<int>? unlockedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (stage != null) 'stage': stage,
+      if (unlockedAt != null) 'unlocked_at': unlockedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StageDiscoveriesCompanion copyWith({
+    Value<String>? stage,
+    Value<int>? unlockedAt,
+    Value<int>? rowid,
+  }) {
+    return StageDiscoveriesCompanion(
+      stage: stage ?? this.stage,
+      unlockedAt: unlockedAt ?? this.unlockedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (stage.present) {
+      map['stage'] = Variable<String>(stage.value);
+    }
+    if (unlockedAt.present) {
+      map['unlocked_at'] = Variable<int>(unlockedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StageDiscoveriesCompanion(')
+          ..write('stage: $stage, ')
+          ..write('unlockedAt: $unlockedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MilestonesTable extends Milestones
+    with TableInfo<$MilestonesTable, Milestone> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MilestonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtMeta = const VerificationMeta(
+    'unlockedAt',
+  );
+  @override
+  late final GeneratedColumn<int> unlockedAt = GeneratedColumn<int>(
+    'unlocked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, unlockedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'milestones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Milestone> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('unlocked_at')) {
+      context.handle(
+        _unlockedAtMeta,
+        unlockedAt.isAcceptableOrUnknown(data['unlocked_at']!, _unlockedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Milestone map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Milestone(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      unlockedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MilestonesTable createAlias(String alias) {
+    return $MilestonesTable(attachedDatabase, alias);
+  }
+}
+
+class Milestone extends DataClass implements Insertable<Milestone> {
+  final String id;
+  final int unlockedAt;
+  const Milestone({required this.id, required this.unlockedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['unlocked_at'] = Variable<int>(unlockedAt);
+    return map;
+  }
+
+  MilestonesCompanion toCompanion(bool nullToAbsent) {
+    return MilestonesCompanion(id: Value(id), unlockedAt: Value(unlockedAt));
+  }
+
+  factory Milestone.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Milestone(
+      id: serializer.fromJson<String>(json['id']),
+      unlockedAt: serializer.fromJson<int>(json['unlockedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'unlockedAt': serializer.toJson<int>(unlockedAt),
+    };
+  }
+
+  Milestone copyWith({String? id, int? unlockedAt}) =>
+      Milestone(id: id ?? this.id, unlockedAt: unlockedAt ?? this.unlockedAt);
+  Milestone copyWithCompanion(MilestonesCompanion data) {
+    return Milestone(
+      id: data.id.present ? data.id.value : this.id,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Milestone(')
+          ..write('id: $id, ')
+          ..write('unlockedAt: $unlockedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, unlockedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Milestone &&
+          other.id == this.id &&
+          other.unlockedAt == this.unlockedAt);
+}
+
+class MilestonesCompanion extends UpdateCompanion<Milestone> {
+  final Value<String> id;
+  final Value<int> unlockedAt;
+  final Value<int> rowid;
+  const MilestonesCompanion({
+    this.id = const Value.absent(),
+    this.unlockedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MilestonesCompanion.insert({
+    required String id,
+    required int unlockedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       unlockedAt = Value(unlockedAt);
+  static Insertable<Milestone> custom({
+    Expression<String>? id,
+    Expression<int>? unlockedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (unlockedAt != null) 'unlocked_at': unlockedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MilestonesCompanion copyWith({
+    Value<String>? id,
+    Value<int>? unlockedAt,
+    Value<int>? rowid,
+  }) {
+    return MilestonesCompanion(
+      id: id ?? this.id,
+      unlockedAt: unlockedAt ?? this.unlockedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (unlockedAt.present) {
+      map['unlocked_at'] = Variable<int>(unlockedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MilestonesCompanion(')
+          ..write('id: $id, ')
+          ..write('unlockedAt: $unlockedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CosmeticsTable extends Cosmetics
+    with TableInfo<$CosmeticsTable, Cosmetic> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CosmeticsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtMeta = const VerificationMeta(
+    'unlockedAt',
+  );
+  @override
+  late final GeneratedColumn<int> unlockedAt = GeneratedColumn<int>(
+    'unlocked_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, unlockedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cosmetics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Cosmetic> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('unlocked_at')) {
+      context.handle(
+        _unlockedAtMeta,
+        unlockedAt.isAcceptableOrUnknown(data['unlocked_at']!, _unlockedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Cosmetic map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Cosmetic(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      unlockedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CosmeticsTable createAlias(String alias) {
+    return $CosmeticsTable(attachedDatabase, alias);
+  }
+}
+
+class Cosmetic extends DataClass implements Insertable<Cosmetic> {
+  final String id;
+  final int unlockedAt;
+  const Cosmetic({required this.id, required this.unlockedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['unlocked_at'] = Variable<int>(unlockedAt);
+    return map;
+  }
+
+  CosmeticsCompanion toCompanion(bool nullToAbsent) {
+    return CosmeticsCompanion(id: Value(id), unlockedAt: Value(unlockedAt));
+  }
+
+  factory Cosmetic.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Cosmetic(
+      id: serializer.fromJson<String>(json['id']),
+      unlockedAt: serializer.fromJson<int>(json['unlockedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'unlockedAt': serializer.toJson<int>(unlockedAt),
+    };
+  }
+
+  Cosmetic copyWith({String? id, int? unlockedAt}) =>
+      Cosmetic(id: id ?? this.id, unlockedAt: unlockedAt ?? this.unlockedAt);
+  Cosmetic copyWithCompanion(CosmeticsCompanion data) {
+    return Cosmetic(
+      id: data.id.present ? data.id.value : this.id,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Cosmetic(')
+          ..write('id: $id, ')
+          ..write('unlockedAt: $unlockedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, unlockedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Cosmetic &&
+          other.id == this.id &&
+          other.unlockedAt == this.unlockedAt);
+}
+
+class CosmeticsCompanion extends UpdateCompanion<Cosmetic> {
+  final Value<String> id;
+  final Value<int> unlockedAt;
+  final Value<int> rowid;
+  const CosmeticsCompanion({
+    this.id = const Value.absent(),
+    this.unlockedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CosmeticsCompanion.insert({
+    required String id,
+    required int unlockedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       unlockedAt = Value(unlockedAt);
+  static Insertable<Cosmetic> custom({
+    Expression<String>? id,
+    Expression<int>? unlockedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (unlockedAt != null) 'unlocked_at': unlockedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CosmeticsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? unlockedAt,
+    Value<int>? rowid,
+  }) {
+    return CosmeticsCompanion(
+      id: id ?? this.id,
+      unlockedAt: unlockedAt ?? this.unlockedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (unlockedAt.present) {
+      map['unlocked_at'] = Variable<int>(unlockedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CosmeticsCompanion(')
+          ..write('id: $id, ')
+          ..write('unlockedAt: $unlockedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SnapFastDb extends GeneratedDatabase {
   _$SnapFastDb(QueryExecutor e) : super(e);
   $SnapFastDbManager get managers => $SnapFastDbManager(this);
@@ -1973,6 +2608,11 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
   late final $WaterRowsTable waterRows = $WaterRowsTable(this);
   late final $WeightRowsTable weightRows = $WeightRowsTable(this);
   late final $CustomFoodRowsTable customFoodRows = $CustomFoodRowsTable(this);
+  late final $StageDiscoveriesTable stageDiscoveries = $StageDiscoveriesTable(
+    this,
+  );
+  late final $MilestonesTable milestones = $MilestonesTable(this);
+  late final $CosmeticsTable cosmetics = $CosmeticsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1983,6 +2623,9 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
     waterRows,
     weightRows,
     customFoodRows,
+    stageDiscoveries,
+    milestones,
+    cosmetics,
   ];
 }
 
@@ -3063,6 +3706,461 @@ typedef $$CustomFoodRowsTableProcessedTableManager =
       CustomFoodRow,
       PrefetchHooks Function()
     >;
+typedef $$StageDiscoveriesTableCreateCompanionBuilder =
+    StageDiscoveriesCompanion Function({
+      required String stage,
+      required int unlockedAt,
+      Value<int> rowid,
+    });
+typedef $$StageDiscoveriesTableUpdateCompanionBuilder =
+    StageDiscoveriesCompanion Function({
+      Value<String> stage,
+      Value<int> unlockedAt,
+      Value<int> rowid,
+    });
+
+class $$StageDiscoveriesTableFilterComposer
+    extends Composer<_$SnapFastDb, $StageDiscoveriesTable> {
+  $$StageDiscoveriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get stage => $composableBuilder(
+    column: $table.stage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StageDiscoveriesTableOrderingComposer
+    extends Composer<_$SnapFastDb, $StageDiscoveriesTable> {
+  $$StageDiscoveriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get stage => $composableBuilder(
+    column: $table.stage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StageDiscoveriesTableAnnotationComposer
+    extends Composer<_$SnapFastDb, $StageDiscoveriesTable> {
+  $$StageDiscoveriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get stage =>
+      $composableBuilder(column: $table.stage, builder: (column) => column);
+
+  GeneratedColumn<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$StageDiscoveriesTableTableManager
+    extends
+        RootTableManager<
+          _$SnapFastDb,
+          $StageDiscoveriesTable,
+          StageDiscovery,
+          $$StageDiscoveriesTableFilterComposer,
+          $$StageDiscoveriesTableOrderingComposer,
+          $$StageDiscoveriesTableAnnotationComposer,
+          $$StageDiscoveriesTableCreateCompanionBuilder,
+          $$StageDiscoveriesTableUpdateCompanionBuilder,
+          (
+            StageDiscovery,
+            BaseReferences<
+              _$SnapFastDb,
+              $StageDiscoveriesTable,
+              StageDiscovery
+            >,
+          ),
+          StageDiscovery,
+          PrefetchHooks Function()
+        > {
+  $$StageDiscoveriesTableTableManager(
+    _$SnapFastDb db,
+    $StageDiscoveriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StageDiscoveriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StageDiscoveriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StageDiscoveriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> stage = const Value.absent(),
+                Value<int> unlockedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StageDiscoveriesCompanion(
+                stage: stage,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String stage,
+                required int unlockedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StageDiscoveriesCompanion.insert(
+                stage: stage,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StageDiscoveriesTable, StageDiscovery>(table),
+                  BaseReferences<
+                    _$SnapFastDb,
+                    $StageDiscoveriesTable,
+                    StageDiscovery
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StageDiscoveriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SnapFastDb,
+      $StageDiscoveriesTable,
+      StageDiscovery,
+      $$StageDiscoveriesTableFilterComposer,
+      $$StageDiscoveriesTableOrderingComposer,
+      $$StageDiscoveriesTableAnnotationComposer,
+      $$StageDiscoveriesTableCreateCompanionBuilder,
+      $$StageDiscoveriesTableUpdateCompanionBuilder,
+      (
+        StageDiscovery,
+        BaseReferences<_$SnapFastDb, $StageDiscoveriesTable, StageDiscovery>,
+      ),
+      StageDiscovery,
+      PrefetchHooks Function()
+    >;
+typedef $$MilestonesTableCreateCompanionBuilder = MilestonesCompanion Function({
+  required String id,
+  required int unlockedAt,
+  Value<int> rowid,
+});
+typedef $$MilestonesTableUpdateCompanionBuilder = MilestonesCompanion Function({
+  Value<String> id,
+  Value<int> unlockedAt,
+  Value<int> rowid,
+});
+
+class $$MilestonesTableFilterComposer
+    extends Composer<_$SnapFastDb, $MilestonesTable> {
+  $$MilestonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MilestonesTableOrderingComposer
+    extends Composer<_$SnapFastDb, $MilestonesTable> {
+  $$MilestonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MilestonesTableAnnotationComposer
+    extends Composer<_$SnapFastDb, $MilestonesTable> {
+  $$MilestonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$MilestonesTableTableManager
+    extends
+        RootTableManager<
+          _$SnapFastDb,
+          $MilestonesTable,
+          Milestone,
+          $$MilestonesTableFilterComposer,
+          $$MilestonesTableOrderingComposer,
+          $$MilestonesTableAnnotationComposer,
+          $$MilestonesTableCreateCompanionBuilder,
+          $$MilestonesTableUpdateCompanionBuilder,
+          (
+            Milestone,
+            BaseReferences<_$SnapFastDb, $MilestonesTable, Milestone>,
+          ),
+          Milestone,
+          PrefetchHooks Function()
+        > {
+  $$MilestonesTableTableManager(_$SnapFastDb db, $MilestonesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MilestonesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MilestonesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MilestonesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> unlockedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MilestonesCompanion(
+                id: id,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int unlockedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MilestonesCompanion.insert(
+                id: id,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MilestonesTable, Milestone>(table),
+                  BaseReferences<_$SnapFastDb, $MilestonesTable, Milestone>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MilestonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SnapFastDb,
+      $MilestonesTable,
+      Milestone,
+      $$MilestonesTableFilterComposer,
+      $$MilestonesTableOrderingComposer,
+      $$MilestonesTableAnnotationComposer,
+      $$MilestonesTableCreateCompanionBuilder,
+      $$MilestonesTableUpdateCompanionBuilder,
+      (Milestone, BaseReferences<_$SnapFastDb, $MilestonesTable, Milestone>),
+      Milestone,
+      PrefetchHooks Function()
+    >;
+typedef $$CosmeticsTableCreateCompanionBuilder = CosmeticsCompanion Function({
+  required String id,
+  required int unlockedAt,
+  Value<int> rowid,
+});
+typedef $$CosmeticsTableUpdateCompanionBuilder = CosmeticsCompanion Function({
+  Value<String> id,
+  Value<int> unlockedAt,
+  Value<int> rowid,
+});
+
+class $$CosmeticsTableFilterComposer
+    extends Composer<_$SnapFastDb, $CosmeticsTable> {
+  $$CosmeticsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CosmeticsTableOrderingComposer
+    extends Composer<_$SnapFastDb, $CosmeticsTable> {
+  $$CosmeticsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CosmeticsTableAnnotationComposer
+    extends Composer<_$SnapFastDb, $CosmeticsTable> {
+  $$CosmeticsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get unlockedAt => $composableBuilder(
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CosmeticsTableTableManager
+    extends
+        RootTableManager<
+          _$SnapFastDb,
+          $CosmeticsTable,
+          Cosmetic,
+          $$CosmeticsTableFilterComposer,
+          $$CosmeticsTableOrderingComposer,
+          $$CosmeticsTableAnnotationComposer,
+          $$CosmeticsTableCreateCompanionBuilder,
+          $$CosmeticsTableUpdateCompanionBuilder,
+          (Cosmetic, BaseReferences<_$SnapFastDb, $CosmeticsTable, Cosmetic>),
+          Cosmetic,
+          PrefetchHooks Function()
+        > {
+  $$CosmeticsTableTableManager(_$SnapFastDb db, $CosmeticsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CosmeticsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CosmeticsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CosmeticsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> unlockedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CosmeticsCompanion(
+                id: id,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int unlockedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CosmeticsCompanion.insert(
+                id: id,
+                unlockedAt: unlockedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CosmeticsTable, Cosmetic>(table),
+                  BaseReferences<_$SnapFastDb, $CosmeticsTable, Cosmetic>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CosmeticsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SnapFastDb,
+      $CosmeticsTable,
+      Cosmetic,
+      $$CosmeticsTableFilterComposer,
+      $$CosmeticsTableOrderingComposer,
+      $$CosmeticsTableAnnotationComposer,
+      $$CosmeticsTableCreateCompanionBuilder,
+      $$CosmeticsTableUpdateCompanionBuilder,
+      (Cosmetic, BaseReferences<_$SnapFastDb, $CosmeticsTable, Cosmetic>),
+      Cosmetic,
+      PrefetchHooks Function()
+    >;
 
 class $SnapFastDbManager {
   final _$SnapFastDb _db;
@@ -3077,4 +4175,10 @@ class $SnapFastDbManager {
       $$WeightRowsTableTableManager(_db, _db.weightRows);
   $$CustomFoodRowsTableTableManager get customFoodRows =>
       $$CustomFoodRowsTableTableManager(_db, _db.customFoodRows);
+  $$StageDiscoveriesTableTableManager get stageDiscoveries =>
+      $$StageDiscoveriesTableTableManager(_db, _db.stageDiscoveries);
+  $$MilestonesTableTableManager get milestones =>
+      $$MilestonesTableTableManager(_db, _db.milestones);
+  $$CosmeticsTableTableManager get cosmetics =>
+      $$CosmeticsTableTableManager(_db, _db.cosmetics);
 }

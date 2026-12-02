@@ -16,6 +16,7 @@ import '../domain/fasting.dart';
 import '../domain/meal_jpeg.dart';
 import '../domain/photo_quality.dart';
 import '../domain/vision.dart';
+import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
@@ -80,6 +81,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   }
 
   Future<void> _take() async {
+    await HapticsService.play(context, SnapHaptic.light, enabled: ref.read(settingsProvider).haptics);
+    if (!mounted) return;
     final camera = _camera;
     if (camera == null || !camera.value.isInitialized) return;
       final file = await camera.takePicture();
@@ -208,6 +211,10 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
             timestamp: DateTime.now().millisecondsSinceEpoch,
             withinWindow: status.inEatingWindow || status.fastingOff,
           ));
+          final host = this.context;
+          if (host.mounted) {
+            await HapticsService.play(host, SnapHaptic.selection, enabled: settings.haptics);
+          }
           if (context.mounted) Navigator.of(context).pop();
         },
       ),

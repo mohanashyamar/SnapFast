@@ -146,6 +146,9 @@ class BackupDocument {
     'gentle',
     'faith',
     'gentleSupport',
+    'haptics',
+    'dialFinish',
+    'rhythmSeen',
   };
 
   String toJson() {

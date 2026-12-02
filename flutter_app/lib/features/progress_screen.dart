@@ -9,6 +9,7 @@ import '../domain/fasting.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import 'rhythm_card.dart';
 
 class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key, this.now});
@@ -74,6 +75,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
+          RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: ref.watch(settingsProvider.select((s) => s.faith))),
+          const SizedBox(height: 12),
           Row(
             children: [
               PillButton(label: '7D', selected: days == 7, onPress: () => setState(() => want30 = false)),

@@ -5,11 +5,13 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../credits.dart';
+import '../data/settings.dart';
 import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
 import '../domain/prayer.dart';
 import '../platform/billing.dart';
 import '../platform/wallpaper.dart';
+import '../domain/rhythm.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -376,10 +378,41 @@ class AppearancePage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
           ),
+          FSwitch(
+            value: settings.haptics,
+            label: const Text('Haptics'),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
+          ),
+          const SizedBox(height: 10),
+          const Text('Dial finish', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          const SizedBox(height: 8),
+          _finishes(ref, settings),
         ],
       ),
     );
   }
+}
+
+Widget _finishes(WidgetRef ref, Settings settings) {
+  return Consumer(
+    builder: (context, ref, _) {
+      final owned = ref.watch(finishProvider).value?.map((row) => row.id).toSet() ?? const <String>{};
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final finish in DialFinish.all)
+            FButton(
+              variant: settings.dialFinish == finish.id ? .primary : .outline,
+              onPress: finish.id == DialFinish.obsidian.id || owned.contains(finish.id)
+                  ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(dialFinish: finish.id))
+                  : null,
+              child: Text(finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? finish.label : '${finish.label} in time'),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 class RemindersPage extends ConsumerWidget {
@@ -499,7 +532,7 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.1.0+24', style: TextStyle(fontSize: 15)),
+        const Text('SnapFast 2.2.0+25', style: TextStyle(fontSize: 15)),
         const SizedBox(height: 8),
         const Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
         for (final entry in packageLicenses.entries)
