@@ -7,6 +7,7 @@ import '../data/db.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import 'rhythm_card.dart';
@@ -116,7 +117,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 MicroLabel(title),
                 const SizedBox(height: 4),
-                Text('Last $days days', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+                Text('Last $days days', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
                 const SizedBox(height: 12),
                 SizedBox(height: 190, child: _chart(chosen, gentle)),
                 const SizedBox(height: 8),
@@ -143,7 +144,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 const MicroLabel('Consistency'),
                 const SizedBox(height: 8),
-                const Text('A quiet day pauses. It does not wipe the week.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+                Text('A quiet day pauses. It does not wipe the week.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
                 const SizedBox(height: 12),
                 HeatStrip(marks: marks),
               ],
@@ -182,7 +183,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 11)),
+            Text(label, style: TextStyle(color: SnapColors.of(context).label, fontSize: 11)),
             const SizedBox(height: 4),
             Text(value, style: const TextStyle(fontSize: 14, fontFeatures: [FontFeature.tabularFigures()])),
           ],
@@ -225,6 +226,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 
   Widget _chart(List<int> series, bool hideNumbers) {
+    final colors = SnapColors.of(context);
+    final meal = SnapPalette.of(context).meal;
     final maxY = (series.fold<int>(0, (a, b) => a > b ? a : b) + 100).toDouble();
     final spots = [
       for (var i = 0; i < series.length; i++) FlSpot(i.toDouble(), hideNumbers ? (series[i] > 0 ? 1 : 0) : series[i].toDouble()),
@@ -234,16 +237,16 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       LineChartData(
         minY: 0,
         maxY: hideNumbers ? (series.any((v) => v > 0) ? 2 : 1) : maxY,
-        gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => const FlLine(color: SnapTokens.hairline, strokeWidth: 1)),
+        gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: colors.hairline, strokeWidth: 1)),
         borderData: FlBorderData(show: false),
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => SnapTokens.sheet,
+            getTooltipColor: (_) => colors.sheet,
             getTooltipItems: (touched) => [
               for (final spot in touched)
                 LineTooltipItem(
                   hideNumbers ? (spot.y > 0 ? 'Logged' : 'Quiet') : spot.y.toInt().toString(),
-                  const TextStyle(color: SnapTokens.text, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+                  TextStyle(color: colors.text, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
                 ),
             ],
           ),
@@ -255,7 +258,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 36,
-              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toInt().toString(), style: const TextStyle(color: SnapTokens.label, fontSize: 10, fontFeatures: [FontFeature.tabularFigures()])),
+              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toInt().toString(), style: TextStyle(color: colors.label, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()])),
             ),
           ),
           bottomTitles: AxisTitles(
@@ -265,7 +268,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               getTitlesWidget: (value, meta) {
                 final i = value.round();
                 if (i < 0 || i >= series.length) return const SizedBox.shrink();
-                return Text('${i + 1}', style: const TextStyle(color: SnapTokens.label, fontSize: 10, fontFeatures: [FontFeature.tabularFigures()]));
+                return Text('${i + 1}', style: TextStyle(color: colors.label, fontSize: 10, fontFeatures: const [FontFeature.tabularFigures()]));
               },
             ),
           ),
@@ -274,7 +277,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            color: SnapTokens.meal,
+            color: meal,
             barWidth: 2.5,
             dotData: const FlDotData(show: false),
             belowBarData: BarAreaData(
@@ -282,7 +285,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [SnapTokens.meal.withValues(alpha: 0.28), SnapTokens.meal.withValues(alpha: 0)],
+                colors: [meal.withValues(alpha: 0.28), meal.withValues(alpha: 0)],
               ),
             ),
           ),

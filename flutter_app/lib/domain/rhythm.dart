@@ -32,7 +32,7 @@ class RhythmRules {
 
   static bool stageVisible(Stage stage, {required bool gentle, required bool cap, required bool faith}) {
     if (faith) return false;
-    if (gentle && cap && (stage == Stage.ketosis || stage == Stage.autophagy)) return false;
+    if ((gentle || cap) && (stage == Stage.ketosis || stage == Stage.autophagy)) return false;
     return true;
   }
 

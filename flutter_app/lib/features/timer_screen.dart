@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
 import '../domain/fasting.dart';
+import '../domain/rhythm.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -114,14 +115,16 @@ class _TimerLive extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId)));
+    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId)));
     return ClockBuilder(builder: (context, clock) {
     final status = FastingEngine.status(settings.fasting, clock);
     final elapsed = FastingEngine.elapsedHours(status, clock);
     final stage = FastingEngine.stageAt(status.inEatingWindow ? 0 : elapsed);
-    final center = settings.gentle
+    final quiet = settings.gentle || settings.faith;
+    final center = quiet
         ? (status.inEatingWindow ? 'Eating' : 'Fasting')
         : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
+    final shown = _visibleStage(stage, gentle: settings.gentle, cap: settings.cap, faith: settings.faith);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -133,7 +136,8 @@ class _TimerLive extends ConsumerWidget {
             goalHours: status.targetHours,
             color: SnapPalette.of(context).fasting,
             center: center,
-            subtitle: settings.gentle ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : stage.label,
+            subtitle: quiet ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : shown.label,
+            marks: settings.faith ? const [] : [4, 12, if (!settings.cap && !settings.gentle) ...const [18, 24]],
           ),
         ),
         const SizedBox(height: 12),
@@ -186,7 +190,7 @@ class _TimerLive extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'Started ${status.fastStartedAt!.hour.toString().padLeft(2, '0')}:${status.fastStartedAt!.minute.toString().padLeft(2, '0')}',
-                style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+                style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ),
         ] else
@@ -197,23 +201,35 @@ class _TimerLive extends ConsumerWidget {
             },
             child: const Text('Start fast'),
           ),
-        const SizedBox(height: 16),
-        StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle),
-        const SizedBox(height: 16),
-        HairlineCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MicroLabel(stage.label),
-              const SizedBox(height: 8),
-              Text(FastingEngine.stageNoteFor(stage), style: const TextStyle(fontSize: 15, height: 1.4)),
-              const SizedBox(height: 8),
-              const Text(FastingEngine.stageNote, style: TextStyle(color: SnapTokens.label, fontSize: 12, height: 1.4)),
-            ],
+        if (!settings.faith) ...[
+          const SizedBox(height: 16),
+          StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle, gentle: settings.gentle, cap: settings.cap, faith: settings.faith),
+          const SizedBox(height: 16),
+          HairlineCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MicroLabel(shown.label),
+                const SizedBox(height: 8),
+                Text(FastingEngine.stageNoteFor(shown), style: const TextStyle(fontSize: 15, height: 1.4)),
+                const SizedBox(height: 8),
+                Text(FastingEngine.stageNote, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, height: 1.4)),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
     });
   }
+}
+
+Stage _visibleStage(Stage stage, {required bool gentle, required bool cap, required bool faith}) {
+  if (RhythmRules.stageVisible(stage, gentle: gentle, cap: cap, faith: faith)) return stage;
+  final allowed = [for (final item in Stage.values) if (RhythmRules.stageVisible(item, gentle: gentle, cap: cap, faith: faith)) item];
+  if (allowed.isEmpty) return Stage.fed;
+  for (final item in allowed.reversed) {
+    if (item.fromHours <= stage.fromHours) return item;
+  }
+  return allowed.first;
 }

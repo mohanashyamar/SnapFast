@@ -17,6 +17,7 @@ class FastRing extends StatelessWidget {
     this.centerSize = 40,
     this.ringKey = const Key('fast-ring'),
     this.centerKey = const Key('fast-center'),
+    this.marks = const [4, 12, 18, 24],
   });
 
   final double progress;
@@ -29,9 +30,11 @@ class FastRing extends StatelessWidget {
   final double centerSize;
   final Key? ringKey;
   final Key? centerKey;
+  final List<int> marks;
 
   @override
   Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
     return SizedBox(
       key: ringKey,
       width: size,
@@ -44,6 +47,8 @@ class FastRing extends StatelessWidget {
             goalHours: goalHours <= 0 ? 16 : goalHours,
             color: color,
             track: color.withValues(alpha: 0.16),
+            marks: marks,
+            tick: colors.label,
           ),
           child: Center(
             child: Column(
@@ -51,7 +56,7 @@ class FastRing extends StatelessWidget {
               children: [
                 Text(center, key: centerKey, style: TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(height: 4),
-                Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+                Text(subtitle, style: TextStyle(color: colors.label, fontSize: 12)),
               ],
             ),
           ),
@@ -62,13 +67,15 @@ class FastRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.track});
+  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.track, required this.marks, required this.tick});
 
   final double progress;
   final double elapsedHours;
   final int goalHours;
   final Color color;
   final Color track;
+  final List<int> marks;
+  final Color tick;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -91,19 +98,19 @@ class _RingPainter extends CustomPainter {
       false,
       stroke..color = color,
     );
-    final tick = Paint()
-      ..color = SnapTokens.label
+    final mark = Paint()
+      ..color = tick
       ..strokeWidth = 2;
-    for (final hour in [4, 12, 18, 24]) {
+    for (final hour in marks) {
       if (hour >= goalHours) continue;
       final a = -math.pi / 2 + 2 * math.pi * (hour / goalHours);
       final inner = Offset(c.dx + math.cos(a) * (radius - 8), c.dy + math.sin(a) * (radius - 8));
       final outer = Offset(c.dx + math.cos(a) * (radius + 8), c.dy + math.sin(a) * (radius + 8));
-      canvas.drawLine(inner, outer, tick);
+      canvas.drawLine(inner, outer, mark);
     }
   }
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color;
+      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.marks != marks;
 }

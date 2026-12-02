@@ -36,6 +36,66 @@ class SnapTokens {
   static const litEdgeLight = Color(0xFFFFFFFF);
   static const recess = Color(0xFF080B0E);
   static const recessLight = Color(0xFFE4E9EE);
+  static const notice = Color(0xFFE0A84A);
+  static const noticeLight = Color(0xFF8A5A10);
+}
+
+class SnapColors {
+  const SnapColors({
+    required this.dark,
+    required this.canvas,
+    required this.card,
+    required this.sheet,
+    required this.hairline,
+    required this.label,
+    required this.recess,
+    required this.text,
+    required this.litEdge,
+    required this.notice,
+    required this.error,
+  });
+
+  final bool dark;
+  final Color canvas;
+  final Color card;
+  final Color sheet;
+  final Color hairline;
+  final Color label;
+  final Color recess;
+  final Color text;
+  final Color litEdge;
+  final Color notice;
+  final Color error;
+
+  static const darkColors = SnapColors(
+    dark: true,
+    canvas: SnapTokens.canvas,
+    card: SnapTokens.card,
+    sheet: SnapTokens.sheet,
+    hairline: SnapTokens.hairline,
+    label: SnapTokens.label,
+    recess: SnapTokens.recess,
+    text: SnapTokens.text,
+    litEdge: SnapTokens.litEdge,
+    notice: SnapTokens.notice,
+    error: SnapTokens.error,
+  );
+
+  static const lightColors = SnapColors(
+    dark: false,
+    canvas: SnapTokens.canvasLight,
+    card: SnapTokens.cardLight,
+    sheet: SnapTokens.sheetLight,
+    hairline: SnapTokens.hairlineLight,
+    label: SnapTokens.labelLight,
+    recess: SnapTokens.recessLight,
+    text: SnapTokens.textLight,
+    litEdge: SnapTokens.litEdgeLight,
+    notice: SnapTokens.noticeLight,
+    error: SnapTokens.errorLight,
+  );
+
+  static SnapColors of(BuildContext context) => SnapCanvas.darkOf(context) ? darkColors : lightColors;
 }
 
 class SnapType {

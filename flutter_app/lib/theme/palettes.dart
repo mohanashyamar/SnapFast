@@ -54,7 +54,7 @@ class SnapPalettes {
     ),
     'rose': (
       const SnapPalette(id: 'rose', label: 'Rose', premium: false, fasting: Color(0xFFF0C2CC), ink: Color(0xFF3A1520), meal: Color(0xFFE7B4C0)),
-      const SnapPalette(id: 'rose', label: 'Rose', premium: false, fasting: Color(0xFF8E4A5C), ink: Color(0xFFFFFFFF), meal: Color(0xFFB56576)),
+      const SnapPalette(id: 'rose', label: 'Rose', premium: false, fasting: Color(0xFF8E4A5C), ink: Color(0xFFFFFFFF), meal: Color(0xFFA85172)),
     ),
     'sand': (
       const SnapPalette(id: 'sand', label: 'Sand', premium: false, fasting: Color(0xFFE6C7A2), ink: Color(0xFF3A2412), meal: Color(0xFF7FB8B6)),
