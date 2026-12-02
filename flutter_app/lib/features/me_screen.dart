@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -36,6 +37,7 @@ class MeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
+            const MicroLabel('You'),
             SnapNavRow(
               icon: FLucideIcons.user,
               title: 'Account & Backup',
@@ -48,23 +50,18 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
             ),
+            const MicroLabel('Your rhythm'),
             SnapNavRow(
               icon: FLucideIcons.timer,
               title: 'Fasting & Eating Window',
-              subtitle: '$protocol · ${meClock(settings.eatingStartMinute)}',
+              subtitle: '$protocol · window at ${meClock(settings.eatingStartMinute)}',
               onTap: () => context.go('/me/fasting'),
             ),
             SnapNavRow(
               icon: FLucideIcons.utensils,
               title: 'Food & Cuisines',
-              subtitle: settings.cuisineId.isEmpty ? 'All cuisines' : (settings.cuisineId),
+              subtitle: settings.cuisineId.isEmpty ? 'All cuisines' : (CuisineDb.labels[settings.cuisineId] ?? 'All cuisines'),
               onTap: () => context.go('/me/food'),
-            ),
-            SnapNavRow(
-              icon: FLucideIcons.palette,
-              title: 'Appearance',
-              subtitle: '${settings.theme} · ${SnapPalettes.resolve(settings.palette, dark: true).label}',
-              onTap: () => context.go('/me/appearance'),
             ),
             SnapNavRow(
               icon: FLucideIcons.bell,
@@ -78,6 +75,13 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.gentle ? 'Gentle mode on' : 'Standard mode',
               onTap: () => context.go('/me/gentle'),
             ),
+            const MicroLabel('App'),
+            SnapNavRow(
+              icon: FLucideIcons.palette,
+              title: 'Appearance',
+              subtitle: '${switch (settings.theme) { 'light' => 'Light', 'system' => 'System', _ => 'Dark' }} · ${SnapPalettes.resolve(settings.palette, dark: true).label}',
+              onTap: () => context.go('/me/appearance'),
+            ),
             SnapNavRow(
               icon: FLucideIcons.watch,
               title: 'Health & Wear OS',
@@ -87,7 +91,7 @@ class MeScreen extends ConsumerWidget {
             SnapNavRow(
               icon: FLucideIcons.info,
               title: 'About & Credits',
-              subtitle: '2.3.0 · open-source licenses',
+              subtitle: '2.4.0 · open-source licenses',
               onTap: () => context.go('/me/credits'),
             ),
           ],

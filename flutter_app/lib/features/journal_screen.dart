@@ -48,7 +48,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           SizedBox(
-            height: 64,
+            height: 128,
             child: SnapFade(
               child: ListView(
               scrollDirection: Axis.horizontal,
@@ -56,10 +56,18 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 for (var i = 0; i < 7; i++)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: PillButton(
-                      label: _dayLabel(i),
-                      selected: offset == i,
-                      onPress: () => setState(() => offset = i),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PillButton(
+                          label: _dayLabel(i),
+                          selected: offset == i,
+                          onPress: () => setState(() => offset = i),
+                        ),
+                        Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
+                        if (_logged(i, meals, fasts, water))
+                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: SnapTokens.fasting, shape: BoxShape.circle)),
+                      ],
                     ),
                   ),
               ],
@@ -94,7 +102,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) const Text('Nothing logged this day.'),
+            if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) ...[
+              const Text('Nothing logged this day.'),
+              const SizedBox(height: 8),
+              SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal'),
+            ],
             for (final meal in dayMeals) _mealCard(context, meal, gentle, gentle),
             for (final fast in dayFasts)
               Padding(
@@ -123,13 +135,13 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             const SizedBox(height: 12),
             const MicroLabel('Log again'),
             const SizedBox(height: 8),
-            for (final meal in meals.take(4))
+            for (final meal in _recentUnique(meals))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
                     Expanded(child: Text(meal.name)),
-                    FButton(variant: .outline, onPress: () => _relog(ref, meal), child: const Text('Re-log')),
+                    FButton(variant: .outline, onPress: () => _relog(ref, meal), child: const Text('Log again')),
                   ],
                 ),
               ),
@@ -147,18 +159,68 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   Widget _album(List<MealRow> meals) {
     final photos = meals.where((meal) => meal.photoPath != null && File(meal.photoPath!).existsSync()).toList();
-    if (photos.isEmpty) return const Text('Meal photos you keep will show here.');
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    if (photos.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Meal photos you keep will show here.'),
+          const SizedBox(height: 8),
+          SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal'),
+        ],
+      );
+    }
+    final groups = <int, List<MealRow>>{};
+    for (final meal in photos) {
+      groups.putIfAbsent(DayKey.fromMs(meal.timestamp), () => []).add(meal);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final meal in photos.take(12))
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.file(File(meal.photoPath!), width: 96, height: 96, fit: BoxFit.cover),
+        for (final entry in groups.entries) ...[
+          Text(entry.key == DayKey.of(DateTime.now()) ? 'Today' : '${entry.key % 100}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            children: [
+              for (final meal in entry.value)
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(PageRouteBuilder<void>(
+                      pageBuilder: (context, _, _) => GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: ColoredBox(color: const Color(0xFF0A0D10), child: Center(child: Image.file(File(meal.photoPath!)))),
+                      ),
+                    ));
+                  },
+                  child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(meal.photoPath!), fit: BoxFit.cover)),
+                ),
+            ],
           ),
+          const SizedBox(height: 12),
+        ],
       ],
     );
+  }
+
+  bool _logged(int offset, List<MealRow> meals, List<FastRow> fasts, List<WaterRow> water) {
+    final day = DateTime.now().subtract(Duration(days: offset));
+    return meals.any((row) => DayKey.same(row.timestamp, day)) || fasts.any((row) => DayKey.same(row.startMs, day)) || water.any((row) => DayKey.same(row.timestamp, day));
+  }
+
+  List<MealRow> _recentUnique(List<MealRow> meals) {
+    final seen = <String>{};
+    final out = <MealRow>[];
+    final cutoff = DateTime.now().subtract(const Duration(days: 14)).millisecondsSinceEpoch;
+    for (final meal in meals) {
+      if (meal.timestamp < cutoff) continue;
+      if (!seen.add(meal.name)) continue;
+      out.add(meal);
+      if (out.length == 6) break;
+    }
+    return out;
   }
 
   String _dayLabel(int i) {
@@ -173,7 +235,17 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final items = MealItems.decode(meal.itemsJson);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: HairlineCard(
+      child: Dismissible(
+        key: ValueKey('meal-${meal.id}'),
+        background: ColoredBox(color: SnapTokens.pause.withValues(alpha: 0.25), child: const Align(alignment: Alignment.centerRight, child: Padding(padding: EdgeInsets.only(right: 12), child: Text('Remove')))),
+        onDismissed: (_) async {
+          await ref.read(dbProvider).deleteMeal(meal.id);
+          if (!mounted) return;
+          setState(() {});
+        },
+        child: GestureDetector(
+        onTap: () => _edit(context, ref, meal, gentle),
+        child: HairlineCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -192,6 +264,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
           ],
         ),
+      ),
+      ),
       ),
     );
   }
@@ -277,12 +351,18 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
   final name = TextEditingController();
   final grams = TextEditingController(text: '100');
   final kcal = TextEditingController(text: '0');
+  final protein = TextEditingController();
+  final carbs = TextEditingController();
+  final fat = TextEditingController();
 
   @override
   void dispose() {
     name.dispose();
     grams.dispose();
     kcal.dispose();
+    protein.dispose();
+    carbs.dispose();
+    fat.dispose();
     super.dispose();
   }
 
@@ -298,6 +378,12 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: kcal), label: const Text('Calories'), keyboardType: TextInputType.number),
           const SizedBox(height: 8),
+          FTextField(control: .managed(controller: protein), label: const Text('Protein, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
+          FTextField(control: .managed(controller: carbs), label: const Text('Carbs, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
+          FTextField(control: .managed(controller: fat), label: const Text('Fat, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
           FButton(
             variant: .outline,
             onPress: () async {
@@ -306,9 +392,9 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
                     name: name.text.trim(),
                     grams: int.tryParse(grams.text) ?? 100,
                     kcal: int.tryParse(kcal.text) ?? 0,
-                    proteinG: 0,
-                    carbsG: 0,
-                    fatG: 0,
+                    proteinG: double.tryParse(protein.text) ?? 0,
+                    carbsG: double.tryParse(carbs.text) ?? 0,
+                    fatG: double.tryParse(fat.text) ?? 0,
                   ));
               name.clear();
             },
@@ -355,6 +441,10 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
             child: const Text('Save reflection'),
           ),
           if (saved.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Saved on this phone.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12))),
+          const SizedBox(height: 16),
+          const MicroLabel('Past weeks'),
+          const SizedBox(height: 8),
+          Text('Earlier weeks stay here as a quiet record. There is no score.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         ],
       ),
     );

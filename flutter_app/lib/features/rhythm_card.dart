@@ -36,7 +36,7 @@ class _RhythmCardState extends State<RhythmCard> {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       if (bytes == null) return;
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/snapfast-rhythm.png');
+      final file = File('${dir.path}/snapfast-rhythm-${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(bytes.buffer.asUint8List());
       if (mounted) setState(() => note = 'Saved a rhythm card on this phone.');
     } catch (error) {
@@ -56,22 +56,28 @@ class _RhythmCardState extends State<RhythmCard> {
           const SizedBox(height: 8),
           RepaintBoundary(
             key: boundary,
-            child: widget.faith
-                ? Text(recap.well, style: SnapType.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))
-                : Column(
+            child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (widget.days.isNotEmpty)
+                        Text('${widget.days.first.month}/${widget.days.first.day} – ${widget.days.last.month}/${widget.days.last.day}', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                      const SizedBox(height: 8),
                       Semantics(
-                        label: widget.gentle ? 'Filled stones kept a rhythm. Slate stones are rest days.' : HeatStrip.summary(widget.marks.take(7).toList(), hideCounts: false),
+                        label: widget.gentle || widget.faith ? 'Filled stones kept a rhythm. Slate stones are rest days.' : HeatStrip.summary(widget.marks.take(7).toList(), hideCounts: false),
                         child: Row(
                           children: [
-                            for (final mark in widget.marks.take(7))
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: Container(
-                                  width: 14,
-                                  height: 14,
-                                  decoration: BoxDecoration(color: mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause, shape: BoxShape.circle),
+                            for (var i = 0; i < widget.marks.take(7).length; i++)
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][widget.days.length > i ? widget.days[i].weekday - 1 : i], style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      width: 14,
+                                      height: 14,
+                                      decoration: BoxDecoration(color: widget.marks[i] == DayMark.good ? SnapTokens.fasting : SnapTokens.pause, shape: BoxShape.circle),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],
@@ -79,17 +85,10 @@ class _RhythmCardState extends State<RhythmCard> {
                       ),
                       const SizedBox(height: 8),
                       Text(recap.well, style: SnapType.body),
-                      if (!widget.gentle) ...[
-                        const SizedBox(height: 4),
-                        Text(recap.pattern, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-                        const SizedBox(height: 4),
-                        Text(recap.idea, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-                      ] else ...[
-                        const SizedBox(height: 4),
-                        Text(recap.pattern, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-                        const SizedBox(height: 4),
-                        Text(recap.idea, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-                      ],
+                      const SizedBox(height: 4),
+                      Text(recap.pattern, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
+                      const SizedBox(height: 4),
+                      Text(recap.idea, style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
                     ],
                   ),
           ),

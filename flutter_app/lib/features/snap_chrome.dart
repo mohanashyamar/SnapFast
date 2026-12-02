@@ -1,5 +1,43 @@
 part of 'snap_screen.dart';
 
+class _FrameTip extends StatefulWidget {
+  const _FrameTip();
+
+  @override
+  State<_FrameTip> createState() => _FrameTipState();
+}
+
+class _FrameTipState extends State<_FrameTip> {
+  var visible = true;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || HapticsService.reduceMotionOf(context)) return;
+      timer = Timer(const Duration(milliseconds: 1400), () {
+        if (mounted) setState(() => visible = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: HapticsService.reduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+      child: const Text('Fill the frame with the plate.', style: TextStyle(color: Color(0xFFF4F7F8), fontSize: 12)),
+    );
+  }
+}
+
 class _Corners extends StatelessWidget {
   const _Corners();
 

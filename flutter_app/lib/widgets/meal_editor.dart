@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../domain/vision.dart';
+import '../platform/haptics.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 
@@ -40,6 +42,11 @@ class _MealEditorState extends State<MealEditor> {
   late MealEstimate estimate;
   final name = TextEditingController();
   FatAnswer? oil;
+  final open = <int>{};
+  Timer? _hold;
+  MealItem? _removed;
+  int? _removedAt;
+  String? _removedName;
   static const portions = [0.7, 1.0, 1.4, 2.0];
 
   @override
@@ -52,11 +59,29 @@ class _MealEditorState extends State<MealEditor> {
   }
 
   final itemNames = <TextEditingController>[];
+  final gramInputs = <int, TextEditingController>{};
+
+  TextEditingController _gramInput(int index, int grams) {
+    return gramInputs.putIfAbsent(index, () {
+      final controller = TextEditingController(text: '$grams');
+      controller.addListener(() {
+        final next = int.tryParse(controller.text);
+        if (next == null || !mounted || index >= estimate.items.length) return;
+        if (estimate.items[index].grams == next) return;
+        setState(() => estimate = estimate.withGrams(index, next));
+      });
+      return controller;
+    });
+  }
 
   @override
   void dispose() {
+    _hold?.cancel();
     name.dispose();
     for (final controller in itemNames) {
+      controller.dispose();
+    }
+    for (final controller in gramInputs.values) {
       controller.dispose();
     }
     super.dispose();
@@ -91,8 +116,11 @@ class _MealEditorState extends State<MealEditor> {
     final blocked = !estimate.canLog;
     final range = CalorieRange.of(estimate.calories, estimate.confidence, estimate.fatAnswered);
     final reject = status == MealVisionStatus.reject;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,28 +225,39 @@ class _MealEditorState extends State<MealEditor> {
                     FatAnswer.little => 'Little',
                     FatAnswer.lot => 'A lot',
                   },
-                  selected: (oil ?? FatAnswer.none) == answer,
+                  selected: oil == answer,
                   onPress: () => _oil(answer),
                 ),
             ],
           ),
           if (oil == null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12))),
         ],
-        const SizedBox(height: 16),
-        FButton(
-          onPress: blocked
-              ? null
-              : () {
-                  _applyNames();
-                  final named = estimate.copy(nameOverride: name.text.trim().isEmpty ? estimate.name : name.text.trim());
-                  widget.onSave(named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null));
-                },
-          child: const Text('Add'),
+      ],
+          ),
         ),
-        if (widget.onDelete != null) ...[
-          const SizedBox(height: 8),
-          FButton(variant: .destructive, onPress: widget.onDelete, child: const Text('Delete meal')),
-        ],
+        Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
+          child: Row(
+            children: [
+              if (!widget.gentle) Expanded(child: Text('${estimate.calories} kcal', style: SnapType.figures(SnapType.body))),
+              SnapButton(
+                label: 'Add',
+                onPress: blocked
+                    ? null
+                    : () {
+                        _applyNames();
+                        final named = estimate.copy(nameOverride: name.text.trim().isEmpty ? estimate.name : name.text.trim());
+                        widget.onSave(named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null));
+                      },
+              ),
+            ],
+          ),
+        ),
+        if (widget.onDelete != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SnapButton(variant: .destructive, onPress: widget.onDelete, label: 'Delete meal'),
+          ),
       ],
     );
   }
@@ -231,43 +270,108 @@ class _MealEditorState extends State<MealEditor> {
     );
   }
 
+  void _nudge(int index, int delta) {
+    final item = estimate.items[index];
+    final next = item.grams + delta;
+    setState(() => estimate = estimate.withGrams(index, next));
+    final field = gramInputs[index];
+    if (field != null && field.text != '$next') field.text = '$next';
+  }
+
+  Widget _step(int index, int delta, String glyph) {
+    return GestureDetector(
+      onTap: () => _nudge(index, delta),
+      onLongPressStart: (_) {
+        _hold?.cancel();
+        _hold = holdRepeat(() => _nudge(index, delta));
+      },
+      onLongPressEnd: (_) => _hold?.cancel(),
+      onLongPressCancel: () => _hold?.cancel(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Text(glyph, style: SnapType.sectionTitle),
+      ),
+    );
+  }
+
   Widget _item(int index) {
     final item = estimate.items[index];
+    final expanded = open.contains(index);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: HairlineCard(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: FTextField(control: .managed(controller: itemNames[index]), label: const Text('Item'))),
-                FButton(
-                  variant: .ghost,
-                  onPress: () => setState(() {
-                    final next = [...estimate.items]..removeAt(index);
-                    itemNames.removeAt(index).dispose();
-                    estimate = estimate.copy(items: next);
-                  }),
-                  child: const Text('Remove'),
+      child: Dismissible(
+        key: ValueKey('item-$index-${item.name}-${item.grams}'),
+        background: ColoredBox(color: SnapTokens.pause.withValues(alpha: 0.25), child: const Align(alignment: Alignment.centerRight, child: Padding(padding: EdgeInsets.only(right: 12), child: Text('Remove')))),
+        onDismissed: (_) {
+          final removed = estimate.items[index];
+          final label = itemNames[index].text;
+          setState(() {
+            _removed = removed;
+            _removedAt = index;
+            _removedName = label;
+            final next = [...estimate.items]..removeAt(index);
+            itemNames.removeAt(index).dispose();
+            open.remove(index);
+            estimate = estimate.copy(items: next);
+          });
+        },
+        child: HairlineCard(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTap: () => setState(() => expanded ? open.remove(index) : open.add(index)),
+                child: Text(itemNames[index].text.isEmpty ? item.name : itemNames[index].text, style: SnapType.body),
+              ),
+              Row(
+                children: [
+                  _step(index, -10, '−'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('${item.grams} g', style: SnapType.figures(SnapType.body)),
+                  ),
+                  _step(index, 10, '+'),
+                ],
+              ),
+              if (expanded) ...[
+                FTextField(
+                  control: .managed(controller: itemNames[index]),
+                  label: const Text('Item'),
                 ),
-              ],
-            ),
-            Row(
-              children: [
-                FButton(variant: .outline, onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams - 10)), child: const Text('−')),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('${item.grams} g', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                const SizedBox(height: 8),
+                FTextField(
+                  control: .managed(controller: _gramInput(index, item.grams)),
+                  label: const Text('Grams'),
+                  keyboardType: TextInputType.number,
                 ),
-                FButton(variant: .outline, onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams + 10)), child: const Text('+')),
+                if (!widget.gentle && item.macrosKnown)
+                  Text('Protein ${item.p.toStringAsFixed(0)} g   Carbs ${item.c.toStringAsFixed(0)} g   Fat ${item.f.toStringAsFixed(0)} g', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
               ],
-            ),
-            if (!widget.gentle && item.macrosKnown)
-              Text('${item.kcal} kcal  ·  P ${item.p.toStringAsFixed(0)}  ·  C ${item.c.toStringAsFixed(0)}  ·  F ${item.f.toStringAsFixed(0)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
-            if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
-          ],
+              if (_removed != null)
+                Row(
+                  children: [
+                    const Expanded(child: Text('Item removed')),
+                    GestureDetector(
+                      onTap: () {
+                        final item = _removed;
+                        final at = _removedAt;
+                        final label = _removedName;
+                        if (item == null || at == null || label == null) return;
+                        setState(() {
+                          final next = [...estimate.items]..insert(at.clamp(0, estimate.items.length), item);
+                          itemNames.insert(at.clamp(0, itemNames.length), TextEditingController(text: label));
+                          estimate = estimate.copy(items: next);
+                          _removed = null;
+                        });
+                      },
+                      child: const Padding(padding: EdgeInsets.all(8), child: Text('Undo')),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

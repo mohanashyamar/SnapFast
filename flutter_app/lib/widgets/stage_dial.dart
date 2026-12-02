@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
+import '../platform/haptics.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 
@@ -97,6 +98,7 @@ class StageDial extends StatelessWidget {
     this.faith = false,
     this.cap = false,
     this.eating = false,
+    this.arc,
   });
 
   final double hours;
@@ -110,9 +112,11 @@ class StageDial extends StatelessWidget {
   final bool faith;
   final bool cap;
   final bool eating;
+  final Color? arc;
 
   @override
   Widget build(BuildContext context) {
+    final quiet = gentle || faith || headline.isEmpty || headline == center;
     return Semantics(
       button: true,
       label: stageDialLabel(hours: hours, gentle: gentle, faith: faith, cap: cap, eating: eating),
@@ -123,13 +127,18 @@ class StageDial extends StatelessWidget {
         width: size,
         height: size,
         child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _DialPainter(hours: hours, stages: stages, finish: finish),
+          child: _SmoothArc(
+            hours: hours,
+            stages: stages,
+            finish: finish,
+            eating: eating,
+            arc: arc ?? Color(finish.bead),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                FittedBox(fit: BoxFit.scaleDown, child: Text(headline, textAlign: TextAlign.center, style: SnapType.stageTitle)),
-                const SizedBox(height: 4),
+                if (!quiet)
+                  FittedBox(fit: BoxFit.scaleDown, child: Text(headline, textAlign: TextAlign.center, style: SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                if (!quiet) const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: SnapScale.clamp(
@@ -148,6 +157,50 @@ class StageDial extends StatelessWidget {
   }
 }
 
+class _SmoothArc extends StatefulWidget {
+  const _SmoothArc({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc, required this.child});
+
+  final double hours;
+  final List<Stage> stages;
+  final DialFinish finish;
+  final bool eating;
+  final Color arc;
+  final Widget child;
+
+  @override
+  State<_SmoothArc> createState() => _SmoothArcState();
+}
+
+class _SmoothArcState extends State<_SmoothArc> {
+  late double from = widget.hours;
+
+  @override
+  void didUpdateWidget(_SmoothArc oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hours != widget.hours) from = oldWidget.hours;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (HapticsService.reduceMotionOf(context)) {
+      return CustomPaint(
+        painter: _DialPainter(hours: widget.hours, stages: widget.stages, finish: widget.finish, eating: widget.eating, arc: widget.arc),
+        child: widget.child,
+      );
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: from, end: widget.hours),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => CustomPaint(
+        painter: _DialPainter(hours: value, stages: widget.stages, finish: widget.finish, eating: widget.eating, arc: widget.arc),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}
+
 String stageDialLabel({required double hours, required bool gentle, required bool faith, required bool cap, required bool eating}) {
   if (gentle || faith) return eating ? 'Eating' : 'Fasting';
   final stage = FastingEngine.stageAt(eating ? 0 : hours);
@@ -156,11 +209,13 @@ String stageDialLabel({required double hours, required bool gentle, required boo
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter({required this.hours, required this.stages, required this.finish});
+  _DialPainter({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc});
 
   final double hours;
   final List<Stage> stages;
   final DialFinish finish;
+  final bool eating;
+  final Color arc;
 
   static int spanOf(Stage stage) => switch (stage) {
         Stage.fed => 4,
@@ -177,15 +232,19 @@ class _DialPainter extends CustomPainter {
     final total = stages.fold<int>(0, (sum, stage) => sum + spanOf(stage));
     final track = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 16
+      ..strokeWidth = eating ? 10 : 16
       ..strokeCap = StrokeCap.round
-      ..color = Color(finish.track);
+      ..color = eating ? arc.withValues(alpha: 0.28) : Color(finish.track);
     final lit = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 16
       ..strokeCap = StrokeCap.round
-      ..color = Color(finish.bead);
+      ..color = arc;
     final rect = Rect.fromCircle(center: center, radius: radius);
+    if (eating) {
+      canvas.drawArc(rect, 0, math.pi * 2, false, track);
+      return;
+    }
     var cursor = -math.pi / 2;
     final gap = stages.length <= 1 ? 0.0 : 0.08;
     final progressHours = hours.clamp(0, total.toDouble());
@@ -202,12 +261,12 @@ class _DialPainter extends CustomPainter {
     }
     final angle = -math.pi / 2 + (total == 0 ? 0 : (progressHours / total) * math.pi * 2);
     final bead = Offset(center.dx + math.cos(angle) * radius, center.dy + math.sin(angle) * radius);
-    canvas.drawCircle(bead, 7, Paint()..color = Color(finish.bead));
-    canvas.drawCircle(bead, 11, Paint()..color = Color(finish.bead).withValues(alpha: 0.28));
+    canvas.drawCircle(bead, 7, Paint()..color = arc);
+    canvas.drawCircle(bead, 11, Paint()..color = arc.withValues(alpha: 0.28));
   }
 
   @override
-  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages;
+  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages || oldDelegate.eating != eating || oldDelegate.arc != arc;
 }
 
 Color stageHue(Stage stage, {required bool dark}) {
