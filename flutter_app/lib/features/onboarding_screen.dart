@@ -9,6 +9,7 @@ import '../domain/quiz.dart';
 import '../domain/targets.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
+import 'me_hub.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -118,6 +119,50 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (mounted) context.go('/today');
   }
 
+  Future<void> _signIn() {
+    return showFSheet<void>(
+      context: context,
+      side: .btt,
+      mainAxisMaxRatio: 0.72,
+      builder: (sheet) => Consumer(
+        builder: (context, ref, _) {
+          final hub = ref.watch(meHubProvider);
+          final account = ref.watch(accountProvider);
+          return ListenableBuilder(
+            listenable: hub,
+            builder: (context, _) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Sign in', style: TextStyle(fontSize: 16)),
+                  const SizedBox(height: 8),
+                  if (hub.notice != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(hub.notice!)),
+                  if (!account.configured)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text('This build has no Firebase project.'),
+                    ),
+                  FButton(variant: .outline, onPress: hub.google, child: const Text('Continue with Google')),
+                  if (account.configured) ...[
+                    const SizedBox(height: 8),
+                    FTextField(control: .managed(controller: hub.email), label: const Text('Email'), keyboardType: TextInputType.emailAddress),
+                    const SizedBox(height: 8),
+                    FTextField(control: .managed(controller: hub.password), label: const Text('Password'), obscureText: true),
+                    const SizedBox(height: 8),
+                    FButton(onPress: () => hub.run(() => account.signInEmail(hub.email.text, hub.password.text)), child: const Text('Email sign in')),
+                    const SizedBox(height: 8),
+                    FButton(variant: .ghost, onPress: () => hub.run(account.signInAnonymous), child: const Text('Anonymous id for scans')),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FScaffold(
@@ -153,7 +198,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Column(
               children: [
-                FButton(key: const Key('ob-next'), onPress: _next, child: Text(step == 3 ? 'Start' : 'Continue')),
+                Row(
+                  children: [
+                    if (step > 0) ...[
+                      Expanded(child: FButton(variant: .outline, onPress: () => setState(() => step -= 1), child: const Text('Back'))),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(child: FButton(key: const Key('ob-next'), onPress: _next, child: Text(step == 3 ? 'Start' : 'Continue'))),
+                  ],
+                ),
                 if (step == 0) ...[
                   const SizedBox(height: 8),
                   FButton(
@@ -162,6 +215,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPress: () => setState(() => step = 2),
                     child: const Text('Just start'),
                   ),
+                  const SizedBox(height: 4),
+                  FButton(variant: .ghost, onPress: _signIn, child: const Text('Already have an account? Sign in')),
                 ],
               ],
             ),

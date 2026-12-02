@@ -45,13 +45,15 @@ void main() {
     await _reveal(tester, find.byKey(const Key('water-250')));
     await tester.tap(find.byKey(const Key('water-250')));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.byKey(const Key('water-500')));
     await tester.tap(find.byKey(const Key('water-500')));
     await tester.pumpAndSettle();
     final water = await harness.db.allWater();
     expect(water.map((row) => row.ml).toList(), [500, 250]);
 
     await _top(tester);
-    await _reveal(tester, find.byKey(const Key('protocol-pills')));
+    await tester.tap(find.byKey(const Key('protocol-open')));
+    await tester.pumpAndSettle();
     await tester.drag(find.byKey(const Key('protocol-pills')), const Offset(-500, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OMAD'));
@@ -80,15 +82,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
-    await _reveal(tester, find.byKey(const Key('theme-light')));
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('theme-light')));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.theme, 'light');
-    await _reveal(tester, find.text('+1 h'));
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fasting & Eating Window'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('+1 h'));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.eatingStartMinute, 13 * 60);
-    await _reveal(tester, find.byKey(const Key('backup-upload')));
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Account & Backup'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('backup-upload')));
     await tester.pumpAndSettle();
     expect(find.text('This build has no Firebase project.'), findsOneWidget);
@@ -118,6 +127,7 @@ void main() {
     expect(find.text('Yesterday rice'), findsWidgets);
     expect(find.text('Nothing logged this day.'), findsNothing);
 
+    await _reveal(tester, find.text('Re-log'));
     await tester.tap(find.text('Re-log'));
     await tester.pumpAndSettle();
     expect(await harness.db.allMeals(), hasLength(2));
@@ -132,6 +142,9 @@ void main() {
     await tester.pumpAndSettle();
     expect((await harness.db.allMeals()).any((meal) => meal.itemsJson.contains('"grams":110')), isTrue);
 
+    await _top(tester);
+    await tester.tap(find.text('+ Custom food'));
+    await tester.pumpAndSettle();
     await _reveal(tester, find.text('Save custom food'));
     await tester.enterText(find.byType(EditableText).first, 'Yogurt');
     await tester.tap(find.text('Save custom food'));
@@ -150,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('30 days'));
+    await tester.tap(find.text('30D'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('heat-strip')));
     expect(find.byKey(const Key('heat-6')), findsOneWidget);
@@ -162,7 +175,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('30 days'));
+    await tester.tap(find.text('30D'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('heat-29')));
     expect(find.byKey(const Key('heat-29')), findsOneWidget);

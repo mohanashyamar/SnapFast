@@ -21,6 +21,7 @@ class ProgressScreen extends ConsumerStatefulWidget {
 
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var want30 = false;
+  var metric = 0;
   final weightInput = TextEditingController();
 
   @override
@@ -44,6 +45,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final series = _series(meals, clock, days);
     final fastSeries = _fastHours(fasts, clock, days);
     final waterSeries = _water(water, clock, days);
+    final weightSeries = DayKey.latest([for (final row in weights) (ms: row.timestamp, value: row.kg.round())], clock, days);
+    final chosen = switch (metric) {
+      1 => fastSeries,
+      2 => waterSeries,
+      3 => weightSeries,
+      _ => series,
+    };
+    final title = switch (metric) {
+      1 => 'Fasting',
+      2 => 'Water',
+      3 => 'Weight',
+      _ => 'Calories',
+    };
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
     final marks = [
       for (var i = days - 1; i >= 0; i--)
@@ -62,32 +76,63 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         children: [
           Row(
             children: [
-              PillButton(label: '7 days', selected: days == 7, onPress: () => setState(() => want30 = false)),
+              PillButton(label: '7D', selected: days == 7, onPress: () => setState(() => want30 = false)),
               const SizedBox(width: 8),
-              PillButton(label: '30 days', selected: days == 30, enabled: premium, onPress: () => setState(() => want30 = true)),
+              PillButton(label: '30D', selected: days == 30, enabled: premium, onPress: () => setState(() => want30 = true)),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                PillButton(label: 'Calories', selected: metric == 0, onPress: () => setState(() => metric = 0)),
+                const SizedBox(width: 8),
+                PillButton(label: 'Fasting', selected: metric == 1, onPress: () => setState(() => metric = 1)),
+                const SizedBox(width: 8),
+                PillButton(label: 'Water', selected: metric == 2, onPress: () => setState(() => metric = 2)),
+                const SizedBox(width: 8),
+                PillButton(label: 'Weight', selected: metric == 3, onPress: () => setState(() => metric = 3)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _kpi('Total', gentle ? (chosen.any((v) => v > 0) ? 'Logged' : 'Quiet') : '${chosen.fold<int>(0, (a, b) => a + b)}'),
+              const SizedBox(width: 8),
+              _kpi('Average', gentle ? '—' : '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
+              const SizedBox(width: 8),
+              _kpi('Latest', gentle ? (chosen.isNotEmpty && chosen.last > 0 ? 'Logged' : 'Quiet') : '${chosen.isEmpty ? 0 : chosen.last}'),
+            ],
+          ),
+          const SizedBox(height: 10),
           HairlineCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MicroLabel(gentle ? 'Meals' : 'Calories'),
+                MicroLabel(title),
                 const SizedBox(height: 4),
                 Text('Last $days days', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
                 const SizedBox(height: 12),
-                SizedBox(height: 190, child: _chart(series, gentle)),
+                SizedBox(height: 190, child: _chart(chosen, gentle)),
+                const SizedBox(height: 8),
+                FButton(
+                  variant: .outline,
+                  onPress: () => showFSheet<void>(
+                    context: context,
+                    side: .btt,
+                    mainAxisMaxRatio: 0.72,
+                    builder: (sheet) => Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      child: _weightSheet(weights),
+                    ),
+                  ),
+                  child: const Text('+ Log weight'),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          _metricCard(gentle ? 'Fasts' : 'Fasting hours', fastSeries, gentle),
-          const SizedBox(height: 12),
-          _metricCard(gentle ? 'Water' : 'Water, ml', waterSeries, gentle),
-          if (!gentle) ...[
-            const SizedBox(height: 12),
-            _weightCard(weights),
-          ],
           const SizedBox(height: 12),
           HairlineCard(
             child: Column(
@@ -127,55 +172,52 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return DayKey.sum([for (final drop in water) (ms: drop.timestamp, value: drop.ml)], clock, days);
   }
 
-  Widget _metricCard(String label, List<int> series, bool hideNumbers) {
-    return HairlineCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MicroLabel(label),
-          const SizedBox(height: 12),
-          SizedBox(height: 160, child: _chart(series, hideNumbers)),
-        ],
+  Widget _kpi(String label, String value) {
+    return Expanded(
+      child: HairlineCard(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 11)),
+            const SizedBox(height: 4),
+            Text(value, style: const TextStyle(fontSize: 14, fontFeatures: [FontFeature.tabularFigures()])),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _weightCard(List<WeightRow> weights) {
-    final days = want30 && ref.watch(settingsProvider.select((s) => s.premium)) ? 30 : 7;
-    final series = DayKey.latest([for (final row in weights) (ms: row.timestamp, value: row.kg.round())], widget.now ?? DateTime.now(), days);
-    return HairlineCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const MicroLabel('Weight'),
-          const SizedBox(height: 8),
-          FTextField(control: .managed(controller: weightInput), label: const Text('Kilograms'), keyboardType: TextInputType.number),
-          const SizedBox(height: 8),
-          FButton(
-            onPress: () async {
-              final kg = double.tryParse(weightInput.text.replaceAll(',', '.'));
-              if (kg == null || kg < 30 || kg > 300) return;
-              await ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, kg);
-              if (!mounted) return;
-              weightInput.clear();
-            },
-            child: const Text('Log weight'),
-          ),
-          const SizedBox(height: 8),
-          for (final row in weights.take(5))
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  Expanded(child: Text('${row.kg} kg', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
-                  FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWeight(row.id), child: const Text('Delete')),
-                ],
-              ),
+  Widget _weightSheet(List<WeightRow> weights) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const MicroLabel('Weight'),
+        const SizedBox(height: 8),
+        FTextField(control: .managed(controller: weightInput), label: const Text('Kilograms'), keyboardType: TextInputType.number),
+        const SizedBox(height: 8),
+        FButton(
+          onPress: () async {
+            final kg = double.tryParse(weightInput.text.replaceAll(',', '.'));
+            if (kg == null || kg < 30 || kg > 300) return;
+            await ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, kg);
+            if (!mounted) return;
+            weightInput.clear();
+          },
+          child: const Text('Log weight'),
+        ),
+        const SizedBox(height: 8),
+        for (final row in weights.take(5))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              children: [
+                Expanded(child: Text('${row.kg} kg', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWeight(row.id), child: const Text('Delete')),
+              ],
             ),
-          const SizedBox(height: 12),
-          SizedBox(height: 160, child: _chart(series, false)),
-        ],
-      ),
+          ),
+      ],
     );
   }
 

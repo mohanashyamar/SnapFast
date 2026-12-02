@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 
 import 'package:snapfast/app.dart';
 import 'package:snapfast/data/db.dart';
@@ -136,66 +137,64 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
-
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('material-you')));
     await tester.tap(find.byKey(const Key('material-you')));
     await tester.pumpAndSettle();
     expect(store.saved?.materialYou, isTrue);
     expect(find.text(WallpaperAccent.unavailableNote), findsOneWidget);
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
 
-    await _reveal(tester, find.text('Send test notification'));
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Send test notification'));
     await tester.pumpAndSettle();
     expect(notes.shown?.id, ReminderPlanner.testId);
-    await _top(tester);
     expect(find.text('Test notification sent.'), findsOneWidget);
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
 
-    await _reveal(tester, find.byKey(const Key('health-connect')));
+    await _reveal(tester, find.text('Health & Wear OS'));
+    await tester.tap(find.text('Health & Wear OS'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('health-connect')));
     await tester.pumpAndSettle();
     expect(store.saved?.healthSync, isTrue);
-    await _reveal(tester, find.byKey(const Key('health-sync')));
     await tester.tap(find.byKey(const Key('health-sync')));
     await tester.pumpAndSettle();
-    await _top(tester);
     expect(find.text('Synced 0 records.'), findsOneWidget);
     expect(store.saved?.healthLastSyncMs, greaterThan(0));
 
-    await _reveal(tester, find.byKey(const Key('wear-sync')));
     await tester.tap(find.byKey(const Key('wear-sync')));
     await tester.pumpAndSettle();
-    await _top(tester);
     expect(find.text('No watch is paired.'), findsWidgets);
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
 
-    await _reveal(tester, find.byKey(const Key('google-sign-in')));
+    await _reveal(tester, find.text('Account & Backup'));
+    await tester.tap(find.text('Account & Backup'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('google-sign-in')));
     await tester.pumpAndSettle();
-    await _top(tester);
     expect(find.textContaining('web OAuth client'), findsOneWidget);
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
 
-    await _reveal(tester, find.byKey(const Key('pro-yearly')));
+    await _reveal(tester, find.text('SnapFast Pro'));
+    await tester.tap(find.text('SnapFast Pro'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pro-yearly')));
     await tester.pumpAndSettle();
-    await _top(tester);
-    expect(find.textContaining('snapfast_premium'), findsOneWidget);
-    await _reveal(tester, find.byKey(const Key('pro-restore')));
+    expect(find.textContaining('snapfast_premium'), findsWidgets);
     await tester.tap(find.byKey(const Key('pro-restore')));
     await tester.pumpAndSettle();
-    await _top(tester);
     expect(find.text('No SnapFast Pro purchase was found.'), findsOneWidget);
     expect(kDebugMode, isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 200));
   });
-}
-
-Future<void> _top(WidgetTester tester) async {
-  final scrollables = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
-  final visible = scrollables.hitTestable();
-  final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
-  if (handle.evaluate().isEmpty) return;
-  tester.state<ScrollableState>(handle.last).position.jumpTo(0);
-  await tester.pumpAndSettle();
 }
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
@@ -205,7 +204,7 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
     final visible = scrollables.hitTestable();
     final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
     if (handle.evaluate().isEmpty) break;
-    await tester.drag(handle.last, const Offset(0, -360));
+    await tester.drag(handle.last, const Offset(0, -280));
     await tester.pumpAndSettle();
   }
   expect(target.hitTestable(), findsOneWidget);
