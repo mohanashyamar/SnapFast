@@ -1,0 +1,96 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import '../theme/tokens.dart';
+
+class FastRing extends StatelessWidget {
+  const FastRing({
+    super.key,
+    required this.progress,
+    required this.elapsedHours,
+    required this.goalHours,
+    required this.center,
+    required this.subtitle,
+    required this.color,
+    this.size = 240,
+  });
+
+  final double progress;
+  final double elapsedHours;
+  final int goalHours;
+  final String center;
+  final String subtitle;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const Key('fast-ring'),
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _RingPainter(
+          progress: progress.clamp(0, 1.15),
+          elapsedHours: elapsedHours,
+          goalHours: goalHours <= 0 ? 16 : goalHours,
+          color: color,
+          track: color.withValues(alpha: 0.16),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(center, key: const Key('fast-center'), style: TextStyle(color: color, fontSize: 40, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
+              const SizedBox(height: 4),
+              Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.track});
+
+  final double progress;
+  final double elapsedHours;
+  final int goalHours;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2 - 12;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(c, radius, stroke..color = track);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0, 1),
+      false,
+      stroke..color = color,
+    );
+    final tick = Paint()
+      ..color = SnapTokens.label
+      ..strokeWidth = 2;
+    for (final hour in [4, 12]) {
+      if (hour >= goalHours) continue;
+      final a = -math.pi / 2 + 2 * math.pi * (hour / goalHours);
+      final inner = Offset(c.dx + math.cos(a) * (radius - 8), c.dy + math.sin(a) * (radius - 8));
+      final outer = Offset(c.dx + math.cos(a) * (radius + 8), c.dy + math.sin(a) * (radius + 8));
+      canvas.drawLine(inner, outer, tick);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color;
+}

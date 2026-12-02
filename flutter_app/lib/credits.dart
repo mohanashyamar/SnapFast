@@ -1,0 +1,27 @@
+/// Direct dependencies and the license each package publishes.
+/// Inter ships inside Forui under the SIL Open Font License.
+const packageLicenses = <String, String>{
+  'flutter': 'BSD-3-Clause',
+  'material_ui': 'BSD-3-Clause',
+  'cupertino_icons': 'MIT',
+  'forui': 'MIT',
+  'forui_lucide': 'MIT (Lucide icons ISC)',
+  'flutter_riverpod': 'MIT',
+  'go_router': 'BSD-3-Clause',
+  'fl_chart': 'MIT',
+  'drift': 'MIT',
+  'sqlite3': 'MIT',
+  'path_provider': 'BSD-3-Clause',
+  'path': 'BSD-3-Clause',
+  'camera': 'BSD-3-Clause',
+  'image_picker': 'BSD-3-Clause',
+  'image': 'MIT',
+  'mobile_scanner': 'BSD-3-Clause',
+  'http': 'BSD-3-Clause',
+  'firebase_core': 'BSD-3-Clause',
+  'firebase_auth': 'BSD-3-Clause',
+  'cloud_firestore': 'BSD-3-Clause',
+  'google_sign_in': 'BSD-3-Clause',
+  'shared_preferences': 'BSD-3-Clause',
+  'pointycastle': 'MIT',
+};

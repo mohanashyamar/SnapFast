@@ -1,0 +1,273 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/fasting.dart';
+import '../domain/targets.dart';
+
+class Settings {
+  const Settings({
+    this.onboarded = false,
+    this.healthAck = false,
+    this.gentle = false,
+    this.gentleSupport = false,
+    this.faith = false,
+    this.protocolId = '16:8',
+    this.customFastHours = 16,
+    this.eatingStartMinute = 12 * 60,
+    this.calorieTarget = 2000,
+    this.proteinTarget = 120,
+    this.carbTarget = 200,
+    this.fatTarget = 60,
+    this.lowDayCalories = 500,
+    this.lowDays = const {1, 4},
+    this.waterTarget = 2500,
+    this.theme = 'dark',
+    this.ramadanMode = 'auto',
+    this.cityId = 'Dubai',
+    this.pregnant = false,
+    this.weightKg = 70,
+    this.heightCm = 170,
+    this.age = 30,
+    this.sex = 'male',
+    this.goal = 'maintain',
+    this.activity = 'light',
+    this.activeFastStartMs = 0,
+    this.scansToday = 0,
+    this.scansDay = '',
+    this.premium = false,
+    this.visionConsent = false,
+  });
+
+  final bool onboarded;
+  final bool healthAck;
+  final bool gentle;
+  final bool gentleSupport;
+  final bool faith;
+  final String protocolId;
+  final int customFastHours;
+  final int eatingStartMinute;
+  final int calorieTarget;
+  final int proteinTarget;
+  final int carbTarget;
+  final int fatTarget;
+  final int lowDayCalories;
+  final Set<int> lowDays;
+  final int waterTarget;
+  final String theme;
+  final String ramadanMode;
+  final String cityId;
+  final bool pregnant;
+  final double weightKg;
+  final double heightCm;
+  final int age;
+  final String sex;
+  final String goal;
+  final String activity;
+  final int activeFastStartMs;
+  final int scansToday;
+  final String scansDay;
+  final bool premium;
+  final bool visionConsent;
+
+  bool get hideNumbers => gentle;
+  bool get hideScores => faith || gentle;
+
+  FastingInput get fasting => FastingInput(
+        protocolId: protocolId,
+        customFastHours: customFastHours,
+        eatingStartMinute: eatingStartMinute,
+        calorieTarget: calorieTarget,
+        lowDayCalories: lowDayCalories,
+        lowDays: lowDays,
+        activeFastStartMs: activeFastStartMs,
+        gentleSupport: gentleSupport,
+        pregnant: pregnant,
+      );
+
+  Profile get profile => Profile(
+        weightKg: weightKg,
+        heightCm: heightCm,
+        age: age,
+        sex: sex == 'female' ? Sex.female : Sex.male,
+        goal: switch (goal) {
+          'lose' => Goal.lose,
+          'gain' => Goal.gain,
+          _ => Goal.maintain,
+        },
+        activity: switch (activity) {
+          'sedentary' => Activity.sedentary,
+          'moderate' => Activity.moderate,
+          'active' => Activity.active,
+          'very' => Activity.veryActive,
+          _ => Activity.light,
+        },
+      );
+
+  int scansUsedOn(DateTime day) {
+    final key = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    return scansDay == key ? scansToday : 0;
+  }
+
+  Settings copyWith({
+    bool? onboarded,
+    bool? healthAck,
+    bool? gentle,
+    bool? gentleSupport,
+    bool? faith,
+    String? protocolId,
+    int? customFastHours,
+    int? eatingStartMinute,
+    int? calorieTarget,
+    int? proteinTarget,
+    int? carbTarget,
+    int? fatTarget,
+    int? lowDayCalories,
+    Set<int>? lowDays,
+    int? waterTarget,
+    String? theme,
+    String? ramadanMode,
+    String? cityId,
+    bool? pregnant,
+    double? weightKg,
+    double? heightCm,
+    int? age,
+    String? sex,
+    String? goal,
+    String? activity,
+    int? activeFastStartMs,
+    int? scansToday,
+    String? scansDay,
+    bool? premium,
+    bool? visionConsent,
+  }) {
+    return Settings(
+      onboarded: onboarded ?? this.onboarded,
+      healthAck: healthAck ?? this.healthAck,
+      gentle: gentle ?? this.gentle,
+      gentleSupport: gentleSupport ?? this.gentleSupport,
+      faith: faith ?? this.faith,
+      protocolId: protocolId ?? this.protocolId,
+      customFastHours: customFastHours ?? this.customFastHours,
+      eatingStartMinute: eatingStartMinute ?? this.eatingStartMinute,
+      calorieTarget: calorieTarget ?? this.calorieTarget,
+      proteinTarget: proteinTarget ?? this.proteinTarget,
+      carbTarget: carbTarget ?? this.carbTarget,
+      fatTarget: fatTarget ?? this.fatTarget,
+      lowDayCalories: lowDayCalories ?? this.lowDayCalories,
+      lowDays: lowDays ?? this.lowDays,
+      waterTarget: waterTarget ?? this.waterTarget,
+      theme: theme ?? this.theme,
+      ramadanMode: ramadanMode ?? this.ramadanMode,
+      cityId: cityId ?? this.cityId,
+      pregnant: pregnant ?? this.pregnant,
+      weightKg: weightKg ?? this.weightKg,
+      heightCm: heightCm ?? this.heightCm,
+      age: age ?? this.age,
+      sex: sex ?? this.sex,
+      goal: goal ?? this.goal,
+      activity: activity ?? this.activity,
+      activeFastStartMs: activeFastStartMs ?? this.activeFastStartMs,
+      scansToday: scansToday ?? this.scansToday,
+      scansDay: scansDay ?? this.scansDay,
+      premium: premium ?? this.premium,
+      visionConsent: visionConsent ?? this.visionConsent,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+        'onboarded': onboarded,
+        'healthAck': healthAck,
+        'gentle': gentle,
+        'gentleSupport': gentleSupport,
+        'faith': faith,
+        'protocol': protocolId,
+        'customFast': customFastHours,
+        'eatStart': eatingStartMinute,
+        'kcal': calorieTarget,
+        'p': proteinTarget,
+        'c': carbTarget,
+        'f': fatTarget,
+        'lowKcal': lowDayCalories,
+        'lowDays': lowDays.toList(),
+        'waterTarget': waterTarget,
+        'theme': theme,
+        'ramadan': ramadanMode,
+        'city': cityId,
+        'pregBf': pregnant,
+        'wKg': weightKg,
+        'hCm': heightCm,
+        'age': age,
+        'sex': sex,
+        'goal': goal,
+        'act': activity,
+        'activeFastStartMs': activeFastStartMs,
+        'scansToday': scansToday,
+        'scansDay': scansDay,
+        'premium': premium,
+        'visionConsent': visionConsent,
+      };
+
+  static Settings fromJson(Map<String, Object?> o) {
+    final days = o['lowDays'];
+    return Settings(
+      onboarded: o['onboarded'] == true,
+      healthAck: o['healthAck'] == true,
+      gentle: o['gentle'] == true,
+      gentleSupport: o['gentleSupport'] == true,
+      faith: o['faith'] == true,
+      protocolId: o['protocol'] as String? ?? '16:8',
+      customFastHours: (o['customFast'] as num?)?.toInt() ?? 16,
+      eatingStartMinute: (o['eatStart'] as num?)?.toInt() ?? 12 * 60,
+      calorieTarget: (o['kcal'] as num?)?.toInt() ?? 2000,
+      proteinTarget: (o['p'] as num?)?.toInt() ?? 120,
+      carbTarget: (o['c'] as num?)?.toInt() ?? 200,
+      fatTarget: (o['f'] as num?)?.toInt() ?? 60,
+      lowDayCalories: (o['lowKcal'] as num?)?.toInt() ?? 500,
+      lowDays: days is List ? days.map((e) => (e as num).toInt()).toSet() : const {1, 4},
+      waterTarget: (o['waterTarget'] as num?)?.toInt() ?? 2500,
+      theme: o['theme'] as String? ?? 'dark',
+      ramadanMode: o['ramadan'] as String? ?? 'auto',
+      cityId: o['city'] as String? ?? 'Dubai',
+      pregnant: o['pregBf'] == true,
+      weightKg: (o['wKg'] as num?)?.toDouble() ?? 70,
+      heightCm: (o['hCm'] as num?)?.toDouble() ?? 170,
+      age: (o['age'] as num?)?.toInt() ?? 30,
+      sex: o['sex'] as String? ?? 'male',
+      goal: o['goal'] as String? ?? 'maintain',
+      activity: o['act'] as String? ?? 'light',
+      activeFastStartMs: (o['activeFastStartMs'] as num?)?.toInt() ?? 0,
+      scansToday: (o['scansToday'] as num?)?.toInt() ?? 0,
+      scansDay: o['scansDay'] as String? ?? '',
+      premium: o['premium'] == true,
+      visionConsent: o['visionConsent'] == true,
+    );
+  }
+}
+
+abstract class SettingsStore {
+  Future<void> save(Settings settings);
+}
+
+class MemorySettingsStore implements SettingsStore {
+  Settings? saved;
+  @override
+  Future<void> save(Settings settings) async => saved = settings;
+}
+
+class PrefsSettingsStore implements SettingsStore {
+  PrefsSettingsStore(this.prefs);
+  final SharedPreferences prefs;
+  static const key = 'snapfast.settings';
+
+  Settings load() {
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) return const Settings();
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) return const Settings();
+    return Settings.fromJson(Map<String, Object?>.from(decoded));
+  }
+
+  @override
+  Future<void> save(Settings settings) => prefs.setString(key, jsonEncode(settings.toJson()));
+}
