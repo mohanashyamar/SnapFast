@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import 'chrome.dart';
 
 class WaterVessel extends StatefulWidget {
   const WaterVessel({super.key, required this.fill, required this.label, required this.goalMet, required this.animate, required this.onAdd250, required this.onAdd500});
@@ -59,46 +60,91 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final calm = waterCopyIsCalm(widget.label);
-    return Semantics(
-      button: true,
-      label: calm ? (widget.goalMet ? 'Water goal met' : 'Water') : 'Water, ${widget.label}',
-      hint: calm ? 'Tap to add a glass. Press and hold to add more.' : 'Tap to add 250 milliliters. Press and hold to add 500 milliliters.',
-      excludeSemantics: true,
-      child: GestureDetector(
-      key: const Key('water-250'),
-      onTap: () {
-        _kick();
-        widget.onAdd250();
-      },
-      onLongPress: () {
-        _kick();
-        widget.onAdd500();
-      },
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_slosh, ?_shimmer]),
-          builder: (context, _) {
-            final colors = SnapColors.of(context);
-            return CustomPaint(
-              painter: _WavePainter(
-                fill: widget.fill,
-                slosh: _slosh.value,
-                shimmer: _shimmer?.value ?? 0,
-                goalMet: widget.goalMet,
-                recess: colors.recess,
-                wave: SnapPalette.of(context).meal,
-                ink: colors.text,
-                edge: colors.litEdge,
+    final colors = SnapColors.of(context);
+    final wave = SnapPalette.of(context).meal;
+    final ink = widget.fill >= 0.45 ? (wave.computeLuminance() > 0.45 ? const Color(0xFF102018) : const Color(0xFFF4F7F8)) : colors.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          label: calm ? (widget.goalMet ? 'Water goal met' : 'Water') : 'Water, ${widget.label}',
+          hint: calm ? 'Tap to add a glass. Press and hold to add more.' : 'Tap to add 250 milliliters. Press and hold to add 500 milliliters.',
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const Key('water-250'),
+            onTap: () {
+              _kick();
+              widget.onAdd250();
+            },
+            onLongPress: () {
+              _kick();
+              widget.onAdd500();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_slosh, ?_shimmer]),
+                builder: (context, _) {
+                  return CustomPaint(
+                    painter: _WavePainter(
+                      fill: widget.fill,
+                      slosh: _slosh.value,
+                      shimmer: _shimmer?.value ?? 0,
+                      goalMet: widget.goalMet,
+                      recess: colors.recess,
+                      wave: wave,
+                      ink: ink,
+                      edge: colors.litEdge,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      child: Text(widget.label, style: SnapType.figures(SnapType.body.copyWith(color: ink))),
+                    ),
+                  );
+                },
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: Text(widget.label, style: SnapType.label.copyWith(color: colors.text)),
-              ),
-            );
-          },
+            ),
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _chip(calm ? 'Sip' : '+250', () {
+              _kick();
+              widget.onAdd250();
+            }),
+            const SizedBox(width: 8),
+            _chip(calm ? 'Glass' : '+500', () {
+              _kick();
+              widget.onAdd500();
+            }),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _chip(String label, VoidCallback onTap) {
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: TapTarget(
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: SnapColors.of(context).recess,
+              borderRadius: BorderRadius.circular(SnapRadius.pill),
+              border: Border.all(color: SnapColors.of(context).hairline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(label, textAlign: TextAlign.center, style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).text))),
+            ),
+          ),
+        ),
       ),
     );
   }

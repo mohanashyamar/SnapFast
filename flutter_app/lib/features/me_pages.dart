@@ -15,6 +15,8 @@ import '../domain/rhythm.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/chrome.dart';
+import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
 class MePage extends StatelessWidget {
@@ -83,6 +85,7 @@ class AccountPage extends ConsumerWidget {
             label: const Text('Allow meal photo analysis'),
             onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(visionConsent: v)),
           ),
+          const MicroLabel('Sign in'),
           const SizedBox(height: 8),
           Text(account.configured ? 'Firebase is configured for this build.' : 'Account stays signed out until Firebase is configured for this build.', style: const TextStyle(fontSize: 14)),
           const SizedBox(height: 8),
@@ -100,13 +103,17 @@ class AccountPage extends ConsumerWidget {
             FButton(variant: .ghost, onPress: () => hub.run(account.signOut), child: const Text('Sign out')),
           ],
           const SizedBox(height: 12),
+          const MicroLabel('Backup'),
+          const SizedBox(height: 8),
           Text('Password of at least 8 characters. Photos and keys stay on this phone. Anonymous accounts cannot write a backup.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
           const SizedBox(height: 8),
-          FButton(key: const Key('backup-upload'), variant: .outline, onPress: hub.upload, child: const Text('Back up')),
+          FButton(key: const Key('backup-upload'), variant: .outline, onPress: account.configured && !account.canBackup ? null : hub.upload, child: const Text('Back up')),
           const SizedBox(height: 8),
           FButton(key: const Key('backup-restore'), variant: .outline, onPress: hub.download, child: const Text('Restore')),
+          const SizedBox(height: 8),
+          const MicroLabel('Export'),
           const SizedBox(height: 8),
           FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
         ],
@@ -225,19 +232,19 @@ class FastingSettingsPage extends ConsumerWidget {
               FButton(
                 variant: settings.ramadanMode == mode ? .primary : .outline,
                 onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
-                child: Text(mode),
+                child: Text(switch (mode) { 'on' => 'On', 'off' => 'Off', _ => 'Auto' }),
               ),
           ],
         ),
         const SizedBox(height: 8),
         FButton(
           variant: .outline,
-          onPress: () {
-            const cities = City.all;
-            final i = cities.indexWhere((c) => c.id == settings.cityId);
-            final next = cities[(i + 1) % cities.length];
-            ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cityId: next.id));
-          },
+          onPress: () => showSnapSheet<void>(
+            context: context,
+            title: 'City',
+            expand: true,
+            child: _CitySearch(current: settings.cityId),
+          ),
           child: Text(settings.cityId),
         ),
       ],
@@ -295,7 +302,7 @@ class FoodPage extends ConsumerWidget {
                   }
                   ref.read(settingsProvider.notifier).patch((s) => s.copyWith(regions: next));
                 },
-                child: Text(country),
+                child: Text(_countryName(country)),
               ),
           ],
         ),
@@ -348,21 +355,25 @@ class AppearancePage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final id in SnapPalettes.ids)
-                FButton(
-                  key: Key('palette-$id'),
-                  variant: settings.palette == id ? .primary : .outline,
-                  onPress: SnapPalettes.resolve(id, dark: true).premium && !settings.premium
-                      ? null
-                      : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(palette: id)),
-                  child: Text(SnapPalettes.resolve(id, dark: true).label),
+          for (final id in SnapPalettes.ids)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GestureDetector(
+                key: Key('palette-$id'),
+                onTap: SnapPalettes.resolve(id, dark: true).premium && !settings.premium
+                    ? null
+                    : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(palette: id)),
+                child: Row(
+                  children: [
+                    _swatch(SnapPalettes.resolve(id, dark: true).fasting),
+                    const SizedBox(width: 6),
+                    _swatch(SnapPalettes.resolve(id, dark: false).fasting),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(SnapPalettes.resolve(id, dark: true).label, style: SnapType.body.copyWith(color: settings.palette == id ? SnapPalette.of(context).fasting : null))),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text('Indigo, Lavender, and Ocean unlock with the premium preview. Surfaces stay high contrast.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
@@ -397,17 +408,48 @@ Widget _finishes(WidgetRef ref, Settings settings) {
   return Consumer(
     builder: (context, ref, _) {
       final owned = ref.watch(finishProvider).value?.map((row) => row.id).toSet() ?? const <String>{};
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      return Column(
         children: [
           for (final finish in DialFinish.all)
-            FButton(
-              variant: settings.dialFinish == finish.id ? .primary : .outline,
-              onPress: finish.id == DialFinish.obsidian.id || owned.contains(finish.id)
-                  ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(dialFinish: finish.id))
-                  : null,
-              child: Text(finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? finish.label : '${finish.label} in time'),
+            Opacity(
+              opacity: finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? 1 : 0.4,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    StageDial(
+                      hours: 8,
+                      stages: const [Stage.fed, Stage.early],
+                      finish: finish,
+                      headline: '',
+                      center: '8:00',
+                      onTap: _quiet,
+                      size: 72,
+                      arc: Color(finish.bead),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(finish.label, style: SnapType.body),
+                          Text(
+                            finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? 'Ready on the dial.' : 'This finish waits quietly.',
+                            style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                          ),
+                        ],
+                      ),
+                    ),
+                    FButton(
+                      variant: settings.dialFinish == finish.id ? .primary : .outline,
+                      onPress: finish.id == DialFinish.obsidian.id || owned.contains(finish.id)
+                          ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(dialFinish: finish.id))
+                          : null,
+                      child: Text(settings.dialFinish == finish.id ? 'Using' : 'Use'),
+                    ),
+                  ],
+                ),
+              ),
             ),
         ],
       );
@@ -532,7 +574,7 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.3.0+28', style: SnapType.body),
+        const Text('SnapFast 2.4.0+29', style: SnapType.body),
         const SizedBox(height: 8),
         Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         for (final entry in packageLicenses.entries)
@@ -540,6 +582,91 @@ class CreditsPage extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text('${entry.key} · ${entry.value}', style: const TextStyle(fontSize: 12)),
           ),
+      ],
+    );
+  }
+}
+
+void _quiet() {}
+
+Widget _swatch(Color color) {
+  return Container(width: 22, height: 22, decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF8B97A6))));
+}
+
+String _countryName(String code) => switch (code) {
+      'AE' => 'United Arab Emirates',
+      'SA' => 'Saudi Arabia',
+      'US' => 'United States',
+      'GB' => 'United Kingdom',
+      'DE' => 'Germany',
+      'FR' => 'France',
+      'ES' => 'Spain',
+      'BR' => 'Brazil',
+      'MX' => 'Mexico',
+      'TR' => 'Turkey',
+      'ID' => 'Indonesia',
+      'IN' => 'India',
+      'JP' => 'Japan',
+      'PK' => 'Pakistan',
+      'EG' => 'Egypt',
+      'CN' => 'China',
+      'MY' => 'Malaysia',
+      'RU' => 'Russia',
+      _ => code,
+    };
+
+class _CitySearch extends ConsumerStatefulWidget {
+  const _CitySearch({required this.current});
+
+  final String current;
+
+  @override
+  ConsumerState<_CitySearch> createState() => _CitySearchState();
+}
+
+class _CitySearchState extends ConsumerState<_CitySearch> {
+  final query = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    query.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final needle = query.text.trim().toLowerCase();
+    final cities = City.all.where((city) => needle.isEmpty || city.id.toLowerCase().contains(needle)).toList();
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FTextField(control: .managed(controller: query), label: const Text('Search cities')),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: ListView(
+            children: [
+              for (final city in cities)
+                TapTarget(
+                  onTap: () {
+                    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cityId: city.id));
+                    Navigator.of(context).pop();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(city.id, style: SnapType.body.copyWith(color: city.id == widget.current ? SnapPalette.of(context).fasting : null)),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

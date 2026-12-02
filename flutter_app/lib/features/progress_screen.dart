@@ -24,6 +24,7 @@ class ProgressScreen extends ConsumerStatefulWidget {
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var want30 = false;
   var metric = 0;
+  String? _tip;
   final weightInput = TextEditingController();
 
   @override
@@ -104,17 +105,27 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          LayoutBuilder(
+          if (gentle)
+            const Text('A quiet look at this stretch. Numbers stay tucked away.')
+          else
+            LayoutBuilder(
             builder: (context, constraints) {
               final tile = (constraints.maxWidth - 16) / 3;
               final width = tile >= 96 ? tile : constraints.maxWidth;
+              final latest = chosen.isEmpty ? 0 : chosen.last;
+              final first = chosen.isEmpty ? 0 : chosen.first;
               return Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _kpi(width, 'Total', gentle ? (chosen.any((v) => v > 0) ? 'Logged' : 'Quiet') : '${chosen.fold<int>(0, (a, b) => a + b)}'),
-                  _kpi(width, 'Average', gentle ? '—' : '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
-                  _kpi(width, 'Latest', gentle ? (chosen.isNotEmpty && chosen.last > 0 ? 'Logged' : 'Quiet') : '${chosen.isEmpty ? 0 : chosen.last}'),
+                  if (metric == 3) ...[
+                    _kpi(width, 'Latest', latest.toStringAsFixed(1)),
+                    _kpi(width, '7-day change', (latest - first).toStringAsFixed(1)),
+                  ] else ...[
+                    _kpi(width, 'Total', '${chosen.fold<int>(0, (a, b) => a + b)}'),
+                    _kpi(width, 'Average', '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
+                    _kpi(width, 'Latest', '$latest'),
+                  ],
                 ],
               );
             },
@@ -128,7 +139,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(height: 4),
                 Text('Last $days days', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 const SizedBox(height: 12),
-                SizedBox(height: 190, child: _chart(chosen, gentle)),
+                SizedBox(height: 190, child: _chart(chosen, gentle, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], metric == 3)),
                 const SizedBox(height: 8),
                 SnapButton(
                   variant: .outline,
@@ -151,7 +162,23 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(height: 8),
                 Text('A quiet day pauses. It does not wipe the week.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
                 const SizedBox(height: 12),
-                HeatStrip(marks: marks, hideCounts: gentle),
+                HeatStrip(
+                  marks: marks,
+                  hideCounts: gentle,
+                  days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+                  mended: repaired,
+                  onDay: (index) {
+                    final day = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1 - index));
+                    final mark = marks[index];
+                    final ymd = day.year * 10000 + day.month * 100 + day.day;
+                    final line = repaired.contains(ymd)
+                        ? 'This day was mended. One quiet repair a week.'
+                        : mark == DayMark.good
+                            ? 'A day with rhythm.'
+                            : 'A rest day. The slate mark is a pause.';
+                    showSnapSheet<void>(context: context, title: '${day.month}/${day.day}', child: Text(line, style: SnapType.body));
+                  },
+                ),
               ],
             ),
           ),
@@ -229,17 +256,62 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
   }
 
-  Widget _chart(List<int> series, bool hideNumbers) {
+  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight) {
     final colors = SnapColors.of(context);
     final meal = SnapPalette.of(context).meal;
-    final maxY = (series.fold<int>(0, (a, b) => a > b ? a : b) + 100).toDouble();
+    String stamp(int i) {
+      if (i < 0 || i >= days.length) return '';
+      final day = days[i];
+      return '${day.month}/${day.day}';
+    }
+    if (!weight) {
+      final peak = series.fold<int>(0, (a, b) => a > b ? a : b);
+      final last = series.length - 1;
+      final mid = last ~/ 2;
+      return Column(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < series.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(() => _tip = hideNumbers ? (series[i] > 0 ? '${stamp(i)} Logged' : '${stamp(i)} Quiet') : '${stamp(i)} ${series[i]}'),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 1),
+                        child: FractionallySizedBox(
+                          heightFactor: peak == 0 ? 0.05 : (hideNumbers ? (series[i] > 0 ? 0.7 : 0.08) : (series[i] / peak).clamp(0.05, 1)),
+                          child: DecoratedBox(decoration: BoxDecoration(color: meal, borderRadius: BorderRadius.circular(3))),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(child: Text(stamp(0), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+              Expanded(child: Text(stamp(mid), textAlign: TextAlign.center, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+              Expanded(child: Text(stamp(last), textAlign: TextAlign.right, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+            ],
+          ),
+          if (_tip != null) Text(_tip!, style: SnapType.figures(SnapType.caption.copyWith(color: colors.text))),
+        ],
+      );
+    }
+    final maxValue = series.fold<int>(0, (a, b) => a > b ? a : b);
+    final minValue = series.where((v) => v > 0).fold<int>(maxValue, (a, b) => a < b ? a : b);
+    final maxY = maxValue <= 0 ? 1.0 : maxValue * 1.08;
+    final minY = maxValue <= 0 ? 0.0 : (minValue * 0.92);
     final spots = [
       for (var i = 0; i < series.length; i++) FlSpot(i.toDouble(), hideNumbers ? (series[i] > 0 ? 1 : 0) : series[i].toDouble()),
     ];
     return RepaintBoundary(
       child: LineChart(
       LineChartData(
-        minY: 0,
+        minY: hideNumbers ? 0 : minY,
         maxY: hideNumbers ? (series.any((v) => v > 0) ? 2 : 1) : maxY,
         gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: colors.hairline, strokeWidth: 1)),
         borderData: FlBorderData(show: false),
@@ -249,7 +321,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             getTooltipItems: (touched) => [
               for (final spot in touched)
                 LineTooltipItem(
-                  hideNumbers ? (spot.y > 0 ? 'Logged' : 'Quiet') : spot.y.toInt().toString(),
+                  hideNumbers ? '${stamp(spot.x.round())} ${spot.y > 0 ? 'Logged' : 'Quiet'}' : '${stamp(spot.x.round())} ${spot.y.toStringAsFixed(1)}',
                   SnapType.figures(SnapType.caption.copyWith(color: colors.text)),
                 ),
             ],
@@ -262,17 +334,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 44,
-              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toInt().toString(), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label))),
+              getTitlesWidget: (value, meta) => Text(hideNumbers ? '' : value.toStringAsFixed(1), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label))),
             ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              interval: series.length > 7 ? 7 : 1,
+              interval: 1,
               getTitlesWidget: (value, meta) {
                 final i = value.round();
-                if (i < 0 || i >= series.length) return const SizedBox.shrink();
-                return Text('${i + 1}', style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)));
+                final last = series.length - 1;
+                final mid = last ~/ 2;
+                if (i != 0 && i != mid && i != last) return const SizedBox.shrink();
+                return Text(stamp(i), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)));
               },
             ),
           ),

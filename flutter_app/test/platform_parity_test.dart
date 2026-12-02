@@ -137,6 +137,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Appearance'));
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('material-you')));
@@ -198,13 +199,14 @@ void main() {
 }
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
-  for (var i = 0; i < 12; i++) {
+  for (final delta in const [0.0, -280.0, -280.0, -280.0, -280.0, 1120.0, -280.0, -280.0, -280.0, -280.0, -280.0, -280.0]) {
     if (target.hitTestable().evaluate().isNotEmpty) return;
+    if (delta == 0) continue;
     final scrollables = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
     final visible = scrollables.hitTestable();
     final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
     if (handle.evaluate().isEmpty) break;
-    await tester.drag(handle.last, const Offset(0, -280));
+    await tester.drag(handle.last, Offset(0, delta));
     await tester.pumpAndSettle();
   }
   expect(target.hitTestable(), findsOneWidget);

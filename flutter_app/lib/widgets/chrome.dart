@@ -80,7 +80,9 @@ class SnapNavRow extends StatelessWidget {
       excludeSemantics: true,
       child: TapTarget(
         onTap: onTap,
-        child: Padding(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             children: [
@@ -98,6 +100,7 @@ class SnapNavRow extends StatelessWidget {
               Icon(FLucideIcons.chevronRight, size: SnapIcon.row, color: colors.label),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -201,10 +204,11 @@ class MicroLabel extends StatelessWidget {
 }
 
 class HairlineCard extends StatelessWidget {
-  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.wash});
 
   final Widget child;
   final EdgeInsets padding;
+  final Color? wash;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +226,7 @@ class HairlineCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ColoredBox(color: colors.litEdge, child: const SizedBox(height: 1)),
-            Padding(padding: padding, child: child),
+            ColoredBox(color: wash ?? const Color(0x00000000), child: Padding(padding: padding, child: child)),
           ],
         ),
       ),
@@ -399,11 +403,41 @@ class StageTrack extends StatelessWidget {
   }
 }
 
+class SnapToast extends StatelessWidget {
+  const SnapToast({super.key, required this.message, this.onUndo});
+
+  final String message;
+  final VoidCallback? onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: HairlineCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            Expanded(child: Text(message, style: SnapType.body)),
+            if (onUndo != null)
+              TapTarget(
+                onTap: onUndo,
+                child: Text('Undo', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class HeatStrip extends StatelessWidget {
-  const HeatStrip({super.key, required this.marks, this.hideCounts = false});
+  const HeatStrip({super.key, required this.marks, this.hideCounts = false, this.days = const [], this.mended = const {}, this.onDay});
 
   final List<DayMark> marks;
   final bool hideCounts;
+  final List<DateTime> days;
+  final Set<int> mended;
+  final void Function(int index)? onDay;
 
   static String summary(List<DayMark> marks, {required bool hideCounts}) {
     if (hideCounts) {
@@ -422,26 +456,60 @@ class HeatStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = SnapPalette.of(context);
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final grid = marks.length > 7;
     return Semantics(
       label: summary(marks, hideCounts: hideCounts),
-      child: Row(
-      key: const Key('heat-strip'),
-      children: [
-        for (var i = 0; i < marks.length; i++)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1.5),
-              child: Container(
-                key: Key('heat-$i'),
-                height: 18,
-                decoration: BoxDecoration(
-                  color: marks[i] == DayMark.good ? palette.fasting : colorOf(marks[i]),
-                  borderRadius: BorderRadius.circular(4),
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cell = grid ? (constraints.maxWidth / 7) : null;
+          final tiles = [
+            for (var i = 0; i < marks.length; i++)
+              _cell(
+                context,
+                i,
+                palette,
+                letters,
+                width: cell,
+              ),
+          ];
+          if (grid) {
+            return Wrap(key: const Key('heat-strip'), children: tiles);
+          }
+          return Row(key: const Key('heat-strip'), children: [for (final tile in tiles) Expanded(child: tile)]);
+        },
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, int i, SnapPalette palette, List<String> letters, {double? width}) {
+    final day = i < days.length ? days[i] : null;
+    final mendedDay = day != null && mended.contains(day.year * 10000 + day.month * 100 + day.day);
+    final mark = marks[i];
+    final letter = day == null ? '' : letters[day.weekday - 1];
+    return GestureDetector(
+      onTap: onDay == null ? null : () => onDay!(i),
+      child: SizedBox(
+        width: width,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (day != null && marks.length <= 7)
+              Text(letter, maxLines: 1, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            Container(
+              key: Key('heat-$i'),
+              height: 18,
+              margin: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 2),
+              decoration: BoxDecoration(
+                color: mark == DayMark.good ? palette.fasting : colorOf(mark),
+                borderRadius: BorderRadius.circular(4),
+                border: mendedDay ? Border.all(color: palette.fasting, width: 1.5) : null,
               ),
             ),
-          ),
-      ],
+            if (day != null && !hideCounts)
+              Text('${day.day}', maxLines: 1, style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+          ],
+        ),
       ),
     );
   }

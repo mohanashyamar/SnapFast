@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -8,6 +10,7 @@ import '../domain/rhythm.dart';
 import '../domain/targets.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/stage_dial.dart';
@@ -46,6 +49,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     weight.dispose();
     height.dispose();
     age.dispose();
+    _hold?.cancel();
     page.dispose();
     wakeWheel.dispose();
     super.dispose();
@@ -61,8 +65,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() {
-    if (step == 4 && !ack) return;
-    if (step < 7) {
+    if (step == 3 && !ack) return;
+    if (step < 5) {
       _go(step + 1);
       return;
     }
@@ -147,17 +151,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final blocked = step == 4 && !ack;
+    final blocked = step == 3 && !ack;
     return FScaffold(
       header: FHeader(title: Text(_title, style: SnapType.sectionTitle)),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Step ${step + 1} of 6', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+                const SizedBox(height: 6),
+                Row(
               key: const Key('ob-steps'),
               children: [
-                for (var i = 0; i < 8; i++)
+                for (var i = 0; i < 6; i++)
                   Expanded(
                     child: Container(
                       height: 4,
@@ -165,6 +174,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       color: i <= step ? SnapTokens.fasting : SnapColors.of(context).hairline,
                     ),
                   ),
+              ],
+                ),
               ],
             ),
           ),
@@ -174,12 +185,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 _welcome(),
-                _feel(),
-                _wake(),
+                _feelWake(),
                 _modes(),
                 _health(),
                 _body(),
-                _building(),
                 _plan(),
               ],
             ),
@@ -192,7 +201,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Expanded(child: SnapButton(variant: .outline, onPress: () => _go(step - 1), label: 'Back')),
                   const SizedBox(width: 8),
                 ],
-                Expanded(child: SnapButton(key: const Key('ob-next'), onPress: blocked ? null : _next, label: step == 7 ? 'Start' : 'Continue')),
+                Expanded(child: SnapButton(key: const Key('ob-next'), onPress: blocked ? null : _next, label: step == 5 ? 'Start' : 'Continue')),
               ],
             ),
           ),
@@ -202,7 +211,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: SnapButton(
                 key: const Key('ob-just-start'),
                 variant: .outline,
-                onPress: () => _go(4),
+                onPress: () => _go(3),
                 label: 'Just start',
               ),
             ),
@@ -213,12 +222,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   String get _title => switch (step) {
         0 => 'Welcome',
-        1 => 'How fasting should feel',
-        2 => 'Wake and main meal',
-        3 => 'Your modes',
-        4 => 'Health acknowledgement',
-        5 => 'Body basics',
-        6 => 'Building your rhythm',
+        1 => 'Feel and wake',
+        2 => 'Your modes',
+        3 => 'Health acknowledgement',
+        4 => 'Body basics',
         _ => 'Your plan',
       };
 
@@ -244,18 +251,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ]);
   }
 
-  Widget _feel() {
+  Widget _feelWake() {
     return _pad([
       const Text('How familiar does fasting feel?', style: SnapType.body),
       const SizedBox(height: 12),
       _choice('New to fasting', experience == 'new', () => setState(() => experience = 'new')),
       _choice('Some practice', experience == 'some', () => setState(() => experience = 'some')),
       _choice('At ease', experience == 'steady', () => setState(() => experience = 'steady')),
-    ]);
-  }
-
-  Widget _wake() {
-    return _pad([
+      const SizedBox(height: 12),
       const Text('When do you usually wake?', style: SnapType.body),
       const SizedBox(height: 8),
       SizedBox(
@@ -283,10 +286,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return _pad([
       const Text('Choose what should stay quiet.', style: SnapType.body),
       const SizedBox(height: 12),
-      _choice('Gentle mode hides numbers', gentle, () => setState(() => gentle = !gentle)),
-      _choice('Faith fasting, no points or levels', faith, () => setState(() => faith = !faith)),
-      _choice('Cap fasts at 14 hours', gentleSupport, () => setState(() => gentleSupport = !gentleSupport)),
-      _choice('Pregnancy, fasting off', pregnant, () => setState(() => pregnant = !pregnant)),
+      FSwitch(value: gentle, label: const Text('Gentle'), description: const Text('Hides raw numbers and the longest stages.'), onChange: (v) => setState(() => gentle = v)),
+      FSwitch(value: faith, label: const Text('Faith fasting'), description: const Text('A plain fast. No points, levels, or imagery.'), onChange: (v) => setState(() => faith = v)),
+      FSwitch(value: gentleSupport, label: const Text('14 hour cap'), description: const Text('Keeps the fast inside a shorter day.'), onChange: (v) => setState(() => gentleSupport = v)),
+      FSwitch(value: pregnant, label: const Text('Pregnancy'), description: const Text('Turns fasting targets off.'), onChange: (v) => setState(() => pregnant = v)),
+      const SizedBox(height: 12),
+      Center(
+        child: StageDial(
+          hours: 6,
+          stages: RhythmRules.dialStages(gentle: gentle, cap: gentleSupport, faith: faith),
+          finish: DialFinish.obsidian,
+          headline: gentle || faith ? 'Fasting' : 'Early',
+          center: gentle || faith ? 'Fasting' : '6:00',
+          gentle: gentle,
+          faith: faith,
+          cap: gentleSupport,
+          onTap: _noop,
+          size: 140,
+        ),
+      ),
     ]);
   }
 
@@ -312,32 +330,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _stepper('Age', age, 1),
       const SizedBox(height: 8),
       Text('Body', style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-      _choice('Woman', sex == 'female', () => setState(() => sex = 'female')),
-      _choice('Man', sex == 'male', () => setState(() => sex = 'male')),
+      _segment(['Woman', 'Man'], sex == 'female' ? 0 : 1, (i) => setState(() => sex = i == 0 ? 'female' : 'male')),
       Text('Aim', style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-      _choice('Lose a little', goal == 'lose', () => setState(() => goal = 'lose')),
-      _choice('Stay steady', goal == 'maintain', () => setState(() => goal = 'maintain')),
-      _choice('Gain a little', goal == 'gain', () => setState(() => goal = 'gain')),
+      _segment(['Lose a little', 'Stay steady', 'Gain a little'], goal == 'lose' ? 0 : goal == 'gain' ? 2 : 1, (i) => setState(() => goal = const ['lose', 'maintain', 'gain'][i])),
       Text('Days', style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
-      _choice('Restful', activity == 'sedentary', () => setState(() => activity = 'sedentary')),
-      _choice('Light', activity == 'light', () => setState(() => activity = 'light')),
-      _choice('Steady', activity == 'moderate', () => setState(() => activity = 'moderate')),
-      _choice('Active', activity == 'active', () => setState(() => activity = 'active')),
-      _choice('Lively', activity == 'very', () => setState(() => activity = 'very')),
-      if (gentle) ...[
-        const SizedBox(height: 8),
-        FButton(variant: .outline, onPress: () => _go(6), child: const Text('Skip')),
-      ],
-    ]);
-  }
-
-  Widget _building() {
-    return _pad([
-      const Text('Reading your answers', style: SnapType.body),
+      _days(),
       const SizedBox(height: 8),
-      const Text('Setting the window', style: SnapType.body),
-      const SizedBox(height: 8),
-      const Text('Your plan is ready', style: SnapType.body),
+      SnapButton(variant: .outline, onPress: () => _go(5), label: 'Skip'),
     ]);
   }
 
@@ -393,31 +392,88 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
+  Timer? _hold;
+
+  void _bump(TextEditingController controller, int delta) {
+    final next = (double.tryParse(controller.text) ?? 0) + delta;
+    controller.text = next.clamp(1, 400).toStringAsFixed(0);
+    setState(() {});
+  }
+
+  Widget _holdButton(String glyph, VoidCallback tick) {
+    return Listener(
+      onPointerDown: (_) {
+        _hold?.cancel();
+        _hold = holdRepeat(tick);
+      },
+      onPointerUp: (_) => _hold?.cancel(),
+      onPointerCancel: (_) => _hold?.cancel(),
+      child: FButton(variant: .outline, onPress: tick, child: Text(glyph)),
+    );
+  }
+
   Widget _stepper(String label, TextEditingController controller, int delta) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: SnapType.body)),
-          FButton(
-            variant: .outline,
-            onPress: () {
-              final next = (double.tryParse(controller.text) ?? 0) - delta;
-              controller.text = next.toStringAsFixed(0);
-            },
-            child: const Text('−'),
-          ),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(controller.text, style: SnapType.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
-          FButton(
-            variant: .outline,
-            onPress: () {
-              final next = (double.tryParse(controller.text) ?? 0) + delta;
-              controller.text = next.toStringAsFixed(0);
-            },
-            child: const Text('+'),
-          ),
+          Expanded(child: FTextField(control: .managed(controller: controller), label: Text(label), keyboardType: TextInputType.number)),
+          const SizedBox(width: 8),
+          _holdButton('−', () => _bump(controller, -delta)),
+          const SizedBox(width: 8),
+          _holdButton('+', () => _bump(controller, delta)),
         ],
       ),
+    );
+  }
+
+  Widget _segment(List<String> labels, int selected, ValueChanged<int> onPick) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            PillButton(label: labels[i], selected: selected == i, onPress: () => onPick(i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _days() {
+    const labels = ['Restful', 'Light', 'Steady', 'Active', 'Lively'];
+    const ids = ['sedentary', 'light', 'moderate', 'active', 'very'];
+    final index = ids.indexOf(activity).clamp(0, 4);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(labels[index], style: SnapType.body),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return GestureDetector(
+              onTapDown: (details) {
+                final next = (details.localPosition.dx / constraints.maxWidth * 5).floor().clamp(0, 4);
+                setState(() => activity = ids[next]);
+              },
+              child: SizedBox(
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Container(height: 4, color: SnapColors.of(context).hairline),
+                    Positioned(
+                      left: constraints.maxWidth * index / 4,
+                      child: Container(width: 18, height: 18, decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle)),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

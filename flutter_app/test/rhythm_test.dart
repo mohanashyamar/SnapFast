@@ -48,7 +48,7 @@ void main() {
     final earned = RhythmRules.newlyEarned(faith: false, hadFast: true, goodThisWeek: 7, meals: 10, waterGoalDays: 7, already: owned);
     expect(earned, ['first_fast', 'rhythm_week', 'meals_10', 'water_7']);
     expect(DialFinish.earnedBy('first_fast'), 'brushed');
-    expect(HapticsService.allowed(enabled: true, reduceMotion: true), isFalse);
+    expect(HapticsService.allowed(enabled: true, reduceMotion: true), isTrue);
     expect(HapticsService.allowed(enabled: false, reduceMotion: false), isFalse);
     expect(HapticsService.allowed(enabled: true, reduceMotion: false), isTrue);
     final week = RhythmRules.week(

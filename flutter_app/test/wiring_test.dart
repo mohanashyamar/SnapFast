@@ -81,6 +81,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Appearance'));
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('theme-light')));
@@ -88,6 +89,7 @@ void main() {
     expect(harness.store.saved?.theme, 'light');
     await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Fasting & Eating Window'));
     await tester.tap(find.text('Fasting & Eating Window'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('+1 h'));
@@ -95,6 +97,7 @@ void main() {
     expect(harness.store.saved?.eatingStartMinute, 13 * 60);
     await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Account & Backup'));
     await tester.tap(find.text('Account & Backup'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('backup-upload')));
@@ -126,8 +129,8 @@ void main() {
     expect(find.text('Yesterday rice'), findsWidgets);
     expect(find.text('Nothing logged this day.'), findsNothing);
 
-    await _reveal(tester, find.text('Re-log'));
-    await tester.tap(find.text('Re-log'));
+    await _reveal(tester, find.text('Log again'));
+    await tester.tap(find.text('Log again'));
     await tester.pumpAndSettle();
     expect(await harness.db.allMeals(), hasLength(2));
 
@@ -149,6 +152,7 @@ void main() {
     await tester.tap(find.text('Save custom food'));
     await tester.pumpAndSettle();
     expect((await harness.db.allCustomFoods()).single.name, 'Yogurt');
+    await _reveal(tester, find.text('Log'));
     await tester.tap(find.text('Log'));
     await tester.pumpAndSettle();
     expect((await harness.db.allMeals()).any((meal) => meal.name == 'Yogurt'), isTrue);
@@ -283,13 +287,14 @@ Future<void> _top(WidgetTester tester) async {
 }
 
 Future<void> _reveal(WidgetTester tester, Finder target) async {
-  for (var i = 0; i < 8; i++) {
+  for (final delta in const [0.0, -280.0, -280.0, -280.0, -280.0, 1120.0, -280.0, -280.0, -280.0, -280.0, -280.0, -280.0]) {
     if (target.hitTestable().evaluate().isNotEmpty) return;
+    if (delta == 0) continue;
     final scrollables = find.byWidgetPredicate((widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
     final visible = scrollables.hitTestable();
     final handle = visible.evaluate().isNotEmpty ? visible : scrollables;
     if (handle.evaluate().isEmpty) break;
-    await tester.drag(handle.last, const Offset(0, -320));
+    await tester.drag(handle.last, Offset(0, delta));
     await tester.pumpAndSettle();
   }
   expect(target.hitTestable(), findsOneWidget);

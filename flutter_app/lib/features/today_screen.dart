@@ -13,12 +13,15 @@ import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/prayer.dart';
 import '../domain/quiz.dart';
+import '../domain/vision.dart';
 import '../domain/rhythm.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/meal_editor.dart';
+import 'persist.dart';
 import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
 import '../widgets/stage_dial.dart';
@@ -44,6 +47,7 @@ class _TodayBody extends ConsumerStatefulWidget {
 
 class _TodayBodyState extends ConsumerState<_TodayBody> {
   String? _toast;
+  VoidCallback? _undo;
   Timer? _toastTimer;
   var _goalNoted = false;
 
@@ -53,11 +57,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     super.dispose();
   }
 
-  void _toastFor(String message) {
+  void _toastFor(String message, {VoidCallback? undo}) {
     _toastTimer?.cancel();
-    setState(() => _toast = message);
-    _toastTimer = Timer(const Duration(milliseconds: 1200), () {
-      if (mounted) setState(() => _toast = null);
+    setState(() {
+      _toast = message;
+      _undo = undo;
+    });
+    if (!HapticsService.motionAllowed(context)) return;
+    _toastTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) {
+        setState(() {
+          _toast = null;
+          _undo = null;
+        });
+      }
     });
   }
 
@@ -167,7 +180,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
           if (_toast != null) ...[
             const SizedBox(height: 8),
-            Semantics(liveRegion: true, child: Text(_toast!, style: SnapType.label.copyWith(color: SnapPalette.of(context).fasting))),
+            SnapToast(message: _toast!, onUndo: _undo),
           ],
           if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
             const SizedBox(height: 8),
@@ -195,10 +208,17 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 faith: false,
               ),
             ),
+          if (!settings.faith) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: _stoneBand(context),
+              child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
+            ),
+          ],
           const SizedBox(height: 8),
           Center(
             child: StageAura(
-              color: stageHue(stage, dark: SnapColors.of(context).dark),
+              color: status.inEatingWindow || status.fastingOff ? SnapColors.of(context).label : stageHue(stage, dark: SnapColors.of(context).dark),
               animate: animate,
               child: ClockBuilder(
                 builder: (context, now) {
@@ -209,8 +229,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   final liveCenter = settings.gentle || settings.faith
                       ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
                       : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
+                  final resting = live.inEatingWindow || live.fastingOff;
                   return StageDial(
-                    hours: live.inEatingWindow || live.fastingOff ? 0 : liveHours,
+                    hours: resting ? 0 : liveHours,
                     stages: stages,
                     finish: DialFinish.of(settings.dialFinish),
                     headline: liveHeadline,
@@ -218,13 +239,21 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     gentle: settings.gentle,
                     faith: settings.faith,
                     cap: settings.gentleSupport,
-                    eating: live.inEatingWindow || live.fastingOff,
+                    eating: resting,
+                    arc: resting ? SnapColors.of(context).label : stageHue(liveStage, dark: SnapColors.of(context).dark),
                     onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
                   );
                 },
               ),
             ),
           ),
+          if (!settings.faith)
+            Center(
+              child: TapTarget(
+                onTap: () => _guide(context, settings),
+                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text('Stages', style: SnapType.caption)),
+              ),
+            ),
           const SizedBox(height: 8),
           _cta(context, ref, settings, status, clock),
           Center(
@@ -239,38 +268,21 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: WaterVessel(
-                  fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
-                  label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideNumbers ? 'Water' : '$drunk ml'),
-                  goalMet: drunk >= settings.waterTarget && settings.waterTarget > 0,
-                  animate: animate,
-                  onAdd250: () => _addWater(context, ref, settings, 250),
-                  onAdd500: () => _addWater(context, ref, settings, 500),
-                ),
-              ),
-              if (!settings.faith) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SizedBox(
-                    height: _stoneBand(context),
-                    child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
-                  ),
-                ),
-              ],
-            ],
+          WaterVessel(
+            fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
+            label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideNumbers ? 'Water' : '$drunk ml'),
+            goalMet: drunk >= settings.waterTarget && settings.waterTarget > 0,
+            animate: animate,
+            onAdd250: () => _addWater(context, ref, settings, 250),
+            onAdd500: () => _addWater(context, ref, settings, 500),
           ),
           if (!settings.hideNumbers) ...[
             const SizedBox(height: 8),
             Align(
-              alignment: Alignment.centerLeft,
-              child: FButton(
-                variant: .outline,
-                onPress: () => _macros(context, protein, carbs, fat, eaten, status.calorieTarget),
-                child: Text('$eaten kcal'),
+              alignment: Alignment.centerRight,
+              child: TapTarget(
+                onTap: () => _macros(context, protein, carbs, fat, eaten, status.calorieTarget),
+                child: Text('$eaten kcal', style: SnapType.figures(SnapType.body.copyWith(color: SnapPalette.of(context).meal))),
               ),
             ),
           ],
@@ -291,18 +303,19 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           for (final meal in todayMeals)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: ColoredBox(
-                color: meal.withinWindow ? SnapTokens.meal.withValues(alpha: 0.08) : const Color(0x00000000),
+              child: GestureDetector(
+                onTap: () => _editMeal(context, ref, meal, settings.gentle),
                 child: HairlineCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    _thumb(meal),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(meal.name, style: SnapType.body)),
-                    Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()])),
-                  ],
-                ),
+                  wash: meal.withinWindow ? SnapTokens.meal.withValues(alpha: 0.08) : null,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 40, height: 40, child: Center(child: _thumb(meal))),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(meal.name, style: SnapType.body)),
+                      Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -313,9 +326,41 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
 
   Future<void> _addWater(BuildContext context, WidgetRef ref, Settings settings, int ml) async {
     final base = LiveClock.read(context).millisecondsSinceEpoch;
-    await ref.read(dbProvider).insertWater(ml == 500 ? base + 1 : base, ml);
+    final id = await ref.read(dbProvider).insertWater(ml == 500 ? base + 1 : base, ml);
     if (!context.mounted) return;
-    await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+    _toastFor(settings.hideNumbers ? 'Water logged' : '$ml ml logged', undo: () {
+      ref.read(dbProvider).deleteWater(id);
+    });
+    await HapticsService.play(context, SnapHaptic.soft, enabled: settings.haptics);
+  }
+
+  Future<void> _editMeal(BuildContext context, WidgetRef ref, MealRow meal, bool gentle) async {
+    await showSnapSheet<void>(
+      context: context,
+      title: 'Meal',
+      expand: true,
+      child: Builder(
+        builder: (sheet) => MealEditor(
+          draft: MealDraft(estimate: estimateFromMeal(meal), mealId: meal.id),
+          gentle: gentle,
+          onDelete: () async {
+            await ref.read(dbProvider).deleteMeal(meal.id);
+            if (sheet.mounted) Navigator.of(sheet).pop();
+          },
+          onSave: (saved) async {
+            await ref.read(dbProvider).replaceMeal(meal.copyWith(
+                  name: saved.name,
+                  calories: saved.calories,
+                  proteinG: saved.proteinG,
+                  carbsG: saved.carbsG,
+                  fatG: saved.fatG,
+                  itemsJson: MealItems.encode(saved.forLog()),
+                ));
+            if (sheet.mounted) Navigator.of(sheet).pop();
+          },
+        ),
+      ),
+    );
   }
 
   Widget _cta(BuildContext context, WidgetRef ref, Settings settings, FastingStatus status, DateTime clock) {
@@ -420,7 +465,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   Widget _thumb(MealRow meal) {
     final path = meal.photoPath;
     if (path != null && File(path).existsSync()) {
-      return ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(path), width: 36, height: 36, fit: BoxFit.cover));
+      return ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(path), width: 40, height: 40, fit: BoxFit.cover));
     }
     return Container(width: 10, height: 10, decoration: BoxDecoration(color: SnapTokens.meal, borderRadius: BorderRadius.circular(99)));
   }

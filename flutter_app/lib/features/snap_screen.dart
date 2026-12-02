@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
@@ -18,6 +19,7 @@ import '../domain/photo_quality.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
@@ -38,6 +40,7 @@ class SnapScreen extends ConsumerStatefulWidget {
 
 class _SnapScreenState extends ConsumerState<SnapScreen> {
   CameraController? _camera;
+  var _torch = false;
   var _tab = 0;
   var _busy = false;
   var _hintOpen = false;
@@ -236,6 +239,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         fit: StackFit.expand,
         children: [
           if (_tab == 0) _photo(camera) else if (_tab == 1) _scanner() else _searchPane(),
+          if (_tab != 0)
           Positioned(
             left: 16,
             right: 16,
@@ -327,6 +331,17 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
           bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
           child: Column(
             children: [
+              const _FrameTip(),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _mode(0, 'Photo'),
+                  _mode(1, 'Barcode'),
+                  _mode(2, 'Search'),
+                ],
+              ),
+              const SizedBox(height: 10),
               if (_hintOpen)
                 FTextField(control: .managed(controller: _hint), label: const Text('Dish hint'))
               else
@@ -353,10 +368,40 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 )
               else
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FButton.icon(onPress: _busy ? null : _gallery, child: const Icon(FLucideIcons.image)),
-                    const SizedBox(width: 8),
-                    Expanded(child: FButton(onPress: _busy ? null : _take, child: Text(_busy ? 'Working' : 'Snap'))),
+                    FButton.icon(onPress: _busy ? null : _gallery, child: const Icon(FLucideIcons.image, size: SnapIcon.header)),
+                    const SizedBox(width: 20),
+                    GestureDetector(
+                      onTap: _busy ? null : _take,
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: SnapPalette.of(context).fasting,
+                          border: Border.all(color: const Color(0xFFF4F7F8), width: 4),
+                        ),
+                        child: Text(_busy ? '...' : '', style: SnapType.caption.copyWith(color: SnapPalette.of(context).ink)),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    if (_camera != null)
+                      GestureDetector(
+                        onTap: () async {
+                          final next = !_torch;
+                          try {
+                            await _camera!.setFlashMode(next ? FlashMode.torch : FlashMode.off);
+                            if (mounted) setState(() => _torch = next);
+                          } catch (error) {
+                            debugNote('torch', error);
+                          }
+                        },
+                        child: Icon(_torch ? FLucideIcons.flashlight : FLucideIcons.flashlightOff, color: const Color(0xFFF4F7F8), size: SnapIcon.header),
+                      )
+                    else
+                      const SizedBox(width: 24),
                   ],
                 ),
             ],
