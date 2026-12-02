@@ -17,7 +17,8 @@ final accountProvider = Provider<AccountService>((ref) => AccountService());
 
 final cuisineProvider = FutureProvider<CuisineDb>((ref) async {
   final raw = await rootBundle.loadString('assets/dishes.json');
-  return CuisineDb.parse(raw);
+  final regional = await rootBundle.loadString('assets/regional_dishes.json');
+  return CuisineDb.parse(raw, regional);
 });
 
 class SettingsController extends Notifier<Settings> {
@@ -47,5 +48,7 @@ final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvide
 final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvider).watchFasts());
 
 final waterProvider = StreamProvider<List<WaterRow>>((ref) => ref.watch(dbProvider).watchWater());
+
+final weightsProvider = StreamProvider<List<WeightRow>>((ref) => ref.watch(dbProvider).watchWeights());
 
 final customFoodsProvider = StreamProvider<List<CustomFoodRow>>((ref) => ref.watch(dbProvider).watchCustomFoods());

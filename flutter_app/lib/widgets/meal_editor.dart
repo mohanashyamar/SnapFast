@@ -1,22 +1,36 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 import '../domain/vision.dart';
 import '../theme/tokens.dart';
+import 'chrome.dart';
 
 class MealDraft {
-  MealDraft({required this.estimate, this.mealId});
+  MealDraft({required this.estimate, this.mealId, this.photo});
   MealEstimate estimate;
   final int? mealId;
+  final Uint8List? photo;
 }
 
 class MealEditor extends StatefulWidget {
-  const MealEditor({super.key, required this.draft, required this.gentle, required this.onSave, this.onDelete});
+  const MealEditor({
+    super.key,
+    required this.draft,
+    required this.gentle,
+    required this.onSave,
+    this.onDelete,
+    this.onRetake,
+    this.onSearch,
+  });
 
   final MealDraft draft;
   final bool gentle;
   final ValueChanged<MealEstimate> onSave;
   final VoidCallback? onDelete;
+  final VoidCallback? onRetake;
+  final VoidCallback? onSearch;
 
   @override
   State<MealEditor> createState() => _MealEditorState();
@@ -26,6 +40,7 @@ class _MealEditorState extends State<MealEditor> {
   late MealEstimate estimate;
   final name = TextEditingController();
   FatAnswer? oil;
+  static const portions = [0.7, 1.0, 1.4, 2.0];
 
   @override
   void initState() {
@@ -33,21 +48,40 @@ class _MealEditorState extends State<MealEditor> {
     estimate = widget.draft.estimate;
     name.text = estimate.name;
     oil = estimate.fatAnswered ? (estimate.addedFatG <= 0 ? FatAnswer.none : FatAnswer.lot) : null;
+    itemNames.addAll(estimate.items.map((item) => TextEditingController(text: item.name)));
   }
+
+  final itemNames = <TextEditingController>[];
 
   @override
   void dispose() {
     name.dispose();
+    for (final controller in itemNames) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  void _applyNames() {
+    if (itemNames.length != estimate.items.length) return;
+    estimate = estimate.copy(items: [
+      for (var i = 0; i < estimate.items.length; i++)
+        MealItem(
+          name: itemNames[i].text.trim().isEmpty ? estimate.items[i].name : itemNames[i].text.trim(),
+          grams: estimate.items[i].grams,
+          kcal: estimate.items[i].kcal,
+          p: estimate.items[i].p,
+          c: estimate.items[i].c,
+          f: estimate.items[i].f,
+          macrosKnown: estimate.items[i].macrosKnown,
+        ),
+    ]);
   }
 
   void _oil(FatAnswer answer) {
     setState(() {
       oil = answer;
-      estimate = estimate.copy(
-        fatAnswered: true,
-        addedFatG: AddedFat.grams(estimate.name, answer, estimate.portion),
-      );
+      estimate = estimate.copy(fatAnswered: true, addedFatG: AddedFat.grams(estimate.name, answer, estimate.portion));
     });
   }
 
@@ -56,61 +90,126 @@ class _MealEditorState extends State<MealEditor> {
     final status = estimate.status;
     final blocked = !estimate.canLog;
     final range = CalorieRange.of(estimate.calories, estimate.confidence, estimate.fatAnswered);
+    final reject = status == MealVisionStatus.reject;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
-        Text(status == MealVisionStatus.reject ? 'Not a meal' : 'Meal', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        if (status == MealVisionStatus.reject)
-          Text(estimate.rejectReason ?? 'This photo is not food. Add stays off, and this does not use a free scan.', style: const TextStyle(color: SnapTokens.error))
-        else if (status == MealVisionStatus.review)
-          const Text('Check the items before adding.', style: TextStyle(color: SnapTokens.fat))
-        else if (!widget.gentle)
-          Text('${range.low}–${range.high} kcal', style: const TextStyle(color: SnapTokens.meal, fontFeatures: [FontFeature.tabularFigures()])),
-        const SizedBox(height: 12),
-        FTextField(control: .managed(controller: name), label: const Text('Name')),
-        const SizedBox(height: 12),
-        for (var i = 0; i < estimate.items.length; i++) _item(i),
-        if (estimate.items.length < MealItems.max)
-          FButton(
-            variant: .outline,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.draft.photo != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(widget.draft.photo!, width: 72, height: 72, fit: BoxFit.cover),
+              ),
+            if (widget.draft.photo != null) const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(reject ? 'Not a meal' : name.text.isEmpty ? 'Meal' : name.text, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  if (!reject)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: status == MealVisionStatus.review ? SnapTokens.fat.withValues(alpha: 0.16) : SnapTokens.fasting.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(status == MealVisionStatus.review ? 'Check this' : 'Ready', style: TextStyle(color: status == MealVisionStatus.review ? SnapTokens.fat : SnapTokens.fasting, fontSize: 12)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (reject)
+          HairlineCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const MicroLabel('Not food', color: SnapTokens.error),
+                const SizedBox(height: 8),
+                Text(estimate.rejectReason ?? 'This photo does not look like a meal. Add stays off, and this does not use a free scan.', style: const TextStyle(height: 1.35)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (widget.onRetake != null) FButton(variant: .outline, onPress: widget.onRetake, child: const Text('Retake')),
+                    if (widget.onSearch != null) ...[
+                      const SizedBox(width: 8),
+                      FButton(variant: .outline, onPress: widget.onSearch, child: const Text('Search')),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          )
+        else ...[
+          if (!widget.gentle)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _pill('${range.low}–${range.high}', SnapTokens.meal),
+                _pill('P ${estimate.proteinG.round()}', SnapTokens.meal),
+                _pill('C ${estimate.carbsG.round()}', SnapTokens.text),
+                _pill('F ${estimate.fatG.round()}', SnapTokens.fat),
+              ],
+            ),
+          const SizedBox(height: 12),
+          FTextField(control: .managed(controller: name), label: const Text('Name')),
+          const SizedBox(height: 12),
+          for (var i = 0; i < estimate.items.length; i++) _item(i),
+          if (estimate.items.length < MealItems.max)
+            FButton(
+              variant: .outline,
             onPress: () => setState(() {
               estimate = estimate.copy(items: [...estimate.items, const MealItem(name: 'Food', grams: 100, kcal: 0, p: 0, c: 0, f: 0, macrosKnown: false)]);
+              itemNames.add(TextEditingController(text: 'Food'));
             }),
-            child: const Text('Add item'),
+              child: const Text('Add item'),
+            ),
+          const SizedBox(height: 14),
+          const MicroLabel('Portion'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final portion in portions)
+                PillButton(
+                  label: '${portion}x'.replaceAll('.0x', 'x'),
+                  selected: (estimate.portion - portion).abs() < 0.05,
+                  onPress: () => setState(() => estimate = estimate.copy(portion: portion, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion))),
+                ),
+            ],
           ),
-        const SizedBox(height: 12),
-        Text('Portion ${estimate.portion.toStringAsFixed(2)}×', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
-        Row(
-          children: [
-            FButton(variant: .ghost, onPress: () => setState(() => estimate = estimate.copy(portion: (estimate.portion - 0.25).clamp(0.25, 3))), child: const Text('−')),
-            FButton(variant: .ghost, onPress: () => setState(() => estimate = estimate.copy(portion: (estimate.portion + 0.25).clamp(0.25, 3))), child: const Text('+')),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const Text('Added oil', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final answer in FatAnswer.values)
-              FButton(
-                variant: oil == answer ? .primary : .outline,
-                onPress: () => _oil(answer),
-                child: Text(switch (answer) {
-                  FatAnswer.none => 'None',
-                  FatAnswer.little => 'Little',
-                  FatAnswer.lot => 'A lot',
-                }),
-              ),
-          ],
-        ),
-        if (oil == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapTokens.label, fontSize: 12))),
+          const SizedBox(height: 14),
+          const MicroLabel('Added oil'),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final answer in FatAnswer.values)
+                PillButton(
+                  label: switch (answer) {
+                    FatAnswer.none => 'None',
+                    FatAnswer.little => 'Little',
+                    FatAnswer.lot => 'A lot',
+                  },
+                  selected: (oil ?? FatAnswer.none) == answer,
+                  onPress: () => _oil(answer),
+                ),
+            ],
+          ),
+          if (oil == null) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapTokens.label, fontSize: 12))),
+        ],
         const SizedBox(height: 16),
         FButton(
           onPress: blocked
               ? null
               : () {
+                  _applyNames();
                   final named = estimate.copy(nameOverride: name.text.trim().isEmpty ? estimate.name : name.text.trim());
                   widget.onSave(named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null));
                 },
@@ -124,50 +223,51 @@ class _MealEditorState extends State<MealEditor> {
     );
   }
 
+  Widget _pill(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: SnapTokens.sheet, borderRadius: BorderRadius.circular(99), border: Border.all(color: SnapTokens.hairline)),
+      child: Text(text, style: TextStyle(color: color, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
+    );
+  }
+
   Widget _item(int index) {
     final item = estimate.items[index];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: FCard(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(item.name, style: const TextStyle(fontSize: 15))),
-                  FButton(
-                    variant: .ghost,
-                    onPress: () => setState(() {
-                      final next = [...estimate.items]..removeAt(index);
-                      estimate = estimate.copy(items: next);
-                    }),
-                    child: const Text('Remove'),
-                  ),
-                ],
-              ),
-              Text('${item.grams} g', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-              Row(
-                children: [
-                  FButton(
-                    variant: .outline,
-                    onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams - 10)),
-                    child: const Text('−10 g'),
-                  ),
-                  const SizedBox(width: 8),
-                  FButton(
-                    variant: .outline,
-                    onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams + 10)),
-                    child: const Text('+10 g'),
-                  ),
-                ],
-              ),
-              if (!widget.gentle && item.macrosKnown)
-                Text('${item.kcal} kcal · P ${item.p.toStringAsFixed(0)} · C ${item.c.toStringAsFixed(0)} · F ${item.f.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
-              if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
-            ],
-          ),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: HairlineCard(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: FTextField(control: .managed(controller: itemNames[index]), label: const Text('Item'))),
+                FButton(
+                  variant: .ghost,
+                  onPress: () => setState(() {
+                    final next = [...estimate.items]..removeAt(index);
+                    itemNames.removeAt(index).dispose();
+                    estimate = estimate.copy(items: next);
+                  }),
+                  child: const Text('Remove'),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                FButton(variant: .outline, onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams - 10)), child: const Text('−')),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text('${item.grams} g', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                ),
+                FButton(variant: .outline, onPress: () => setState(() => estimate = estimate.withGrams(index, item.grams + 10)), child: const Text('+')),
+              ],
+            ),
+            if (!widget.gentle && item.macrosKnown)
+              Text('${item.kcal} kcal  ·  P ${item.p.toStringAsFixed(0)}  ·  C ${item.c.toStringAsFixed(0)}  ·  F ${item.f.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+            if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
+          ],
         ),
       ),
     );

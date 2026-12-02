@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
 class AppShell extends StatelessWidget {
@@ -39,18 +40,24 @@ class _Bar extends StatelessWidget {
           height: 64,
           child: Row(
             children: [
-              _tab(0, FLucideIcons.house, 'Today'),
-              _tab(1, FLucideIcons.bookOpen, 'Journal'),
-              Expanded(
-                child: Center(
-                  child: FButton.icon(
-                    onPress: onSnap,
-                    child: const Icon(FLucideIcons.camera),
+              _tab(context, 0, FLucideIcons.house, 'Today'),
+              _tab(context, 1, FLucideIcons.bookOpen, 'Journal'),
+            Expanded(
+              child: Center(
+                child: GestureDetector(
+                  key: const Key('snap-tab'),
+                  onTap: onSnap,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle),
+                    child: Icon(FLucideIcons.camera, color: SnapPalette.of(context).ink),
                   ),
                 ),
               ),
-              _tab(2, FLucideIcons.chartLine, 'Progress'),
-              _tab(3, FLucideIcons.user, 'Me'),
+            ),
+              _tab(context, 2, FLucideIcons.chartLine, 'Progress'),
+              _tab(context, 3, FLucideIcons.user, 'Me'),
             ],
           ),
         ),
@@ -58,9 +65,10 @@ class _Bar extends StatelessWidget {
     );
   }
 
-  Widget _tab(int i, IconData icon, String label) {
+  Widget _tab(BuildContext context, int i, IconData icon, String label) {
+    final palette = SnapPalette.of(context);
     final selected = index == i;
-    final color = selected ? SnapTokens.fasting : SnapTokens.label;
+    final color = selected ? palette.fasting : SnapTokens.label;
     return Expanded(
       child: GestureDetector(
         onTap: () => onTab(i),

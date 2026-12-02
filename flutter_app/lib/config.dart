@@ -8,6 +8,7 @@ class AppConfig {
   static const apiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const senderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
   static const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+  static const appCheckDebug = bool.fromEnvironment('APP_CHECK_DEBUG');
   static const nutritionUrl = String.fromEnvironment(
     'NUTRITION_API_URL',
     defaultValue: 'https://snapfast-vision.snapfast-mohanashyam.workers.dev',

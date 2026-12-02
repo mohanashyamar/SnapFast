@@ -5,6 +5,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/fasting.dart';
 import '../domain/targets.dart';
 
+Set<String> _stringSet(Object? raw) {
+  if (raw is List) return raw.map((e) => e.toString()).toSet();
+  return const {};
+}
+
+Set<int> _intSet(Object? raw) {
+  if (raw is List) return raw.whereType<num>().map((e) => e.toInt()).toSet();
+  return const {};
+}
+
 class Settings {
   const Settings({
     this.onboarded = false,
@@ -37,6 +47,18 @@ class Settings {
     this.scansDay = '',
     this.premium = false,
     this.visionConsent = false,
+    this.reflection = '',
+    this.palette = 'sage',
+    this.cuisineId = '',
+    this.regions = const {},
+    this.foodPrefs = const {},
+    this.observances = const {},
+    this.quizWake = 7 * 60,
+    this.quizExp = 'new',
+    this.quizMain = 'lunch',
+    this.repairWeek = 0,
+    this.repairsUsed = 0,
+    this.repairedDays = const {},
   });
 
   final bool onboarded;
@@ -69,6 +91,18 @@ class Settings {
   final String scansDay;
   final bool premium;
   final bool visionConsent;
+  final String reflection;
+  final String palette;
+  final String cuisineId;
+  final Set<String> regions;
+  final Set<String> foodPrefs;
+  final Set<String> observances;
+  final int quizWake;
+  final String quizExp;
+  final String quizMain;
+  final int repairWeek;
+  final int repairsUsed;
+  final Set<int> repairedDays;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -140,6 +174,18 @@ class Settings {
     String? scansDay,
     bool? premium,
     bool? visionConsent,
+    String? reflection,
+    String? palette,
+    String? cuisineId,
+    Set<String>? regions,
+    Set<String>? foodPrefs,
+    Set<String>? observances,
+    int? quizWake,
+    String? quizExp,
+    String? quizMain,
+    int? repairWeek,
+    int? repairsUsed,
+    Set<int>? repairedDays,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -172,6 +218,18 @@ class Settings {
       scansDay: scansDay ?? this.scansDay,
       premium: premium ?? this.premium,
       visionConsent: visionConsent ?? this.visionConsent,
+      reflection: reflection ?? this.reflection,
+      palette: palette ?? this.palette,
+      cuisineId: cuisineId ?? this.cuisineId,
+      regions: regions ?? this.regions,
+      foodPrefs: foodPrefs ?? this.foodPrefs,
+      observances: observances ?? this.observances,
+      quizWake: quizWake ?? this.quizWake,
+      quizExp: quizExp ?? this.quizExp,
+      quizMain: quizMain ?? this.quizMain,
+      repairWeek: repairWeek ?? this.repairWeek,
+      repairsUsed: repairsUsed ?? this.repairsUsed,
+      repairedDays: repairedDays ?? this.repairedDays,
     );
   }
 
@@ -206,6 +264,18 @@ class Settings {
         'scansDay': scansDay,
         'premium': premium,
         'visionConsent': visionConsent,
+        'reflection': reflection,
+        'palette': palette,
+        'cuisine': cuisineId,
+        'regions': regions.toList(),
+        'foodPrefs': foodPrefs.toList(),
+        'observances': observances.toList(),
+        'quizWake': quizWake,
+        'quizExp': quizExp,
+        'quizMain': quizMain,
+        'repairWeek': repairWeek,
+        'repairsUsed': repairsUsed,
+        'repairedDays': repairedDays.toList(),
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -241,6 +311,18 @@ class Settings {
       scansDay: o['scansDay'] as String? ?? '',
       premium: o['premium'] == true,
       visionConsent: o['visionConsent'] == true,
+      reflection: o['reflection'] as String? ?? '',
+      palette: o['palette'] as String? ?? 'sage',
+      cuisineId: o['cuisine'] as String? ?? '',
+      regions: _stringSet(o['regions']),
+      foodPrefs: _stringSet(o['foodPrefs']),
+      observances: _stringSet(o['observances']),
+      quizWake: (o['quizWake'] as num?)?.toInt() ?? 7 * 60,
+      quizExp: o['quizExp'] as String? ?? 'new',
+      quizMain: o['quizMain'] as String? ?? 'lunch',
+      repairWeek: (o['repairWeek'] as num?)?.toInt() ?? 0,
+      repairsUsed: (o['repairsUsed'] as num?)?.toInt() ?? 0,
+      repairedDays: _intSet(o['repairedDays']),
     );
   }
 }

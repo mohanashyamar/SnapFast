@@ -87,6 +87,14 @@ class SnapFastDb extends _$SnapFastDb {
 
   Future<int> insertFast(FastRowsCompanion row) => into(fastRows).insert(row);
 
+  Future<int> deleteFast(int id) => (delete(fastRows)..where((t) => t.id.equals(id))).go();
+
+  Future<int> deleteWater(int id) => (delete(waterRows)..where((t) => t.id.equals(id))).go();
+
+  Future<int> deleteWeight(int id) => (delete(weightRows)..where((t) => t.id.equals(id))).go();
+
+  Stream<List<WeightRow>> watchWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
+
   Future<int> insertWater(int timestamp, int ml) => into(waterRows).insert(WaterRowsCompanion.insert(timestamp: timestamp, ml: ml));
 
   Future<List<WaterRow>> allWater() => (select(waterRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();

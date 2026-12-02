@@ -1,74 +1,196 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../data/db.dart';
+import '../domain/export.dart';
 import '../domain/vision.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
+import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
 
-class JournalScreen extends ConsumerWidget {
+class JournalScreen extends ConsumerStatefulWidget {
   const JournalScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<JournalScreen> createState() => _JournalScreenState();
+}
+
+class _JournalScreenState extends ConsumerState<JournalScreen> {
+  var offset = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
+    final day = DateTime.now().subtract(Duration(days: offset));
+    final dayMeals = meals.where((m) => _same(m.timestamp, day)).toList();
+    final dayFasts = fasts.where((f) => _same(f.startMs, day)).toList();
+    final dayWater = water.where((w) => _same(w.timestamp, day)).toList();
+    final kcal = dayMeals.fold<int>(0, (a, m) => a + m.calories);
+    final ml = dayWater.fold<int>(0, (a, w) => a + w.ml);
     return FScaffold(
       header: const FHeader(title: Text('Journal')),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          const Text('Meals', style: TextStyle(fontSize: 12, color: SnapTokens.label)),
+          SizedBox(
+            height: 64,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: PillButton(
+                      label: _dayLabel(i),
+                      selected: offset == i,
+                      onPress: () => setState(() => offset = i),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          HairlineCard(
+            child: Text(
+              settings.hideNumbers ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+              style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const MicroLabel('Timeline'),
           const SizedBox(height: 8),
-          if (meals.isEmpty) const Text('No meals yet.'),
-          for (final meal in meals)
+          if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) const Text('Nothing logged this day.'),
+          for (final meal in dayMeals) _mealCard(context, meal, settings.gentle, settings.hideNumbers),
+          for (final fast in dayFasts)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: FCard(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(meal.name, style: const TextStyle(fontSize: 15)),
-                      if (!settings.hideNumbers)
-                        Text('${meal.calories} kcal · P ${meal.proteinG.toStringAsFixed(0)} · C ${meal.carbsG.toStringAsFixed(0)} · F ${meal.fatG.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.meal, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
-                      const SizedBox(height: 8),
-                      FButton(
-                        variant: .outline,
-                        onPress: () => _edit(context, ref, meal, settings.gentle),
-                        child: const Text('Edit items'),
-                      ),
-                    ],
-                  ),
+              child: HairlineCard(
+                child: Row(
+                  children: [
+                    Expanded(child: Text(settings.hideNumbers ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                    FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                  ],
+                ),
+              ),
+            ),
+          for (final drop in dayWater)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: HairlineCard(
+                child: Row(
+                  children: [
+                    Expanded(child: Text(settings.hideNumbers ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                    FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
+                  ],
                 ),
               ),
             ),
           const SizedBox(height: 16),
-          const Text('Fasts', style: TextStyle(fontSize: 12, color: SnapTokens.label)),
-          for (final fast in fasts)
+          const MicroLabel('Log again'),
+          const SizedBox(height: 8),
+          for (final meal in meals.take(4))
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(settings.hideNumbers ? 'Fast logged' : '${fast.protocolId} · ${fast.targetHours} h', style: const TextStyle(fontSize: 15)),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(child: Text(meal.name)),
+                  FButton(variant: .outline, onPress: () => _relog(ref, meal), child: const Text('Re-log')),
+                ],
+              ),
             ),
-          const SizedBox(height: 16),
-          const Text('Water', style: TextStyle(fontSize: 12, color: SnapTokens.label)),
-          for (final drop in water.take(8))
-            Text('${drop.ml} ml', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-          const SizedBox(height: 16),
-          const Text('Custom foods', style: TextStyle(fontSize: 12, color: SnapTokens.label)),
-          for (final food in foods)
-            ListTileLabel(name: food.name, onAdd: () => _addCustom(ref, food)),
+          const SizedBox(height: 8),
+          const MicroLabel('Custom foods'),
+          for (final food in foods) ListTileLabel(name: food.name, onAdd: () => _addCustom(ref, food)),
           const _CustomFoodForm(),
+          const SizedBox(height: 18),
+          const MicroLabel('Album'),
+          const SizedBox(height: 8),
+          _album(meals),
+          const SizedBox(height: 18),
+          const _ReflectionCard(),
         ],
       ),
     );
+  }
+
+  Widget _album(List<MealRow> meals) {
+    final photos = meals.where((meal) => meal.photoPath != null && File(meal.photoPath!).existsSync()).toList();
+    if (photos.isEmpty) return const Text('Meal photos you keep will show here.');
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final meal in photos.take(12))
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(File(meal.photoPath!), width: 96, height: 96, fit: BoxFit.cover),
+          ),
+      ],
+    );
+  }
+
+  String _dayLabel(int i) {
+    if (i == 0) return 'Today';
+    if (i == 1) return 'Yesterday';
+    final day = DateTime.now().subtract(Duration(days: i));
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return names[day.weekday - 1];
+  }
+
+  bool _same(int ms, DateTime day) {
+    final t = DateTime.fromMillisecondsSinceEpoch(ms);
+    return t.year == day.year && t.month == day.month && t.day == day.day;
+  }
+
+  Widget _mealCard(BuildContext context, MealRow meal, bool gentle, bool hideNumbers) {
+    final items = MealItems.decode(meal.itemsJson);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: HairlineCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(meal.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            if (!hideNumbers)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('${meal.calories} kcal  ·  P ${meal.proteinG.toStringAsFixed(0)}  ·  C ${meal.carbsG.toStringAsFixed(0)}  ·  F ${meal.fatG.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.meal, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+              ),
+            if (items.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final item in items)
+                Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+            ],
+            const SizedBox(height: 8),
+            FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _relog(WidgetRef ref, MealRow meal) async {
+    await ref.read(dbProvider).insertMeal(MealRowsCompanion.insert(
+          timestamp: DateTime.now().millisecondsSinceEpoch,
+          name: meal.name,
+          calories: meal.calories,
+          proteinG: meal.proteinG,
+          carbsG: meal.carbsG,
+          fatG: meal.fatG,
+          withinWindow: const Value(true),
+          source: const Value('relog'),
+          itemsJson: Value(meal.itemsJson),
+        ));
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, MealRow meal, bool gentle) async {
@@ -173,6 +295,62 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
             },
             child: const Text('Save custom food'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReflectionCard extends ConsumerStatefulWidget {
+  const _ReflectionCard();
+
+  @override
+  ConsumerState<_ReflectionCard> createState() => _ReflectionCardState();
+}
+
+class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
+  int? energy;
+  int? mood;
+  int? helped;
+
+  @override
+  Widget build(BuildContext context) {
+    final saved = ref.watch(settingsProvider).reflection;
+    return HairlineCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const MicroLabel('This week'),
+          const SizedBox(height: 8),
+          const Text('A private check-in. It is not a score.', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+          const SizedBox(height: 10),
+          _picks('Energy', const ['Low', 'Steady', 'Bright'], energy, (v) => setState(() => energy = v)),
+          _picks('Mood', const ['Heavy', 'Okay', 'Light'], mood, (v) => setState(() => mood = v)),
+          _picks('What helped', const ['Sleep', 'Water', 'Meals', 'People'], helped, (v) => setState(() => helped = v)),
+          const SizedBox(height: 8),
+          FButton(
+            variant: .outline,
+            onPress: energy == null || mood == null || helped == null
+                ? null
+                : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(reflection: WeeklyNote.save(s.reflection, DateTime.now(), energy!, mood!, helped!))),
+            child: const Text('Save reflection'),
+          ),
+          if (saved.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 8), child: Text('Saved on this phone.', style: TextStyle(color: SnapTokens.label, fontSize: 12))),
+        ],
+      ),
+    );
+  }
+
+  Widget _picks(String label, List<String> options, int? selected, ValueChanged<int> onPick) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          Text(label, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+          for (var i = 0; i < options.length; i++)
+            PillButton(label: options[i], selected: selected == i, onPress: () => onPick(i)),
         ],
       ),
     );

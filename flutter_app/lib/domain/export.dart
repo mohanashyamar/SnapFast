@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import '../data/db.dart';
+
+class LocalExport {
+  const LocalExport._();
+
+  static String csv(String value) {
+    if (value.contains(',') || value.contains('"') || value.contains('\n')) {
+      return '"${value.replaceAll('"', '""')}"';
+    }
+    return value;
+  }
+
+  static String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String();
+
+  static String mealsCsv(List<MealRow> meals) {
+    final lines = ['time,name,kcal,protein_g,carbs_g,fat_g,in_window,source'];
+    for (final meal in meals) {
+      lines.add('${iso(meal.timestamp)},${csv(meal.name)},${meal.calories},${meal.proteinG},${meal.carbsG},${meal.fatG},${meal.withinWindow},${csv(meal.source)}');
+    }
+    return '${lines.join('\n')}\n';
+  }
+
+  static String fastsCsv(List<FastRow> fasts) {
+    final lines = ['start,end,target_h,protocol'];
+    for (final fast in fasts) {
+      lines.add('${iso(fast.startMs)},${fast.endMs == null ? '' : iso(fast.endMs!)},${fast.targetHours},${csv(fast.protocolId)}');
+    }
+    return '${lines.join('\n')}\n';
+  }
+
+  static String bundle({
+    required List<MealRow> meals,
+    required List<FastRow> fasts,
+    required List<WaterRow> water,
+    required List<WeightRow> weights,
+    required Map<String, Object?> prefs,
+  }) {
+    return jsonEncode({
+      'app': 'SnapFast',
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'meals': [
+        for (final meal in meals)
+          {
+            't': meal.timestamp,
+            'name': meal.name,
+            'kcal': meal.calories,
+            'p': meal.proteinG,
+            'c': meal.carbsG,
+            'f': meal.fatG,
+            'inWindow': meal.withinWindow,
+            'src': meal.source,
+            'items': meal.itemsJson,
+          },
+      ],
+      'fasts': [
+        for (final fast in fasts) {'start': fast.startMs, 'end': fast.endMs, 'target': fast.targetHours, 'protocol': fast.protocolId},
+      ],
+      'water': [
+        for (final drop in water) {'t': drop.timestamp, 'ml': drop.ml},
+      ],
+      'weights': [
+        for (final row in weights) {'t': row.timestamp, 'kg': row.kg, 'src': row.source},
+      ],
+      'prefs': prefs,
+    });
+  }
+}
+
+/// Weekly check-in stored as `week:energy:mood:helped` rows. No scores and no imagery.
+class WeeklyNote {
+  const WeeklyNote._();
+
+  static String weekKey(DateTime now) {
+    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    final m = monday.month.toString().padLeft(2, '0');
+    final d = monday.day.toString().padLeft(2, '0');
+    return '${monday.year}-$m-$d';
+  }
+
+  static String save(String existing, DateTime now, int energy, int mood, int helped) {
+    final week = weekKey(now);
+    final kept = existing.split(';').where((row) => row.isNotEmpty && !row.startsWith('$week:')).take(25);
+    return [...kept, '$week:$energy:$mood:$helped'].join(';');
+  }
+}

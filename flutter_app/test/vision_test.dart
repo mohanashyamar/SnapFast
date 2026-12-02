@@ -104,6 +104,21 @@ void main() {
     expect(timeouts, 1);
   });
 
+  test('sends the Firebase identity the vision worker reads', () async {
+    final client = VisionClient(
+      url: 'https://example.test/vision',
+      headers: const VisionHeaders(appCheck: 'app-check-token-value', bearer: 'id-token', uid: 'user-12345678'),
+      httpClient: MockClient((request) async {
+        expect(request.headers['X-Firebase-AppCheck'], 'app-check-token-value');
+        expect(request.headers['Authorization'], 'Bearer id-token');
+        expect(request.headers['X-SnapFast-Uid'], 'user-12345678');
+        return http.Response(eight, 200);
+      }),
+    );
+    final est = await client.analyzeJpeg(Uint8List.fromList([1, 2, 3]));
+    expect(est.items, isNotEmpty);
+  });
+
   test('one timeout is retried', () async {
     var calls = 0;
     final client = VisionClient(

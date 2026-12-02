@@ -10,12 +10,14 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../data/food_api.dart';
 import '../data/vision_client.dart';
+import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
 import '../domain/meal_jpeg.dart';
 import '../domain/photo_quality.dart';
 import '../domain/vision.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
+import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
 
@@ -33,10 +35,15 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   CameraController? _camera;
   var _tab = 0;
   var _busy = false;
+  var _hintOpen = false;
   Uint8List? _held;
+  Uint8List? _lastJpeg;
   Set<PhotoIssue> _issues = {};
   String? _message;
   final _hint = TextEditingController();
+  final _query = TextEditingController();
+  List<PackagedFood> _hits = const [];
+  List<Dish> _dishes = const [];
 
   @override
   void initState() {
@@ -64,6 +71,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   void dispose() {
     _camera?.dispose();
     _hint.dispose();
+    _query.dispose();
     super.dispose();
   }
 
@@ -109,9 +117,10 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       setState(() => _message = 'Allow meal analysis in Me before snapping.');
       return;
     }
-    setState(() { _busy = true; _issues = {}; _held = null; });
+    setState(() { _busy = true; _issues = {}; _held = null; _lastJpeg = jpeg; });
     final cuisine = ref.read(cuisineProvider).value;
-    final client = widget.client ?? VisionClient();
+    final headers = await ref.read(accountProvider).visionHeaders();
+    final client = widget.client ?? VisionClient(headers: headers);
     final estimate = await client.analyzeJpeg(jpeg, hint: _hint.text, dishes: cuisine);
     await ref.read(settingsProvider.notifier).noteScan(estimate, DateTime.now());
     if (!mounted) return;
@@ -135,14 +144,51 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     }
   }
 
+  Future<void> _search() async {
+    setState(() => _busy = true);
+    final dishes = ref.read(cuisineProvider).value?.search(
+          _query.text,
+          cuisine: ref.read(settingsProvider).cuisineId,
+          regions: ref.read(settingsProvider).regions,
+          blockedTags: CuisineDb.blockedTags(ref.read(settingsProvider).foodPrefs),
+        ) ??
+        const <Dish>[];
+    try {
+      final hits = await (widget.foods ?? OpenFoodFacts()).search(_query.text);
+      if (!mounted) return;
+      setState(() {
+        _dishes = dishes;
+        _hits = hits;
+        _busy = false;
+        _message = hits.isEmpty && dishes.isEmpty ? 'Nothing matched.' : null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _dishes = dishes;
+        _hits = const [];
+        _busy = false;
+        _message = dishes.isEmpty ? 'Search failed.' : null;
+      });
+    }
+  }
+
   Future<void> _show(MealEstimate estimate) async {
     await showFSheet<void>(
       context: context,
       side: .btt,
       mainAxisMaxRatio: 0.92,
       builder: (context) => MealEditor(
-        draft: MealDraft(estimate: estimate),
+        draft: MealDraft(estimate: estimate, photo: _lastJpeg),
         gentle: ref.read(settingsProvider).gentle,
+        onRetake: () {
+          Navigator.of(context).pop();
+          setState(() { _tab = 0; _held = null; _issues = {}; });
+        },
+        onSearch: () {
+          Navigator.of(context).pop();
+          setState(() => _tab = 2);
+        },
         onSave: (saved) async {
           final settings = ref.read(settingsProvider);
           final status = FastingEngine.status(settings.fasting);
@@ -167,21 +213,55 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         title: const Text('Snap'),
         prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop())],
       ),
-      child: Column(
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                FButton(variant: _tab == 0 ? .primary : .outline, onPress: () => setState(() => _tab = 0), child: const Text('Photo')),
-                const SizedBox(width: 8),
-                FButton(variant: _tab == 1 ? .primary : .outline, onPress: () => setState(() => _tab = 1), child: const Text('Barcode')),
-              ],
+          if (_tab == 0) _photo(camera) else if (_tab == 1) _scanner() else _searchPane(),
+          Positioned(
+            left: 16,
+            right: 16,
+            top: 8,
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: const Color(0xCC0A0D10), borderRadius: BorderRadius.circular(999), border: Border.all(color: SnapTokens.hairline)),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _mode(0, 'Photo'),
+                      _mode(1, 'Barcode'),
+                      _mode(2, 'Search'),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          if (_message != null) Padding(padding: const EdgeInsets.all(12), child: Text(_message!, style: const TextStyle(color: SnapTokens.error))),
-          Expanded(child: _tab == 0 ? _photo(camera) : _scanner()),
+          if (_message != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              top: 64,
+              child: HairlineCard(
+                padding: const EdgeInsets.all(12),
+                child: Text(_message!, style: const TextStyle(color: SnapTokens.error, fontSize: 13)),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _mode(int index, String label) {
+    final on = _tab == index;
+    return GestureDetector(
+      onTap: () => setState(() => _tab = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(color: on ? SnapTokens.text : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: TextStyle(color: on ? SnapTokens.canvas : SnapTokens.text, fontSize: 13, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -191,40 +271,70 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       fit: StackFit.expand,
       children: [
         if (camera != null && camera.value.isInitialized) CameraPreview(camera) else const ColoredBox(color: SnapTokens.canvas),
-        const IgnorePointer(child: Center(child: _Frame())),
+        const IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xCC0A0D10), Color(0x000A0D10), Color(0x000A0D10), Color(0xE60A0D10)],
+                stops: [0, 0.22, 0.62, 1],
+              ),
+            ),
+          ),
+        ),
+        const IgnorePointer(child: Center(child: _Corners())),
+        if (_busy && _issues.isEmpty)
+          const Center(
+            child: HairlineCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MicroLabel('Analyzing'),
+                  SizedBox(height: 8),
+                  Text('Reading the plate. This usually takes a few seconds.'),
+                  SizedBox(height: 12),
+                  _Shimmer(),
+                ],
+              ),
+            ),
+          ),
         Positioned(
           left: 16,
           right: 16,
           bottom: 24,
           child: Column(
             children: [
-              FTextField(control: .managed(controller: _hint), label: const Text('Dish hint, optional')),
-              const SizedBox(height: 8),
+              if (_hintOpen)
+                FTextField(control: .managed(controller: _hint), label: const Text('Dish hint'))
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: PillButton(label: _hint.text.isEmpty ? 'Add a dish hint' : _hint.text, selected: false, onPress: () => setState(() => _hintOpen = true)),
+                ),
+              const SizedBox(height: 10),
               if (_issues.isNotEmpty && _held != null)
-                FCard(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      children: [
-                        Text('Photo looks ${_issues.map((e) => e.name).join(', ')}.', style: const TextStyle(color: SnapTokens.fat)),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            FButton(variant: .outline, onPress: () => setState(() { _held = null; _issues = {}; }), child: const Text('Retake')),
-                            const SizedBox(width: 8),
-                            FButton(onPress: _busy ? null : () => _analyze(_held!), child: const Text('Analyze anyway')),
-                          ],
-                        ),
-                      ],
-                    ),
+                HairlineCard(
+                  child: Column(
+                    children: [
+                      Text('This looks ${_issues.map((e) => e.name).join(', ')}. A clearer photo reads more accurately.', style: const TextStyle(color: SnapTokens.fat, height: 1.35)),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          FButton(variant: .outline, onPress: () => setState(() { _held = null; _issues = {}; }), child: const Text('Retake')),
+                          const SizedBox(width: 8),
+                          FButton(onPress: _busy ? null : () => _analyze(_held!), child: const Text('Analyze anyway')),
+                        ],
+                      ),
+                    ],
                   ),
                 )
               else
                 Row(
                   children: [
-                    FButton(variant: .outline, onPress: _busy ? null : _gallery, child: const Text('Gallery')),
+                    FButton.icon(onPress: _busy ? null : _gallery, child: const Icon(FLucideIcons.image)),
                     const SizedBox(width: 8),
-                    FButton(onPress: _busy ? null : _take, child: Text(_busy ? 'Working' : 'Snap')),
+                    Expanded(child: FButton(onPress: _busy ? null : _take, child: Text(_busy ? 'Working' : 'Snap'))),
                   ],
                 ),
             ],
@@ -234,28 +344,169 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     );
   }
 
+  Widget _searchPane() {
+    return ColoredBox(
+      color: SnapTokens.canvas,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 64, 16, 24),
+        children: [
+          FTextField(control: .managed(controller: _query), label: const Text('Search dishes and packaged food')),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                PillButton(
+                  label: 'All',
+                  selected: ref.watch(settingsProvider).cuisineId.isEmpty,
+                  onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cuisineId: '')),
+                ),
+                for (final id in CuisineDb.cuisines) ...[
+                  const SizedBox(width: 8),
+                  PillButton(
+                    label: CuisineDb.labels[id] ?? id,
+                    selected: ref.watch(settingsProvider).cuisineId == id,
+                    onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(cuisineId: id)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          FButton(onPress: _busy ? null : _search, child: const Text('Search')),
+          const SizedBox(height: 12),
+          for (final dish in _dishes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: HairlineCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(dish.english),
+                          if (dish.place.isNotEmpty) Text(dish.place, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    FButton(
+                      variant: .outline,
+                      onPress: () => _show(MealEstimate(
+                        items: [MealItem(name: dish.english, grams: dish.grams, kcal: dish.kcal, p: dish.p, c: dish.c, f: dish.f)],
+                        confidence: 1,
+                        source: 'dish',
+                      )),
+                      child: const Text('Use'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          for (final food in _hits)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: HairlineCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(food.name)),
+                    FButton(
+                      variant: .outline,
+                      onPress: () => _show(MealEstimate(items: [food.item()], confidence: 0.9, source: 'off')),
+                      child: const Text('Use'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _scanner() {
     return MobileScanner(
-      onDetect: (capture) {
+      onDetect: (capture) async {
         final raw = capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
-        if (raw == null || _busy) return;
-        _barcode(raw);
+        if (raw == null || _busy || _tab != 1) return;
+        setState(() => _busy = true);
+        await _barcode(raw);
       },
     );
   }
 }
 
-class _Frame extends StatelessWidget {
-  const _Frame();
+class _Corners extends StatelessWidget {
+  const _Corners();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 260,
-      height: 260,
-      decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xCCF2F5F7)),
-        borderRadius: BorderRadius.circular(24),
+    return const SizedBox(width: 260, height: 260, child: CustomPaint(painter: _CornerPainter()));
+  }
+}
+
+class _CornerPainter extends CustomPainter {
+  const _CornerPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFF2F5F7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    const len = 28.0;
+    final path = Path()
+      ..moveTo(0, len)
+      ..lineTo(0, 0)
+      ..lineTo(len, 0)
+      ..moveTo(size.width - len, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, len)
+      ..moveTo(0, size.height - len)
+      ..lineTo(0, size.height)
+      ..lineTo(len, size.height)
+      ..moveTo(size.width - len, size.height)
+      ..lineTo(size.width, size.height)
+      ..lineTo(size.width, size.height - len);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _Shimmer extends StatefulWidget {
+  const _Shimmer();
+
+  @override
+  State<_Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: SizedBox(
+          height: 4,
+          child: Align(
+            alignment: Alignment(-1 + _controller.value * 2, 0),
+            child: FractionallySizedBox(widthFactor: 0.4, child: ColoredBox(color: SnapTokens.meal.withValues(alpha: 0.8))),
+          ),
+        ),
       ),
     );
   }
