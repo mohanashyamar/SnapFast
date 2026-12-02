@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:pointycastle/export.dart';
 
@@ -69,7 +70,8 @@ class BackupCrypto {
     cipher.init(false, AEADParameters(KeyParameter(key), 128, iv, Uint8List(0)));
     try {
       return utf8.decode(cipher.process(ct));
-    } catch (_) {
+    } catch (error) {
+      if (kDebugMode) debugPrint('SnapFast backup decrypt: ${error.runtimeType}');
       throw const FormatException('password');
     }
   }
@@ -169,7 +171,7 @@ class BackupDocument {
     List<Map<String, Object?>> list(String key) {
       final arr = o[key];
       if (arr is! List) return const [];
-      return arr.whereType<Map>().map((e) => Map<String, Object?>.from(e)).toList();
+      return [for (final row in arr) if (row is Map) Map<String, Object?>.from(row)];
     }
 
     final prefsRaw = o['prefs'];

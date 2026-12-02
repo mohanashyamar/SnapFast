@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../data/db.dart';
+import '../domain/day.dart';
 import '../domain/export.dart';
 import '../domain/vision.dart';
 import '../state/providers.dart';
@@ -26,15 +27,15 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
+    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
     final day = DateTime.now().subtract(Duration(days: offset));
-    final dayMeals = meals.where((m) => _same(m.timestamp, day)).toList();
-    final dayFasts = fasts.where((f) => _same(f.startMs, day)).toList();
-    final dayWater = water.where((w) => _same(w.timestamp, day)).toList();
+    final dayMeals = meals.where((m) => DayKey.same(m.timestamp, day)).toList();
+    final dayFasts = fasts.where((f) => DayKey.same(f.startMs, day)).toList();
+    final dayWater = water.where((w) => DayKey.same(w.timestamp, day)).toList();
     final kcal = dayMeals.fold<int>(0, (a, m) => a + m.calories);
     final ml = dayWater.fold<int>(0, (a, w) => a + w.ml);
     return FScaffold(
@@ -62,7 +63,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           const SizedBox(height: 12),
           HairlineCard(
             child: Text(
-              settings.hideNumbers ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+              gentle ? '${dayMeals.length} meals  ·  ${dayFasts.length} fasts' : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
               style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
             ),
           ),
@@ -70,14 +71,14 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           const MicroLabel('Timeline'),
           const SizedBox(height: 8),
           if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) const Text('Nothing logged this day.'),
-          for (final meal in dayMeals) _mealCard(context, meal, settings.gentle, settings.hideNumbers),
+          for (final meal in dayMeals) _mealCard(context, meal, gentle, gentle),
           for (final fast in dayFasts)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: HairlineCard(
                 child: Row(
                   children: [
-                    Expanded(child: Text(settings.hideNumbers ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                    Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
                     FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
                   ],
                 ),
@@ -89,7 +90,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               child: HairlineCard(
                 child: Row(
                   children: [
-                    Expanded(child: Text(settings.hideNumbers ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
+                    Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]))),
                     FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
                   ],
                 ),
@@ -145,11 +146,6 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final day = DateTime.now().subtract(Duration(days: i));
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return names[day.weekday - 1];
-  }
-
-  bool _same(int ms, DateTime day) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    return t.year == day.year && t.month == day.month && t.day == day.day;
   }
 
   Widget _mealCard(BuildContext context, MealRow meal, bool gentle, bool hideNumbers) {
@@ -315,7 +311,7 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
 
   @override
   Widget build(BuildContext context) {
-    final saved = ref.watch(settingsProvider).reflection;
+    final saved = ref.watch(settingsProvider.select((s) => s.reflection));
     return HairlineCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

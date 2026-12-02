@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import '../domain/prayer.dart';
 import '../state/providers.dart';
 import 'reminders.dart';
 import 'wear.dart';
+import 'wear_snapshot.dart';
 
 /// Keeps OS reminders and the watch in step with the saved fast.
 class PlatformHost extends ConsumerStatefulWidget {
@@ -56,7 +59,7 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
   Widget build(BuildContext context) {
     ref.listen(settingsProvider, (previous, next) {
       if (previous != null && _samePlan(previous, next)) return;
-      _refresh(next);
+      unawaited(_refresh(next));
     });
     return widget.child;
   }
@@ -95,24 +98,6 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
     await ref.read(notificationGatewayProvider).replace(plan);
     final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
     final water = ref.read(waterProvider).value ?? const <WaterRow>[];
-    final today = DateTime(now.year, now.month, now.day);
-    final kcal = meals.where((m) => DateTime.fromMillisecondsSinceEpoch(m.timestamp).isAfter(today.subtract(const Duration(seconds: 1)))).fold<int>(0, (sum, m) => sum + m.calories);
-    final ml = water.where((w) => DateTime.fromMillisecondsSinceEpoch(w.timestamp).isAfter(today.subtract(const Duration(seconds: 1)))).fold<int>(0, (sum, w) => sum + w.ml);
-    final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
-    final status = FastingEngine.status(settings.fasting, now);
-    await ref.read(wearGatewayProvider).push(WearPayload(
-          activeStart: settings.activeFastStartMs,
-          targetH: FastingEngine.manualTargetHours(settings.fasting),
-          fastH: FastingEngine.fastHours(settings.fasting),
-          eatStartMin: settings.eatingStartMinute,
-          protocol: settings.protocolId,
-          inWindow: status.inEatingWindow,
-          at: now.millisecondsSinceEpoch,
-          streak: FastingEngine.streak(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: now),
-          kcal: kcal,
-          kcalTarget: settings.calorieTarget,
-          waterMl: ml,
-          waterTarget: settings.waterTarget,
-        ));
+    await ref.read(wearGatewayProvider).push(wearPayloadFor(settings: settings, meals: meals, water: water, now: now));
   }
 }

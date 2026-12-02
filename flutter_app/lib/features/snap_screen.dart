@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../debug_log.dart';
 import '../data/food_api.dart';
 import '../data/vision_client.dart';
 import '../domain/cuisine.dart';
@@ -20,6 +21,8 @@ import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
+
+part 'snap_chrome.dart';
 
 class SnapScreen extends ConsumerStatefulWidget {
   const SnapScreen({super.key, this.client, this.foods});
@@ -62,7 +65,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         return;
       }
       setState(() => _camera = controller);
-    } catch (e) {
+    } catch (error) {
+      debugNote('camera', error);
       if (mounted) setState(() => _message = 'Camera unavailable. You can still pick a photo.');
     }
   }
@@ -78,21 +82,23 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   Future<void> _take() async {
     final camera = _camera;
     if (camera == null || !camera.value.isInitialized) return;
-    final file = await camera.takePicture();
+      final file = await camera.takePicture();
+    if (!mounted) return;
     await _prepare(await file.readAsBytes());
   }
 
   Future<void> _gallery() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     await _prepare(await picked.readAsBytes());
   }
 
   Future<void> _prepare(Uint8List raw) async {
     setState(() => _busy = true);
     try {
-      final jpeg = MealJpeg.encode(raw);
-      final sample = MealJpeg.luminance(jpeg);
+      final jpeg = await MealJpeg.encodeAsync(raw);
+      if (!mounted) return;
+      final sample = await MealJpeg.luminanceAsync(jpeg);
       final issues = PhotoQuality.assess(sample.$1, sample.$2, sample.$3);
       if (!mounted) return;
       setState(() {
@@ -101,7 +107,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         _busy = false;
       });
       if (issues.isEmpty) await _analyze(jpeg);
-    } catch (e) {
+    } catch (error) {
+      debugNote('photo prepare', error);
       if (mounted) setState(() { _busy = false; _message = 'Could not read that photo.'; });
     }
   }
@@ -139,7 +146,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         return;
       }
       await _show(MealEstimate(items: [food.item()], confidence: 0.9, source: 'off', fatAnswered: false));
-    } catch (e) {
+    } catch (error) {
+      debugNote('barcode', error);
       if (mounted) setState(() { _busy = false; _message = 'Barcode lookup failed.'; });
     }
   }
@@ -162,7 +170,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         _busy = false;
         _message = hits.isEmpty && dishes.isEmpty ? 'Nothing matched.' : null;
       });
-    } catch (e) {
+    } catch (error) {
+      debugNote('food search', error);
       if (!mounted) return;
       setState(() {
         _dishes = dishes;
@@ -174,6 +183,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   }
 
   Future<void> _show(MealEstimate estimate) async {
+    if (!mounted) return;
     await showFSheet<void>(
       context: context,
       side: .btt,
@@ -438,76 +448,3 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   }
 }
 
-class _Corners extends StatelessWidget {
-  const _Corners();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(width: 260, height: 260, child: CustomPaint(painter: _CornerPainter()));
-  }
-}
-
-class _CornerPainter extends CustomPainter {
-  const _CornerPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFF2F5F7)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    const len = 28.0;
-    final path = Path()
-      ..moveTo(0, len)
-      ..lineTo(0, 0)
-      ..lineTo(len, 0)
-      ..moveTo(size.width - len, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, len)
-      ..moveTo(0, size.height - len)
-      ..lineTo(0, size.height)
-      ..lineTo(len, size.height)
-      ..moveTo(size.width - len, size.height)
-      ..lineTo(size.width, size.height)
-      ..lineTo(size.width, size.height - len);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _Shimmer extends StatefulWidget {
-  const _Shimmer();
-
-  @override
-  State<_Shimmer> createState() => _ShimmerState();
-}
-
-class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) => ClipRRect(
-        borderRadius: BorderRadius.circular(99),
-        child: SizedBox(
-          height: 4,
-          child: Align(
-            alignment: Alignment(-1 + _controller.value * 2, 0),
-            child: FractionallySizedBox(widthFactor: 0.4, child: ColoredBox(color: SnapTokens.meal.withValues(alpha: 0.8))),
-          ),
-        ),
-      ),
-    );
-  }
-}

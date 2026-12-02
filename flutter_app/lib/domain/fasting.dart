@@ -38,7 +38,36 @@ class FastingInput {
   final int activeFastStartMs;
   final bool gentleSupport;
   final bool pregnant;
+
+  @override
+  bool operator ==(Object other) {
+    return other is FastingInput &&
+        protocolId == other.protocolId &&
+        customFastHours == other.customFastHours &&
+        eatingStartMinute == other.eatingStartMinute &&
+        calorieTarget == other.calorieTarget &&
+        lowDayCalories == other.lowDayCalories &&
+        activeFastStartMs == other.activeFastStartMs &&
+        gentleSupport == other.gentleSupport &&
+        pregnant == other.pregnant &&
+        _sameInts(lowDays, other.lowDays);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        protocolId,
+        customFastHours,
+        eatingStartMinute,
+        calorieTarget,
+        lowDayCalories,
+        activeFastStartMs,
+        gentleSupport,
+        pregnant,
+        Object.hashAllUnordered(lowDays),
+      );
 }
+
+bool _sameInts(Set<int> a, Set<int> b) => identical(a, b) || (a.length == b.length && a.containsAll(b));
 
 class FastingStatus {
   const FastingStatus({

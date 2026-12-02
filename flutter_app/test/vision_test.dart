@@ -140,8 +140,8 @@ void main() {
   test('added oil stays at none until chosen', () {
     expect(AddedFat.beforeChoice, FatAnswer.none);
     expect(AddedFat.grams('rice', FatAnswer.none, 1), 0);
-    final est = MealEstimate(
-      items: const [MealItem(name: 'Rice', grams: 100, kcal: 130, p: 3, c: 28, f: 0)],
+    const est = MealEstimate(
+      items: [MealItem(name: 'Rice', grams: 100, kcal: 130, p: 3, c: 28, f: 0)],
       confidence: 0.8,
       source: 'grok',
     );

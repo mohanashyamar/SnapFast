@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
 import '../data/settings.dart';
+import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/prayer.dart';
 import '../state/providers.dart';
@@ -22,31 +23,29 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return LiveClock(now: now, builder: (clock) => _page(context, ref, clock));
+    return LiveClock(now: now, child: const _TodayBody());
   }
+}
 
-  Widget _page(BuildContext context, WidgetRef ref, DateTime clock) {
+class _TodayBody extends ConsumerWidget {
+  const _TodayBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clock = LiveClock.read(context);
     final settings = ref.watch(settingsProvider);
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final status = FastingEngine.status(settings.fasting, clock);
-    final elapsed = FastingEngine.elapsedHours(status, clock);
-    final stage = FastingEngine.stageAt(elapsed);
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
     final count = FastingEngine.streak(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock);
-    final center = settings.hideNumbers
-        ? (status.fastingOff || status.inEatingWindow ? 'Eating' : 'Fasting')
-        : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
-    final todayMeals = meals.where((m) => _sameDay(m.timestamp, clock)).toList();
+    final todayMeals = meals.where((m) => DayKey.same(m.timestamp, clock)).toList();
     final eaten = todayMeals.fold<int>(0, (a, m) => a + m.calories);
     final protein = todayMeals.fold<double>(0, (a, m) => a + m.proteinG);
     final carbs = todayMeals.fold<double>(0, (a, m) => a + m.carbsG);
     final fat = todayMeals.fold<double>(0, (a, m) => a + m.fatG);
-    final drunk = water.where((w) => _sameDay(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
+    final drunk = water.where((w) => DayKey.same(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
     final ramadan = Hijri.isRamadan(clock, settings.ramadanMode);
-    final next = status.inEatingWindow || status.fastingOff ? null : FastingEngine.nextStage(elapsed);
-
-    final palette = SnapPalette.of(context);
     return FScaffold(
       header: const FHeader(title: Text('Today')),
       child: ListView(
@@ -59,25 +58,7 @@ class TodayScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
           ],
-          Center(
-            child: GestureDetector(
-              onTap: () => context.push('/timer'),
-              child: Column(
-                children: [
-                  FastRing(
-                    progress: status.fastingOff ? 0 : (status.inEatingWindow ? 0 : status.progress),
-                    elapsedHours: elapsed,
-                    goalHours: status.targetHours,
-                    color: status.inEatingWindow ? palette.meal : palette.fasting,
-                    center: center,
-                    subtitle: status.fastingOff ? 'Fasting paused' : stage.label,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('Open timer', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
-                ],
-              ),
-            ),
-          ),
+          const Center(child: _TodayRing()),
           if (!settings.faith) ...[
             const SizedBox(height: 14),
             _week(clock, stamps, settings),
@@ -93,7 +74,8 @@ class TodayScreen extends ConsumerWidget {
               key: const Key('repair-yesterday'),
               variant: .outline,
               onPress: () {
-                final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+                final pressed = LiveClock.read(context);
+                final yesterday = DateTime(pressed.year, pressed.month, pressed.day).subtract(const Duration(days: 1));
                 final day = WeeklyRepair.ymd(yesterday);
                 final week = WeeklyRepair.weekStart(clock);
                 ref.read(settingsProvider.notifier).patch((s) {
@@ -109,17 +91,7 @@ class TodayScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 18),
-          const MicroLabel('Stage'),
-          const SizedBox(height: 10),
-          StageTrack(elapsed: status.inEatingWindow || status.fastingOff ? 0 : elapsed, hideNumbers: settings.hideNumbers),
-          if (next != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              settings.hideNumbers ? 'Next  ${next.label}' : 'Next  ${next.label}  in  ${FastingEngine.clock(Duration(minutes: ((next.fromHours - elapsed) * 60).round()))}',
-              key: const Key('stage-eta'),
-              style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
-            ),
-          ],
+          const _TodayStage(),
           const SizedBox(height: 18),
           const MicroLabel('Protocol'),
           const SizedBox(height: 10),
@@ -203,9 +175,9 @@ class TodayScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    FButton(key: const Key('water-250'), variant: .outline, onPress: () => ref.read(dbProvider).insertWater(clock.millisecondsSinceEpoch, 250), child: const Text('+250 ml')),
+                    FButton(key: const Key('water-250'), variant: .outline, onPress: () => ref.read(dbProvider).insertWater(LiveClock.read(context).millisecondsSinceEpoch, 250), child: const Text('+250 ml')),
                     const SizedBox(width: 8),
-                    FButton(key: const Key('water-500'), variant: .outline, onPress: () => ref.read(dbProvider).insertWater(clock.millisecondsSinceEpoch, 500), child: const Text('+500 ml')),
+                    FButton(key: const Key('water-500'), variant: .outline, onPress: () => ref.read(dbProvider).insertWater(LiveClock.read(context).millisecondsSinceEpoch, 500), child: const Text('+500 ml')),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -278,11 +250,6 @@ class TodayScreen extends ConsumerWidget {
     return mark == DayMark.miss;
   }
 
-  bool _sameDay(int ms, DateTime clock) {
-    final t = DateTime.fromMillisecondsSinceEpoch(ms);
-    return t.year == clock.year && t.month == clock.month && t.day == clock.day;
-  }
-
   Widget _week(DateTime clock, List<MealStamp> stamps, Settings settings) {
     final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -309,5 +276,77 @@ class TodayScreen extends ConsumerWidget {
       DayMark.miss => SnapTokens.pause,
     };
     return Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+  }
+}
+
+class _TodayRing extends ConsumerWidget {
+  const _TodayRing();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
+    return ClockBuilder(
+      builder: (context, clock) {
+        final status = FastingEngine.status(fasting, clock);
+        final elapsed = FastingEngine.elapsedHours(status, clock);
+        final stage = FastingEngine.stageAt(elapsed);
+        final center = gentle
+            ? (status.fastingOff || status.inEatingWindow ? 'Eating' : 'Fasting')
+            : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
+        final palette = SnapPalette.of(context);
+        return GestureDetector(
+          onTap: () => context.push('/timer'),
+          child: Column(
+            children: [
+              FastRing(
+                progress: status.fastingOff ? 0 : (status.inEatingWindow ? 0 : status.progress),
+                elapsedHours: elapsed,
+                goalHours: status.targetHours,
+                color: status.inEatingWindow ? palette.meal : palette.fasting,
+                center: center,
+                subtitle: status.fastingOff ? 'Fasting paused' : stage.label,
+              ),
+              const SizedBox(height: 8),
+              const Text('Open timer', style: TextStyle(color: SnapTokens.label, fontSize: 12)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TodayStage extends ConsumerWidget {
+  const _TodayStage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
+    return ClockBuilder(
+      builder: (context, clock) {
+        final status = FastingEngine.status(fasting, clock);
+        final elapsed = FastingEngine.elapsedHours(status, clock);
+        final active = status.inEatingWindow || status.fastingOff ? 0.0 : elapsed;
+        final next = status.inEatingWindow || status.fastingOff ? null : FastingEngine.nextStage(elapsed);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const MicroLabel('Stage'),
+            const SizedBox(height: 10),
+            StageTrack(elapsed: active, hideNumbers: gentle),
+            if (next != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                gentle ? 'Next  ${next.label}' : 'Next  ${next.label}  in  ${FastingEngine.clock(Duration(minutes: ((next.fromHours - elapsed) * 60).round()))}',
+                key: const Key('stage-eta'),
+                style: const TextStyle(color: SnapTokens.label, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()]),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 }

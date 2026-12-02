@@ -61,7 +61,7 @@ void main() {
     expect(WearActions.parse('water'), WearAction.water);
     expect(WearActions.parse('start'), WearAction.start);
     expect(WearActions.parse('nope') == null, isTrue);
-    final payload = WearPayload(
+    const payload = WearPayload(
       activeStart: 5,
       targetH: 16,
       fastH: 16,

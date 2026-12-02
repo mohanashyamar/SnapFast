@@ -34,13 +34,13 @@ void main() {
   });
 
   test('backup round trip keeps items and rejects a bad password', () {
-    final doc = BackupDocument(
+    const doc = BackupDocument(
       meals: [
         {'t': 1, 'name': 'Rice', 'kcal': 100, 'p': 2.0, 'c': 20.0, 'f': 1.0, 'inWindow': true, 'src': 'snap', 'items': '[{"name":"Rice"}]'},
       ],
-      fasts: const [],
-      water: const [],
-      weights: const [],
+      fasts: [],
+      water: [],
+      weights: [],
       prefs: {'protocol': '16:8', 'premium': true, 'visionConsent': true},
     );
     final json = doc.toJson();

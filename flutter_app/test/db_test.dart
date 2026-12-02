@@ -9,8 +9,8 @@ void main() {
   test('meals keep the per-item breakdown and stay editable', () async {
     final db = SnapFastDb.memory();
     addTearDown(db.close);
-    final estimate = MealEstimate(
-      items: const [
+    const estimate = MealEstimate(
+      items: [
         MealItem(name: 'Rice', grams: 150, kcal: 195, p: 4, c: 42, f: 0.5),
         MealItem(name: 'Dal', grams: 120, kcal: 140, p: 8, c: 20, f: 3),
       ],

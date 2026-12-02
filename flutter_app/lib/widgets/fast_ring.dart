@@ -30,22 +30,24 @@ class FastRing extends StatelessWidget {
       key: const Key('fast-ring'),
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RingPainter(
-          progress: progress.clamp(0, 1.15),
-          elapsedHours: elapsedHours,
-          goalHours: goalHours <= 0 ? 16 : goalHours,
-          color: color,
-          track: color.withValues(alpha: 0.16),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(center, key: const Key('fast-center'), style: TextStyle(color: color, fontSize: 40, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
-              const SizedBox(height: 4),
-              Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
-            ],
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _RingPainter(
+            progress: progress.clamp(0, 1.15),
+            elapsedHours: elapsedHours,
+            goalHours: goalHours <= 0 ? 16 : goalHours,
+            color: color,
+            track: color.withValues(alpha: 0.16),
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(center, key: const Key('fast-center'), style: TextStyle(color: color, fontSize: 40, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
+                const SizedBox(height: 4),
+                Text(subtitle, style: const TextStyle(color: SnapTokens.label, fontSize: 12)),
+              ],
+            ),
           ),
         ),
       ),

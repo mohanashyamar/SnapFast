@@ -62,7 +62,25 @@ class SnapFastDb extends _$SnapFastDb {
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (migrator) async {
+          await migrator.createAll();
+          await _indexes();
+        },
+        onUpgrade: (migrator, from, to) async {
+          if (from < 2) await _indexes();
+        },
+      );
+
+  Future<void> _indexes() async {
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_meal_timestamp ON meal_rows (timestamp)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_fast_start ON fast_rows (start_ms)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_water_timestamp ON water (timestamp)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_weight_timestamp ON weight_rows (timestamp)');
+  }
 
   static Future<SnapFastDb> open() async {
     return SnapFastDb(LazyDatabase(() async {
@@ -113,21 +131,18 @@ class SnapFastDb extends _$SnapFastDb {
   Stream<List<CustomFoodRow>> watchCustomFoods() => select(customFoodRows).watch();
 
   Future<void> restoreMeals(List<MealRowsCompanion> rows) async {
-    final existing = await allMeals();
+    final existing = {for (final meal in await allMeals()) '${meal.timestamp}|${meal.name}'};
     for (final row in rows) {
-      final t = row.timestamp.value;
-      final name = row.name.value;
-      final dup = existing.any((m) => m.timestamp == t && m.name == name);
-      if (!dup) await into(mealRows).insert(row);
+      if (existing.add('${row.timestamp.value}|${row.name.value}')) {
+        await into(mealRows).insert(row);
+      }
     }
   }
 
   Future<void> restoreFasts(List<FastRowsCompanion> rows) async {
-    final existing = await allFasts();
+    final existing = {for (final fast in await allFasts()) fast.startMs};
     for (final row in rows) {
-      final start = row.startMs.value;
-      if (existing.any((f) => f.startMs == start)) continue;
-      await into(fastRows).insert(row);
+      if (existing.add(row.startMs.value)) await into(fastRows).insert(row);
     }
   }
 }
