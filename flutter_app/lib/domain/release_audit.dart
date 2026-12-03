@@ -1,0 +1,30 @@
+/// Play-side checks that can be read from the repo without a device.
+class ReleaseAudit {
+  const ReleaseAudit._();
+
+  static const blockedPermissions = [
+    'android.permission.QUERY_ALL_PACKAGES',
+    'android.permission.READ_SMS',
+    'android.permission.RECEIVE_SMS',
+    'android.permission.READ_CONTACTS',
+    'android.permission.ACCESS_FINE_LOCATION',
+    'android.permission.ACCESS_BACKGROUND_LOCATION',
+    'android.permission.RECORD_AUDIO',
+    'android.permission.READ_CALL_LOG',
+  ];
+
+  static List<String> manifestIssues(String xml) {
+    final issues = <String>[];
+    if (!xml.contains('android.permission.INTERNET')) issues.add('INTERNET');
+    if (!xml.contains('android.permission.CAMERA')) issues.add('CAMERA');
+    if (!xml.contains('android.hardware.camera" android:required="false"')) issues.add('camera-optional');
+    if (!xml.contains('android:windowSoftInputMode="adjustResize"')) issues.add('adjustResize');
+    if (!xml.contains('android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"')) {
+      issues.add('boot-receiver');
+    }
+    for (final name in blockedPermissions) {
+      if (xml.contains(name)) issues.add(name);
+    }
+    return issues;
+  }
+}

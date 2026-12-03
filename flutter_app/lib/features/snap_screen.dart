@@ -255,8 +255,9 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       title: 'Meal',
       expand: true,
       child: Builder(builder: (context) => MealEditor(
-        draft: MealDraft(estimate: estimate, photo: _lastJpeg),
+        draft: MealDraft(estimate: estimate, photo: _lastJpeg, loggedAt: DateTime.now()),
         gentle: ref.read(settingsProvider).gentle,
+        faith: ref.read(settingsProvider).faith,
         onRetake: () {
           Navigator.of(context).pop();
           setState(() { _tab = 0; _held = null; _issues = {}; });
@@ -265,14 +266,15 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
           Navigator.of(context).pop();
           setState(() => _tab = 2);
         },
-        onSave: (saved) async {
+        onSave: (edit) async {
           final settings = ref.read(settingsProvider);
-          final status = FastingEngine.status(settings.fasting);
+          final status = FastingEngine.status(settings.fasting, edit.loggedAt);
           final db = ref.read(dbProvider);
           await db.insertMeal(mealCompanion(
-            saved,
-            timestamp: DateTime.now().millisecondsSinceEpoch,
+            edit.estimate,
+            timestamp: edit.loggedAt.millisecondsSinceEpoch,
             withinWindow: status.inEatingWindow || status.fastingOff,
+            note: edit.note,
           ));
           final host = this.context;
           if (host.mounted) {

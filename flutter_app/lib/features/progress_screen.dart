@@ -8,6 +8,8 @@ import '../domain/body_log.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/feel_insight.dart';
+import '../domain/rhythm_plan.dart';
+import '../domain/rhythm_share.dart';
 import '../domain/week_stats.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -37,6 +39,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final faith = ref.watch(settingsProvider.select((s) => s.faith));
     final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
     final repaired = ref.watch(settingsProvider.select((s) => s.repairedDays));
+    final rests = RhythmPlan.dates(ref.watch(settingsProvider.select((s) => s.restDays)));
     final waterTarget = ref.watch(settingsProvider.select((s) => s.waterTarget));
     final weightUnit = BodyLog.parse(ref.watch(settingsProvider.select((s) => s.weightUnit)));
     final calm = gentle || faith;
@@ -81,6 +84,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           settings: fasting,
           hideCalorieMiss: gentle,
           repairedDays: repaired,
+          restDays: rests,
         ),
     ];
     return FScaffold(
@@ -92,7 +96,13 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         children: [
           Text(feelLine, key: const Key('feel-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
           const SizedBox(height: 12),
-          RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: faith),
+          RhythmCard(
+            marks: marks,
+            days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+            gentle: gentle,
+            faith: faith,
+            feels: RhythmShare.feelsFor(fasts, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))]),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [

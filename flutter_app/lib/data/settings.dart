@@ -73,6 +73,7 @@ class Settings {
     this.dialFinish = 'obsidian',
     this.rhythmSeen = 0,
     this.weightUnit = 'kg',
+    this.restDays = const {},
   });
 
   final bool onboarded;
@@ -131,6 +132,7 @@ class Settings {
   final String dialFinish;
   final int rhythmSeen;
   final String weightUnit;
+  final Set<int> restDays;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -228,6 +230,7 @@ class Settings {
     String? dialFinish,
     int? rhythmSeen,
     String? weightUnit,
+    Set<int>? restDays,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -286,6 +289,7 @@ class Settings {
       dialFinish: dialFinish ?? this.dialFinish,
       rhythmSeen: rhythmSeen ?? this.rhythmSeen,
       weightUnit: weightUnit ?? this.weightUnit,
+      restDays: restDays ?? this.restDays,
     );
   }
 
@@ -346,6 +350,7 @@ class Settings {
         'dialFinish': dialFinish,
         'rhythmSeen': rhythmSeen,
         'weightUnit': weightUnit == 'lb' ? 'lb' : 'kg',
+        'restDays': restDays.toList(),
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -407,6 +412,7 @@ class Settings {
       dialFinish: o['dialFinish'] as String? ?? 'obsidian',
       rhythmSeen: (o['rhythmSeen'] as num?)?.toInt() ?? 0,
       weightUnit: o['weightUnit'] == 'lb' ? 'lb' : 'kg',
+      restDays: _intSet(o['restDays']),
     );
   }
 }

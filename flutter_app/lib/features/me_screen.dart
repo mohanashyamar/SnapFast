@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config.dart';
 import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
@@ -20,6 +21,7 @@ class MeScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final hub = ref.watch(meHubProvider);
     final protocol = Protocol.of(settings.protocolId).label;
+    final calm = settings.hideScores;
     return ListenableBuilder(
       listenable: hub,
       builder: (context, _) => FScaffold(
@@ -36,8 +38,8 @@ class MeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
-                    style: SnapType.figures(SnapType.body),
+                    calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
+                    style: calm ? SnapType.body : SnapType.figures(SnapType.body),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -67,7 +69,7 @@ class MeScreen extends ConsumerWidget {
             SnapNavRow(
               icon: FLucideIcons.timer,
               title: 'Fasting & Eating Window',
-              subtitle: '$protocol · window at ${meClock(settings.eatingStartMinute)}',
+              subtitle: calm ? 'Window and rest days' : '$protocol · window at ${meClock(settings.eatingStartMinute)}',
               onTap: () => context.go('/me/fasting'),
             ),
             SnapNavRow(
@@ -104,7 +106,7 @@ class MeScreen extends ConsumerWidget {
             SnapNavRow(
               icon: FLucideIcons.info,
               title: 'About & Credits',
-              subtitle: '2.4.0 · open-source licenses',
+              subtitle: '${AppRelease.name} · open-source licenses',
               onTap: () => context.go('/me/credits'),
             ),
           ],

@@ -9,9 +9,11 @@ import 'config.dart';
 import 'data/db.dart';
 import 'data/settings.dart';
 import 'state/providers.dart';
+import 'widgets/snap_guard.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SnapGuard.install();
   final prefs = await SharedPreferences.getInstance();
   final store = PrefsSettingsStore(prefs);
   final settings = store.load();

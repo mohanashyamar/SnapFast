@@ -9,10 +9,11 @@ import 'package:go_router/go_router.dart';
 import '../data/db.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
+import '../domain/vision.dart';
 import '../domain/export.dart';
 import '../domain/fast_log.dart';
 import '../domain/meal_favorites.dart';
-import '../domain/vision.dart';
+import '../domain/meal_timing.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
@@ -157,7 +158,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               )
             else if (visibleMeals.isEmpty && dayMeals.isNotEmpty)
               const Text('No meals match this filter.'),
-            for (final meal in visibleMeals) _mealCard(context, meal, gentle || tone.faith, gentle || tone.faith),
+            for (final meal in visibleMeals) _mealCard(context, meal, gentle, tone.faith),
             for (final fast in dayFasts) _fastCard(fast, tone.gentle, tone.faith),
             const SizedBox(height: SnapSpace.s2),
             SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
@@ -332,8 +333,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     return names[day.weekday - 1];
   }
 
-  Widget _mealCard(BuildContext context, MealRow meal, bool gentle, bool hideNumbers) {
+  Widget _mealCard(BuildContext context, MealRow meal, bool gentle, bool faith) {
+    final hideNumbers = gentle || faith;
     final items = MealItems.decode(meal.itemsJson);
+    final note = MealItems.noteOf(meal.itemsJson);
+    final past = DayKey.fromMs(meal.timestamp) != DayKey.of(DateTime.now());
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Dismissible(
@@ -341,7 +345,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         background: ColoredBox(color: SnapTokens.pause.withValues(alpha: 0.25), child: const Align(alignment: Alignment.centerRight, child: Padding(padding: EdgeInsets.only(right: 12), child: Text('Remove')))),
         onDismissed: (_) => _removeMeal(meal),
         child: GestureDetector(
-        onTap: () => _edit(context, ref, meal, gentle),
+        onTap: () => _edit(context, ref, meal, gentle, faith),
         child: RepaintBoundary(child: HairlineCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,12 +361,23 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               for (final item in items)
                 Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
             ],
+            if (note.isNotEmpty) ...[
+              const SizedBox(height: SnapSpace.s2),
+              Text(note, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            ],
             const SizedBox(height: SnapSpace.s2),
             Wrap(
               spacing: SnapSpace.s2,
               runSpacing: SnapSpace.s2,
               children: [
-                FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
+                FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle, faith), child: const Text('Edit items')),
+                if (past)
+                  FButton(
+                    key: Key('log-today-${meal.id}'),
+                    variant: .outline,
+                    onPress: () => _logToday(meal),
+                    child: const Text('Log for today'),
+                  ),
                 FButton(
                   key: Key('pin-${meal.id}'),
                   variant: meal.pinned ? .primary : .outline,
@@ -524,6 +539,18 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     );
   }
 
+  Future<void> _logToday(MealRow meal) async {
+    final settings = ref.read(settingsProvider);
+    final now = DateTime.now();
+    final when = MealTiming.forToday(DateTime.fromMillisecondsSinceEpoch(meal.timestamp), now);
+    final status = FastingEngine.status(settings.fasting, when);
+    await ref.read(dbProvider).insertMeal(duplicateForToday(
+          meal,
+          now: now,
+          withinWindow: status.inEatingWindow || status.fastingOff,
+        ));
+  }
+
   Future<void> _relog(WidgetRef ref, MealRow meal) async {
     await ref.read(dbProvider).insertMeal(MealRowsCompanion.insert(
           timestamp: DateTime.now().millisecondsSinceEpoch,
@@ -538,15 +565,21 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         ));
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, MealRow meal, bool gentle) async {
+  Future<void> _edit(BuildContext context, WidgetRef ref, MealRow meal, bool gentle, bool faith) async {
     await showSnapSheet<void>(
       context: context,
       title: 'Meal',
       expand: true,
       child: Builder(
         builder: (sheet) => MealEditor(
-        draft: MealDraft(estimate: estimateFromMeal(meal), mealId: meal.id),
+        draft: MealDraft(
+          estimate: estimateFromMeal(meal),
+          mealId: meal.id,
+          loggedAt: DateTime.fromMillisecondsSinceEpoch(meal.timestamp),
+          note: MealItems.noteOf(meal.itemsJson),
+        ),
         gentle: gentle,
+        faith: faith,
         pinned: meal.pinned,
         onPinned: (pinned) async {
           await ref.read(dbProvider).replaceMeal(meal.copyWith(pinned: pinned));
@@ -555,19 +588,22 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           await ref.read(dbProvider).deleteMeal(meal.id);
           if (sheet.mounted) Navigator.of(sheet).pop();
         },
-        onSave: (saved) async {
-          final items = saved.forLog();
+        onSave: (edit) async {
+          final items = edit.estimate.forLog();
           var fresh = meal;
           for (final row in await ref.read(dbProvider).allMeals()) {
             if (row.id == meal.id) fresh = row;
           }
+          final status = FastingEngine.status(ref.read(settingsProvider).fasting, edit.loggedAt);
           await ref.read(dbProvider).replaceMeal(fresh.copyWith(
-                name: saved.name,
-                calories: saved.calories,
-                proteinG: saved.proteinG,
-                carbsG: saved.carbsG,
-                fatG: saved.fatG,
-                itemsJson: MealItems.encode(items),
+                name: edit.estimate.name,
+                calories: edit.estimate.calories,
+                proteinG: edit.estimate.proteinG,
+                carbsG: edit.estimate.carbsG,
+                fatG: edit.estimate.fatG,
+                timestamp: edit.loggedAt.millisecondsSinceEpoch,
+                withinWindow: status.inEatingWindow || status.fastingOff,
+                itemsJson: MealItems.encode(items, note: edit.note),
               ));
           if (sheet.mounted) Navigator.of(sheet).pop();
         },

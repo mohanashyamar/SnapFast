@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config.dart';
 import '../credits.dart';
 import '../data/settings.dart';
 import '../domain/cuisine.dart';
@@ -19,6 +20,7 @@ import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
+import 'rhythm_plan_card.dart';
 
 class MePage extends StatelessWidget {
   const MePage({super.key, required this.title, required this.children});
@@ -62,6 +64,17 @@ int _shiftMinute(int minute, int delta) {
   final next = (minute + delta) % 1440;
   return next < 0 ? next + 1440 : next;
 }
+
+String _calmProtocol(Protocol protocol) => switch (protocol.id) {
+      '12:12' => 'Balanced',
+      '14:10' => 'Shorter',
+      '16:8' => 'Steady',
+      '18:6' => 'Longer',
+      'OMAD' => 'One meal',
+      '5:2' => 'Two easy days',
+      'custom' => 'Your plan',
+      _ => 'A plan',
+    };
 
 String meClock(int minute) {
   final h = (minute ~/ 60) % 24;
@@ -180,6 +193,7 @@ class FastingSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final calm = settings.hideScores;
     return MePage(
       title: 'Fasting & Eating Window',
       children: [
@@ -193,39 +207,41 @@ class FastingSettingsPage extends ConsumerWidget {
                 onPress: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport)
                     ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id))
                     : null,
-                child: Text(protocol.label),
+                child: Text(calm ? _calmProtocol(protocol) : protocol.label),
               ),
           ],
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FButton(
               variant: .outline,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440)),
-              child: const Text('-1 h'),
+              child: Text(calm ? 'Earlier' : '-1 h'),
             ),
-            const SizedBox(width: 8),
-            Text('Window starts ${meClock(settings.eatingStartMinute)}', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            const SizedBox(width: 8),
+            Text(calm ? 'Window start' : 'Window starts ${meClock(settings.eatingStartMinute)}', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
             FButton(
               variant: .outline,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440)),
-              child: const Text('+1 h'),
+              child: Text(calm ? 'Later' : '+1 h'),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FButton(
               variant: .outline,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget - 250).clamp(250, 5000))),
               child: const Text('Goal −'),
             ),
-            const SizedBox(width: 8),
-            Text(settings.hideNumbers ? 'Water goal' : '${settings.waterTarget} ml', style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            const SizedBox(width: 8),
+            Text(calm ? 'Water goal' : '${settings.waterTarget} ml', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
             FButton(
               variant: .outline,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget + 250).clamp(250, 5000))),
@@ -236,12 +252,14 @@ class FastingSettingsPage extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(
           settings.faith
-              ? 'Times follow the window you set. There is no score.'
+              ? 'The window follows suhoor and iftar. A pause is not a miss.'
               : settings.gentle
                   ? 'Shift the window gently. Numbers stay tucked away.'
                   : 'Each step moves the window by an hour, or the water goal by 250 ml.',
           style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, height: 1.35),
         ),
+        const SizedBox(height: 8),
+        const RhythmPlanCard(showShift: false),
         const SizedBox(height: 8),
         Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         Wrap(
@@ -650,7 +668,7 @@ class CreditsPage extends StatelessWidget {
     return MePage(
       title: 'About & Credits',
       children: [
-        const Text('SnapFast 2.4.0+29', style: SnapType.body),
+        const Text('SnapFast ${AppRelease.label}', style: SnapType.body),
         const SizedBox(height: 8),
         Text('Inter is included with Forui under the SIL Open Font License.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         for (final entry in packageLicenses.entries)

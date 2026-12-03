@@ -92,6 +92,7 @@ void main() {
     await _reveal(tester, find.text('Fasting & Eating Window'));
     await tester.tap(find.text('Fasting & Eating Window'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('+1 h'));
     await tester.tap(find.text('+1 h'));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.eatingStartMinute, 13 * 60);
@@ -272,7 +273,7 @@ Widget _editor(ValueChanged<MealEstimate> onSave) {
             ),
           ),
           gentle: false,
-          onSave: onSave,
+          onSave: (edit) => onSave(edit.estimate),
         ),
       ),
     ),

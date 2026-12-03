@@ -15,6 +15,8 @@ import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
 import '../domain/rhythm.dart';
+import '../domain/rhythm_plan.dart';
+import '../domain/rhythm_share.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -28,6 +30,7 @@ import '../widgets/live_clock.dart';
 import '../widgets/stage_dial.dart';
 import '../widgets/water_vessel.dart';
 import 'quick_actions.dart';
+import 'rhythm_plan_card.dart';
 import 'today_enhancements.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -128,13 +131,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final drunk = water.where((w) => DayKey.same(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
     final ramadan = Hijri.isRamadan(clock, settings.ramadanMode);
     final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
-    final yMark = FastingEngine.markDay(day: yesterday, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays);
+    final rests = RhythmPlan.dates(settings.restDays);
+    final yMark = FastingEngine.markDay(day: yesterday, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests);
     final stages = RhythmRules.dialStages(gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith);
     final animate = HapticsService.motionAllowed(context);
     final weekStart = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
     final weekMarks = [
       for (var i = 0; i < 7; i++)
-        FastingEngine.markDay(day: weekStart.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays),
+        FastingEngine.markDay(day: weekStart.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests),
     ];
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
@@ -173,18 +177,22 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapColors.of(context).label)),
-              SnapButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), label: Protocol.of(settings.protocolId).label),
+              const SizedBox(height: 8),
+              SnapButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), label: settings.hideScores ? 'Plan' : Protocol.of(settings.protocolId).label),
             ],
           ),
+          const SizedBox(height: 8),
+          const RhythmPlanCard(),
           if (ramadan) ...[
             const SizedBox(height: 6),
-            Text(PrayerCalc.day(clock, City.byId(settings.cityId)).label, style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+            Text(
+              settings.hideScores ? 'Suhoor and iftar follow the city you set.' : PrayerCalc.day(clock, City.byId(settings.cityId)).label,
+              style: settings.hideScores ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            ),
           ],
           if (_toast != null) ...[
             const SizedBox(height: 8),
@@ -214,6 +222,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 days: [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))],
                 gentle: settings.gentle,
                 faith: false,
+                feels: RhythmShare.feelsFor(fasts, [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))]),
               ),
             ),
           if (!settings.faith) ...[
@@ -312,7 +321,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays)} days with rhythm',
+                '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests)} days with rhythm',
                 key: const Key('streak-count'),
                 style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()]),
               ),
@@ -357,26 +366,37 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Future<void> _editMeal(BuildContext context, WidgetRef ref, MealRow meal, bool gentle) async {
+    final faith = ref.read(settingsProvider).faith;
     await showSnapSheet<void>(
       context: context,
       title: 'Meal',
       expand: true,
       child: Builder(
         builder: (sheet) => MealEditor(
-          draft: MealDraft(estimate: estimateFromMeal(meal), mealId: meal.id),
+          draft: MealDraft(
+            estimate: estimateFromMeal(meal),
+            mealId: meal.id,
+            loggedAt: DateTime.fromMillisecondsSinceEpoch(meal.timestamp),
+            note: MealItems.noteOf(meal.itemsJson),
+          ),
           gentle: gentle,
+          faith: faith,
           onDelete: () async {
             await ref.read(dbProvider).deleteMeal(meal.id);
             if (sheet.mounted) Navigator.of(sheet).pop();
           },
-          onSave: (saved) async {
+          onSave: (edit) async {
+            final settings = ref.read(settingsProvider);
+            final status = FastingEngine.status(settings.fasting, edit.loggedAt);
             await ref.read(dbProvider).replaceMeal(meal.copyWith(
-                  name: saved.name,
-                  calories: saved.calories,
-                  proteinG: saved.proteinG,
-                  carbsG: saved.carbsG,
-                  fatG: saved.fatG,
-                  itemsJson: MealItems.encode(saved.forLog()),
+                  name: edit.estimate.name,
+                  calories: edit.estimate.calories,
+                  proteinG: edit.estimate.proteinG,
+                  carbsG: edit.estimate.carbsG,
+                  fatG: edit.estimate.fatG,
+                  timestamp: edit.loggedAt.millisecondsSinceEpoch,
+                  withinWindow: status.inEatingWindow || status.fastingOff,
+                  itemsJson: MealItems.encode(edit.estimate.forLog(), note: edit.note),
                 ));
             if (sheet.mounted) Navigator.of(sheet).pop();
           },
