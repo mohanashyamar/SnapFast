@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../config.dart';
 import '../data/db.dart';
-import '../data/settings.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../domain/export.dart';
@@ -295,11 +294,32 @@ class MeHub extends ChangeNotifier {
     try {
       final sealed = await ref.read(accountProvider).download();
       final plain = BackupCrypto.decrypt(sealed, backupPassword.text);
-      await _import(plain);
-      _note('Backup restored.');
+      _note(await _import(plain));
+    } on FormatException catch (error) {
+      debugNote('backup restore', error);
+      _note(error.message == 'password' ? PlatformGuidance.backupPasswordMismatch : PlatformGuidance.backupCorrupt);
     } catch (error) {
       debugNote('backup restore', error);
-      _note('Restore did not change anything.');
+      _note(PlatformGuidance.backupCorrupt);
+    }
+  }
+
+  Future<void> importLocal() async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final files = dir.listSync().whereType<File>().where((file) {
+        final name = file.path.split(Platform.pathSeparator).last;
+        return RegExp(r'^snapfast-\d+\.json$').hasMatch(name);
+      }).toList();
+      if (files.isEmpty) {
+        _note(PlatformGuidance.backupLocalMissing);
+        return;
+      }
+      files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+      _note(await _import(await files.first.readAsString()));
+    } catch (error) {
+      debugNote('local restore', error);
+      _note(PlatformGuidance.backupCorrupt);
     }
   }
 
@@ -326,40 +346,19 @@ class MeHub extends ChangeNotifier {
     return Uint8List.fromList(utf8.encode(doc.toJson()));
   }
 
-  Future<void> _import(String raw) async {
-    final doc = BackupDocument.fromJson(raw);
-    final db = ref.read(dbProvider);
-    await db.restoreMeals([
-      for (final m in doc.meals)
-        MealRowsCompanion.insert(
-          timestamp: (m['t'] as num).toInt(),
-          name: m['name'] as String? ?? 'Meal',
-          calories: (m['kcal'] as num?)?.toInt() ?? 0,
-          proteinG: (m['p'] as num?)?.toDouble() ?? 0,
-          carbsG: (m['c'] as num?)?.toDouble() ?? 0,
-          fatG: (m['f'] as num?)?.toDouble() ?? 0,
-          withinWindow: Value((m['inWindow'] as bool?) ?? true),
-          source: Value(m['src'] as String? ?? 'restore'),
-          itemsJson: Value(m['items'] as String? ?? ''),
-          pinned: Value(m['pinned'] == true),
-        ),
-    ]);
-    await db.restoreFasts([
-      for (final f in doc.fasts)
-        FastRowsCompanion.insert(
-          startMs: (f['start'] as num).toInt(),
-          endMs: Value((f['end'] as num?)?.toInt()),
-          targetHours: (f['target'] as num?)?.toInt() ?? 16,
-          protocolId: f['protocol'] as String? ?? '16:8',
-          feel: Value(f['feel'] as String?),
-          note: Value(f['note'] as String? ?? ''),
-        ),
-    ]);
-    final prefs = doc.prefs;
-    if (prefs.isNotEmpty) {
-      final current = ref.read(settingsProvider);
-      await ref.read(settingsProvider.notifier).update(Settings.fromJson({...current.toJson(), ...prefs}));
+  Future<String> _import(String raw) async {
+    final current = ref.read(settingsProvider);
+    final intake = BackupIntake.parse(raw, current);
+    final doc = intake.document;
+    if (doc == null || intake.settings == null) {
+      return intake.fault == BackupFault.incompatible ? PlatformGuidance.backupIncompatible : PlatformGuidance.backupCorrupt;
     }
+    final message = BackupIntake.messageFor(doc);
+    if (message == PlatformGuidance.backupNothing) return message;
+    final empty = doc.meals.isEmpty && doc.fasts.isEmpty && doc.water.isEmpty && doc.weights.isEmpty;
+    if (!empty) await ref.read(dbProvider).restoreDocument(doc);
+    if (doc.prefs.isNotEmpty) await ref.read(settingsProvider.notifier).update(intake.settings!);
+    return message;
   }
 
   String planLabel(String id) {

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../data/db.dart';
+import 'backup.dart';
 
 class LocalExport {
   const LocalExport._();
@@ -47,7 +48,7 @@ class LocalExport {
   }) {
     return jsonEncode({
       'app': 'SnapFast',
-      'version': 1,
+      'version': BackupDocument.formatVersion,
       'exportedAt': DateTime.now().toIso8601String(),
       'meals': [
         for (final meal in meals)

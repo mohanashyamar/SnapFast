@@ -5,6 +5,10 @@ import 'package:flutter/foundation.dart';
 
 import 'package:pointycastle/export.dart';
 
+import '../data/settings.dart';
+import 'fast_log.dart';
+import 'platform_guidance.dart';
+
 class BackupChunks {
   const BackupChunks._();
 
@@ -149,7 +153,25 @@ class BackupDocument {
     'haptics',
     'dialFinish',
     'rhythmSeen',
+    'activeFastStartMs',
+    'visionConsent',
+    'reflection',
+    'palette',
+    'cuisine',
+    'repairWeek',
+    'repairsUsed',
+    'repairedDays',
+    'reminders',
+    'hydrationReminders',
+    'quietHoursOn',
+    'quietStartMinute',
+    'quietEndMinute',
+    'materialYou',
+    'healthSync',
+    'weightUnit',
   };
+
+  static const formatVersion = 2;
 
   String toJson() {
     final kept = <String, Object?>{};
@@ -158,7 +180,7 @@ class BackupDocument {
     }
     return jsonEncode({
       'app': 'SnapFast',
-      'version': 1,
+      'version': formatVersion,
       'exportedAt': DateTime.now().millisecondsSinceEpoch,
       'meals': meals,
       'fasts': fasts,
@@ -169,21 +191,223 @@ class BackupDocument {
   }
 
   static BackupDocument fromJson(String raw) {
-    final o = jsonDecode(raw);
-    if (o is! Map || o['app'] != 'SnapFast') throw const FormatException('not a SnapFast backup');
-    List<Map<String, Object?>> list(String key) {
-      final arr = o[key];
-      if (arr is! List) return const [];
-      return [for (final row in arr) if (row is Map) Map<String, Object?>.from(row)];
+    final read = BackupDocument.read(raw);
+    final document = read.document;
+    if (document == null) {
+      throw FormatException(read.fault == BackupFault.incompatible ? 'incompatible' : 'corrupt');
     }
+    return document;
+  }
 
-    final prefsRaw = o['prefs'];
-    final prefs = <String, Object?>{};
-    if (prefsRaw is Map) {
-      for (final entry in prefsRaw.entries) {
-        if (prefKeys.contains(entry.key)) prefs[entry.key.toString()] = entry.value;
+  /// A full read. A bad file returns a fault and never a partial document.
+  static BackupRead read(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const BackupRead.fail(BackupFault.corrupt);
+      if (decoded['app'] != 'SnapFast') return const BackupRead.fail(BackupFault.incompatible);
+      final version = decoded['version'];
+      final parsedVersion = version == null ? 1 : version is num ? version.toInt() : null;
+      if (parsedVersion == null || parsedVersion < 1 || parsedVersion > formatVersion) {
+        return const BackupRead.fail(BackupFault.incompatible);
+      }
+      final meals = _rows(decoded['meals'], _meal);
+      final fasts = _rows(decoded['fasts'], _fast);
+      final water = _rows(decoded['water'], _water);
+      final weights = _rows(decoded['weights'], _weight);
+      if (meals == null || fasts == null || water == null || weights == null) {
+        return const BackupRead.fail(BackupFault.corrupt);
+      }
+      final prefs = _prefs(decoded['prefs']);
+      if (prefs == null) return const BackupRead.fail(BackupFault.corrupt);
+      return BackupRead.ok(BackupDocument(meals: meals, fasts: fasts, water: water, weights: weights, prefs: prefs));
+    } on FormatException {
+      return const BackupRead.fail(BackupFault.corrupt);
+    }
+  }
+
+  static List<Map<String, Object?>>? _rows(Object? raw, Map<String, Object?>? Function(Map<Object?, Object?> row) parse) {
+    if (raw == null) return const [];
+    if (raw is! List) return null;
+    if (raw.length > 50000) return null;
+    final out = <Map<String, Object?>>[];
+    for (final row in raw) {
+      if (row is! Map) return null;
+      final parsed = parse(Map<Object?, Object?>.from(row));
+      if (parsed == null) return null;
+      out.add(parsed);
+    }
+    return out;
+  }
+
+  static Map<String, Object?>? _meal(Map<Object?, Object?> row) {
+    final timestamp = _positive(row['t']);
+    final name = row['name'];
+    if (timestamp == null || name is! String || name.trim().isEmpty) return null;
+    final calories = _int(row['kcal'], fallback: 0);
+    final protein = _double(row['p'], fallback: 0.0);
+    final carbs = _double(row['c'], fallback: 0.0);
+    final fat = _double(row['f'], fallback: 0.0);
+    if (calories == null || protein == null || carbs == null || fat == null) return null;
+    if (calories < 0 || protein < 0 || carbs < 0 || fat < 0) return null;
+    final window = _bool(row.containsKey('inWindow') ? row['inWindow'] : true);
+    final source = row.containsKey('src') ? row['src'] : 'restore';
+    final items = row.containsKey('items') ? row['items'] : '';
+    if (window == null || source is! String || items is! String) return null;
+    final meal = <String, Object?>{
+      't': timestamp,
+      'name': name.trim(),
+      'kcal': calories,
+      'p': protein,
+      'c': carbs,
+      'f': fat,
+      'inWindow': window,
+      'src': source,
+      'items': items,
+    };
+    if (row.containsKey('pinned')) {
+      final pinned = _bool(row['pinned']);
+      if (pinned == null) return null;
+      meal['pinned'] = pinned;
+    }
+    return meal;
+  }
+
+  static Map<String, Object?>? _fast(Map<Object?, Object?> row) {
+    final start = _positive(row['start']);
+    if (start == null) return null;
+    int? end;
+    if (row.containsKey('end') && row['end'] != null) {
+      end = _positive(row['end']);
+      if (end == null || end < start) return null;
+    }
+    final target = _int(row.containsKey('target') ? row['target'] : 16, fallback: null);
+    if (target == null || target < 1 || target > 72) return null;
+    final protocol = row.containsKey('protocol') ? row['protocol'] : '16:8';
+    if (protocol is! String || protocol.trim().isEmpty || protocol.length > 32) return null;
+    final fast = <String, Object?>{
+      'start': start,
+      'target': target,
+      'protocol': protocol.trim(),
+    };
+    if (end != null) fast['end'] = end;
+    if (row.containsKey('feel')) {
+      final feel = row['feel'];
+      if (feel == null || feel == '') {
+        fast['feel'] = null;
+      } else if (feel is String && FastLog.parseFeel(feel) != null) {
+        fast['feel'] = feel;
+      } else {
+        return null;
       }
     }
-    return BackupDocument(meals: list('meals'), fasts: list('fasts'), water: list('water'), weights: list('weights'), prefs: prefs);
+    if (row.containsKey('note')) {
+      final note = row['note'];
+      if (note is! String) return null;
+      fast['note'] = FastLog.cleanNote(note);
+    }
+    return fast;
+  }
+
+  static Map<String, Object?>? _water(Map<Object?, Object?> row) {
+    final timestamp = _positive(row['t']);
+    final ml = _int(row['ml'], fallback: null);
+    if (timestamp == null || ml == null || ml < 0 || ml > 20000) return null;
+    return {'t': timestamp, 'ml': ml};
+  }
+
+  static Map<String, Object?>? _weight(Map<Object?, Object?> row) {
+    final timestamp = _positive(row['t']);
+    final kg = _double(row['kg'], fallback: null);
+    if (timestamp == null || kg == null || kg < 20 || kg > 400) return null;
+    final source = row.containsKey('src') ? row['src'] : 'manual';
+    if (source is! String) return null;
+    return {'t': timestamp, 'kg': kg, 'src': source};
+  }
+
+  static Map<String, Object?>? _prefs(Object? raw) {
+    if (raw == null) return const {};
+    if (raw is! Map) return null;
+    final prefs = <String, Object?>{};
+    for (final entry in raw.entries) {
+      if (!prefKeys.contains(entry.key)) continue;
+      if (!_prefValue(entry.value)) return null;
+      prefs[entry.key.toString()] = entry.value;
+    }
+    return prefs;
+  }
+
+  static bool _prefValue(Object? value) {
+    if (value == null || value is bool || value is num || value is String) return true;
+    if (value is List) return value.every(_prefValue);
+    return false;
+  }
+
+  static int? _positive(Object? raw) {
+    if (raw is! num) return null;
+    final value = raw.toInt();
+    if (value <= 0) return null;
+    return value;
+  }
+
+  static int? _int(Object? raw, {required int? fallback}) {
+    if (raw == null) return fallback;
+    if (raw is! num) return null;
+    return raw.toInt();
+  }
+
+  static double? _double(Object? raw, {required double? fallback}) {
+    if (raw == null) return fallback;
+    if (raw is! num) return null;
+    return raw.toDouble();
+  }
+
+  static bool? _bool(Object? raw) {
+    if (raw is bool) return raw;
+    if (raw is num && (raw == 0 || raw == 1)) return raw == 1;
+    if (raw == 'true') return true;
+    if (raw == 'false') return false;
+    return null;
+  }
+}
+
+enum BackupFault { corrupt, incompatible }
+
+class BackupRead {
+  const BackupRead.ok(this.document) : fault = null;
+
+  const BackupRead.fail(this.fault) : document = null;
+
+  final BackupDocument? document;
+  final BackupFault? fault;
+}
+
+/// Parses a backup and checks that its settings can merge before anything is written.
+class BackupIntake {
+  const BackupIntake._({this.document, this.settings, this.fault});
+
+  final BackupDocument? document;
+  final Settings? settings;
+  final BackupFault? fault;
+
+  bool get ok => document != null;
+
+  static String messageFor(BackupDocument doc) {
+    final empty = doc.meals.isEmpty && doc.fasts.isEmpty && doc.water.isEmpty && doc.weights.isEmpty;
+    if (empty && doc.prefs.isEmpty) return PlatformGuidance.backupNothing;
+    if (empty) return PlatformGuidance.backupEmptyRestored;
+    return PlatformGuidance.backupRestored;
+  }
+
+  static BackupIntake parse(String raw, Settings current) {
+    final read = BackupDocument.read(raw);
+    final document = read.document;
+    if (document == null) return BackupIntake._(fault: read.fault);
+    if (document.prefs.isEmpty) return BackupIntake._(document: document, settings: current);
+    try {
+      final merged = Settings.fromJson({...current.toJson(), ...document.prefs});
+      return BackupIntake._(document: document, settings: merged);
+    } catch (_) {
+      return const BackupIntake._(fault: BackupFault.corrupt);
+    }
   }
 }

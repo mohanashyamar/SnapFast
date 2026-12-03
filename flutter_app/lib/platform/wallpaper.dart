@@ -20,11 +20,24 @@ class WallpaperAccent {
   static SnapPalette adapt(SnapPalette base, Color? seed, {required bool dark}) {
     if (seed == null) return base;
     final canvas = dark ? SnapTokens.canvas : SnapTokens.canvasLight;
-    final fasting = _contrast(seed, canvas) >= 3 ? seed : base.fasting;
-    final ink = _contrast(fasting, dark ? const Color(0xFF06281A) : const Color(0xFFFFFFFF)) >= 3
-        ? (dark ? const Color(0xFF06281A) : const Color(0xFFFFFFFF))
-        : base.ink;
+    final card = dark ? SnapTokens.card : SnapTokens.cardLight;
+    final seedOk = _contrast(seed, canvas) >= 3 && _contrast(seed, card) >= 3;
+    final fasting = seedOk ? seed : base.fasting;
+    final ink = _ink(fasting, dark: dark, fallback: base.ink);
+    if (ink == null) return base;
     return SnapPalette(id: 'dynamic', label: 'Material You', premium: false, fasting: fasting, ink: ink, meal: base.meal);
+  }
+
+  /// Text on the accent needs 4.5:1. A seed that cannot hold that falls back to the base palette.
+  static Color? _ink(Color accent, {required bool dark, required Color fallback}) {
+    const onLight = Color(0xFF06281A);
+    const onDark = Color(0xFFFFFFFF);
+    final first = dark ? onLight : onDark;
+    final second = dark ? onDark : onLight;
+    for (final candidate in [first, second, fallback]) {
+      if (_contrast(candidate, accent) >= 4.5) return candidate;
+    }
+    return null;
   }
 
   static double _contrast(Color a, Color b) {

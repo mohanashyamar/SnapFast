@@ -116,8 +116,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           if (segment == 0) ...[
             HairlineCard(
               child: Text(
-                gentle ? _gentleDay(dayMeals.length, dayFasts.length) : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
-                style: gentle ? SnapType.body : SnapType.figures(SnapType.body),
+                gentle || tone.faith ? _gentleDay(dayMeals.length, dayFasts.length) : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+                style: gentle || tone.faith ? SnapType.body : SnapType.figures(SnapType.body),
               ),
             ),
             const SizedBox(height: 12),
@@ -125,7 +125,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               query: query,
               highProtein: highProtein,
               lowCarb: lowCarb,
-              showMacros: !gentle,
+              showMacros: !gentle && !tone.faith,
               onSearch: _searchMeals,
               onToggleProtein: () => setState(() => highProtein = !highProtein),
               onToggleCarb: () => setState(() => lowCarb = !lowCarb),
@@ -135,6 +135,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               total: dayMeals.length,
               filtered: visibleMeals.length,
               onClear: _clearFilters,
+              calm: gentle || tone.faith,
             ),
             if (_removed != null) ...[
               const SizedBox(height: 8),
@@ -156,7 +157,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               )
             else if (visibleMeals.isEmpty && dayMeals.isNotEmpty)
               const Text('No meals match this filter.'),
-            for (final meal in visibleMeals) _mealCard(context, meal, gentle, gentle),
+            for (final meal in visibleMeals) _mealCard(context, meal, gentle || tone.faith, gentle || tone.faith),
             for (final fast in dayFasts) _fastCard(fast, tone.gentle, tone.faith),
             const SizedBox(height: SnapSpace.s2),
             SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
@@ -166,7 +167,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 child: HairlineCard(
                   child: Row(
                     children: [
-                      Expanded(child: Text(gentle ? 'Water logged' : '${drop.ml} ml water', style: SnapType.figures(SnapType.body))),
+                      Expanded(child: Text(gentle || tone.faith ? 'Water logged' : '${drop.ml} ml water', style: gentle || tone.faith ? SnapType.body : SnapType.figures(SnapType.body))),
                       FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWater(drop.id), child: const Text('Delete')),
                     ],
                   ),

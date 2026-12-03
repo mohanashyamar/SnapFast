@@ -72,6 +72,7 @@ class Settings {
     this.haptics = true,
     this.dialFinish = 'obsidian',
     this.rhythmSeen = 0,
+    this.weightUnit = 'kg',
   });
 
   final bool onboarded;
@@ -129,6 +130,7 @@ class Settings {
   final bool haptics;
   final String dialFinish;
   final int rhythmSeen;
+  final String weightUnit;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -225,6 +227,7 @@ class Settings {
     bool? haptics,
     String? dialFinish,
     int? rhythmSeen,
+    String? weightUnit,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -282,6 +285,7 @@ class Settings {
       haptics: haptics ?? this.haptics,
       dialFinish: dialFinish ?? this.dialFinish,
       rhythmSeen: rhythmSeen ?? this.rhythmSeen,
+      weightUnit: weightUnit ?? this.weightUnit,
     );
   }
 
@@ -341,6 +345,7 @@ class Settings {
         'haptics': haptics,
         'dialFinish': dialFinish,
         'rhythmSeen': rhythmSeen,
+        'weightUnit': weightUnit == 'lb' ? 'lb' : 'kg',
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -401,6 +406,7 @@ class Settings {
       haptics: o['haptics'] != false,
       dialFinish: o['dialFinish'] as String? ?? 'obsidian',
       rhythmSeen: (o['rhythmSeen'] as num?)?.toInt() ?? 0,
+      weightUnit: o['weightUnit'] == 'lb' ? 'lb' : 'kg',
     );
   }
 }
