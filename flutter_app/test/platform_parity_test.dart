@@ -186,7 +186,7 @@ void main() {
     expect(store.saved?.healthSync, isTrue);
     await tester.tap(find.byKey(const Key('health-sync')));
     await tester.pumpAndSettle();
-    expect(find.text('Synced 0 records.'), findsOneWidget);
+    expect(find.text('Nothing new to sync yet. Meals, water, and weight will move once they are logged.'), findsOneWidget);
     expect(store.saved?.healthLastSyncMs, greaterThan(0));
 
     await tester.tap(find.byKey(const Key('wear-sync')));

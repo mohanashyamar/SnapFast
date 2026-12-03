@@ -14,6 +14,7 @@ import '../data/settings.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../domain/export.dart';
+import '../domain/platform_guidance.dart';
 import '../platform/billing.dart';
 import '../platform/device_facts.dart';
 import '../platform/google_client.dart';
@@ -88,7 +89,22 @@ class MeHub extends ChangeNotifier {
     final gateway = ref.read(notificationGatewayProvider);
     final allowed = await gateway.requestPermission();
     await gateway.showNow(PlannedNotice(id: ReminderPlanner.testId, title: ReminderPlanner.testTitle, body: ReminderPlanner.testBody, when: DateTime.now()));
-    _note(allowed ? 'Test notification sent.' : 'Notification permission is off.');
+    _note(allowed ? 'Test notification sent.' : PlatformGuidance.remindersDenied);
+  }
+
+  Future<void> setReminders(bool on) async {
+    if (!on) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: false));
+      _note(PlatformGuidance.remindersOff);
+      return;
+    }
+    final allowed = await ref.read(notificationGatewayProvider).requestPermission();
+    if (!allowed) {
+      _note(PlatformGuidance.remindersDenied);
+      return;
+    }
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: true));
+    _note(PlatformGuidance.remindersOn);
   }
 
   Future<void> google() async {
@@ -130,7 +146,7 @@ class MeHub extends ChangeNotifier {
     }
     final granted = await gateway.connect();
     if (!granted) {
-      _note('Health permissions were not granted.');
+      _note(PlatformGuidance.healthDenied);
       return;
     }
     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: true));
@@ -140,7 +156,7 @@ class MeHub extends ChangeNotifier {
   Future<void> disconnectHealth() async {
     await ref.read(healthGatewayProvider).disconnect();
     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: false));
-    _note('Health sync disconnected.');
+    _note(PlatformGuidance.healthDisconnected);
   }
 
   Future<void> syncHealth() async {
@@ -179,7 +195,7 @@ class MeHub extends ChangeNotifier {
     }
     final at = DateTime.now().millisecondsSinceEpoch;
     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthLastSyncMs: at));
-    _note('Synced ${wrote + incoming.length} records.');
+    _note(PlatformGuidance.healthSynced(count: wrote + incoming.length, gentle: settings.gentle, faith: settings.faith));
   }
 
   Future<void> syncWear() async {
@@ -227,10 +243,11 @@ class MeHub extends ChangeNotifier {
       await File('${dir.path}/snapfast-meals-$stamp.csv').writeAsString(LocalExport.mealsCsv(meals));
       await File('${dir.path}/snapfast-fasts-$stamp.csv').writeAsString(LocalExport.fastsCsv(fasts));
       await File('${dir.path}/snapfast-water-$stamp.csv').writeAsString(LocalExport.waterCsv(water));
-      _note('Saved JSON, meals, fasts, and water in the app documents folder.');
+      final empty = meals.isEmpty && fasts.isEmpty && water.isEmpty && weights.isEmpty;
+      _note(empty ? PlatformGuidance.exportEmpty : PlatformGuidance.exportSaved);
     } catch (error) {
       debugNote('local export', error);
-      _note('Could not save the export.');
+      _note(PlatformGuidance.exportFailed);
     }
   }
 
@@ -241,18 +258,20 @@ class MeHub extends ChangeNotifier {
       return;
     }
     if (!account.canBackup) {
-      _note('Sign in with email or Google before backup.');
+      _note(PlatformGuidance.backupSignedOut);
       return;
     }
     if (backupPassword.text.length < 8) {
-      _note('Use a password of at least 8 characters.');
+      _note(PlatformGuidance.backupPassword);
       return;
     }
     try {
       final bytes = await _export();
       final sealed = BackupCrypto.encrypt(utf8.decode(bytes), backupPassword.text);
       await ref.read(accountProvider).upload(sealed);
-      _note('Backup saved.');
+      final db = ref.read(dbProvider);
+      final empty = (await db.allMeals()).isEmpty && (await db.allFasts()).isEmpty;
+      _note(empty ? PlatformGuidance.backupEmptySaved : PlatformGuidance.backupSaved);
     } catch (error) {
       debugNote('backup upload', error);
       _note('Backup did not upload.');
@@ -266,11 +285,11 @@ class MeHub extends ChangeNotifier {
       return;
     }
     if (!account.canBackup) {
-      _note('Sign in with email or Google before restore.');
+      _note(PlatformGuidance.backupRestoreSignedOut);
       return;
     }
     if (backupPassword.text.length < 8) {
-      _note('Use a password of at least 8 characters.');
+      _note(PlatformGuidance.backupPassword);
       return;
     }
     try {
@@ -290,11 +309,11 @@ class MeHub extends ChangeNotifier {
     final doc = BackupDocument(
       meals: [
         for (final m in await db.allMeals())
-          {'t': m.timestamp, 'name': m.name, 'kcal': m.calories, 'p': m.proteinG, 'c': m.carbsG, 'f': m.fatG, 'inWindow': m.withinWindow, 'src': m.source, 'items': m.itemsJson},
+          {'t': m.timestamp, 'name': m.name, 'kcal': m.calories, 'p': m.proteinG, 'c': m.carbsG, 'f': m.fatG, 'inWindow': m.withinWindow, 'src': m.source, 'items': m.itemsJson, 'pinned': m.pinned},
       ],
       fasts: [
         for (final f in await db.allFasts())
-          {'start': f.startMs, 'end': f.endMs, 'target': f.targetHours, 'protocol': f.protocolId},
+          {'start': f.startMs, 'end': f.endMs, 'target': f.targetHours, 'protocol': f.protocolId, 'feel': f.feel, 'note': f.note},
       ],
       water: [
         for (final w in await db.allWater()) {'t': w.timestamp, 'ml': w.ml},
@@ -322,6 +341,7 @@ class MeHub extends ChangeNotifier {
           withinWindow: Value((m['inWindow'] as bool?) ?? true),
           source: Value(m['src'] as String? ?? 'restore'),
           itemsJson: Value(m['items'] as String? ?? ''),
+          pinned: Value(m['pinned'] == true),
         ),
     ]);
     await db.restoreFasts([
@@ -331,6 +351,8 @@ class MeHub extends ChangeNotifier {
           endMs: Value((f['end'] as num?)?.toInt()),
           targetHours: (f['target'] as num?)?.toInt() ?? 16,
           protocolId: f['protocol'] as String? ?? '16:8',
+          feel: Value(f['feel'] as String?),
+          note: Value(f['note'] as String? ?? ''),
         ),
     ]);
     final prefs = doc.prefs;

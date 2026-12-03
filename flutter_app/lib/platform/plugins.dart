@@ -11,6 +11,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../debug_log.dart';
+import '../domain/platform_guidance.dart';
 import 'billing.dart';
 import 'health_sync.dart';
 import 'notification_gateway.dart';
@@ -99,9 +100,9 @@ class PluginHealthGateway implements HealthGateway {
       return const HealthAvailability(ready: true, installed: true, note: 'Health Connect is ready.');
     }
     if (status == HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired) {
-      return const HealthAvailability(ready: false, installed: false, note: 'Health Connect needs an update before sync can start.');
+      return const HealthAvailability(ready: false, installed: false, note: PlatformGuidance.healthNeedsUpdate);
     }
-    return const HealthAvailability(ready: false, installed: false, note: 'Health Connect is not installed.');
+    return const HealthAvailability(ready: false, installed: false, note: PlatformGuidance.healthMissing);
   }
 
   @override

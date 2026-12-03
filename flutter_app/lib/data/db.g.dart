@@ -129,6 +129,19 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -142,6 +155,7 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
     withinWindow,
     source,
     itemsJson,
+    pinned,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -233,6 +247,12 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
         itemsJson.isAcceptableOrUnknown(data['items_json']!, _itemsJsonMeta),
       );
     }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     return context;
   }
 
@@ -286,6 +306,10 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
         DriftSqlType.string,
         data['${effectivePrefix}items_json'],
       )!,
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
     );
   }
 
@@ -307,6 +331,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
   final bool withinWindow;
   final String source;
   final String itemsJson;
+  final bool pinned;
   const MealRow({
     required this.id,
     required this.timestamp,
@@ -319,6 +344,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     required this.withinWindow,
     required this.source,
     required this.itemsJson,
+    this.pinned = false,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -336,6 +362,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     map['within_window'] = Variable<bool>(withinWindow);
     map['source'] = Variable<String>(source);
     map['items_json'] = Variable<String>(itemsJson);
+    map['pinned'] = Variable<bool>(pinned);
     return map;
   }
 
@@ -354,6 +381,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       withinWindow: Value(withinWindow),
       source: Value(source),
       itemsJson: Value(itemsJson),
+      pinned: Value(pinned),
     );
   }
 
@@ -374,6 +402,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       withinWindow: serializer.fromJson<bool>(json['withinWindow']),
       source: serializer.fromJson<String>(json['source']),
       itemsJson: serializer.fromJson<String>(json['itemsJson']),
+      pinned: json['pinned'] == null ? false : serializer.fromJson<bool>(json['pinned']),
     );
   }
   @override
@@ -391,6 +420,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       'withinWindow': serializer.toJson<bool>(withinWindow),
       'source': serializer.toJson<String>(source),
       'itemsJson': serializer.toJson<String>(itemsJson),
+      'pinned': serializer.toJson<bool>(pinned),
     };
   }
 
@@ -406,6 +436,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     bool? withinWindow,
     String? source,
     String? itemsJson,
+    bool? pinned,
   }) => MealRow(
     id: id ?? this.id,
     timestamp: timestamp ?? this.timestamp,
@@ -418,6 +449,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     withinWindow: withinWindow ?? this.withinWindow,
     source: source ?? this.source,
     itemsJson: itemsJson ?? this.itemsJson,
+    pinned: pinned ?? this.pinned,
   );
   MealRow copyWithCompanion(MealRowsCompanion data) {
     return MealRow(
@@ -434,6 +466,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           : this.withinWindow,
       source: data.source.present ? data.source.value : this.source,
       itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
     );
   }
 
@@ -450,7 +483,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           ..write('photoPath: $photoPath, ')
           ..write('withinWindow: $withinWindow, ')
           ..write('source: $source, ')
-          ..write('itemsJson: $itemsJson')
+          ..write('itemsJson: $itemsJson, ')
+          ..write('pinned: $pinned')
           ..write(')'))
         .toString();
   }
@@ -468,6 +502,7 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     withinWindow,
     source,
     itemsJson,
+    pinned,
   );
   @override
   bool operator ==(Object other) =>
@@ -483,7 +518,8 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           other.photoPath == this.photoPath &&
           other.withinWindow == this.withinWindow &&
           other.source == this.source &&
-          other.itemsJson == this.itemsJson);
+          other.itemsJson == this.itemsJson &&
+          other.pinned == this.pinned);
 }
 
 class MealRowsCompanion extends UpdateCompanion<MealRow> {
@@ -498,6 +534,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
   final Value<bool> withinWindow;
   final Value<String> source;
   final Value<String> itemsJson;
+  final Value<bool> pinned;
   const MealRowsCompanion({
     this.id = const Value.absent(),
     this.timestamp = const Value.absent(),
@@ -510,6 +547,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     this.withinWindow = const Value.absent(),
     this.source = const Value.absent(),
     this.itemsJson = const Value.absent(),
+    this.pinned = const Value.absent(),
   });
   MealRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -523,6 +561,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     this.withinWindow = const Value.absent(),
     this.source = const Value.absent(),
     this.itemsJson = const Value.absent(),
+    this.pinned = const Value.absent(),
   }) : timestamp = Value(timestamp),
        name = Value(name),
        calories = Value(calories),
@@ -541,6 +580,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     Expression<bool>? withinWindow,
     Expression<String>? source,
     Expression<String>? itemsJson,
+    Expression<bool>? pinned,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -554,6 +594,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
       if (withinWindow != null) 'within_window': withinWindow,
       if (source != null) 'source': source,
       if (itemsJson != null) 'items_json': itemsJson,
+      if (pinned != null) 'pinned': pinned,
     });
   }
 
@@ -569,6 +610,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     Value<bool>? withinWindow,
     Value<String>? source,
     Value<String>? itemsJson,
+    Value<bool>? pinned,
   }) {
     return MealRowsCompanion(
       id: id ?? this.id,
@@ -582,6 +624,7 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
       withinWindow: withinWindow ?? this.withinWindow,
       source: source ?? this.source,
       itemsJson: itemsJson ?? this.itemsJson,
+      pinned: pinned ?? this.pinned,
     );
   }
 
@@ -621,6 +664,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     if (itemsJson.present) {
       map['items_json'] = Variable<String>(itemsJson.value);
     }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
     return map;
   }
 
@@ -637,7 +683,8 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
           ..write('photoPath: $photoPath, ')
           ..write('withinWindow: $withinWindow, ')
           ..write('source: $source, ')
-          ..write('itemsJson: $itemsJson')
+          ..write('itemsJson: $itemsJson, ')
+          ..write('pinned: $pinned')
           ..write(')'))
         .toString();
   }
@@ -703,6 +750,25 @@ class $FastRowsTable extends FastRows with TableInfo<$FastRowsTable, FastRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _feelMeta = const VerificationMeta('feel');
+  @override
+  late final GeneratedColumn<String> feel = GeneratedColumn<String>(
+    'feel',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -710,6 +776,8 @@ class $FastRowsTable extends FastRows with TableInfo<$FastRowsTable, FastRow> {
     endMs,
     targetHours,
     protocolId,
+    feel,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -759,6 +827,18 @@ class $FastRowsTable extends FastRows with TableInfo<$FastRowsTable, FastRow> {
     } else if (isInserting) {
       context.missing(_protocolIdMeta);
     }
+    if (data.containsKey('feel')) {
+      context.handle(
+        _feelMeta,
+        feel.isAcceptableOrUnknown(data['feel']!, _feelMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -788,6 +868,15 @@ class $FastRowsTable extends FastRows with TableInfo<$FastRowsTable, FastRow> {
         DriftSqlType.string,
         data['${effectivePrefix}protocol_id'],
       )!,
+      feel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feel'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}note'],
+          ) ??
+          '',
     );
   }
 
@@ -803,12 +892,16 @@ class FastRow extends DataClass implements Insertable<FastRow> {
   final int? endMs;
   final int targetHours;
   final String protocolId;
+  final String? feel;
+  final String note;
   const FastRow({
     required this.id,
     required this.startMs,
     this.endMs,
     required this.targetHours,
     required this.protocolId,
+    this.feel,
+    this.note = '',
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -820,6 +913,10 @@ class FastRow extends DataClass implements Insertable<FastRow> {
     }
     map['target_hours'] = Variable<int>(targetHours);
     map['protocol_id'] = Variable<String>(protocolId);
+    if (!nullToAbsent || feel != null) {
+      map['feel'] = Variable<String>(feel);
+    }
+    map['note'] = Variable<String>(note);
     return map;
   }
 
@@ -832,6 +929,8 @@ class FastRow extends DataClass implements Insertable<FastRow> {
           : Value(endMs),
       targetHours: Value(targetHours),
       protocolId: Value(protocolId),
+      feel: feel == null && nullToAbsent ? const Value.absent() : Value(feel),
+      note: Value(note),
     );
   }
 
@@ -846,6 +945,8 @@ class FastRow extends DataClass implements Insertable<FastRow> {
       endMs: serializer.fromJson<int?>(json['endMs']),
       targetHours: serializer.fromJson<int>(json['targetHours']),
       protocolId: serializer.fromJson<String>(json['protocolId']),
+      feel: json['feel'] == null ? null : serializer.fromJson<String?>(json['feel']),
+      note: json['note'] == null ? '' : serializer.fromJson<String>(json['note']),
     );
   }
   @override
@@ -857,6 +958,8 @@ class FastRow extends DataClass implements Insertable<FastRow> {
       'endMs': serializer.toJson<int?>(endMs),
       'targetHours': serializer.toJson<int>(targetHours),
       'protocolId': serializer.toJson<String>(protocolId),
+      'feel': serializer.toJson<String?>(feel),
+      'note': serializer.toJson<String>(note),
     };
   }
 
@@ -866,12 +969,16 @@ class FastRow extends DataClass implements Insertable<FastRow> {
     Value<int?> endMs = const Value.absent(),
     int? targetHours,
     String? protocolId,
+    Value<String?> feel = const Value.absent(),
+    String? note,
   }) => FastRow(
     id: id ?? this.id,
     startMs: startMs ?? this.startMs,
     endMs: endMs.present ? endMs.value : this.endMs,
     targetHours: targetHours ?? this.targetHours,
     protocolId: protocolId ?? this.protocolId,
+    feel: feel.present ? feel.value : this.feel,
+    note: note ?? this.note,
   );
   FastRow copyWithCompanion(FastRowsCompanion data) {
     return FastRow(
@@ -884,6 +991,8 @@ class FastRow extends DataClass implements Insertable<FastRow> {
       protocolId: data.protocolId.present
           ? data.protocolId.value
           : this.protocolId,
+      feel: data.feel.present ? data.feel.value : this.feel,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -894,13 +1003,15 @@ class FastRow extends DataClass implements Insertable<FastRow> {
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
           ..write('targetHours: $targetHours, ')
-          ..write('protocolId: $protocolId')
+          ..write('protocolId: $protocolId, ')
+          ..write('feel: $feel, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, startMs, endMs, targetHours, protocolId);
+  int get hashCode => Object.hash(id, startMs, endMs, targetHours, protocolId, feel, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -909,7 +1020,9 @@ class FastRow extends DataClass implements Insertable<FastRow> {
           other.startMs == this.startMs &&
           other.endMs == this.endMs &&
           other.targetHours == this.targetHours &&
-          other.protocolId == this.protocolId);
+          other.protocolId == this.protocolId &&
+          other.feel == this.feel &&
+          other.note == this.note);
 }
 
 class FastRowsCompanion extends UpdateCompanion<FastRow> {
@@ -918,12 +1031,16 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
   final Value<int?> endMs;
   final Value<int> targetHours;
   final Value<String> protocolId;
+  final Value<String?> feel;
+  final Value<String> note;
   const FastRowsCompanion({
     this.id = const Value.absent(),
     this.startMs = const Value.absent(),
     this.endMs = const Value.absent(),
     this.targetHours = const Value.absent(),
     this.protocolId = const Value.absent(),
+    this.feel = const Value.absent(),
+    this.note = const Value.absent(),
   });
   FastRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -931,6 +1048,8 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
     this.endMs = const Value.absent(),
     required int targetHours,
     required String protocolId,
+    this.feel = const Value.absent(),
+    this.note = const Value.absent(),
   }) : startMs = Value(startMs),
        targetHours = Value(targetHours),
        protocolId = Value(protocolId);
@@ -940,6 +1059,8 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
     Expression<int>? endMs,
     Expression<int>? targetHours,
     Expression<String>? protocolId,
+    Expression<String>? feel,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -947,6 +1068,8 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
       if (endMs != null) 'end_ms': endMs,
       if (targetHours != null) 'target_hours': targetHours,
       if (protocolId != null) 'protocol_id': protocolId,
+      if (feel != null) 'feel': feel,
+      if (note != null) 'note': note,
     });
   }
 
@@ -956,6 +1079,8 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
     Value<int?>? endMs,
     Value<int>? targetHours,
     Value<String>? protocolId,
+    Value<String?>? feel,
+    Value<String>? note,
   }) {
     return FastRowsCompanion(
       id: id ?? this.id,
@@ -963,6 +1088,8 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
       endMs: endMs ?? this.endMs,
       targetHours: targetHours ?? this.targetHours,
       protocolId: protocolId ?? this.protocolId,
+      feel: feel ?? this.feel,
+      note: note ?? this.note,
     );
   }
 
@@ -984,6 +1111,12 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
     if (protocolId.present) {
       map['protocol_id'] = Variable<String>(protocolId.value);
     }
+    if (feel.present) {
+      map['feel'] = Variable<String>(feel.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -994,7 +1127,9 @@ class FastRowsCompanion extends UpdateCompanion<FastRow> {
           ..write('startMs: $startMs, ')
           ..write('endMs: $endMs, ')
           ..write('targetHours: $targetHours, ')
-          ..write('protocolId: $protocolId')
+          ..write('protocolId: $protocolId, ')
+          ..write('feel: $feel, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }

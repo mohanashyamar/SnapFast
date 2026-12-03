@@ -19,6 +19,7 @@ class MealRows extends Table {
   BoolColumn get withinWindow => boolean().withDefault(const Constant(true))();
   TextColumn get source => text().withDefault(const Constant('manual'))();
   TextColumn get itemsJson => text().withDefault(const Constant(''))();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
 }
 
 class FastRows extends Table {
@@ -27,6 +28,8 @@ class FastRows extends Table {
   IntColumn get endMs => integer().nullable()();
   IntColumn get targetHours => integer()();
   TextColumn get protocolId => text()();
+  TextColumn get feel => text().nullable()();
+  TextColumn get note => text().withDefault(const Constant(''))();
 }
 
 class WaterRows extends Table {
@@ -86,7 +89,7 @@ class SnapFastDb extends _$SnapFastDb {
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -97,6 +100,7 @@ class SnapFastDb extends _$SnapFastDb {
         onUpgrade: (migrator, from, to) async {
           if (from < 2) await _indexes();
           if (from < 3) await _rhythmTables(migrator);
+          if (from < 4) await _phase6Columns(migrator);
         },
       );
 
@@ -104,6 +108,12 @@ class SnapFastDb extends _$SnapFastDb {
     await migrator.createTable(stageDiscoveries);
     await migrator.createTable(milestones);
     await migrator.createTable(cosmetics);
+  }
+
+  Future<void> _phase6Columns(Migrator migrator) async {
+    await migrator.addColumn(mealRows, mealRows.pinned);
+    await migrator.addColumn(fastRows, fastRows.feel);
+    await migrator.addColumn(fastRows, fastRows.note);
   }
 
   Future<void> _indexes() async {
@@ -129,6 +139,8 @@ class SnapFastDb extends _$SnapFastDb {
   Future<bool> replaceMeal(MealRow row) => update(mealRows).replace(row);
 
   Future<int> deleteMeal(int id) => (delete(mealRows)..where((t) => t.id.equals(id))).go();
+
+  Future<bool> replaceFast(FastRow row) => update(fastRows).replace(row);
 
   Future<List<FastRow>> allFasts() => (select(fastRows)..orderBy([(t) => OrderingTerm.desc(t.startMs)])).get();
 

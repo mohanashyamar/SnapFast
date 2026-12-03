@@ -4,10 +4,12 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../domain/portion.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
+import 'snap_photo.dart';
 
 class MealDraft {
   MealDraft({required this.estimate, this.mealId, this.photo});
@@ -25,6 +27,8 @@ class MealEditor extends StatefulWidget {
     this.onDelete,
     this.onRetake,
     this.onSearch,
+    this.pinned = false,
+    this.onPinned,
   });
 
   final MealDraft draft;
@@ -33,6 +37,8 @@ class MealEditor extends StatefulWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onRetake;
   final VoidCallback? onSearch;
+  final bool pinned;
+  final ValueChanged<bool>? onPinned;
 
   @override
   State<MealEditor> createState() => _MealEditorState();
@@ -40,6 +46,7 @@ class MealEditor extends StatefulWidget {
 
 class _MealEditorState extends State<MealEditor> {
   late MealEstimate estimate;
+  late bool pinned;
   final name = TextEditingController();
   FatAnswer? oil;
   var _saving = false;
@@ -48,12 +55,12 @@ class _MealEditorState extends State<MealEditor> {
   MealItem? _removed;
   int? _removedAt;
   String? _removedName;
-  static const portions = [0.7, 1.0, 1.4, 2.0];
 
   @override
   void initState() {
     super.initState();
     estimate = widget.draft.estimate;
+    pinned = widget.pinned;
     name.text = estimate.name;
     oil = estimate.fatAnswered ? (estimate.addedFatG <= 0 ? FatAnswer.none : FatAnswer.lot) : null;
     itemNames.addAll(estimate.items.map((item) => TextEditingController(text: item.name)));
@@ -121,22 +128,21 @@ class _MealEditorState extends State<MealEditor> {
       children: [
         Expanded(
           child: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      physics: SnapScroll.physics,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(640),
+      padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s4),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.draft.photo != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.memory(widget.draft.photo!, width: 72, height: 72, fit: BoxFit.cover),
-              ),
+              SnapPhoto(bytes: widget.draft.photo, size: 72, radius: SnapRadius.recess),
             if (widget.draft.photo != null) const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(reject ? 'Not a meal' : name.text.isEmpty ? 'Meal' : name.text, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                  Text(reject ? 'Not a meal' : name.text.isEmpty ? 'Meal' : name.text, style: SnapType.sectionTitle),
                   const SizedBox(height: 6),
                   if (!reject)
                     Container(
@@ -150,6 +156,20 @@ class _MealEditorState extends State<MealEditor> {
                 ],
               ),
             ),
+            if (widget.onPinned != null)
+              Semantics(
+                button: true,
+                selected: pinned,
+                label: pinned ? 'Unpin meal' : 'Pin meal',
+                child: TapTarget(
+                  key: const Key('meal-pin'),
+                  onTap: () {
+                    setState(() => pinned = !pinned);
+                    widget.onPinned!(pinned);
+                  },
+                  child: Text(pinned ? 'Pinned' : 'Pin', style: SnapType.body.copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 14),
@@ -187,7 +207,27 @@ class _MealEditorState extends State<MealEditor> {
             ),
           const SizedBox(height: 12),
           FTextField(control: .managed(controller: name), label: const Text('Name')),
-          const SizedBox(height: 12),
+          const SizedBox(height: SnapSpace.s4),
+          const MicroLabel('Portion'),
+          const SizedBox(height: SnapSpace.s2),
+          Wrap(
+            spacing: SnapSpace.s2,
+            runSpacing: SnapSpace.s2,
+            children: [
+              for (final portion in PortionScale.steps)
+                PillButton(
+                  label: PortionScale.label(portion),
+                  selected: PortionScale.selected(estimate.portion, portion),
+                  onPress: () {
+                    unawaited(HapticsService.play(context, SnapHaptic.selection, enabled: true));
+                    setState(() => estimate = estimate.copy(portion: portion, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion)));
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: SnapSpace.s2),
+          Text('Scales the plate. Grams stay editable on each item.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          const SizedBox(height: SnapSpace.s3),
           for (var i = 0; i < estimate.items.length; i++) _item(i),
           if (estimate.items.length < MealItems.max)
             FButton(
@@ -198,24 +238,7 @@ class _MealEditorState extends State<MealEditor> {
             }),
               child: const Text('Add item'),
             ),
-          const SizedBox(height: 14),
-          const MicroLabel('Portion'),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final portion in portions)
-                PillButton(
-                  label: '${portion}x'.replaceAll('.0x', 'x'),
-                  selected: (estimate.portion - portion).abs() < 0.05,
-                  onPress: () {
-                    unawaited(HapticsService.play(context, SnapHaptic.selection, enabled: true));
-                    setState(() => estimate = estimate.copy(portion: portion, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion)));
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: SnapSpace.s4),
           const MicroLabel('Added oil'),
           const SizedBox(height: 8),
           Wrap(
@@ -273,6 +296,11 @@ class _MealEditorState extends State<MealEditor> {
       decoration: BoxDecoration(color: SnapColors.of(context).sheet, borderRadius: BorderRadius.circular(99), border: Border.all(color: SnapColors.of(context).hairline)),
       child: Text(text, style: TextStyle(color: color, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
     );
+  }
+
+  String _gramsLabel(int grams) {
+    if ((estimate.portion - 1).abs() < 0.05) return '$grams g';
+    return '$grams g · ${(grams * estimate.portion).round()} g';
   }
 
   void _nudge(int index, int delta) {
@@ -334,7 +362,7 @@ class _MealEditorState extends State<MealEditor> {
                   _step(index, -10, '−'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('${item.grams} g', style: SnapType.figures(SnapType.body)),
+                    child: Text(_gramsLabel(item.grams), style: SnapType.figures(SnapType.body)),
                   ),
                   _step(index, 10, '+'),
                 ],

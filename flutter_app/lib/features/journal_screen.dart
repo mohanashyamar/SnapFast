@@ -8,13 +8,18 @@ import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
 import '../domain/day.dart';
+import '../domain/fasting.dart';
 import '../domain/export.dart';
+import '../domain/fast_log.dart';
+import '../domain/meal_favorites.dart';
 import '../domain/vision.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/fast_editor.dart';
 import '../widgets/loading_state.dart';
 import '../widgets/meal_editor.dart';
+import '../widgets/snap_photo.dart';
 import 'journal_enhancements.dart';
 import 'persist.dart';
 
@@ -36,7 +41,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final tone = ref.watch(settingsProvider.select((s) => (gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, protocolId: s.protocolId, activeFastStartMs: s.activeFastStartMs, planned: FastingEngine.fastHours(s.fasting))));
+    final gentle = tone.gentle;
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
@@ -57,6 +63,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       header: const FHeader(title: Text('Journal')),
       child: ListView(
         physics: SnapScroll.physics,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           SizedBox(
@@ -150,18 +157,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             else if (visibleMeals.isEmpty && dayMeals.isNotEmpty)
               const Text('No meals match this filter.'),
             for (final meal in visibleMeals) _mealCard(context, meal, gentle, gentle),
-            for (final fast in dayFasts)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: HairlineCard(
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(gentle ? 'Fast logged' : '${fast.protocolId}  ·  ${fast.targetHours} h', style: SnapType.figures(SnapType.body))),
-                      FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
-                    ],
-                  ),
-                ),
-              ),
+            for (final fast in dayFasts) _fastCard(fast, tone.gentle, tone.faith),
+            const SizedBox(height: SnapSpace.s2),
+            SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
             for (final drop in dayWater)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -187,6 +185,21 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                   ],
                 ),
               ),
+            if (MealFavorites.pinned(meals).isNotEmpty) ...[
+              const SizedBox(height: SnapSpace.s3),
+              const MicroLabel('Pinned'),
+              const SizedBox(height: SnapSpace.s2),
+              for (final meal in MealFavorites.pinned(meals))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SnapSpace.s2),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(meal.name, style: SnapType.body)),
+                      FButton(key: Key('quick-log-${meal.id}'), variant: .outline, onPress: () => _quickLog(meal), child: const Text('Quick log')),
+                    ],
+                  ),
+                ),
+            ],
             const SizedBox(height: 8),
             const MicroLabel('Custom foods'),
             for (final food in foods) ListTileLabel(name: food.name, onAdd: () => _addCustom(ref, food)),
@@ -200,7 +213,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   Widget _album(List<MealRow> meals) {
-    final photos = meals.where((meal) => meal.photoPath != null && File(meal.photoPath!).existsSync()).toList();
+    final photos = meals.where((meal) => PhotoPresence.exists(meal.photoPath)).toList();
     if (photos.isEmpty) {
       return SnapEmptyState(
         message: 'Meal photos you keep will show here.',
@@ -230,11 +243,14 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                     Navigator.of(context).push(PageRouteBuilder<void>(
                       pageBuilder: (context, _, _) => GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
-                        child: ColoredBox(color: const Color(0xFF0A0D10), child: Center(child: Image.file(File(meal.photoPath!)))),
+                        child: ColoredBox(
+                          color: SnapTokens.canvas,
+                          child: Center(child: SnapPhoto(file: File(meal.photoPath!), radius: 0)),
+                        ),
                       ),
                     ));
                   },
-                  child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(meal.photoPath!), fit: BoxFit.cover)),
+                  child: RepaintBoundary(child: SnapPhoto(file: File(meal.photoPath!), radius: SnapRadius.recess)),
                 ),
             ],
           ),
@@ -284,6 +300,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           withinWindow: Value(meal.withinWindow),
           source: Value(meal.source),
           itemsJson: Value(meal.itemsJson),
+          pinned: Value(meal.pinned),
         ));
     if (mounted) setState(() => _removed = null);
   }
@@ -324,11 +341,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         onDismissed: (_) => _removeMeal(meal),
         child: GestureDetector(
         onTap: () => _edit(context, ref, meal, gentle),
-        child: HairlineCard(
+        child: RepaintBoundary(child: HairlineCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(meal.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(meal.name, style: SnapType.body.copyWith(fontWeight: FontWeight.w600)),
             if (!hideNumbers)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -339,12 +356,169 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               for (final item in items)
                 Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
             ],
-            const SizedBox(height: 8),
-            FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
+            const SizedBox(height: SnapSpace.s2),
+            Wrap(
+              spacing: SnapSpace.s2,
+              runSpacing: SnapSpace.s2,
+              children: [
+                FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle), child: const Text('Edit items')),
+                FButton(
+                  key: Key('pin-${meal.id}'),
+                  variant: meal.pinned ? .primary : .outline,
+                  onPress: () => _pin(meal),
+                  child: Text(meal.pinned ? 'Pinned' : 'Pin'),
+                ),
+              ],
+            ),
           ],
         ),
       ),
       ),
+      ),
+      ),
+    );
+  }
+
+  Widget _fastCard(FastRow fast, bool gentle, bool faith) {
+    final summary = FastTone.summary(
+      gentle: gentle,
+      faith: faith,
+      startMs: fast.startMs,
+      endMs: fast.endMs,
+      protocolId: fast.protocolId,
+      targetHours: fast.targetHours,
+      feel: fast.feel,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SnapSpace.s2),
+      child: RepaintBoundary(
+        child: HairlineCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(summary, style: gentle || faith ? SnapType.body : SnapType.figures(SnapType.body)),
+              if (fast.note.isNotEmpty) ...[
+                const SizedBox(height: SnapSpace.s2),
+                Text(fast.note, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+              ],
+              const SizedBox(height: SnapSpace.s2),
+              Wrap(
+                spacing: SnapSpace.s2,
+                runSpacing: SnapSpace.s2,
+                children: [
+                  if (fast.endMs != null)
+                    FButton(key: Key('fast-adjust-${fast.id}'), variant: .outline, onPress: () => _adjust(fast), child: const Text('Adjust')),
+                  FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pin(MealRow meal) async {
+    await ref.read(dbProvider).replaceMeal(meal.copyWith(pinned: !meal.pinned));
+  }
+
+  Future<void> _quickLog(MealRow meal) async {
+    await ref.read(dbProvider).insertMeal(quickLogCompanion(meal, timestamp: DateTime.now().millisecondsSinceEpoch));
+  }
+
+  List<FastWindow> _windows(Iterable<FastRow> fasts, {int? exceptId}) {
+    final settings = ref.read(settingsProvider);
+    return FastLog.windows(
+      fasts.map((fast) => (id: fast.id, startMs: fast.startMs, endMs: fast.endMs)),
+      nowMs: DateTime.now().millisecondsSinceEpoch,
+      exceptId: exceptId,
+      activeStartMs: settings.activeFastStartMs,
+    );
+  }
+
+  Future<void> _logPast(DateTime day, ({bool gentle, bool faith, bool cap, String protocolId, int activeFastStartMs, int planned}) tone) async {
+    final now = DateTime.now();
+    final suggested = FastLog.suggest(day, now);
+    await _openFast(
+      title: 'Log a fast',
+      start: suggested.start,
+      end: suggested.end,
+      now: now,
+      tone: tone,
+      planned: tone.planned,
+      others: _windows(ref.read(fastsProvider).value ?? const <FastRow>[]),
+      onSave: (edit) async {
+        await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(
+              startMs: edit.start.millisecondsSinceEpoch,
+              endMs: Value(edit.end.millisecondsSinceEpoch),
+              targetHours: edit.targetHours,
+              protocolId: tone.protocolId,
+              feel: Value(edit.feel?.name),
+              note: Value(edit.note),
+            ));
+      },
+    );
+  }
+
+  Future<void> _adjust(FastRow fast) async {
+    final settings = ref.read(settingsProvider);
+    final tone = (gentle: settings.gentle, faith: settings.faith, cap: settings.gentleSupport, protocolId: fast.protocolId, activeFastStartMs: settings.activeFastStartMs, planned: fast.targetHours);
+    final end = fast.endMs == null ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(fast.endMs!);
+    await _openFast(
+      title: 'Adjust fast',
+      start: DateTime.fromMillisecondsSinceEpoch(fast.startMs),
+      end: end,
+      now: DateTime.now(),
+      tone: tone,
+      planned: fast.targetHours,
+      feel: FastLog.parseFeel(fast.feel),
+      note: fast.note,
+      others: _windows(ref.read(fastsProvider).value ?? const <FastRow>[], exceptId: fast.id),
+      onSave: (edit) async {
+        await ref.read(dbProvider).replaceFast(fast.copyWith(
+              startMs: edit.start.millisecondsSinceEpoch,
+              endMs: Value(edit.end.millisecondsSinceEpoch),
+              targetHours: edit.targetHours,
+              feel: Value(edit.feel?.name),
+              note: edit.note,
+            ));
+      },
+    );
+  }
+
+  Future<void> _openFast({
+    required String title,
+    required DateTime start,
+    required DateTime end,
+    required DateTime now,
+    required ({bool gentle, bool faith, bool cap, String protocolId, int activeFastStartMs, int planned}) tone,
+    required int planned,
+    required List<FastWindow> others,
+    required Future<void> Function(FastEdit edit) onSave,
+    FastFeel? feel,
+    String note = '',
+  }) async {
+    await showSnapSheet<void>(
+      context: context,
+      title: title,
+      expand: true,
+      child: Builder(
+        builder: (sheet) => FastEditor(
+          start: start,
+          end: end,
+          now: now,
+          gentle: tone.gentle,
+          faith: tone.faith,
+          gentleSupport: tone.cap,
+          plannedHours: planned,
+          others: others,
+          feel: feel,
+          note: note,
+          onSave: (edit) async {
+            await onSave(edit);
+            if (sheet.mounted) Navigator.of(sheet).pop();
+          },
+        ),
       ),
     );
   }
@@ -372,13 +546,21 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         builder: (sheet) => MealEditor(
         draft: MealDraft(estimate: estimateFromMeal(meal), mealId: meal.id),
         gentle: gentle,
+        pinned: meal.pinned,
+        onPinned: (pinned) async {
+          await ref.read(dbProvider).replaceMeal(meal.copyWith(pinned: pinned));
+        },
         onDelete: () async {
           await ref.read(dbProvider).deleteMeal(meal.id);
           if (sheet.mounted) Navigator.of(sheet).pop();
         },
         onSave: (saved) async {
           final items = saved.forLog();
-          await ref.read(dbProvider).replaceMeal(meal.copyWith(
+          var fresh = meal;
+          for (final row in await ref.read(dbProvider).allMeals()) {
+            if (row.id == meal.id) fresh = row;
+          }
+          await ref.read(dbProvider).replaceMeal(fresh.copyWith(
                 name: saved.name,
                 calories: saved.calories,
                 proteinG: saved.proteinG,

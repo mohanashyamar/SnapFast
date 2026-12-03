@@ -79,6 +79,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       header: const FHeader(title: Text('Progress')),
       child: ListView(
         physics: SnapScroll.physics,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: faith),

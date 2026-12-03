@@ -3,6 +3,21 @@ import 'package:drift/drift.dart' show Value;
 import '../data/db.dart';
 import '../domain/vision.dart';
 
+MealRowsCompanion quickLogCompanion(MealRow meal, {required int timestamp, bool withinWindow = true}) {
+  return MealRowsCompanion.insert(
+    timestamp: timestamp,
+    name: meal.name,
+    calories: meal.calories,
+    proteinG: meal.proteinG,
+    carbsG: meal.carbsG,
+    fatG: meal.fatG,
+    withinWindow: Value(withinWindow),
+    source: const Value('pin'),
+    itemsJson: Value(meal.itemsJson),
+    pinned: const Value(false),
+  );
+}
+
 MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, required bool withinWindow, String source = 'snap'}) {
   final items = estimate.forLog();
   return MealRowsCompanion.insert(

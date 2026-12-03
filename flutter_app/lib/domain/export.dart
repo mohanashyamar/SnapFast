@@ -15,17 +15,17 @@ class LocalExport {
   static String iso(int ms) => DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String();
 
   static String mealsCsv(List<MealRow> meals) {
-    final lines = ['time,name,kcal,protein_g,carbs_g,fat_g,in_window,source'];
+    final lines = ['time,name,kcal,protein_g,carbs_g,fat_g,in_window,source,pinned'];
     for (final meal in meals) {
-      lines.add('${iso(meal.timestamp)},${csv(meal.name)},${meal.calories},${meal.proteinG},${meal.carbsG},${meal.fatG},${meal.withinWindow},${csv(meal.source)}');
+      lines.add('${iso(meal.timestamp)},${csv(meal.name)},${meal.calories},${meal.proteinG},${meal.carbsG},${meal.fatG},${meal.withinWindow},${csv(meal.source)},${meal.pinned}');
     }
     return '${lines.join('\n')}\n';
   }
 
   static String fastsCsv(List<FastRow> fasts) {
-    final lines = ['start,end,target_h,protocol'];
+    final lines = ['start,end,target_h,protocol,feel,note'];
     for (final fast in fasts) {
-      lines.add('${iso(fast.startMs)},${fast.endMs == null ? '' : iso(fast.endMs!)},${fast.targetHours},${csv(fast.protocolId)}');
+      lines.add('${iso(fast.startMs)},${fast.endMs == null ? '' : iso(fast.endMs!)},${fast.targetHours},${csv(fast.protocolId)},${csv(fast.feel ?? '')},${csv(fast.note)}');
     }
     return '${lines.join('\n')}\n';
   }
@@ -61,10 +61,11 @@ class LocalExport {
             'inWindow': meal.withinWindow,
             'src': meal.source,
             'items': meal.itemsJson,
+            'pinned': meal.pinned,
           },
       ],
       'fasts': [
-        for (final fast in fasts) {'start': fast.startMs, 'end': fast.endMs, 'target': fast.targetHours, 'protocol': fast.protocolId},
+        for (final fast in fasts) {'start': fast.startMs, 'end': fast.endMs, 'target': fast.targetHours, 'protocol': fast.protocolId, 'feel': fast.feel, 'note': fast.note},
       ],
       'water': [
         for (final drop in water) {'t': drop.timestamp, 'ml': drop.ml},
