@@ -26,6 +26,7 @@ import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
 import '../widgets/stage_dial.dart';
 import '../widgets/water_vessel.dart';
+import 'quick_actions.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.now});
@@ -276,6 +277,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             onAdd250: () => _addWater(context, ref, settings, 250),
             onAdd500: () => _addWater(context, ref, settings, 500),
           ),
+          const SizedBox(height: 8),
+          const QuickWaterLog(),
+          const SizedBox(height: 8),
+          const RecentMealsQuickLog(maxItems: 3),
           if (!settings.hideNumbers) ...[
             const SizedBox(height: 8),
             Align(
