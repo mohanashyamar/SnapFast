@@ -24,6 +24,7 @@ import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
+import 'snap_enhancements.dart';
 
 part 'snap_chrome.dart';
 
@@ -48,6 +49,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   Uint8List? _lastJpeg;
   Set<PhotoIssue> _issues = {};
   String? _message;
+  String? _lastBarcode;
   final _hint = TextEditingController();
   final _query = TextEditingController();
   List<PackagedFood> _hits = const [];
@@ -144,6 +146,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   }
 
   Future<void> _barcode(String code) async {
+    _lastBarcode = code;
     setState(() => _busy = true);
     try {
       final food = await (widget.foods ?? OpenFoodFacts()).byBarcode(code);
@@ -187,6 +190,18 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         _busy = false;
         _message = dishes.isEmpty ? 'Search failed.' : null;
       });
+    }
+  }
+
+  void _retry() {
+    final message = _message;
+    setState(() => _message = null);
+    if (message == 'Barcode lookup failed.' && _lastBarcode != null) {
+      unawaited(_barcode(_lastBarcode!));
+    } else if (message == 'Search failed.') {
+      unawaited(_search());
+    } else if (message == 'Could not read that photo.') {
+      unawaited(_gallery());
     }
   }
 
@@ -266,13 +281,24 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
               left: 16,
               right: 16,
               top: 64,
-              child: HairlineCard(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  _message!,
-                  style: TextStyle(color: snapNoticeColor(_message!, SnapColors.of(context)), fontSize: 13),
-                ),
-              ),
+              child: snapNoticeIsCalm(_message!)
+                  ? HairlineCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        _message!,
+                        style: TextStyle(color: snapNoticeColor(_message!, SnapColors.of(context)), fontSize: 13),
+                      ),
+                    )
+                  : SnapErrorState(
+                      message: _message!,
+                      onRetry: _retry,
+                      onUseBarcode: _message == 'Could not read that photo.' || _message == 'Search failed.'
+                          ? () => setState(() {
+                                _tab = 1;
+                                _message = null;
+                              })
+                          : null,
+                    ),
             ),
         ],
       ),
@@ -313,16 +339,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         if (_busy && _issues.isEmpty)
           const Center(
             child: HairlineCard(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MicroLabel('Analyzing'),
-                  SizedBox(height: 8),
-                  Text('Reading the plate. This usually takes a few seconds.'),
-                  SizedBox(height: 12),
-                  _Shimmer(),
-                ],
-              ),
+              child: SnapAnalyzingState(),
             ),
           ),
         Positioned(
@@ -351,20 +368,11 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 ),
               const SizedBox(height: 10),
               if (_issues.isNotEmpty && _held != null)
-                HairlineCard(
-                  child: Column(
-                    children: [
-                      Text('This looks ${_issues.map((e) => e.name).join(', ')}. A clearer photo reads more accurately.', style: const TextStyle(color: SnapTokens.fat, height: 1.35)),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          FButton(variant: .outline, onPress: () => setState(() { _held = null; _issues = {}; }), child: const Text('Retake')),
-                          const SizedBox(width: 8),
-                          FButton(onPress: _busy ? null : () => _analyze(_held!), child: const Text('Analyze anyway')),
-                        ],
-                      ),
-                    ],
-                  ),
+                PhotoQualityWarning(
+                  issue: 'This looks ${_issues.map((e) => e.name).join(', ')}. A clearer photo reads more accurately.',
+                  onRetake: () => setState(() { _held = null; _issues = {}; }),
+                  onContinue: () => _analyze(_held!),
+                  continueEnabled: !_busy,
                 )
               else
                 Row(

@@ -42,6 +42,7 @@ class _MealEditorState extends State<MealEditor> {
   late MealEstimate estimate;
   final name = TextEditingController();
   FatAnswer? oil;
+  var _saving = false;
   final open = <int>{};
   Timer? _hold;
   MealItem? _removed;
@@ -208,7 +209,10 @@ class _MealEditorState extends State<MealEditor> {
                 PillButton(
                   label: '${portion}x'.replaceAll('.0x', 'x'),
                   selected: (estimate.portion - portion).abs() < 0.05,
-                  onPress: () => setState(() => estimate = estimate.copy(portion: portion, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion))),
+                  onPress: () {
+                    unawaited(HapticsService.play(context, SnapHaptic.selection, enabled: true));
+                    setState(() => estimate = estimate.copy(portion: portion, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion)));
+                  },
                 ),
             ],
           ),
@@ -241,13 +245,15 @@ class _MealEditorState extends State<MealEditor> {
             children: [
               if (!widget.gentle) Expanded(child: Text('${estimate.calories} kcal', style: SnapType.figures(SnapType.body))),
               SnapButton(
-                label: 'Add',
-                onPress: blocked
+                label: _saving ? 'Saving' : 'Add',
+                onPress: blocked || _saving
                     ? null
                     : () {
+                        setState(() => _saving = true);
                         _applyNames();
                         final named = estimate.copy(nameOverride: name.text.trim().isEmpty ? estimate.name : name.text.trim());
                         widget.onSave(named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null));
+                        if (mounted) setState(() => _saving = false);
                       },
               ),
             ],
@@ -345,6 +351,11 @@ class _MealEditorState extends State<MealEditor> {
                   label: const Text('Grams'),
                   keyboardType: TextInputType.number,
                 ),
+                if (_gramInput(index, item.grams).text.isNotEmpty && int.tryParse(_gramInput(index, item.grams).text) == null)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text('Enter grams as a whole number.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
+                  ),
                 if (!widget.gentle && item.macrosKnown)
                   Text('Protein ${item.p.toStringAsFixed(0)} g   Carbs ${item.c.toStringAsFixed(0)} g   Fat ${item.f.toStringAsFixed(0)} g', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),

@@ -27,6 +27,7 @@ import '../widgets/live_clock.dart';
 import '../widgets/stage_dial.dart';
 import '../widgets/water_vessel.dart';
 import 'quick_actions.dart';
+import 'today_enhancements.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.now});
@@ -279,6 +280,16 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ),
           const SizedBox(height: 8),
           const QuickWaterLog(),
+          const SizedBox(height: 8),
+          HydrationProgress(drunk: drunk, target: settings.waterTarget),
+          if (!settings.faith && !settings.gentle && !settings.gentleSupport && !status.manualFast) ...[
+            const SizedBox(height: 8),
+            QuickFastPresets(now: clock),
+          ],
+          if (status.manualFast) ...[
+            const SizedBox(height: 8),
+            FastTimeAdjust(now: clock),
+          ],
           const SizedBox(height: 8),
           const RecentMealsQuickLog(maxItems: 3),
           if (!settings.hideNumbers) ...[

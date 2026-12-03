@@ -101,8 +101,9 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: 8,
+              vertical: 14,
             ),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             decoration: BoxDecoration(
               color: widget.enabled
                   ? backgroundColor

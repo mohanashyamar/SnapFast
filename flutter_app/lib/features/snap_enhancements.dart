@@ -1,24 +1,25 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/icons.dart';
 import '../theme/tokens.dart';
-import '../widgets/chrome.dart';
-import '../widgets/enhanced_buttons.dart';
+import '../widgets/enhanced_feedback.dart';
 import '../widgets/loading_state.dart';
 
-/// Loading state during food analysis
+/// Branded wait state while a plate is read.
 class SnapAnalyzingState extends StatelessWidget {
   const SnapAnalyzingState({super.key});
 
   @override
   Widget build(BuildContext context) {
     return const SnapLoading(
-      message: 'Analyzing your meal...',
+      message: 'Reading the plate. This usually takes a few seconds.',
+      size: 36,
     );
   }
 }
 
-/// Error state with retry for vision/barcode failures
+/// Failure card with retry, and an optional jump to the barcode scanner.
 class SnapErrorState extends StatelessWidget {
   const SnapErrorState({
     super.key,
@@ -33,26 +34,42 @@ class SnapErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SnapError(
-      message: message,
-      actionLabel: 'Retry',
-      onAction: onRetry,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SnapErrorCard(
+          message: message,
+          actionLabel: 'Retry',
+          onAction: onRetry,
+          dismissible: false,
+        ),
+        if (onUseBarcode != null) ...[
+          const SizedBox(height: 8),
+          FButton(
+            variant: .outline,
+            onPress: onUseBarcode,
+            child: const Text('Try barcode'),
+          ),
+        ],
+      ],
     );
   }
 }
 
-/// Photo quality warning overlay
+/// Holds a weak photo until the person retakes or continues.
 class PhotoQualityWarning extends StatelessWidget {
   const PhotoQualityWarning({
     super.key,
     required this.issue,
     required this.onRetake,
     required this.onContinue,
+    this.continueEnabled = true,
   });
 
   final String issue;
   final VoidCallback onRetake;
   final VoidCallback onContinue;
+  final bool continueEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -69,21 +86,15 @@ class PhotoQualityWarning extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(
-                IconData(0xe002, fontFamily: 'MaterialIcons'),
-                size: 20,
-                color: SnapTokens.error,
-              ),
-              const SizedBox(width: 8),
-              const Text('Photo quality issue', style: SnapType.body),
+              Icon(SnapIcons.alertCircle, size: 20, color: SnapTokens.error),
+              SizedBox(width: 8),
+              Text('Photo quality', style: SnapType.body),
             ],
           ),
           const SizedBox(height: 8),
           Text(
             issue,
-            style: SnapType.caption.copyWith(
-              color: SnapColors.of(context).label,
-            ),
+            style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
           ),
           const SizedBox(height: 12),
           Row(
@@ -98,115 +109,13 @@ class PhotoQualityWarning extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: FButton(
-                  onPress: onContinue,
-                  child: const Text('Continue'),
+                  onPress: continueEnabled ? onContinue : null,
+                  child: const Text('Analyze anyway'),
                 ),
               ),
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Camera/gallery source picker
-class SnapSourcePicker extends StatelessWidget {
-  const SnapSourcePicker({
-    super.key,
-    required this.onCamera,
-    required this.onGallery,
-    required this.onBarcode,
-  });
-
-  final VoidCallback onCamera;
-  final VoidCallback onGallery;
-  final VoidCallback onBarcode;
-
-  @override
-  Widget build(BuildContext context) {
-    return HairlineCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MicroLabel('Choose source'),
-          const SizedBox(height: 12),
-          _SourceOption(
-            icon: const IconData(0xe3af, fontFamily: 'MaterialIcons'),
-            label: 'Take photo',
-            description: 'Snap your meal now',
-            onTap: onCamera,
-          ),
-          const SizedBox(height: 8),
-          _SourceOption(
-            icon: const IconData(0xe1a6, fontFamily: 'MaterialIcons'),
-            label: 'Choose from gallery',
-            description: 'Pick an existing photo',
-            onTap: onGallery,
-          ),
-          const SizedBox(height: 8),
-          _SourceOption(
-            icon: const IconData(0xe429, fontFamily: 'MaterialIcons'),
-            label: 'Scan barcode',
-            description: 'Look up packaged food',
-            onTap: onBarcode,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SourceOption extends StatelessWidget {
-  const _SourceOption({
-    required this.icon,
-    required this.label,
-    required this.description,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final String description;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return TapTarget(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: SnapColors.of(context).recess,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(label, style: SnapType.body),
-                  Text(
-                    description,
-                    style: SnapType.caption.copyWith(
-                      color: SnapColors.of(context).label,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              const IconData(0xe5cc, fontFamily: 'MaterialIcons'),
-              size: 20,
-              color: SnapColors.of(context).label,
-            ),
-          ],
-        ),
       ),
     );
   }

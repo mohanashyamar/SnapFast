@@ -30,10 +30,22 @@ class MeScreen extends ConsumerWidget {
           children: [
             MeNotice(hub.notice),
             HairlineCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Text(
-                'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
-                style: SnapType.figures(SnapType.body),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
+                    style: SnapType.figures(SnapType.body),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    settings.gentle || settings.faith
+                        ? 'A quiet plan. The window is a rhythm, not a score.'
+                        : 'Water goal ${settings.waterTarget} ml. The fast follows the window.',
+                    style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),

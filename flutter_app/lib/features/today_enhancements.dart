@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,18 +12,21 @@ import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/enhanced_buttons.dart';
 
-/// Quick fast presets for starting a fast
+/// One-tap manual fasts for the standard tone. Gentle and faith stay on the window they already chose.
 class QuickFastPresets extends ConsumerWidget {
-  const QuickFastPresets({super.key});
+  const QuickFastPresets({super.key, this.now});
+
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final status = FastingEngine.status(settings.fasting, DateTime.now());
-
-    if (!status.fastingOff && !status.inEatingWindow) {
+    if (settings.faith || settings.gentle || settings.gentleSupport || settings.pregnant) {
       return const SizedBox.shrink();
     }
+    final clock = now ?? DateTime.now();
+    final status = FastingEngine.status(settings.fasting, clock);
+    if (status.manualFast) return const SizedBox.shrink();
 
     return HairlineCard(
       child: Column(
@@ -34,20 +39,72 @@ class QuickFastPresets extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
+              for (final hours in const [16, 18, 20])
+                EnhancedPillButton(
+                  label: '$hours hours',
+                  onPress: () => _start(ref, context, hours, settings, clock),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _start(WidgetRef ref, BuildContext context, int hours, Settings settings, DateTime clock) {
+    unawaited(HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics));
+    final protocol = switch (hours) {
+      16 => '16:8',
+      18 => '18:6',
+      _ => 'custom',
+    };
+    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(
+          protocolId: protocol,
+          customFastHours: hours,
+          activeFastStartMs: clock.millisecondsSinceEpoch,
+        ));
+  }
+}
+
+/// Shifts a running fast's start, which moves the projected end with it.
+class FastTimeAdjust extends ConsumerWidget {
+  const FastTimeAdjust({super.key, this.now});
+
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final clock = now ?? DateTime.now();
+    final status = FastingEngine.status(settings.fasting, clock);
+    if (!status.manualFast || settings.activeFastStartMs <= 0) return const SizedBox.shrink();
+    final start = DateTime.fromMillisecondsSinceEpoch(settings.activeFastStartMs);
+    final end = status.nextChange;
+    return HairlineCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Started ${_hm(start)}', style: SnapType.figures(SnapType.body)),
+          if (end != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Ends around ${_hm(end)}',
+              style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               EnhancedPillButton(
-                label: '16 hours',
-                onPress: () => _startFast(ref, context, 16, settings),
-                leadingIcon: const IconData(0xe8b5, fontFamily: 'MaterialIcons'),
+                label: '−15 m',
+                onPress: () => _shift(ref, context, settings, clock, -15),
               ),
               EnhancedPillButton(
-                label: '18 hours',
-                onPress: () => _startFast(ref, context, 18, settings),
-                leadingIcon: const IconData(0xe8b5, fontFamily: 'MaterialIcons'),
-              ),
-              EnhancedPillButton(
-                label: '20 hours',
-                onPress: () => _startFast(ref, context, 20, settings),
-                leadingIcon: const IconData(0xe8b5, fontFamily: 'MaterialIcons'),
+                label: '+15 m',
+                onPress: () => _shift(ref, context, settings, clock, 15),
               ),
             ],
           ),
@@ -56,71 +113,19 @@ class QuickFastPresets extends ConsumerWidget {
     );
   }
 
-  void _startFast(WidgetRef ref, BuildContext context, int hours, Settings settings) {
-    HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
-    final now = DateTime.now().millisecondsSinceEpoch;
-    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now));
+  void _shift(WidgetRef ref, BuildContext context, Settings settings, DateTime clock, int minutes) {
+    unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
+    final latest = clock.millisecondsSinceEpoch;
+    final earliest = latest - const Duration(hours: 36).inMilliseconds;
+    final next = (settings.activeFastStartMs + minutes * 60000).clamp(earliest, latest);
+    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: next));
   }
+
+  static String _hm(DateTime time) =>
+      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
 }
 
-/// Editable fast end time
-class EditableFastTime extends ConsumerStatefulWidget {
-  const EditableFastTime({super.key, required this.targetMs, required this.label});
-
-  final int targetMs;
-  final String label;
-
-  @override
-  ConsumerState<EditableFastTime> createState() => _EditableFastTimeState();
-}
-
-class _EditableFastTimeState extends ConsumerState<EditableFastTime> {
-  var _editing = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final target = DateTime.fromMillisecondsSinceEpoch(widget.targetMs);
-    final timeStr = '${target.hour.toString().padLeft(2, '0')}:${target.minute.toString().padLeft(2, '0')}';
-
-    return HairlineCard(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(widget.label, style: SnapType.body),
-          if (_editing)
-            EnhancedActionButton(
-              label: 'Adjust',
-              onPress: () => setState(() => _editing = false),
-              variant: .outline,
-            )
-          else
-            TapTarget(
-              onTap: () => setState(() => _editing = true),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    timeStr,
-                    style: SnapType.figures(SnapType.body).copyWith(
-                      color: SnapPalette.of(context).fasting,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    const IconData(0xe3c9, fontFamily: 'MaterialIcons'),
-                    size: 16,
-                    color: SnapColors.of(context).label,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Hydration progress summary
+/// Quiet hydration bar. Numbers stay hidden in Gentle mode.
 class HydrationProgress extends ConsumerWidget {
   const HydrationProgress({super.key, required this.drunk, required this.target});
 
@@ -130,62 +135,60 @@ class HydrationProgress extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
-    
-    if (target == 0) return const SizedBox.shrink();
-
+    if (target <= 0) return const SizedBox.shrink();
     final progress = (drunk / target).clamp(0.0, 1.0);
     final remaining = (target - drunk).clamp(0, target);
-
-    return HairlineCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Hydration', style: SnapType.body),
-              if (!gentle)
-                Text(
-                  '${(progress * 100).round()}%',
-                  style: SnapType.figures(SnapType.body).copyWith(
-                    color: progress >= 1.0
-                        ? SnapTokens.fasting
-                        : SnapColors.of(context).label,
+    final met = drunk >= target;
+    return Semantics(
+      label: gentle ? (met ? 'Hydration goal met' : 'Hydration in progress') : 'Hydration, $drunk of $target milliliters',
+      child: HairlineCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const Expanded(child: Text('Hydration', style: SnapType.body)),
+                if (!gentle)
+                  Text(
+                    '${(progress * 100).round()}%',
+                    style: SnapType.figures(SnapType.body).copyWith(
+                      color: met ? SnapTokens.fasting : SnapColors.of(context).label,
+                    ),
                   ),
-                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: SnapColors.of(context).recess,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: progress == 0
+                  ? const SizedBox.shrink()
+                  : FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: progress,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: met ? SnapTokens.fasting : SnapPalette.of(context).fasting.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+            ),
+            if (remaining > 0 && !gentle) ...[
+              const SizedBox(height: 6),
+              Text(
+                '$remaining ml to go',
+                style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+              ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            height: 8,
-            decoration: BoxDecoration(
-              color: SnapColors.of(context).recess,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: progress,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: progress >= 1.0
-                      ? SnapTokens.fasting
-                      : SnapPalette.of(context).fasting.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-          ),
-          if (remaining > 0 && !gentle) ...[
-            const SizedBox(height: 6),
-            Text(
-              '$remaining ml to go',
-              style: SnapType.caption.copyWith(
-                color: SnapColors.of(context).label,
-              ),
-            ),
+            if (met && gentle)
+              Text('Water goal met', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           ],
-        ],
+        ),
       ),
     );
   }

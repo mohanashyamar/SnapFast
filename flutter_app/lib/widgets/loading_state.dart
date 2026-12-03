@@ -115,78 +115,7 @@ class _PulsePainter extends CustomPainter {
   bool shouldRepaint(_PulsePainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Skeleton loading state for content placeholders
-class SnapSkeleton extends StatefulWidget {
-  const SnapSkeleton({
-    super.key,
-    this.width,
-    this.height = 16,
-    this.radius = 8,
-  });
-
-  final double? width;
-  final double height;
-  final double radius;
-
-  @override
-  State<SnapSkeleton> createState() => _SnapSkeletonState();
-}
-
-class _SnapSkeletonState extends State<SnapSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SnapColors.of(context);
-    return Semantics(
-      label: 'Loading content',
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          return Container(
-            width: widget.width,
-            height: widget.height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(widget.radius),
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  colors.recess,
-                  colors.recess.withValues(alpha: 0.5),
-                  colors.recess,
-                ],
-                stops: [
-                  (_controller.value - 0.3).clamp(0, 1),
-                  _controller.value,
-                  (_controller.value + 0.3).clamp(0, 1),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Enhanced empty state component
+/// Empty state with one clear next action.
 class SnapEmptyState extends StatelessWidget {
   const SnapEmptyState({
     super.key,

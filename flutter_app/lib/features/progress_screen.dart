@@ -37,6 +37,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   Widget build(BuildContext context) {
     final premium = ref.watch(settingsProvider.select((s) => s.premium));
     final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final faith = ref.watch(settingsProvider.select((s) => s.faith));
     final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
     final repaired = ref.watch(settingsProvider.select((s) => s.repairedDays));
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
@@ -78,7 +79,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         physics: SnapScroll.physics,
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
-          RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: ref.watch(settingsProvider.select((s) => s.faith))),
+          RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: faith),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -105,9 +106,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          if (gentle)
-            const Text('A quiet look at this stretch. Numbers stay tucked away.')
-          else
+          Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chosen)),
+          if (!gentle && !faith) ...[
+            const SizedBox(height: 10),
             LayoutBuilder(
             builder: (context, constraints) {
               final tile = (constraints.maxWidth - 16) / 3;
@@ -130,6 +131,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               );
             },
           ),
+          ],
           const SizedBox(height: 10),
           HairlineCard(
             child: Column(
@@ -139,7 +141,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(height: 4),
                 Text('Last $days days', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 const SizedBox(height: 12),
-                SizedBox(height: 190, child: _chart(chosen, gentle, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], metric == 3)),
+                SizedBox(height: 190, child: _chart(chosen, gentle || faith, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], metric == 3)),
                 const SizedBox(height: 8),
                 SnapButton(
                   variant: .outline,
@@ -372,4 +374,26 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ),
     );
   }
+}
+
+/// Trend line for Progress. Gentle and faith stay descriptive, without scores.
+String progressInsight({
+  required bool gentle,
+  required bool faith,
+  required int metric,
+  required List<int> series,
+}) {
+  if (gentle) return 'A quiet look at this stretch. Numbers stay tucked away.';
+  if (faith) return 'A quiet stretch. Rest days stay part of the rhythm.';
+  if (series.length < 2) return 'A few more days will show the shape of this window.';
+  final delta = series.last - series.first;
+  final subject = switch (metric) {
+    1 => 'Fasting time',
+    2 => 'Hydration',
+    3 => 'Weight',
+    _ => 'Intake',
+  };
+  if (delta == 0) return '$subject is steady across this window.';
+  if (delta > 0) return '$subject is higher than the start of this window.';
+  return '$subject is lower than the start of this window.';
 }

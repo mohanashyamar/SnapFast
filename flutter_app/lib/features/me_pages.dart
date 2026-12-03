@@ -223,6 +223,15 @@ class FastingSettingsPage extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: 6),
+        Text(
+          settings.faith
+              ? 'Times follow the window you set. There is no score.'
+              : settings.gentle
+                  ? 'Shift the window gently. Numbers stay tucked away.'
+                  : 'Each step moves the window by an hour, or the water goal by 250 ml.',
+          style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, height: 1.35),
+        ),
         const SizedBox(height: 8),
         Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         Wrap(

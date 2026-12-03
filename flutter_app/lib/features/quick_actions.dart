@@ -7,6 +7,7 @@ import '../data/settings.dart';
 import '../domain/day.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
+import '../theme/icons.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/enhanced_buttons.dart';
@@ -50,16 +51,16 @@ class QuickWaterLog extends ConsumerWidget {
             runSpacing: 8,
             children: [
               EnhancedPillButton(
-                label: '250 ml',
+                label: settings.gentle ? 'Glass' : '250 ml',
                 onPress: () => _logWater(ref, context, 250, settings),
                 leadingIcon: SnapIcons.plus,
               ),
               EnhancedPillButton(
-                label: '500 ml',
+                label: settings.gentle ? 'Bottle' : '500 ml',
                 onPress: () => _logWater(ref, context, 500, settings),
                 leadingIcon: SnapIcons.plus,
               ),
-              if (remaining > 0 && remaining != 250 && remaining != 500)
+              if (!settings.gentle && remaining > 0 && remaining != 250 && remaining != 500)
                 EnhancedPillButton(
                   label: '$remaining ml',
                   onPress: () => _logWater(ref, context, remaining, settings),
@@ -184,12 +185,4 @@ class _RecentMealTileState extends ConsumerState<_RecentMealTile> {
       ],
     );
   }
-}
-
-/// Import SnapIcons for the quick actions
-class SnapIcons {
-  const SnapIcons._();
-
-  static const IconData plus = IconData(0xe145, fontFamily: 'MaterialIcons');
-  static const IconData check = IconData(0xe5ca, fontFamily: 'MaterialIcons');
 }
