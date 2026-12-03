@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -71,7 +72,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField> {
         Container(
           decoration: BoxDecoration(
             color: widget.enabled ? colors.recess : colors.recess.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(SnapRadius.field),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: hasError
                   ? SnapTokens.error

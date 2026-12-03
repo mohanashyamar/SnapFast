@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../theme/icons.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 

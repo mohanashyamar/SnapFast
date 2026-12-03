@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -292,11 +293,11 @@ class _ToastWidgetState extends State<_ToastWidget>
                 vertical: 12,
               ),
               decoration: BoxDecoration(
-                color: SnapColors.of(context).surface,
+                color: SnapColors.of(context).recess,
                 borderRadius: BorderRadius.circular(SnapRadius.card),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF000000).withValues(alpha: 0.2),
+                    color: Colors.black.withValues(alpha: 0.2),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -30,7 +31,6 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _scaleAnimation;
-  var _pressed = false;
 
   @override
   void initState() {
@@ -52,19 +52,16 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
 
   void _handleTapDown(_) {
     if (!widget.enabled) return;
-    setState(() => _pressed = true);
     _controller.forward();
   }
 
   void _handleTapUp(_) {
     if (!widget.enabled) return;
-    setState(() => _pressed = false);
     _controller.reverse();
   }
 
   void _handleTapCancel() {
     if (!widget.enabled) return;
-    setState(() => _pressed = false);
     _controller.reverse();
   }
 
