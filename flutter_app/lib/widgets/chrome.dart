@@ -138,42 +138,50 @@ class SnapSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final grabber = Center(
-      child: Container(
-        width: 36,
-        height: 4,
-        decoration: BoxDecoration(color: colors.hairline, borderRadius: BorderRadius.circular(SnapRadius.pill)),
+    final handle = Semantics(
+      label: 'Sheet handle',
+      child: Center(
+        child: Container(
+          key: const Key('sheet-handle'),
+          width: 36,
+          height: 4,
+          margin: const EdgeInsets.only(top: SnapSpace.s2),
+          decoration: BoxDecoration(color: colors.hairline, borderRadius: BorderRadius.circular(SnapRadius.pill)),
+        ),
       ),
     );
-    final heading = Text(title, style: SnapType.sectionTitle);
-    if (expand) {
-      return Padding(
-        padding: EdgeInsets.only(bottom: inset),
-        child: Column(
-          children: [
-            const SizedBox(height: SnapSpace.s2),
-            grabber,
-            const SizedBox(height: SnapSpace.s3),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4), child: Align(alignment: Alignment.centerLeft, child: heading)),
-            const SizedBox(height: SnapSpace.s3),
-            Expanded(child: child),
-          ],
-        ),
-      );
-    }
-    return Padding(
-      padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s6 + inset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          grabber,
-          const SizedBox(height: SnapSpace.s3),
-          heading,
-          const SizedBox(height: SnapSpace.s3),
-          child,
-        ],
-      ),
+    final heading = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4),
+      child: Align(alignment: Alignment.centerLeft, child: Text(title, style: SnapType.sectionTitle)),
+    );
+    final body = expand
+        ? Column(
+            children: [
+              handle,
+              const SizedBox(height: SnapSpace.s3),
+              heading,
+              const SizedBox(height: SnapSpace.s3),
+              Expanded(child: child),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              handle,
+              const SizedBox(height: SnapSpace.s3),
+              heading,
+              const SizedBox(height: SnapSpace.s3),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(SnapSpace.s4, 0, SnapSpace.s4, SnapSpace.s4),
+                child: child,
+              ),
+            ],
+          );
+    return MediaQuery.removeViewInsets(
+      removeBottom: true,
+      context: context,
+      child: Padding(padding: EdgeInsets.only(bottom: inset), child: body),
     );
   }
 }

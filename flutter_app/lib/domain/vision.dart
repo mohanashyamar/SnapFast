@@ -64,19 +64,46 @@ class MealItems {
   const MealItems._();
   static const max = 8;
 
-  static String encode(List<MealItem> items) => jsonEncode(items.map((e) => e.toJson()).toList());
+  /// A blank note stays a JSON list, which older builds already read.
+  /// A note wraps the same items: `{"items":[...],"note":"..."}`.
+  static String encode(List<MealItem> items, {String note = ''}) {
+    final rows = items.map((e) => e.toJson()).toList();
+    final clean = note.trim();
+    if (clean.isEmpty) return jsonEncode(rows);
+    return jsonEncode({'items': rows, 'note': clean});
+  }
 
-  static List<MealItem> decode(String raw) {
-    if (raw.trim().isEmpty) return const [];
+  static List<MealItem> decode(String raw) => read(raw).items;
+
+  static String noteOf(String raw) => read(raw).note;
+
+  /// Keeps a legacy list byte-for-byte. A noted meal is rewritten in the envelope.
+  static String carry(String raw) {
+    final parsed = read(raw);
+    if (parsed.note.isEmpty) return raw;
+    return encode(parsed.items, note: parsed.note);
+  }
+
+  static ({List<MealItem> items, String note}) read(String raw) {
+    if (raw.trim().isEmpty) return (items: const [], note: '');
     try {
-      final arr = jsonDecode(raw);
-      if (arr is! List) return const [];
-      return [for (final row in arr) if (row is Map) MealItem.fromJson(Map<String, dynamic>.from(row))];
+      final decoded = jsonDecode(raw);
+      if (decoded is List) return (items: _items(decoded), note: '');
+      if (decoded is Map) {
+        final items = decoded['items'];
+        final note = decoded['note'];
+        return (items: items is List ? _items(items) : const [], note: note is String ? note.trim() : '');
+      }
     } catch (error) {
       if (kDebugMode) debugPrint('SnapFast meal items: ${error.runtimeType}');
-      return const [];
     }
+    return (items: const [], note: '');
   }
+
+  static List<MealItem> _items(List<dynamic> rows) => [
+        for (final row in rows)
+          if (row is Map) MealItem.fromJson(Map<String, dynamic>.from(row)),
+      ];
 }
 
 enum MealVisionStatus { ok, review, reject, offline, quota, rate, unavailable, failed }

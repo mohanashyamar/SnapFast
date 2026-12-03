@@ -7,6 +7,12 @@
 - **Cleanup:** widgets and share cards use the same neutral night as Today for faith modes. Progress has no ad slot. Version 1.3.0.
 - **Vision proxy:** the Worker at `https://snapfast-vision.snapfast-mohanashyam.workers.dev` was healthy on 1 Dec 2026 (`ready: true`, App Check staged and not verified, zero-data retention off). This repo does not bake that URL. Redeploy so the 8-item prompt and success-only quota match this release. The xAI key is not in the app.
 
+## 2.5.0
+- **Meals:** edit a logged meal's time and slot in the Meal Editor. From any past Journal day, Log for today copies items, macros, and an optional note onto today.
+- **Rhythm:** set the preferred eating window and mark a guilt-free rest day from Today or Fasting. Faith previews suhoor and iftar. Gentle and Faith stay free of scores, streaks, and digits.
+- **Share card:** the weekly rhythm card is theme-aware and includes the week's feel notes. Sheets keep one keyboard inset, a drag handle, and shared spacing.
+- **Release:** version 2.5.0 (30). Camera is optional in the manifest. A calm error fallback replaces the red error screen. Schema stays at 4.
+
 ## Unreleased
 - **Staging builds:** a `staging` build (`com.snapfast.app.staging`, launcher name SnapFast Staging, mock billing) can target the `snapfast-staging` Firebase project and be uploaded with Firebase App Distribution. Credentials stay in `local.properties`. See docs/STAGING_AND_DISTRIBUTION.md.
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.

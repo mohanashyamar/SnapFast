@@ -1,3 +1,12 @@
+/// Flutter `pubspec.yaml` version. About and Me read this so the label cannot drift.
+class AppRelease {
+  const AppRelease._();
+
+  static const name = '2.5.0';
+  static const code = 30;
+  static const label = '$name+$code';
+}
+
 /// Values come from `--dart-define` or `--dart-define-from-file`.
 /// A missing Firebase field leaves the account card signed-out and the app usable.
 class AppConfig {

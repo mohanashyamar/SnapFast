@@ -64,6 +64,7 @@ class RhythmRules {
     required bool hideCalorieMiss,
     required DateTime today,
     required Set<int> repairedDays,
+    Set<DateTime> restDays = const {},
   }) {
     var count = 0;
     final start = DateTime(today.year, today.month, today.day);
@@ -74,6 +75,7 @@ class RhythmRules {
         settings: settings,
         hideCalorieMiss: hideCalorieMiss,
         repairedDays: repairedDays,
+        restDays: restDays,
       );
       if (mark == DayMark.good) count++;
     }

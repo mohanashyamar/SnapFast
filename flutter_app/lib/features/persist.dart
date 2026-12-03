@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 
 import '../data/db.dart';
+import '../domain/meal_timing.dart';
 import '../domain/vision.dart';
 
 MealRowsCompanion quickLogCompanion(MealRow meal, {required int timestamp, bool withinWindow = true}) {
@@ -18,7 +19,24 @@ MealRowsCompanion quickLogCompanion(MealRow meal, {required int timestamp, bool 
   );
 }
 
-MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, required bool withinWindow, String source = 'snap'}) {
+/// Copies items, macros, and an optional note onto today. The photo and pin stay with the original.
+MealRowsCompanion duplicateForToday(MealRow meal, {required DateTime now, required bool withinWindow}) {
+  final when = MealTiming.forToday(DateTime.fromMillisecondsSinceEpoch(meal.timestamp), now);
+  return MealRowsCompanion.insert(
+    timestamp: when.millisecondsSinceEpoch,
+    name: meal.name,
+    calories: meal.calories,
+    proteinG: meal.proteinG,
+    carbsG: meal.carbsG,
+    fatG: meal.fatG,
+    withinWindow: Value(withinWindow),
+    source: const Value('today'),
+    itemsJson: Value(MealItems.carry(meal.itemsJson)),
+    pinned: const Value(false),
+  );
+}
+
+MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, required bool withinWindow, String source = 'snap', String note = ''}) {
   final items = estimate.forLog();
   return MealRowsCompanion.insert(
     timestamp: timestamp,
@@ -29,7 +47,7 @@ MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, 
     fatG: estimate.fatG,
     withinWindow: Value(withinWindow),
     source: Value(source),
-    itemsJson: Value(MealItems.encode(items)),
+    itemsJson: Value(MealItems.encode(items, note: note)),
   );
 }
 

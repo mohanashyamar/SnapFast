@@ -90,6 +90,7 @@ class SnapFastDb extends _$SnapFastDb {
 
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
+  /// Phase 8 stays on schema 4. Meal notes live in `items_json`. Rest days live in settings.
   @override
   int get schemaVersion => 4;
 

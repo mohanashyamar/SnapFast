@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../domain/fast_log.dart';
+import '../domain/meal_timing.dart';
 import '../domain/portion.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
@@ -12,10 +14,20 @@ import 'chrome.dart';
 import 'snap_photo.dart';
 
 class MealDraft {
-  MealDraft({required this.estimate, this.mealId, this.photo});
+  MealDraft({required this.estimate, this.mealId, this.photo, this.loggedAt, this.note = ''});
   MealEstimate estimate;
   final int? mealId;
   final Uint8List? photo;
+  final DateTime? loggedAt;
+  final String note;
+}
+
+class MealEdit {
+  const MealEdit({required this.estimate, required this.loggedAt, required this.note});
+
+  final MealEstimate estimate;
+  final DateTime loggedAt;
+  final String note;
 }
 
 class MealEditor extends StatefulWidget {
@@ -24,6 +36,7 @@ class MealEditor extends StatefulWidget {
     required this.draft,
     required this.gentle,
     required this.onSave,
+    this.faith = false,
     this.onDelete,
     this.onRetake,
     this.onSearch,
@@ -33,7 +46,8 @@ class MealEditor extends StatefulWidget {
 
   final MealDraft draft;
   final bool gentle;
-  final ValueChanged<MealEstimate> onSave;
+  final bool faith;
+  final ValueChanged<MealEdit> onSave;
   final VoidCallback? onDelete;
   final VoidCallback? onRetake;
   final VoidCallback? onSearch;
@@ -47,7 +61,9 @@ class MealEditor extends StatefulWidget {
 class _MealEditorState extends State<MealEditor> {
   late MealEstimate estimate;
   late bool pinned;
+  late DateTime loggedAt;
   final name = TextEditingController();
+  final note = TextEditingController();
   FatAnswer? oil;
   var _saving = false;
   final open = <int>{};
@@ -61,7 +77,9 @@ class _MealEditorState extends State<MealEditor> {
     super.initState();
     estimate = widget.draft.estimate;
     pinned = widget.pinned;
+    loggedAt = widget.draft.loggedAt ?? DateTime.now();
     name.text = estimate.name;
+    note.text = widget.draft.note;
     oil = estimate.fatAnswered ? (estimate.addedFatG <= 0 ? FatAnswer.none : FatAnswer.lot) : null;
     itemNames.addAll(estimate.items.map((item) => TextEditingController(text: item.name)));
   }
@@ -86,6 +104,7 @@ class _MealEditorState extends State<MealEditor> {
   void dispose() {
     _hold?.cancel();
     name.dispose();
+    note.dispose();
     for (final controller in itemNames) {
       controller.dispose();
     }
@@ -117,6 +136,10 @@ class _MealEditorState extends State<MealEditor> {
       estimate = estimate.copy(fatAnswered: true, addedFatG: AddedFat.grams(estimate.name, answer, estimate.portion));
     });
   }
+
+  bool get _calm => widget.gentle || widget.faith;
+
+  void _shift(int minutes) => setState(() => loggedAt = MealTiming.shift(loggedAt, minutes));
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +217,7 @@ class _MealEditorState extends State<MealEditor> {
             ),
           )
         else ...[
-          if (!widget.gentle)
+          if (!_calm)
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -216,7 +239,7 @@ class _MealEditorState extends State<MealEditor> {
             children: [
               for (final portion in PortionScale.steps)
                 PillButton(
-                  label: PortionScale.label(portion),
+                  label: _calm ? PortionScale.calmLabel(portion) : PortionScale.label(portion),
                   selected: PortionScale.selected(estimate.portion, portion),
                   onPress: () {
                     unawaited(HapticsService.play(context, SnapHaptic.selection, enabled: true));
@@ -226,7 +249,7 @@ class _MealEditorState extends State<MealEditor> {
             ],
           ),
           const SizedBox(height: SnapSpace.s2),
-          Text('Scales the plate. Grams stay editable on each item.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          Text(_calm ? 'Scales the plate.' : 'Scales the plate. Grams stay editable on each item.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           const SizedBox(height: SnapSpace.s3),
           for (var i = 0; i < estimate.items.length; i++) _item(i),
           if (estimate.items.length < MealItems.max)
@@ -257,6 +280,43 @@ class _MealEditorState extends State<MealEditor> {
             ],
           ),
           if (oil == null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Oil stays at none until you choose.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12))),
+          const SizedBox(height: SnapSpace.s4),
+          const MicroLabel('When'),
+          const SizedBox(height: SnapSpace.s2),
+          Wrap(
+            spacing: SnapSpace.s2,
+            runSpacing: SnapSpace.s2,
+            children: [
+              for (final slot in MealSlot.values)
+                PillButton(
+                  key: Key('meal-slot-${slot.name}'),
+                  label: MealTiming.slotLabel(slot, calm: _calm),
+                  selected: MealTiming.slotOf(loggedAt) == slot,
+                  onPress: () => setState(() => loggedAt = MealTiming.onSlot(loggedAt, slot)),
+                ),
+            ],
+          ),
+          const SizedBox(height: SnapSpace.s2),
+          Wrap(
+            spacing: SnapSpace.s2,
+            runSpacing: SnapSpace.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FButton(key: const Key('meal-time-earlier'), variant: .outline, mainAxisSize: .min, onPress: () => _shift(_calm ? -30 : -15), child: const Text('Earlier')),
+              Text(
+                MealTiming.whenLabel(loggedAt, calm: _calm),
+                key: const Key('meal-when'),
+                style: _calm ? SnapType.body : SnapType.figures(SnapType.body),
+              ),
+              FButton(key: const Key('meal-time-later'), variant: .outline, mainAxisSize: .min, onPress: () => _shift(_calm ? 30 : 15), child: const Text('Later')),
+            ],
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          FTextField(
+            key: const Key('meal-note'),
+            control: .managed(controller: note),
+            label: Text(FastTone.noteLabel(gentle: widget.gentle, faith: widget.faith)),
+          ),
         ],
       ],
           ),
@@ -265,7 +325,7 @@ class _MealEditorState extends State<MealEditor> {
           padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: Row(
             children: [
-              if (!widget.gentle) Expanded(child: Text('${estimate.calories} kcal', style: SnapType.figures(SnapType.body))),
+              if (!_calm) Expanded(child: Text('${estimate.calories} kcal', style: SnapType.figures(SnapType.body))),
               SnapButton(
                 label: _saving ? 'Saving' : 'Add',
                 onPress: blocked || _saving
@@ -274,7 +334,11 @@ class _MealEditorState extends State<MealEditor> {
                         setState(() => _saving = true);
                         _applyNames();
                         final named = estimate.copy(nameOverride: name.text.trim().isEmpty ? estimate.name : name.text.trim());
-                        widget.onSave(named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null));
+                        widget.onSave(MealEdit(
+                          estimate: named.copy(addedFatG: oil == null ? 0 : named.addedFatG, fatAnswered: oil != null),
+                          loggedAt: loggedAt,
+                          note: note.text.trim(),
+                        ));
                         if (mounted) setState(() => _saving = false);
                       },
               ),
@@ -362,7 +426,7 @@ class _MealEditorState extends State<MealEditor> {
                   _step(index, -10, '−'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(_gramsLabel(item.grams), style: SnapType.figures(SnapType.body)),
+                    child: Text(_calm ? 'Portion' : _gramsLabel(item.grams), style: _calm ? SnapType.body : SnapType.figures(SnapType.body)),
                   ),
                   _step(index, 10, '+'),
                 ],
@@ -372,18 +436,20 @@ class _MealEditorState extends State<MealEditor> {
                   control: .managed(controller: itemNames[index]),
                   label: const Text('Item'),
                 ),
-                const SizedBox(height: 8),
-                FTextField(
-                  control: .managed(controller: _gramInput(index, item.grams)),
-                  label: const Text('Grams'),
-                  keyboardType: TextInputType.number,
-                ),
-                if (_gramInput(index, item.grams).text.isNotEmpty && int.tryParse(_gramInput(index, item.grams).text) == null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
-                    child: Text('Enter grams as a whole number.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
+                if (!_calm) ...[
+                  const SizedBox(height: 8),
+                  FTextField(
+                    control: .managed(controller: _gramInput(index, item.grams)),
+                    label: const Text('Grams'),
+                    keyboardType: TextInputType.number,
                   ),
-                if (!widget.gentle && item.macrosKnown)
+                  if (_gramInput(index, item.grams).text.isNotEmpty && int.tryParse(_gramInput(index, item.grams).text) == null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text('Enter grams as a whole number.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
+                    ),
+                ],
+                if (!_calm && item.macrosKnown)
                   Text('Protein ${item.p.toStringAsFixed(0)} g   Carbs ${item.c.toStringAsFixed(0)} g   Fat ${item.f.toStringAsFixed(0)} g', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 if (!item.macrosKnown) const Text('Enter macros before adding.', style: TextStyle(color: SnapTokens.fat, fontSize: 12)),
               ],

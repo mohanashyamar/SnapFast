@@ -14,4 +14,13 @@ class PortionScale {
     final text = value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1);
     return '$text×';
   }
+
+  /// Gentle and Faith portion words. No digits.
+  static String calmLabel(double value) {
+    if ((value - 0.5).abs() < 0.05) return 'Half';
+    if ((value - 1).abs() < 0.05) return 'Usual';
+    if ((value - 1.5).abs() < 0.05) return 'Hearty';
+    if ((value - 2).abs() < 0.05) return 'Large';
+    return 'A plate';
+  }
 }
