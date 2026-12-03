@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/icons.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
@@ -42,7 +43,7 @@ class SnapErrorCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                FLucideIcons.alertCircle,
+                SnapIcons.alertCircle,
                 size: 20,
                 color: SnapTokens.error,
               ),
@@ -62,7 +63,7 @@ class SnapErrorCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(4),
                     child: Icon(
-                      FLucideIcons.x,
+                      SnapIcons.close,
                       size: 16,
                       color: colors.label,
                     ),
@@ -111,7 +112,7 @@ class SnapSuccessCard extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            FLucideIcons.checkCircle2,
+            SnapIcons.checkCircle,
             size: 20,
             color: SnapTokens.fasting,
           ),
@@ -168,7 +169,7 @@ class SnapInfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            FLucideIcons.info,
+            SnapIcons.info,
             size: 20,
             color: SnapPalette.of(context).meal,
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/icons.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
@@ -211,7 +212,7 @@ class SnapEmptyState extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(
-              icon,
+              icon!,
               size: 64,
               color: colors.label.withValues(alpha: 0.5),
             ),

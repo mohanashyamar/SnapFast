@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../theme/icons.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
@@ -127,7 +128,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField> {
             child: Row(
               children: [
                 Icon(
-                  FLucideIcons.alertCircle,
+                  SnapIcons.alertCircle,
                   size: 14,
                   color: SnapTokens.error,
                 ),
