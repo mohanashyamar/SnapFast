@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
-import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/enhanced_buttons.dart';
@@ -15,7 +14,6 @@ class SnapAnalyzingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SnapLoading(
       message: 'Analyzing your meal...',
-      showSpinner: true,
     );
   }
 }
@@ -35,20 +33,10 @@ class SnapErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SnapErrorCard(
+    return SnapError(
       message: message,
       actionLabel: 'Retry',
       onAction: onRetry,
-      child: onUseBarcode != null
-          ? Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: EnhancedActionButton(
-                label: 'Try barcode scanner',
-                onPress: onUseBarcode,
-                variant: .outline,
-              ),
-            )
-          : null,
     );
   }
 }
@@ -71,7 +59,7 @@ class PhotoQualityWarning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: SnapColors.of(context).wash,
+        color: SnapTokens.error.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: SnapTokens.error),
       ),
@@ -79,9 +67,9 @@ class PhotoQualityWarning extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          const Row(
             children: [
-              const Icon(
+              Icon(
                 IconData(0xe002, fontFamily: 'MaterialIcons'),
                 size: 20,
                 color: SnapTokens.error,
