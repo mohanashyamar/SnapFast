@@ -59,7 +59,7 @@ class _RhythmCardState extends State<RhythmCard> {
             child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (widget.days.isNotEmpty)
+                      if (widget.days.isNotEmpty && !widget.gentle && !widget.faith)
                         Text('${widget.days.first.month}/${widget.days.first.day} – ${widget.days.last.month}/${widget.days.last.day}', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                       const SizedBox(height: 8),
                       Semantics(

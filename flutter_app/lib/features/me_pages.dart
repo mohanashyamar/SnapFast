@@ -124,6 +124,8 @@ class AccountPage extends ConsumerWidget {
           const MicroLabel('Export'),
           const SizedBox(height: 8),
           FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
+          const SizedBox(height: 8),
+          FButton(key: const Key('restore-local'), variant: .outline, onPress: hub.importLocal, child: const Text('Restore saved JSON')),
         ],
       ),
     );

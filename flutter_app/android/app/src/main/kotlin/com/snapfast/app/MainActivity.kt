@@ -75,6 +75,8 @@ class MainActivity : FlutterActivity() {
                 dataMap.putInt("waterMl", data.int("waterMl"))
                 dataMap.putInt("waterTarget", data.int("waterTarget"))
                 dataMap.putBoolean("active", data["active"] == true)
+                dataMap.putBoolean("calm", data["calm"] == true)
+                dataMap.putString("line", data["line"]?.toString() ?: "")
             }.asPutDataRequest().setUrgent()
             Wearable.getDataClient(this).putDataItem(request)
                 .addOnSuccessListener { result.success(true) }

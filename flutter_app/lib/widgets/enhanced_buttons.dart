@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
+import '../platform/haptics.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
@@ -15,6 +16,7 @@ class EnhancedPillButton extends StatefulWidget {
     this.selected = false,
     this.enabled = true,
     this.leadingIcon,
+    this.semanticLabel,
   });
 
   final String label;
@@ -22,6 +24,7 @@ class EnhancedPillButton extends StatefulWidget {
   final bool selected;
   final bool enabled;
   final IconData? leadingIcon;
+  final String? semanticLabel;
 
   @override
   State<EnhancedPillButton> createState() => _EnhancedPillButtonState();
@@ -51,12 +54,12 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
   }
 
   void _handleTapDown(_) {
-    if (!widget.enabled) return;
+    if (!widget.enabled || !HapticsService.motionAllowed(context)) return;
     _controller.forward();
   }
 
   void _handleTapUp(_) {
-    if (!widget.enabled) return;
+    if (!widget.enabled || !HapticsService.motionAllowed(context)) return;
     _controller.reverse();
   }
 
@@ -69,6 +72,7 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
+    final motion = HapticsService.motionAllowed(context);
     
     final backgroundColor = widget.selected
         ? palette.fasting.withValues(alpha: 0.15)
@@ -82,7 +86,7 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
       button: true,
       selected: widget.selected,
       enabled: widget.enabled,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
       excludeSemantics: true,
       child: GestureDetector(
         onTapDown: _handleTapDown,
@@ -98,7 +102,7 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
             );
           },
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: motion ? const Duration(milliseconds: 200) : Duration.zero,
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
@@ -158,6 +162,7 @@ class EnhancedActionButton extends StatelessWidget {
     this.loading = false,
     this.enabled = true,
     this.icon,
+    this.semanticLabel,
   });
 
   final String label;
@@ -166,6 +171,7 @@ class EnhancedActionButton extends StatelessWidget {
   final bool loading;
   final bool enabled;
   final IconData? icon;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +180,7 @@ class EnhancedActionButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: effectiveEnabled,
-      label: loading ? 'Loading, $label' : label,
+      label: loading ? 'Loading, ${semanticLabel ?? label}' : semanticLabel ?? label,
       excludeSemantics: true,
       child: FButton(
         variant: variant,

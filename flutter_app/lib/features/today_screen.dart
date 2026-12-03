@@ -278,7 +278,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 12),
           WaterVessel(
             fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
-            label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideNumbers ? 'Water' : '$drunk ml'),
+            label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideScores ? 'Water' : '$drunk ml'),
             goalMet: drunk >= settings.waterTarget && settings.waterTarget > 0,
             animate: animate,
             onAdd250: () => _addWater(context, ref, settings, 250),

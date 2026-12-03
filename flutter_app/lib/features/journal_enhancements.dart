@@ -91,11 +91,13 @@ class FilterResultSummary extends StatelessWidget {
     required this.total,
     required this.filtered,
     required this.onClear,
+    this.calm = false,
   });
 
   final int total;
   final int filtered;
   final VoidCallback onClear;
+  final bool calm;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +108,7 @@ class FilterResultSummary extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Showing $filtered of $total',
+              calm ? 'Some meals are hidden.' : 'Showing $filtered of $total',
               style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
             ),
           ),

@@ -4,13 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 import '../data/db.dart';
+import '../domain/body_log.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
+import '../domain/feel_insight.dart';
 import '../domain/week_stats.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/weight_log_sheet.dart';
 import 'rhythm_card.dart';
 
 class ProgressScreen extends ConsumerStatefulWidget {
@@ -26,13 +29,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var want30 = false;
   var metric = 0;
   String? _tip;
-  final weightInput = TextEditingController();
-
-  @override
-  void dispose() {
-    weightInput.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +38,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
     final repaired = ref.watch(settingsProvider.select((s) => s.repairedDays));
     final waterTarget = ref.watch(settingsProvider.select((s) => s.waterTarget));
+    final weightUnit = BodyLog.parse(ref.watch(settingsProvider.select((s) => s.weightUnit)));
+    final calm = gentle || faith;
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
@@ -51,7 +49,17 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final series = _series(meals, clock, days);
     final fastSeries = _fastHours(fasts, clock, days);
     final waterSeries = _water(water, clock, days);
-    final weightSeries = DayKey.latest([for (final row in weights) (ms: row.timestamp, value: row.kg.round())], clock, days);
+    final weightSeries = DayKey.latest([
+      for (final row in weights) (ms: row.timestamp, value: BodyLog.chartValue(row.kg, weightUnit)),
+    ], clock, days);
+    final feelLine = FeelInsight.line(
+      fasts: fasts,
+      water: water,
+      waterTarget: waterTarget,
+      gentle: gentle,
+      faith: faith,
+      clock: clock,
+    );
     final chosen = switch (metric) {
       1 => fastSeries,
       2 => waterSeries,
@@ -82,13 +90,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
+          Text(feelLine, key: const Key('feel-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+          const SizedBox(height: 12),
           RhythmCard(marks: marks, days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], gentle: gentle, faith: faith),
           const SizedBox(height: 12),
           Row(
             children: [
-              PillButton(label: '7D', selected: days == 7, onPress: () => setState(() => want30 = false)),
+              PillButton(label: calm ? 'Week' : '7D', selected: days == 7, onPress: () => setState(() => want30 = false)),
               const SizedBox(width: 8),
-              PillButton(label: '30D', selected: days == 30, enabled: premium, onPress: () => setState(() => want30 = true)),
+              PillButton(label: calm ? 'Month' : '30D', selected: days == 30, enabled: premium, onPress: () => setState(() => want30 = true)),
             ],
           ),
           const SizedBox(height: 10),
@@ -138,8 +148,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 runSpacing: 8,
                 children: [
                   if (metric == 3) ...[
-                    _kpi(width, 'Latest', latest.toStringAsFixed(1)),
-                    _kpi(width, '7-day change', (latest - first).toStringAsFixed(1)),
+                    _kpi(width, 'Latest', '${latest.toStringAsFixed(1)} ${weightUnit.name}'),
+                    _kpi(width, 'Change', '${(latest - first).toStringAsFixed(1)} ${weightUnit.name}'),
                   ] else ...[
                     _kpi(width, 'Total', '${chosen.fold<int>(0, (a, b) => a + b)}'),
                     _kpi(width, 'Average', '${chosen.isEmpty ? 0 : (chosen.fold<int>(0, (a, b) => a + b) / chosen.length).round()}'),
@@ -157,16 +167,25 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 MicroLabel(title),
                 const SizedBox(height: 4),
-                Text('Last $days days', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                Text(calm ? 'This stretch' : 'Last $days days', style: calm ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 const SizedBox(height: 12),
-                SizedBox(height: 190, child: _chart(chosen, gentle || faith, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))], metric == 3)),
+                SizedBox(
+                  height: 190,
+                  child: _chart(
+                    chosen,
+                    calm,
+                    [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+                    metric == 3,
+                    metric == 3 ? weightUnit.name : '',
+                  ),
+                ),
                 const SizedBox(height: 8),
                 SnapButton(
                   variant: .outline,
                   onPress: () => showSnapSheet<void>(
                     context: context,
                     title: 'Weight',
-                    child: Builder(builder: (sheet) => _weightSheet(weights, sheet)),
+                    child: const WeightLogSheet(),
                   ),
                   label: '+ Log weight',
                 ),
@@ -184,7 +203,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 const SizedBox(height: 12),
                 HeatStrip(
                   marks: marks,
-                  hideCounts: gentle,
+                  hideCounts: calm,
                   days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
                   mended: repaired,
                   onDay: (index) {
@@ -196,7 +215,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         : mark == DayMark.good
                             ? 'A day with rhythm.'
                             : 'A rest day. The slate mark is a pause.';
-                    showSnapSheet<void>(context: context, title: '${day.month}/${day.day}', child: Text(line, style: SnapType.body));
+                    showSnapSheet<void>(context: context, title: calm ? 'This day' : '${day.month}/${day.day}', child: Text(line, style: SnapType.body));
                   },
                 ),
               ],
@@ -204,8 +223,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
           if (!premium) ...[
             const SizedBox(height: 12),
-            const HairlineCard(
-              child: Text('30-day charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'),
+            HairlineCard(
+              child: Text(calm
+                  ? 'Longer charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'
+                  : '30-day charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'),
             ),
           ],
         ],
@@ -245,38 +266,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
   }
 
-  Widget _weightSheet(List<WeightRow> weights, BuildContext sheet) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FTextField(control: .managed(controller: weightInput), label: const Text('Kilograms'), keyboardType: TextInputType.number),
-        const SizedBox(height: 8),
-        SnapButton(
-          onPress: () async {
-            final kg = double.tryParse(weightInput.text.replaceAll(',', '.'));
-            if (kg == null || kg < 30 || kg > 300) return;
-            await ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, kg);
-            if (!sheet.mounted) return;
-            Navigator.of(sheet).pop();
-          },
-          label: 'Log weight',
-        ),
-        const SizedBox(height: 8),
-        for (final row in weights.take(5))
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              children: [
-                Expanded(child: Text('${row.kg} kg', style: SnapType.figures(SnapType.body))),
-                FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteWeight(row.id), child: const Text('Delete')),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight) {
+  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight, String suffix) {
     final colors = SnapColors.of(context);
     final meal = SnapPalette.of(context).meal;
     String stamp(int i) {
@@ -296,8 +286,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 for (var i = 0; i < series.length; i++)
                   Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _tip = hideNumbers ? (series[i] > 0 ? '${stamp(i)} Logged' : '${stamp(i)} Quiet') : '${stamp(i)} ${series[i]}'),
+                    child: Semantics(
+                      button: true,
+                      label: hideNumbers ? (series[i] > 0 ? 'Logged day' : 'Quiet day') : '${stamp(i)} ${series[i]}${suffix.isEmpty ? '' : ' $suffix'}',
+                      child: GestureDetector(
+                      onTap: () => setState(() => _tip = hideNumbers ? (series[i] > 0 ? 'Logged' : 'Quiet') : '${stamp(i)} ${series[i]}${suffix.isEmpty ? '' : ' $suffix'}'),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1),
                         child: TweenAnimationBuilder<double>(
@@ -315,17 +308,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         ),
                       ),
                     ),
+                    ),
                   ),
               ],
             ),
           ),
-          Row(
-            children: [
-              Expanded(child: Text(stamp(0), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
-              Expanded(child: Text(stamp(mid), textAlign: TextAlign.center, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
-              Expanded(child: Text(stamp(last), textAlign: TextAlign.right, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
-            ],
-          ),
+          if (!hideNumbers)
+            Row(
+              children: [
+                Expanded(child: Text(stamp(0), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+                Expanded(child: Text(stamp(mid), textAlign: TextAlign.center, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+                Expanded(child: Text(stamp(last), textAlign: TextAlign.right, style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)))),
+              ],
+            ),
           if (_tip != null) Text(_tip!, style: SnapType.figures(SnapType.caption.copyWith(color: colors.text))),
         ],
       );
@@ -350,7 +345,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             getTooltipItems: (touched) => [
               for (final spot in touched)
                 LineTooltipItem(
-                  hideNumbers ? '${stamp(spot.x.round())} ${spot.y > 0 ? 'Logged' : 'Quiet'}' : '${stamp(spot.x.round())} ${spot.y.toStringAsFixed(1)}',
+                  hideNumbers ? (spot.y > 0 ? 'Logged' : 'Quiet') : '${stamp(spot.x.round())} ${spot.y.toStringAsFixed(1)}${suffix.isEmpty ? '' : ' $suffix'}',
                   SnapType.figures(SnapType.caption.copyWith(color: colors.text)),
                 ),
             ],
@@ -374,7 +369,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 final i = value.round();
                 final last = series.length - 1;
                 final mid = last ~/ 2;
-                if (i != 0 && i != mid && i != last) return const SizedBox.shrink();
+                if (hideNumbers || (i != 0 && i != mid && i != last)) return const SizedBox.shrink();
                 return Text(stamp(i), style: SnapType.figures(SnapType.caption.copyWith(color: colors.label)));
               },
             ),

@@ -80,13 +80,14 @@ class FastTimeAdjust extends ConsumerWidget {
     if (!status.manualFast || settings.activeFastStartMs <= 0) return const SizedBox.shrink();
     final start = DateTime.fromMillisecondsSinceEpoch(settings.activeFastStartMs);
     final end = status.nextChange;
+    final calm = settings.hideScores;
     return HairlineCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Started ${_hm(start)}', style: SnapType.figures(SnapType.body)),
-          if (end != null) ...[
+          Text(calm ? 'The fast is underway.' : 'Started ${_hm(start)}', style: calm ? SnapType.body : SnapType.figures(SnapType.body)),
+          if (!calm && end != null) ...[
             const SizedBox(height: 4),
             Text(
               'Ends around ${_hm(end)}',
@@ -99,11 +100,13 @@ class FastTimeAdjust extends ConsumerWidget {
             runSpacing: 8,
             children: [
               EnhancedPillButton(
-                label: '−15 m',
+                label: calm ? 'A little earlier' : '−15 m',
+                semanticLabel: calm ? 'Move the start a little earlier' : 'Move the start 15 minutes earlier',
                 onPress: () => _shift(ref, context, settings, clock, -15),
               ),
               EnhancedPillButton(
-                label: '+15 m',
+                label: calm ? 'A little later' : '+15 m',
+                semanticLabel: calm ? 'Move the start a little later' : 'Move the start 15 minutes later',
                 onPress: () => _shift(ref, context, settings, clock, 15),
               ),
             ],
@@ -134,13 +137,13 @@ class HydrationProgress extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final calm = ref.watch(settingsProvider.select((s) => s.hideScores));
     if (target <= 0) return const SizedBox.shrink();
     final progress = (drunk / target).clamp(0.0, 1.0);
     final remaining = (target - drunk).clamp(0, target);
     final met = drunk >= target;
     return Semantics(
-      label: gentle ? (met ? 'Hydration goal met' : 'Hydration in progress') : 'Hydration, $drunk of $target milliliters',
+      label: calm ? (met ? 'Hydration goal met' : 'Hydration in progress') : 'Hydration, $drunk of $target milliliters',
       child: HairlineCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +152,7 @@ class HydrationProgress extends ConsumerWidget {
             Row(
               children: [
                 const Expanded(child: Text('Hydration', style: SnapType.body)),
-                if (!gentle)
+                if (!calm)
                   Text(
                     '${(progress * 100).round()}%',
                     style: SnapType.figures(SnapType.body).copyWith(
@@ -182,7 +185,7 @@ class HydrationProgress extends ConsumerWidget {
                 },
               ),
             ),
-            if (remaining > 0 && !gentle) ...[
+            if (remaining > 0 && !calm) ...[
               const SizedBox(height: 6),
               Text(
                 '$remaining ml to go',

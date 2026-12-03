@@ -19,6 +19,7 @@ class QuickWaterLog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final calm = settings.hideScores;
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final today = water.where((w) => DayKey.same(w.timestamp, DateTime.now()));
     final drunk = today.fold<int>(0, (a, w) => a + w.ml);
@@ -34,7 +35,7 @@ class QuickWaterLog extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const MicroLabel('Quick water'),
-              if (target > 0 && !settings.gentle)
+              if (target > 0 && !calm)
                 Text(
                   '$drunk / $target ml',
                   style: SnapType.figures(
@@ -51,16 +52,18 @@ class QuickWaterLog extends ConsumerWidget {
             runSpacing: 8,
             children: [
               EnhancedPillButton(
-                label: settings.gentle ? 'Glass' : '250 ml',
+                label: calm ? 'Glass' : '250 ml',
+                semanticLabel: calm ? 'Log a glass of water' : 'Log 250 milliliters of water',
                 onPress: () => _logWater(ref, context, 250, settings),
                 leadingIcon: SnapIcons.plus,
               ),
               EnhancedPillButton(
-                label: settings.gentle ? 'Bottle' : '500 ml',
+                label: calm ? 'Bottle' : '500 ml',
+                semanticLabel: calm ? 'Log a bottle of water' : 'Log 500 milliliters of water',
                 onPress: () => _logWater(ref, context, 500, settings),
                 leadingIcon: SnapIcons.plus,
               ),
-              if (!settings.gentle && remaining > 0 && remaining != 250 && remaining != 500)
+              if (!calm && remaining > 0 && remaining != 250 && remaining != 500)
                 EnhancedPillButton(
                   label: '$remaining ml',
                   onPress: () => _logWater(ref, context, remaining, settings),
@@ -163,7 +166,7 @@ class _RecentMealTileState extends ConsumerState<_RecentMealTile> {
 
   @override
   Widget build(BuildContext context) {
-    final gentle = ref.watch(settingsProvider.select((s) => s.gentle));
+    final calm = ref.watch(settingsProvider.select((s) => s.hideScores));
     
     return Row(
       children: [
@@ -177,7 +180,8 @@ class _RecentMealTileState extends ConsumerState<_RecentMealTile> {
         ),
         const SizedBox(width: 8),
         EnhancedActionButton(
-          label: gentle ? 'Log' : '${widget.meal.calories} kcal',
+          label: calm ? 'Log' : '${widget.meal.calories} kcal',
+          semanticLabel: calm ? 'Log ${widget.meal.name} again' : 'Log ${widget.meal.name}, ${widget.meal.calories} kilocalories',
           onPress: _logging ? null : _relog,
           variant: .outline,
           loading: _logging,

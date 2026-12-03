@@ -13,6 +13,8 @@ class WearPayload {
     required this.kcalTarget,
     required this.waterMl,
     required this.waterTarget,
+    this.calm = false,
+    this.line = '',
   });
 
   static const path = '/snapfast/fast';
@@ -30,6 +32,8 @@ class WearPayload {
   final int kcalTarget;
   final int waterMl;
   final int waterTarget;
+  final bool calm;
+  final String line;
 
   Map<String, Object> toMap() => {
         'activeStart': activeStart,
@@ -45,6 +49,8 @@ class WearPayload {
         'waterMl': waterMl,
         'waterTarget': waterTarget,
         'active': activeStart > 0,
+        'calm': calm,
+        'line': line,
       };
 }
 
