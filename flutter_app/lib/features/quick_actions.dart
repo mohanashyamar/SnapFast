@@ -1,14 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 
 import '../data/db.dart';
 import '../data/settings.dart';
 import '../domain/day.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
-import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/enhanced_buttons.dart';

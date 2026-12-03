@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';

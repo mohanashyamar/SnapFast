@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart' show InputBorder, InputDecoration, TextField;
 
 import '../theme/icons.dart';
 import '../theme/palettes.dart';
@@ -128,7 +127,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField> {
             padding: const EdgeInsets.only(left: 12),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   SnapIcons.alertCircle,
                   size: 14,
                   color: SnapTokens.error,
