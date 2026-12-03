@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/fasting.dart';
+import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
 import '../domain/targets.dart';
 import '../platform/haptics.dart';
@@ -45,7 +46,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final wakeWheel = FixedExtentScrollController(initialItem: 3);
 
   @override
+  void initState() {
+    super.initState();
+    weight.addListener(_bodyChanged);
+    height.addListener(_bodyChanged);
+    age.addListener(_bodyChanged);
+  }
+
+  void _bodyChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    weight.removeListener(_bodyChanged);
+    height.removeListener(_bodyChanged);
+    age.removeListener(_bodyChanged);
     weight.dispose();
     height.dispose();
     age.dispose();
@@ -134,7 +150,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (hub.notice != null) Text(hub.notice!, style: SnapType.body),
-                  if (!account.configured) const Text('This build has no Firebase project.', style: SnapType.body),
+                  if (!account.configured) ...[
+                    const Text('This build has no Firebase project.', style: SnapType.body),
+                    const SizedBox(height: 8),
+                    const Text(PlatformGuidance.onboardingSignInMissing, style: SnapType.body),
+                  ],
                   const SizedBox(height: 8),
                   FButton(variant: .outline, onPress: hub.google, child: const Text('Continue with Google')),
                   if (account.configured) ...[
@@ -229,6 +249,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _ => 'Your plan',
       };
 
+  bool get _bodyUnclear => double.tryParse(weight.text) == null || double.tryParse(height.text) == null || int.tryParse(age.text) == null;
+
   Widget _pad(List<Widget> children) {
     return ListView(padding: const EdgeInsets.all(20), children: children);
   }
@@ -318,12 +340,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         onChange: (value) => setState(() => ack = value),
         label: const Text('I understand this is not medical advice'),
       ),
+      const SizedBox(height: 12),
+      const Text(PlatformGuidance.onboardingHealth, style: SnapType.body),
     ]);
   }
 
   Widget _body() {
     return _pad([
-      const Text('Optional. You can change this later.', style: SnapType.body),
+      const Text(PlatformGuidance.onboardingSkipBody, style: SnapType.body),
+      if (_bodyUnclear) ...[
+        const SizedBox(height: 8),
+        Text(PlatformGuidance.onboardingUnclearBody, style: SnapType.caption.copyWith(color: SnapColors.of(context).notice)),
+      ],
       const SizedBox(height: 12),
       _stepper('Weight', weight, 1),
       _stepper('Height', height, 1),

@@ -21,6 +21,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
+import '../widgets/snap_photo.dart';
 import 'persist.dart';
 import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
@@ -52,6 +53,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   VoidCallback? _undo;
   Timer? _toastTimer;
   var _goalNoted = false;
+  var _syncKey = '';
 
   @override
   void dispose() {
@@ -136,7 +138,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     ];
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
-    unawaited(_sync(settings, status.inEatingWindow || status.fastingOff ? 0 : hours, stamps, meals.length, waterDays, fasts.isNotEmpty || settings.activeFastStartMs > 0, goodWeek));
+    final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}';
+    if (syncKey != _syncKey) {
+      _syncKey = syncKey;
+      unawaited(_sync(settings, status.inEatingWindow || status.fastingOff ? 0 : hours, stamps, meals.length, waterDays, fasts.isNotEmpty || settings.activeFastStartMs > 0, goodWeek));
+    }
     if (drunk >= settings.waterTarget && settings.waterTarget > 0 && !_goalNoted) {
       _goalNoted = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -232,7 +238,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                       ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
                       : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
                   final resting = live.inEatingWindow || live.fastingOff;
-                  return StageDial(
+                  return RepaintBoundary(child: StageDial(
                     hours: resting ? 0 : liveHours,
                     stages: stages,
                     finish: DialFinish.of(settings.dialFinish),
@@ -244,7 +250,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     eating: resting,
                     arc: resting ? SnapColors.of(context).label : stageHue(liveStage, dark: SnapColors.of(context).dark),
                     onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
-                  );
+                  ));
                 },
               ),
             ),
@@ -480,8 +486,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
 
   Widget _thumb(MealRow meal) {
     final path = meal.photoPath;
-    if (path != null && File(path).existsSync()) {
-      return ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(path), width: 40, height: 40, fit: BoxFit.cover));
+    if (PhotoPresence.exists(path)) {
+      return SnapPhoto(file: File(path!), size: 40, radius: 8);
     }
     return Container(width: 10, height: 10, decoration: BoxDecoration(color: SnapTokens.meal, borderRadius: BorderRadius.circular(99)));
   }

@@ -11,6 +11,7 @@ import '../domain/fasting.dart';
 import '../domain/prayer.dart';
 import '../platform/billing.dart';
 import '../platform/wallpaper.dart';
+import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -33,7 +34,9 @@ class MePage extends StatelessWidget {
         prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        physics: SnapScroll.physics,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(700),
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s8),
         children: children,
       ),
     );
@@ -110,7 +113,7 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 12),
           const MicroLabel('Backup'),
           const SizedBox(height: 8),
-          Text('Password of at least 8 characters. Photos and keys stay on this phone. Anonymous accounts cannot write a backup.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+          Text('${PlatformGuidance.backupPassword} Photos and keys stay on this phone. ${PlatformGuidance.backupSignedOut}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
           const SizedBox(height: 8),
@@ -485,12 +488,10 @@ class RemindersPage extends ConsumerWidget {
         children: [
           MeNotice(hub.notice),
           FSwitch(
+            key: const Key('reminders-on'),
             value: settings.remindersOn,
             label: const Text('Eating window reminders'),
-            onChange: (v) async {
-              if (v) await ref.read(notificationGatewayProvider).requestPermission();
-              await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: v));
-            },
+            onChange: hub.setReminders,
           ),
           FSwitch(
             value: settings.hydrationReminders,
@@ -499,7 +500,7 @@ class RemindersPage extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+            child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan. ${PlatformGuidance.remindersHint}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.35)),
           ),
           const SizedBox(height: 12),
           FSwitch(
@@ -612,7 +613,7 @@ class DevicesPage extends ConsumerWidget {
         title: 'Health & Wear OS',
         children: [
           MeNotice(hub.notice),
-          Text(settings.healthSync ? 'Connected' : 'Not connected', style: const TextStyle(fontSize: 14)),
+          Text(settings.healthSync ? PlatformGuidance.healthReady : PlatformGuidance.healthDisconnected, style: SnapType.body),
           if (settings.healthLastSyncMs > 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),

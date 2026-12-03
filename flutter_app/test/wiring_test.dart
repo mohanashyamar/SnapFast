@@ -197,7 +197,7 @@ void main() {
     expect(saved!.name, 'Steamed rice');
     expect(saved!.forLog().any((item) => item.name == 'Added oil'), isFalse);
 
-    await tester.tap(find.text('2x'));
+    await tester.tap(find.text('2×'));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('Little'));
     await tester.pump(const Duration(milliseconds: 200));

@@ -41,7 +41,9 @@ class _TimerBody extends ConsumerWidget {
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        physics: SnapScroll.physics,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(700),
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
         children: [
           const _TimerLive(),
           const SizedBox(height: 18),

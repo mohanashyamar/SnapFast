@@ -1,3 +1,5 @@
+import '../domain/platform_guidance.dart';
+
 class HealthRecord {
   const HealthRecord({
     required this.kind,
@@ -94,9 +96,9 @@ class MemoryHealthGateway implements HealthGateway {
   @override
   Future<HealthAvailability> availability() async {
     if (!installed) {
-      return const HealthAvailability(ready: false, installed: false, note: 'Health Connect is not installed.');
+      return const HealthAvailability(ready: false, installed: false, note: PlatformGuidance.healthMissing);
     }
-    return const HealthAvailability(ready: true, installed: true, note: 'Health sync is ready.');
+    return const HealthAvailability(ready: true, installed: true, note: PlatformGuidance.healthReady);
   }
 
   @override

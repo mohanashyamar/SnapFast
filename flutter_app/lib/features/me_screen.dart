@@ -26,6 +26,7 @@ class MeScreen extends ConsumerWidget {
         header: const FHeader(title: Text('Me')),
         child: ListView(
           physics: SnapScroll.physics,
+          scrollCacheExtent: const ScrollCacheExtent.pixels(700),
           padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
           children: [
             MeNotice(hub.notice),
