@@ -77,39 +77,3 @@ class _CornerPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
-class _Shimmer extends StatefulWidget {
-  const _Shimmer();
-
-  @override
-  State<_Shimmer> createState() => _ShimmerState();
-}
-
-class _ShimmerState extends State<_Shimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: SizedBox(
-            height: 4,
-            child: Align(
-              alignment: Alignment(-1 + _controller.value * 2, 0),
-              child: FractionallySizedBox(widthFactor: 0.4, child: ColoredBox(color: SnapTokens.meal.withValues(alpha: 0.8))),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

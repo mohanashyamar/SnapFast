@@ -19,6 +19,11 @@ void main() {
     ]);
     expect(csv, contains('time,name,kcal'));
     expect(csv, contains('"Rice, bowl"'));
+    final water = LocalExport.waterCsv(const [
+      WaterRow(id: 1, timestamp: 0, ml: 250),
+    ]);
+    expect(water, startsWith('time,ml\n'));
+    expect(water, contains(',250'));
 
     final json = LocalExport.bundle(meals: const [], fasts: const [], water: const [], weights: const [], prefs: const {'protocol': '16:8'});
     expect(json, contains('"app":"SnapFast"'));

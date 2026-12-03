@@ -26,6 +26,8 @@ import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
 import '../widgets/stage_dial.dart';
 import '../widgets/water_vessel.dart';
+import 'quick_actions.dart';
+import 'today_enhancements.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.now});
@@ -276,6 +278,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             onAdd250: () => _addWater(context, ref, settings, 250),
             onAdd500: () => _addWater(context, ref, settings, 500),
           ),
+          const SizedBox(height: 8),
+          const QuickWaterLog(),
+          const SizedBox(height: 8),
+          HydrationProgress(drunk: drunk, target: settings.waterTarget),
+          if (!settings.faith && !settings.gentle && !settings.gentleSupport && !status.manualFast) ...[
+            const SizedBox(height: 8),
+            QuickFastPresets(now: clock),
+          ],
+          if (status.manualFast) ...[
+            const SizedBox(height: 8),
+            FastTimeAdjust(now: clock),
+          ],
+          const SizedBox(height: 8),
+          const RecentMealsQuickLog(maxItems: 3),
           if (!settings.hideNumbers) ...[
             const SizedBox(height: 8),
             Align(
@@ -386,7 +402,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             if (!context.mounted) return;
             await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
             if (!context.mounted) return;
-            await _done(context, elapsed);
+            await _done(context, elapsed, calm: settings.gentle);
           }
         },
       );
@@ -561,11 +577,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
   }
 
-  Future<void> _done(BuildContext context, double hours) {
+  Future<void> _done(BuildContext context, double hours, {required bool calm}) {
     return showSnapSheet<void>(
       context: context,
       title: 'Fast complete',
-      child: Text('You kept the fast for ${_elapsed(hours)}.', style: SnapType.figures(SnapType.body)),
+      child: Text(
+        calm ? 'The fast is complete.' : 'You kept the fast for ${_elapsed(hours)}.',
+        style: SnapType.figures(SnapType.body),
+      ),
     );
   }
 

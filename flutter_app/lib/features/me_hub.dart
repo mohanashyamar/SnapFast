@@ -226,7 +226,8 @@ class MeHub extends ChangeNotifier {
       ));
       await File('${dir.path}/snapfast-meals-$stamp.csv').writeAsString(LocalExport.mealsCsv(meals));
       await File('${dir.path}/snapfast-fasts-$stamp.csv').writeAsString(LocalExport.fastsCsv(fasts));
-      _note('Saved JSON and CSV in the app documents folder.');
+      await File('${dir.path}/snapfast-water-$stamp.csv').writeAsString(LocalExport.waterCsv(water));
+      _note('Saved JSON, meals, fasts, and water in the app documents folder.');
     } catch (error) {
       debugNote('local export', error);
       _note('Could not save the export.');

@@ -59,6 +59,27 @@ void main() {
     expect(plan.every((item) => RegExp(r'[^\x00-\x7F]').hasMatch(item.body)), isFalse);
     expect(plan.any((item) => item.body.toLowerCase().contains('guilt')), isFalse);
 
+    final hushed = ReminderPlanner.plan(
+      now: now,
+      remindersOn: true,
+      eatingStartMinute: 12 * 60,
+      fastHours: 16,
+      activeFastStartMs: now.subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+      targetHours: 16,
+      hydration: true,
+      ramadan: true,
+      suhoorAt: DateTime(2026, 12, 2, 5, 7),
+      iftarAt: DateTime(2026, 12, 2, 17, 39),
+      quietHours: true,
+      quietStartMinute: 22 * 60,
+      quietEndMinute: 7 * 60,
+    );
+    expect(hushed.map((item) => item.id), contains(ReminderPlanner.iftar));
+    expect(hushed.map((item) => item.id), contains(ReminderPlanner.suhoor));
+    expect(hushed.map((item) => item.id), isNot(contains(ReminderPlanner.fastTarget)));
+    expect(ReminderPlanner.inQuiet(DateTime(2026, 12, 2, 23), 22 * 60, 7 * 60), isTrue);
+    expect(ReminderPlanner.inQuiet(DateTime(2026, 12, 2, 12), 22 * 60, 7 * 60), isFalse);
+
     expect(WearActions.parse('water'), WearAction.water);
     expect(WearActions.parse('start'), WearAction.start);
     expect(WearActions.parse('nope') == null, isTrue);

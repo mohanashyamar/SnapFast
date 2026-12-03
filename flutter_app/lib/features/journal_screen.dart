@@ -13,7 +13,9 @@ import '../domain/vision.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/loading_state.dart';
 import '../widgets/meal_editor.dart';
+import 'journal_enhancements.dart';
 import 'persist.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
@@ -27,6 +29,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   var offset = 0;
   var segment = 0;
   var customOpen = false;
+  var query = '';
+  var highProtein = false;
+  var lowCarb = false;
+  MealRow? _removed;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +43,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
     final day = DateTime.now().subtract(Duration(days: offset));
     final dayMeals = meals.where((m) => DayKey.same(m.timestamp, day)).toList();
+    final visibleMeals = filterJournalMeals(
+      dayMeals,
+      query: query,
+      highProtein: gentle ? false : highProtein,
+      lowCarb: gentle ? false : lowCarb,
+    );
     final dayFasts = fasts.where((f) => DayKey.same(f.startMs, day)).toList();
     final dayWater = water.where((w) => DayKey.same(w.timestamp, day)).toList();
     final kcal = dayMeals.fold<int>(0, (a, m) => a + m.calories);
@@ -102,12 +114,42 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty) ...[
-              const Text('Nothing logged this day.'),
+            JournalFilterBar(
+              query: query,
+              highProtein: highProtein,
+              lowCarb: lowCarb,
+              showMacros: !gentle,
+              onSearch: _searchMeals,
+              onToggleProtein: () => setState(() => highProtein = !highProtein),
+              onToggleCarb: () => setState(() => lowCarb = !lowCarb),
+              onClear: _clearFilters,
+            ),
+            FilterResultSummary(
+              total: dayMeals.length,
+              filtered: visibleMeals.length,
+              onClear: _clearFilters,
+            ),
+            if (_removed != null) ...[
               const SizedBox(height: 8),
-              SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal'),
+              HairlineCard(
+                child: Row(
+                  children: [
+                    const Expanded(child: Text('Meal removed')),
+                    FButton(variant: .outline, onPress: _undoRemove, child: const Text('Undo')),
+                  ],
+                ),
+              ),
             ],
-            for (final meal in dayMeals) _mealCard(context, meal, gentle, gentle),
+            const SizedBox(height: 8),
+            if (dayMeals.isEmpty && dayFasts.isEmpty && dayWater.isEmpty)
+              SnapEmptyState(
+                message: 'Nothing logged this day.',
+                actionLabel: 'Snap a meal',
+                onAction: () => context.push('/snap'),
+              )
+            else if (visibleMeals.isEmpty && dayMeals.isNotEmpty)
+              const Text('No meals match this filter.'),
+            for (final meal in visibleMeals) _mealCard(context, meal, gentle, gentle),
             for (final fast in dayFasts)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -160,13 +202,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   Widget _album(List<MealRow> meals) {
     final photos = meals.where((meal) => meal.photoPath != null && File(meal.photoPath!).existsSync()).toList();
     if (photos.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Meal photos you keep will show here.'),
-          const SizedBox(height: 8),
-          SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal'),
-        ],
+      return SnapEmptyState(
+        message: 'Meal photos you keep will show here.',
+        actionLabel: 'Snap a meal',
+        onAction: () => context.push('/snap'),
       );
     }
     final groups = <int, List<MealRow>>{};
@@ -205,6 +244,50 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     );
   }
 
+  void _clearFilters() {
+    setState(() {
+      query = '';
+      highProtein = false;
+      lowCarb = false;
+    });
+  }
+
+  Future<void> _searchMeals() async {
+    final controller = TextEditingController(text: query);
+    final next = await showSnapSheet<String>(
+      context: context,
+      title: 'Search meals',
+      child: _JournalSearchField(controller: controller),
+    );
+    controller.dispose();
+    if (!mounted || next == null) return;
+    setState(() => query = next);
+  }
+
+  Future<void> _removeMeal(MealRow meal) async {
+    await ref.read(dbProvider).deleteMeal(meal.id);
+    if (!mounted) return;
+    setState(() => _removed = meal);
+  }
+
+  Future<void> _undoRemove() async {
+    final meal = _removed;
+    if (meal == null) return;
+    await ref.read(dbProvider).insertMeal(MealRowsCompanion.insert(
+          timestamp: meal.timestamp,
+          name: meal.name,
+          calories: meal.calories,
+          proteinG: meal.proteinG,
+          carbsG: meal.carbsG,
+          fatG: meal.fatG,
+          photoPath: Value(meal.photoPath),
+          withinWindow: Value(meal.withinWindow),
+          source: Value(meal.source),
+          itemsJson: Value(meal.itemsJson),
+        ));
+    if (mounted) setState(() => _removed = null);
+  }
+
   bool _logged(int offset, List<MealRow> meals, List<FastRow> fasts, List<WaterRow> water) {
     final day = DateTime.now().subtract(Duration(days: offset));
     return meals.any((row) => DayKey.same(row.timestamp, day)) || fasts.any((row) => DayKey.same(row.startMs, day)) || water.any((row) => DayKey.same(row.timestamp, day));
@@ -238,11 +321,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       child: Dismissible(
         key: ValueKey('meal-${meal.id}'),
         background: ColoredBox(color: SnapTokens.pause.withValues(alpha: 0.25), child: const Align(alignment: Alignment.centerRight, child: Padding(padding: EdgeInsets.only(right: 12), child: Text('Remove')))),
-        onDismissed: (_) async {
-          await ref.read(dbProvider).deleteMeal(meal.id);
-          if (!mounted) return;
-          setState(() {});
-        },
+        onDismissed: (_) => _removeMeal(meal),
         child: GestureDetector(
         onTap: () => _edit(context, ref, meal, gentle),
         child: HairlineCard(
@@ -462,6 +541,28 @@ class _ReflectionCardState extends ConsumerState<_ReflectionCard> {
             PillButton(label: options[i], selected: selected == i, onPress: () => onPick(i)),
         ],
       ),
+    );
+  }
+}
+
+class _JournalSearchField extends StatelessWidget {
+  const _JournalSearchField({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FTextField(control: .managed(controller: controller), label: const Text('Meal name')),
+        const SizedBox(height: 8),
+        FButton(
+          onPress: () => Navigator.of(context).pop(controller.text.trim()),
+          child: const Text('Apply'),
+        ),
+      ],
     );
   }
 }

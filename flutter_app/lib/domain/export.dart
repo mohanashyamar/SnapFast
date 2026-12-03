@@ -30,6 +30,14 @@ class LocalExport {
     return '${lines.join('\n')}\n';
   }
 
+  static String waterCsv(List<WaterRow> water) {
+    final lines = ['time,ml'];
+    for (final drop in water) {
+      lines.add('${iso(drop.timestamp)},${drop.ml}');
+    }
+    return '${lines.join('\n')}\n';
+  }
+
   static String bundle({
     required List<MealRow> meals,
     required List<FastRow> fasts,

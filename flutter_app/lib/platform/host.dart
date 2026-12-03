@@ -67,6 +67,9 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
   bool _samePlan(Settings a, Settings b) =>
       a.remindersOn == b.remindersOn &&
       a.hydrationReminders == b.hydrationReminders &&
+      a.quietHoursOn == b.quietHoursOn &&
+      a.quietStartMinute == b.quietStartMinute &&
+      a.quietEndMinute == b.quietEndMinute &&
       a.ramadanMode == b.ramadanMode &&
       a.cityId == b.cityId &&
       a.observances.length == b.observances.length &&
@@ -94,6 +97,9 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       ramadan: ramadan,
       suhoorAt: times?.suhoorEnds,
       iftarAt: times?.iftar,
+      quietHours: settings.quietHoursOn,
+      quietStartMinute: settings.quietStartMinute,
+      quietEndMinute: settings.quietEndMinute,
     );
     await ref.read(notificationGatewayProvider).replace(plan);
     final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
