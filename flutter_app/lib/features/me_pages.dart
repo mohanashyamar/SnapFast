@@ -55,6 +55,11 @@ class MeNotice extends StatelessWidget {
   }
 }
 
+int _shiftMinute(int minute, int delta) {
+  final next = (minute + delta) % 1440;
+  return next < 0 ? next + 1440 : next;
+}
+
 String meClock(int minute) {
   final h = (minute ~/ 60) % 24;
   final m = minute % 60;
@@ -496,6 +501,65 @@ class RemindersPage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text('Window open, window close, and a reached fast can notify you. Suhoor and iftar use plain text when Ramadan is on. Water reminders stay off during Ramadan.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
+          const SizedBox(height: 12),
+          FSwitch(
+            value: settings.quietHoursOn,
+            label: const Text('Quiet hours'),
+            description: Text(
+              settings.quietHoursOn
+                  ? 'Routine reminders wait outside ${meClock(settings.quietStartMinute)}–${meClock(settings.quietEndMinute)}. Suhoor and iftar still arrive.'
+                  : 'Off. Reminders can arrive at any time.',
+            ),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(quietHoursOn: v)),
+          ),
+          if (settings.quietHoursOn) ...[
+            const SizedBox(height: 8),
+            Text('Starts ${meClock(settings.quietStartMinute)}', style: SnapType.body),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FButton(
+                  variant: .outline,
+                  onPress: () => ref.read(settingsProvider.notifier).patch(
+                        (s) => s.copyWith(quietStartMinute: _shiftMinute(s.quietStartMinute, -30)),
+                      ),
+                  child: const Text('Start −30 m'),
+                ),
+                FButton(
+                  variant: .outline,
+                  onPress: () => ref.read(settingsProvider.notifier).patch(
+                        (s) => s.copyWith(quietStartMinute: _shiftMinute(s.quietStartMinute, 30)),
+                      ),
+                  child: const Text('Start +30 m'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text('Ends ${meClock(settings.quietEndMinute)}', style: SnapType.body),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FButton(
+                  variant: .outline,
+                  onPress: () => ref.read(settingsProvider.notifier).patch(
+                        (s) => s.copyWith(quietEndMinute: _shiftMinute(s.quietEndMinute, -30)),
+                      ),
+                  child: const Text('End −30 m'),
+                ),
+                FButton(
+                  variant: .outline,
+                  onPress: () => ref.read(settingsProvider.notifier).patch(
+                        (s) => s.copyWith(quietEndMinute: _shiftMinute(s.quietEndMinute, 30)),
+                      ),
+                  child: const Text('End +30 m'),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           FButton(key: const Key('notify-test'), variant: .outline, onPress: hub.testNotification, child: const Text('Send test notification')),
         ],

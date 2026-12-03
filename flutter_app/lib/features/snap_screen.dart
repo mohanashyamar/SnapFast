@@ -24,16 +24,20 @@ import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
+import 'quick_actions.dart';
 import 'snap_enhancements.dart';
 
 part 'snap_chrome.dart';
 
 class SnapScreen extends ConsumerStatefulWidget {
-  const SnapScreen({super.key, this.client, this.foods, this.initialMessage});
+  const SnapScreen({super.key, this.client, this.foods, this.initialMessage, this.initialJpeg});
 
   final VisionClient? client;
   final OpenFoodFacts? foods;
   final String? initialMessage;
+
+  /// Starts analysis without the camera. Used when a photo is already in hand.
+  final Uint8List? initialJpeg;
 
   @override
   ConsumerState<SnapScreen> createState() => _SnapScreenState();
@@ -59,7 +63,14 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   void initState() {
     super.initState();
     _message = widget.initialMessage;
-    if (widget.initialMessage == null) _openCamera();
+    final jpeg = widget.initialJpeg;
+    if (jpeg != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_analyze(jpeg));
+      });
+    } else if (widget.initialMessage == null) {
+      _openCamera();
+    }
   }
 
   Future<void> _openCamera() async {
@@ -134,14 +145,25 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       setState(() => _message = 'Allow meal analysis in Me before snapping.');
       return;
     }
-    setState(() { _busy = true; _issues = {}; _held = null; _lastJpeg = jpeg; });
+    setState(() { _busy = true; _issues = {}; _held = jpeg; _lastJpeg = jpeg; });
     final cuisine = ref.read(cuisineProvider).value;
     final headers = await ref.read(accountProvider).visionHeaders();
     final client = widget.client ?? VisionClient(headers: headers);
-    final estimate = await client.analyzeJpeg(jpeg, hint: _hint.text, dishes: cuisine);
+    MealEstimate estimate;
+    try {
+      estimate = await client.analyzeJpeg(jpeg, hint: _hint.text, dishes: cuisine);
+    } catch (error) {
+      debugNote('analyze', error);
+      if (mounted) setState(() { _busy = false; _message = snapLookupNote; });
+      return;
+    }
     await ref.read(settingsProvider.notifier).noteScan(estimate, DateTime.now());
     if (!mounted) return;
-    setState(() => _busy = false);
+    if (snapHoldPhoto(estimate.status)) {
+      setState(() { _busy = false; _message = snapFailureNote(estimate.status); });
+      return;
+    }
+    setState(() { _busy = false; _held = null; });
     await _show(estimate);
   }
 
@@ -202,7 +224,28 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       unawaited(_search());
     } else if (message == 'Could not read that photo.') {
       unawaited(_gallery());
+    } else if (_lastJpeg != null) {
+      unawaited(_analyze(_lastJpeg!));
     }
+  }
+
+  Future<void> _manual() async {
+    setState(() => _message = null);
+    await _show(const MealEstimate(
+      items: [MealItem(name: 'Meal', grams: 100, kcal: 0, p: 0, c: 0, f: 0)],
+      confidence: 1,
+      source: 'manual',
+      fatAnswered: true,
+    ));
+  }
+
+  bool _offersManual(String message) {
+    return message == snapOfflineNote ||
+        message == snapLookupNote ||
+        message == snapQuotaNote ||
+        message == 'Barcode lookup failed.' ||
+        message == 'Search failed.' ||
+        message == 'Could not read that photo.';
   }
 
   Future<void> _show(MealEstimate estimate) async {
@@ -264,8 +307,9 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 decoration: BoxDecoration(color: const Color(0xCC0A0D10), borderRadius: BorderRadius.circular(999), border: Border.all(color: SnapColors.of(context).hairline)),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 4,
                     children: [
                       _mode(0, 'Photo'),
                       _mode(1, 'Barcode'),
@@ -281,6 +325,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
               left: 16,
               right: 16,
               top: 64,
+              bottom: snapNoticeIsCalm(_message!) ? null : 96,
               child: snapNoticeIsCalm(_message!)
                   ? HairlineCard(
                       padding: const EdgeInsets.all(12),
@@ -289,15 +334,25 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                         style: TextStyle(color: snapNoticeColor(_message!, SnapColors.of(context)), fontSize: 13),
                       ),
                     )
-                  : SnapErrorState(
-                      message: _message!,
-                      onRetry: _retry,
-                      onUseBarcode: _message == 'Could not read that photo.' || _message == 'Search failed.'
-                          ? () => setState(() {
-                                _tab = 1;
-                                _message = null;
-                              })
-                          : null,
+                  : ListView(
+                      shrinkWrap: true,
+                      children: [
+                        SnapErrorState(
+                          message: _message!,
+                          onRetry: _retry,
+                          onUseBarcode: _message == 'Could not read that photo.' || _message == 'Search failed.'
+                              ? () => setState(() {
+                                    _tab = 1;
+                                    _message = null;
+                                  })
+                              : null,
+                          onManual: _offersManual(_message!) ? _manual : null,
+                        ),
+                        if (_offersManual(_message!)) ...[
+                          const SizedBox(height: 12),
+                          const RecentMealsQuickLog(maxItems: 2),
+                        ],
+                      ],
                     ),
             ),
         ],
@@ -310,7 +365,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     return GestureDetector(
       onTap: () => setState(() => _tab = index),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(color: on ? SnapTokens.text : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
         child: Text(label, style: TextStyle(color: on ? SnapTokens.canvas : SnapTokens.text, fontSize: 13, fontWeight: FontWeight.w600)),
@@ -350,8 +405,10 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
             children: [
               const _FrameTip(),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
                 children: [
                   _mode(0, 'Photo'),
                   _mode(1, 'Barcode'),

@@ -1,10 +1,33 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../domain/vision.dart';
 import '../theme/icons.dart';
 import '../theme/tokens.dart';
 import '../widgets/enhanced_feedback.dart';
 import '../widgets/loading_state.dart';
+
+/// Shown when the plate cannot be read and the photo should stay.
+const snapOfflineNote = 'You are offline. The photo is still here.';
+const snapLookupNote = 'The lookup did not finish. The photo is still here.';
+const snapQuotaNote = 'Today\'s analysis is used up. The photo is still here.';
+
+/// True when the estimate should not open the editor yet.
+bool snapHoldPhoto(MealVisionStatus status) {
+  return status == MealVisionStatus.offline ||
+      status == MealVisionStatus.failed ||
+      status == MealVisionStatus.unavailable ||
+      status == MealVisionStatus.rate ||
+      status == MealVisionStatus.quota;
+}
+
+String snapFailureNote(MealVisionStatus status) {
+  return switch (status) {
+    MealVisionStatus.offline => snapOfflineNote,
+    MealVisionStatus.quota => snapQuotaNote,
+    _ => snapLookupNote,
+  };
+}
 
 /// Branded wait state while a plate is read.
 class SnapAnalyzingState extends StatelessWidget {
@@ -26,11 +49,13 @@ class SnapErrorState extends StatelessWidget {
     required this.message,
     required this.onRetry,
     this.onUseBarcode,
+    this.onManual,
   });
 
   final String message;
   final VoidCallback onRetry;
   final VoidCallback? onUseBarcode;
+  final VoidCallback? onManual;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +74,14 @@ class SnapErrorState extends StatelessWidget {
             variant: .outline,
             onPress: onUseBarcode,
             child: const Text('Try barcode'),
+          ),
+        ],
+        if (onManual != null) ...[
+          const SizedBox(height: 8),
+          FButton(
+            variant: .outline,
+            onPress: onManual,
+            child: const Text('Enter by hand'),
           ),
         ],
       ],
@@ -97,23 +130,15 @@ class PhotoQualityWarning extends StatelessWidget {
             style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: FButton(
-                  variant: .outline,
-                  onPress: onRetake,
-                  child: const Text('Retake'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FButton(
-                  onPress: continueEnabled ? onContinue : null,
-                  child: const Text('Analyze anyway'),
-                ),
-              ),
-            ],
+          FButton(
+            variant: .outline,
+            onPress: onRetake,
+            child: const Text('Retake'),
+          ),
+          const SizedBox(height: 8),
+          FButton(
+            onPress: continueEnabled ? onContinue : null,
+            child: const Text('Analyze anyway'),
           ),
         ],
       ),

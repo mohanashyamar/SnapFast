@@ -162,13 +162,12 @@ class _MealEditorState extends State<MealEditor> {
                 const SizedBox(height: 8),
                 Text(estimate.rejectReason ?? 'This photo does not look like a meal. Add stays off, and this does not use a free scan.', style: const TextStyle(height: 1.35)),
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     if (widget.onRetake != null) FButton(variant: .outline, onPress: widget.onRetake, child: const Text('Retake')),
-                    if (widget.onSearch != null) ...[
-                      const SizedBox(width: 8),
-                      FButton(variant: .outline, onPress: widget.onSearch, child: const Text('Search')),
-                    ],
+                    if (widget.onSearch != null) FButton(variant: .outline, onPress: widget.onSearch, child: const Text('Search')),
                   ],
                 ),
               ],

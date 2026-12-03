@@ -35,6 +35,9 @@ class ReminderPlanner {
     required bool ramadan,
     DateTime? suhoorAt,
     DateTime? iftarAt,
+    bool quietHours = false,
+    int quietStartMinute = 22 * 60,
+    int quietEndMinute = 7 * 60,
   }) {
     if (!remindersOn) return const [];
     final eat = fastHours.clamp(0, 23);
@@ -81,7 +84,21 @@ class ReminderPlanner {
         when: _ahead(now, iftarAt),
       ));
     }
-    return items;
+    if (!quietHours) return items;
+    return [
+      for (final item in items)
+        if (item.id == suhoor || item.id == iftar || !inQuiet(item.when, quietStartMinute, quietEndMinute)) item,
+    ];
+  }
+
+  /// True when [when] falls inside a window that may wrap past midnight.
+  static bool inQuiet(DateTime when, int startMinute, int endMinute) {
+    final start = startMinute % 1440;
+    final end = endMinute % 1440;
+    if (start == end) return false;
+    final minute = when.hour * 60 + when.minute;
+    if (start < end) return minute >= start && minute < end;
+    return minute >= start || minute < end;
   }
 
   static DateTime _next(DateTime now, int minuteOfDay) {

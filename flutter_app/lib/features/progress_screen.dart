@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import '../data/db.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
+import '../domain/week_stats.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -40,6 +41,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final faith = ref.watch(settingsProvider.select((s) => s.faith));
     final fasting = ref.watch(settingsProvider.select((s) => s.fasting));
     final repaired = ref.watch(settingsProvider.select((s) => s.repairedDays));
+    final waterTarget = ref.watch(settingsProvider.select((s) => s.waterTarget));
     final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
@@ -107,6 +109,21 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
           const SizedBox(height: 10),
           Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chosen)),
+          if (!gentle && !faith) ...[
+            const SizedBox(height: 8),
+            for (final line in WeekDigest.summarize(
+              meals: meals,
+              fasts: fasts,
+              water: water,
+              clock: clock,
+              days: days,
+              waterTarget: waterTarget,
+            ))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(line, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+              ),
+          ],
           if (!gentle && !faith) ...[
             const SizedBox(height: 10),
             LayoutBuilder(
@@ -282,9 +299,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                       onTap: () => setState(() => _tip = hideNumbers ? (series[i] > 0 ? '${stamp(i)} Logged' : '${stamp(i)} Quiet') : '${stamp(i)} ${series[i]}'),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1),
-                        child: FractionallySizedBox(
-                          heightFactor: peak == 0 ? 0.05 : (hideNumbers ? (series[i] > 0 ? 0.7 : 0.08) : (series[i] / peak).clamp(0.05, 1)),
-                          child: DecoratedBox(decoration: BoxDecoration(color: meal, borderRadius: BorderRadius.circular(3))),
+                        child: TweenAnimationBuilder<double>(
+                          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 420),
+                          curve: Curves.easeOutCubic,
+                          tween: Tween(
+                            begin: MediaQuery.disableAnimationsOf(context) ? _barFactor(series[i], peak, hideNumbers) : 0.05,
+                            end: _barFactor(series[i], peak, hideNumbers),
+                          ),
+                          builder: (context, value, _) => FractionallySizedBox(
+                            alignment: Alignment.bottomCenter,
+                            heightFactor: value,
+                            child: DecoratedBox(decoration: BoxDecoration(color: meal, borderRadius: BorderRadius.circular(3))),
+                          ),
                         ),
                       ),
                     ),
@@ -374,6 +400,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ),
     );
   }
+}
+
+double _barFactor(int value, int peak, bool hideNumbers) {
+  if (peak == 0) return 0.05;
+  if (hideNumbers) return value > 0 ? 0.7 : 0.08;
+  return (value / peak).clamp(0.05, 1);
 }
 
 /// Trend line for Progress. Gentle and faith stay descriptive, without scores.

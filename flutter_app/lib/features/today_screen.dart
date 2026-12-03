@@ -402,7 +402,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             if (!context.mounted) return;
             await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
             if (!context.mounted) return;
-            await _done(context, elapsed);
+            await _done(context, elapsed, calm: settings.gentle);
           }
         },
       );
@@ -577,11 +577,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
   }
 
-  Future<void> _done(BuildContext context, double hours) {
+  Future<void> _done(BuildContext context, double hours, {required bool calm}) {
     return showSnapSheet<void>(
       context: context,
       title: 'Fast complete',
-      child: Text('You kept the fast for ${_elapsed(hours)}.', style: SnapType.figures(SnapType.body)),
+      child: Text(
+        calm ? 'The fast is complete.' : 'You kept the fast for ${_elapsed(hours)}.',
+        style: SnapType.figures(SnapType.body),
+      ),
     );
   }
 

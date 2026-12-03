@@ -161,22 +161,26 @@ class HydrationProgress extends ConsumerWidget {
             const SizedBox(height: 8),
             Container(
               height: 8,
+              alignment: Alignment.centerLeft,
               decoration: BoxDecoration(
                 color: SnapColors.of(context).recess,
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: progress == 0
-                  ? const SizedBox.shrink()
-                  : FractionallySizedBox(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: progress,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: met ? SnapTokens.fasting : SnapPalette.of(context).fasting.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final motion = HapticsService.motionAllowed(context);
+                  return AnimatedContainer(
+                    duration: motion ? const Duration(milliseconds: 450) : Duration.zero,
+                    curve: Curves.easeOutCubic,
+                    width: constraints.maxWidth * progress,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: met ? SnapTokens.fasting : SnapPalette.of(context).fasting.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(4),
                     ),
+                  );
+                },
+              ),
             ),
             if (remaining > 0 && !gentle) ...[
               const SizedBox(height: 6),
@@ -185,8 +189,10 @@ class HydrationProgress extends ConsumerWidget {
                 style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
               ),
             ],
-            if (met && gentle)
+            if (met) ...[
+              const SizedBox(height: 6),
               Text('Water goal met', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            ],
           ],
         ),
       ),

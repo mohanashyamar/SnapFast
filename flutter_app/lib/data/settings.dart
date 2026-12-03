@@ -61,6 +61,9 @@ class Settings {
     this.repairedDays = const {},
     this.remindersOn = false,
     this.hydrationReminders = false,
+    this.quietHoursOn = false,
+    this.quietStartMinute = 22 * 60,
+    this.quietEndMinute = 7 * 60,
     this.materialYou = false,
     this.healthSync = false,
     this.healthLastSyncMs = 0,
@@ -115,6 +118,9 @@ class Settings {
   final Set<int> repairedDays;
   final bool remindersOn;
   final bool hydrationReminders;
+  final bool quietHoursOn;
+  final int quietStartMinute;
+  final int quietEndMinute;
   final bool materialYou;
   final bool healthSync;
   final int healthLastSyncMs;
@@ -208,6 +214,9 @@ class Settings {
     Set<int>? repairedDays,
     bool? remindersOn,
     bool? hydrationReminders,
+    bool? quietHoursOn,
+    int? quietStartMinute,
+    int? quietEndMinute,
     bool? materialYou,
     bool? healthSync,
     int? healthLastSyncMs,
@@ -262,6 +271,9 @@ class Settings {
       repairedDays: repairedDays ?? this.repairedDays,
       remindersOn: remindersOn ?? this.remindersOn,
       hydrationReminders: hydrationReminders ?? this.hydrationReminders,
+      quietHoursOn: quietHoursOn ?? this.quietHoursOn,
+      quietStartMinute: quietStartMinute ?? this.quietStartMinute,
+      quietEndMinute: quietEndMinute ?? this.quietEndMinute,
       materialYou: materialYou ?? this.materialYou,
       healthSync: healthSync ?? this.healthSync,
       healthLastSyncMs: healthLastSyncMs ?? this.healthLastSyncMs,
@@ -318,6 +330,9 @@ class Settings {
         'repairedDays': repairedDays.toList(),
         'reminders': remindersOn,
         'hydrationReminders': hydrationReminders,
+        'quietHoursOn': quietHoursOn,
+        'quietStartMinute': quietStartMinute,
+        'quietEndMinute': quietEndMinute,
         'materialYou': materialYou,
         'healthSync': healthSync,
         'healthLastSyncMs': healthLastSyncMs,
@@ -375,6 +390,9 @@ class Settings {
       repairedDays: _intSet(o['repairedDays']),
       remindersOn: o['reminders'] == true,
       hydrationReminders: o['hydrationReminders'] == true,
+      quietHoursOn: o['quietHoursOn'] == true,
+      quietStartMinute: (o['quietStartMinute'] as num?)?.toInt() ?? 22 * 60,
+      quietEndMinute: (o['quietEndMinute'] as num?)?.toInt() ?? 7 * 60,
       materialYou: o['materialYou'] == true,
       healthSync: o['healthSync'] == true,
       healthLastSyncMs: (o['healthLastSyncMs'] as num?)?.toInt() ?? 0,
