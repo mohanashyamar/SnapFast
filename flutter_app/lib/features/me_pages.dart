@@ -217,72 +217,130 @@ class ProPage extends ConsumerWidget {
       builder: (context, _) => MePage(
         title: 'SnapFast Pro',
         children: [
-          const Center(child: SnapScene(seed: 0, size: 200)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  SnapPalette.of(context).fasting.withValues(alpha: 0.28),
+                  SnapColors.of(context).card,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(SnapRadius.card),
+            ),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: SnapMark(size: 96)),
+            ),
+          ),
           const SizedBox(height: SnapSpace.s4),
           const _ProBenefit(icon: FLucideIcons.timer, text: 'A quiet timer on this phone.'),
           const _ProBenefit(icon: FLucideIcons.camera, text: 'Meal photos stay on this phone.'),
           const _ProBenefit(icon: FLucideIcons.ban, text: 'There are no ads.'),
           const SizedBox(height: SnapSpace.s4),
           MeNotice(hub.notice),
-          if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName))
-            FSwitch(
-              value: settings.premium,
-              label: const Text(SurfaceCopy.proPreview),
-              description: const Text(SurfaceCopy.proPreviewNote),
-              onChange: settings.premiumSource == 'store'
-                  ? null
-                  : (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v, premiumSource: v ? 'preview' : '')),
-            ),
-          const SizedBox(height: SnapSpace.s3),
-          if (hub.plans.isEmpty) Text(SurfaceCopy.proWaiting, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
-          const SizedBox(height: SnapSpace.s2),
           ProOfferCard(
             icon: FLucideIcons.sparkles,
             title: SurfaceCopy.proYearly,
-            price: hub.planLabel(BillingLogic.yearly),
-            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.yearly),
-            buttonKey: const Key('pro-yearly'),
+            price: _planPrice(hub, BillingLogic.yearly, 'One payment a year'),
+            waiting: false,
+            buttonKey: const Key('pro-yearly-plan'),
             primary: true,
-            onPress: () {
-              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-              unawaited(hub.buy(BillingLogic.yearly));
-            },
+            showButton: false,
+            onPress: () => unawaited(hub.buy(BillingLogic.yearly)),
           ),
           const SizedBox(height: SnapSpace.s3),
           ProOfferCard(
             icon: FLucideIcons.calendar,
             title: SurfaceCopy.proMonthly,
-            price: hub.planLabel(BillingLogic.monthly),
-            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.monthly),
+            price: _planPrice(hub, BillingLogic.monthly, 'Billed each month'),
+            waiting: false,
             buttonKey: const Key('pro-monthly'),
-            onPress: () {
-              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-              unawaited(hub.buy(BillingLogic.monthly));
-            },
+            showButton: false,
+            onPress: () => unawaited(hub.buy(BillingLogic.monthly)),
           ),
           const SizedBox(height: SnapSpace.s3),
           ProOfferCard(
             icon: FLucideIcons.infinity,
             title: SurfaceCopy.proLifetime,
-            price: hub.planLabel(BillingLogic.lifetime),
-            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.lifetime),
+            price: _planPrice(hub, BillingLogic.lifetime, 'One payment, on this phone'),
+            waiting: false,
             buttonKey: const Key('pro-lifetime'),
+            showButton: false,
+            onPress: () => unawaited(hub.buy(BillingLogic.lifetime)),
+          ),
+          const SizedBox(height: SnapSpace.s4),
+          SnapButton(
+            key: const Key('pro-yearly'),
+            expand: true,
+            label: 'Continue',
             onPress: () {
               unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-              unawaited(hub.buy(BillingLogic.lifetime));
+              unawaited(hub.buy(BillingLogic.yearly));
             },
           ),
-          const SizedBox(height: SnapSpace.s3),
-          SnapButton(key: const Key('pro-restore'), label: SurfaceCopy.proRestore, variant: .outline, onPress: () {
-            unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
-            unawaited(hub.restore());
-          }),
+          const SizedBox(height: SnapSpace.s2),
+          Center(
+            child: SnapButton(key: const Key('pro-restore'), label: SurfaceCopy.proRestore, variant: .outline, onPress: () {
+              unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
+              unawaited(hub.restore());
+            }),
+          ),
           Padding(
             padding: const EdgeInsets.only(top: SnapSpace.s3),
             child: Text(SurfaceCopy.proNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           ),
+          if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName)) ...[
+            const SizedBox(height: SnapSpace.s4),
+            _DebugFold(
+              child: FSwitch(
+                value: settings.premium,
+                label: const Text(SurfaceCopy.proPreview),
+                description: const Text(SurfaceCopy.proPreviewNote),
+                onChange: settings.premiumSource == 'store'
+                    ? null
+                    : (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v, premiumSource: v ? 'preview' : '')),
+              ),
+            ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+String _planPrice(MeHub hub, String id, String finished) {
+  final known = hub.plans.any((plan) => plan.basePlanId == id);
+  return known ? hub.planLabel(id) : finished;
+}
+
+class _DebugFold extends StatefulWidget {
+  const _DebugFold({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DebugFold> createState() => _DebugFoldState();
+}
+
+class _DebugFoldState extends State<_DebugFold> {
+  var open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TapTarget(
+          onTap: () => setState(() => open = !open),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(open ? 'Hide debug' : 'Debug', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          ),
+        ),
+        if (open) widget.child,
+      ],
     );
   }
 }

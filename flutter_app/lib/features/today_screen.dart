@@ -136,9 +136,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final drunk = water.where((w) => DayKey.same(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
     final ramadan = Hijri.isRamadan(clock, settings.ramadanMode);
     final ramadanCount = RamadanCount.line(date: clock, faith: settings.faith, ramadanMode: settings.ramadanMode, gentle: settings.gentle);
-    final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
     final rests = RhythmPlan.dates(settings.restDays);
-    final yMark = FastingEngine.markDay(day: yesterday, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests);
     final stages = RhythmRules.dialStages(gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith);
     final animate = HapticsService.motionAllowed(context);
     final weekStart = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
@@ -180,7 +178,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       ),
       child: LayoutBuilder(builder: (context, box) {
         final phone = box.maxWidth < 480;
-        final ring = box.maxWidth >= 380 ? 300.0 : 268.0;
+        final ring = phone ? (box.maxWidth >= 360 ? 300.0 : 248.0) : 220.0;
         final hero = <Widget>[
           if (!settings.faith) ...[
             const SizedBox(height: 8),
@@ -189,7 +187,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Center(
             child: StageAura(
               color: status.inEatingWindow || status.fastingOff ? SnapColors.of(context).label : stageHue(stage, dark: SnapColors.of(context).dark),
@@ -222,14 +220,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ),
-          if (!settings.faith)
-            Center(
-              child: TapTarget(
-                onTap: () => _guide(context, settings),
-                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text('Stages', style: SnapType.caption)),
-              ),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
+              style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
-          const SizedBox(height: 8),
+          ),
+          const SizedBox(height: 10),
           _cta(context, ref, settings, status, clock),
           Center(
             child: Semantics(
@@ -245,19 +243,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 16),
         ];
         return ListView(
+        key: PageStorageKey<String>('today-${settings.faith}-${settings.gentle}'),
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(RhythmRules.dayBrief(gentle: settings.gentle, faith: settings.faith, eating: status.inEatingWindow, fastingOff: status.fastingOff, stage: stage, restYesterday: yMark == DayMark.miss), style: SnapType.body.copyWith(color: SnapColors.of(context).label)),
-              const SizedBox(height: 8),
-              SnapButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), label: settings.hideScores ? 'Plan' : Protocol.of(settings.protocolId).label),
-            ],
-          ),
+          _heroHead(context, settings, stage, clock),
           if (phone) ...hero,
           const RhythmPlanCard(),
           if (ramadanCount != null) ...[
@@ -482,31 +474,72 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
     final canRepair = WeeklyRepair.left(settings.repairWeek, settings.repairsUsed, clock) > 0;
     final good = marks.where((mark) => mark == DayMark.good).length;
+    Widget stone(int i) => _stone(
+      letters[i],
+      marks[i],
+      onMend: canRepair && _sameDay(weekStart.add(Duration(days: i)), yesterday) && marks[i] == DayMark.miss
+          ? () {
+              final day = WeeklyRepair.ymd(yesterday);
+              final week = WeeklyRepair.weekStart(clock);
+              ref.read(settingsProvider.notifier).patch((s) {
+                final used = s.repairWeek == week ? s.repairsUsed + 1 : 1;
+                return s.copyWith(repairWeek: week, repairsUsed: used, repairedDays: {...s.repairedDays, day});
+              });
+            }
+          : null,
+    );
     return Semantics(
       label: settings.gentle || settings.faith ? 'Weekly rhythm. Filled stones kept a rhythm. Slate stones are rest days.' : 'Weekly rhythm. $good days with rhythm.',
-      child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-      key: const Key('week-dots'),
-      children: [
-        for (var i = 0; i < 7; i++)
-          _stone(
-            letters[i],
-            marks[i],
-            onMend: canRepair && _sameDay(weekStart.add(Duration(days: i)), yesterday) && marks[i] == DayMark.miss
-                ? () {
-                    final day = WeeklyRepair.ymd(yesterday);
-                    final week = WeeklyRepair.weekStart(clock);
-                    ref.read(settingsProvider.notifier).patch((s) {
-                      final used = s.repairWeek == week ? s.repairsUsed + 1 : 1;
-                      return s.copyWith(repairWeek: week, repairsUsed: used, repairedDays: {...s.repairedDays, day});
-                    });
-                  }
-                : null,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fitted = constraints.maxWidth >= 48 * 7;
+          final row = Row(
+            key: const Key('week-dots'),
+            children: [
+              for (var i = 0; i < 7; i++) fitted ? Expanded(child: Center(child: stone(i))) : stone(i),
+            ],
+          );
+          if (fitted) return row;
+          return SingleChildScrollView(scrollDirection: Axis.horizontal, child: row);
+        },
+      ),
+    );
+  }
+
+  Widget _heroHead(BuildContext context, Settings settings, Stage stage, DateTime clock) {
+    final colors = SnapColors.of(context);
+    final accent = SnapPalette.of(context).fasting;
+    final greet = clock.hour < 12 ? 'Good morning' : clock.hour < 17 ? 'Good afternoon' : 'Good evening';
+    final calm = settings.gentle || settings.faith;
+    Widget chip(String label, {Key? key, required VoidCallback onTap, bool filled = false}) {
+      return TapTarget(
+        key: key,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: filled ? accent.withValues(alpha: 0.16) : colors.card,
+            borderRadius: BorderRadius.circular(999),
           ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(label, style: SnapType.label.copyWith(color: filled ? accent : colors.text)),
+          ),
+        ),
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(greet, style: SnapType.sectionTitle),
+        chip(
+          settings.hideScores ? 'Plan' : Protocol.of(settings.protocolId).label,
+          key: const Key('protocol-open'),
+          onTap: () => _protocols(context),
+        ),
+        if (!calm) chip(stage.label, onTap: () => _guide(context, settings), filled: true),
       ],
-      ),
-      ),
     );
   }
 

@@ -12,6 +12,7 @@ import 'package:snapfast/features/snap_enhancements.dart';
 import 'package:snapfast/features/snap_screen.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
+import 'package:snapfast/widgets/chrome.dart';
 import 'package:snapfast/widgets/meal_editor.dart';
 
 void main() {
@@ -142,5 +143,24 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  testWidgets('weekday row stays inside a 390-wide screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(app(const Settings(onboarded: true, healthAck: true)));
+    await tester.pumpAndSettle();
+    final stones = find.descendant(of: find.byKey(const Key('week-dots')), matching: find.byType(TapTarget));
+    expect(stones, findsNWidgets(7));
+    for (final element in stones.evaluate()) {
+      final rect = tester.getRect(find.byWidget(element.widget));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(390));
+      expect(rect.width, greaterThanOrEqualTo(48));
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 400));
   });
 }

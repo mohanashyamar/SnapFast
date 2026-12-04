@@ -59,3 +59,35 @@ The scaffold background is still one flat colour, so depth depends on the cards 
 ## Rules that stayed
 
 Missed and paused days stay slate `#6B7785`. Gentle hides raw numbers, including on the curve. Faith has no religious imagery and no stage track. Copy stays English and humble. Contrast tokens were not lightened. Targets stay at least 48 dp.
+
+# Visual audit, 2.13.0
+
+The 2.12.0 renders are the before set. Text is Fraunces and Outfit again. Screenshots live outside the repo:
+
+- before (2.12.0): `/cursor/stores/self/ui-audit-v3/before/`
+- after (2.13.0): `/cursor/stores/self/ui-audit-v3/after/`
+- pairs: `/cursor/stores/self/ui-audit-v3/compare/<screen>-<theme>.png`
+- contact sheet: `/cursor/stores/self/ui-audit-v3/contact-sheet.png`
+
+## After, 2.13.0
+
+| Quality | Score | What the PNG shows |
+| --- | --- | --- |
+| Hierarchy | 8 | Today opens with a greeting, the 16:8 pill, and the stage chip on one row, then the ring, then "Ends at 20:00", then End fast. |
+| Typography | 7 | Fraunces still carries the timer. Outfit carries the greeting and the pills. |
+| Colour and contrast | 7 | The unfilled ring is a soft sage wash in light mode, not a near-black band. The progress stroke is a gradient with a small head. |
+| Depth | 7 | The ring has a soft glow and a lifted disc. Cards keep the lift shadow. |
+| Imagery | 7 | One original mark (plate, open arc, bead) is used on welcome, the paywall, Snap, and empty states. It is still geometry, not a scene with a subject. |
+| Motion | 5 | The glow and the 720 ms tween are unchanged. Reduce-motion still paints the final frame. |
+| Density | 7 | All seven weekday letters sit inside 390. The paywall shows the plans, Continue, and Restore without the debug switch. Onboarding keeps a gradient field between the sentence and the ring. |
+| Consistency | 7 | Journal, Progress, and Snap use the same mark, cards, and type. The calorie curve is still one rise because the sample week has one meal. |
+| Premium feel | 7 | The hero and the paywall read as one product. The finish is closer to a calm fasting app and still short of Whoop or Oura. |
+
+After mean: **6.9**.
+
+## What changed in this pass
+
+- **Today.** The weekday row fits the phone. When each day has 48 dp it is a fixed row; below that it scrolls. The ring track is a tonal blend of the stage colour. Stage boundaries are small dots. The line under the timer is "Ends at 20:00" or "Opens at …", and gentle or faith stays free of clock digits.
+- **Paywall.** Plan cards show "One payment a year", "Billed each month", and "One payment, on this phone" until the store sends a price. Continue is the one primary button. Restore sits under it. The staging switch is inside a collapsed Debug section at the bottom.
+- **Onboarding.** The welcome step is a full-bleed sage gradient. Just start is a text button. The ring sits above the buttons.
+- **Mark.** SnapMark is drawn in code and replaces the weaker scene on the paywall, welcome, empty states, and the Snap frame.

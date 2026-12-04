@@ -16,6 +16,7 @@ class ProOfferCard extends StatelessWidget {
     required this.buttonKey,
     required this.onPress,
     this.primary = false,
+    this.showButton = true,
   });
 
   final IconData icon;
@@ -25,13 +26,14 @@ class ProOfferCard extends StatelessWidget {
   final Key buttonKey;
   final VoidCallback onPress;
   final bool primary;
+  final bool showButton;
 
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final accent = SnapPalette.of(context).fasting;
     final priceStyle = waiting ? SnapType.caption.copyWith(color: colors.label) : SnapType.value.copyWith(color: accent);
-    return Semantics(
+    final card = Semantics(
       container: true,
       label: waiting ? '$title. ${SurfaceCopy.proWaiting}' : '$title. $price',
       child: HairlineCard(
@@ -53,11 +55,15 @@ class ProOfferCard extends StatelessWidget {
             ),
             const SizedBox(height: SnapSpace.s2),
             Text(waiting ? SurfaceCopy.proWaiting : price, style: priceStyle),
-            const SizedBox(height: SnapSpace.s3),
-            SnapButton(key: buttonKey, label: title, variant: primary ? .primary : .outline, onPress: onPress),
+            if (showButton) ...[
+              const SizedBox(height: SnapSpace.s3),
+              SnapButton(key: buttonKey, label: title, variant: primary ? .primary : .outline, onPress: onPress),
+            ],
           ],
         ),
       ),
     );
+    if (showButton) return card;
+    return GestureDetector(key: buttonKey, onTap: onPress, child: card);
   }
 }

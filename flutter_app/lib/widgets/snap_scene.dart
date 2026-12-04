@@ -25,6 +25,28 @@ class SnapScene extends StatelessWidget {
   }
 }
 
+/// The SnapFast mark: a rounded plate, an open aperture, and a small bead.
+class SnapMark extends StatelessWidget {
+  const SnapMark({super.key, this.size = 96});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _MarkPainter(
+          ink: SnapPalette.of(context).fasting,
+          meal: SnapPalette.of(context).meal,
+          paper: SnapColors.of(context).card,
+        ),
+      ),
+    );
+  }
+}
+
 class MealMark extends StatelessWidget {
   const MealMark({super.key, this.size = 64});
 
@@ -67,10 +89,13 @@ class _ScenePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = r * 0.1
       ..color = ink;
+    canvas.drawCircle(c, r * 0.78, Paint()..color = ink.withValues(alpha: 0.08));
     switch (seed % 6) {
       case 0:
-        canvas.drawArc(Rect.fromCircle(center: c, radius: r * 0.62), -2.4, 3.6, false, arc);
-        canvas.drawCircle(c + Offset(-r * 0.1, r * 0.05), r * 0.12, Paint()..color = ink);
+        canvas.drawArc(Rect.fromCircle(center: c, radius: r * 0.58), -2.6, 4.2, false, arc);
+        canvas.drawArc(Rect.fromCircle(center: c, radius: r * 0.36), 0.4, 2.2, false, arc..strokeWidth = r * 0.05);
+        canvas.drawCircle(c, r * 0.12, Paint()..color = ink);
+        canvas.drawCircle(c + Offset(r * 0.5, -r * 0.28), r * 0.07, Paint()..color = quiet);
       case 1:
         for (var i = 0; i < 3; i++) {
           canvas.drawCircle(c + Offset((i - 1) * r * 0.42, math.sin(i.toDouble()) * r * 0.08), r * (0.22 - i * 0.03), Paint()..color = ink.withValues(alpha: 0.35 + i * 0.2));
@@ -105,6 +130,39 @@ class _ScenePainter extends CustomPainter {
   bool shouldRepaint(_ScenePainter oldDelegate) => oldDelegate.seed != seed || oldDelegate.ink != ink || oldDelegate.quiet != quiet || oldDelegate.paper != paper;
 }
 
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter({required this.ink, required this.meal, required this.paper});
+
+  final Color ink;
+  final Color meal;
+  final Color paper;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromCircle(center: c, radius: r * 0.96), Radius.circular(r * 0.42)),
+      Paint()..color = paper,
+    );
+    canvas.drawCircle(c + Offset(r * 0.22, -r * 0.18), r * 0.62, Paint()..color = ink.withValues(alpha: 0.16));
+    canvas.drawCircle(c + Offset(-r * 0.28, r * 0.24), r * 0.38, Paint()..color = ink.withValues(alpha: 0.28));
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = r * 0.16
+      ..color = ink;
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r * 0.58), -2.5, 4.4, false, ring);
+    canvas.drawCircle(c, r * 0.16, Paint()..color = ink);
+    final bead = Offset(c.dx + math.cos(-2.5) * r * 0.58, c.dy + math.sin(-2.5) * r * 0.58);
+    canvas.drawCircle(bead, r * 0.11, Paint()..color = meal);
+    canvas.drawCircle(bead, r * 0.18, Paint()..color = meal.withValues(alpha: 0.28));
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.ink != ink || oldDelegate.meal != meal || oldDelegate.paper != paper;
+}
+
 class _MealPainter extends CustomPainter {
   const _MealPainter({required this.ink, required this.paper});
 
@@ -116,8 +174,19 @@ class _MealPainter extends CustomPainter {
     final r = size.shortestSide / 2;
     final c = size.center(Offset.zero);
     canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(r * 0.45)), Paint()..color = paper);
-    canvas.drawCircle(c + Offset(-r * 0.15, r * 0.05), r * 0.42, Paint()..color = ink.withValues(alpha: 0.85));
-    canvas.drawCircle(c + Offset(r * 0.22, -r * 0.12), r * 0.22, Paint()..color = ink.withValues(alpha: 0.45));
+    canvas.drawCircle(c + Offset(-r * 0.12, r * 0.04), r * 0.46, Paint()..color = ink.withValues(alpha: 0.9));
+    canvas.drawCircle(c + Offset(r * 0.24, -r * 0.16), r * 0.24, Paint()..color = ink.withValues(alpha: 0.5));
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r * 0.62),
+      -2.2,
+      4.2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.08
+        ..strokeCap = StrokeCap.round
+        ..color = ink,
+    );
   }
 
   @override

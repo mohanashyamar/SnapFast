@@ -46,7 +46,10 @@ class _CurvePainter extends CustomPainter {
       canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
     }
     _fill(canvas, chart, values, top, color);
-    _stroke(canvas, chart, values, top, color, 3.2);
+    _stroke(canvas, chart, values, top, color, 3.6);
+    final last = _at(chart, values, top, values.length - 1);
+    canvas.drawCircle(last, 5, Paint()..color = color.withValues(alpha: 0.22));
+    canvas.drawCircle(last, 3.2, Paint()..color = color);
     final trendPath = Path();
     var started = false;
     for (var i = 0; i < trend.length; i++) {
@@ -84,7 +87,7 @@ class _CurvePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [ink.withValues(alpha: 0.32), ink.withValues(alpha: 0)],
+          colors: [ink.withValues(alpha: 0.42), ink.withValues(alpha: 0)],
         ).createShader(chart),
     );
   }
@@ -101,21 +104,22 @@ class _CurvePainter extends CustomPainter {
     );
   }
 
+  Offset _at(Rect chart, List<double> series, double top, int i) {
+    final x = chart.left + chart.width * (series.length == 1 ? 0.5 : i / (series.length - 1));
+    final value = series[i].isNaN ? 0.0 : series[i];
+    final y = chart.bottom - chart.height * (value / top).clamp(0, 1);
+    return Offset(x, y);
+  }
+
   Path _path(Rect chart, List<double> series, double top) {
-    Offset at(int i) {
-      final x = chart.left + chart.width * (series.length == 1 ? 0.5 : i / (series.length - 1));
-      final value = series[i].isNaN ? 0.0 : series[i];
-      final y = chart.bottom - chart.height * (value / top).clamp(0, 1);
-      return Offset(x, y);
-    }
-    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    final path = Path()..moveTo(_at(chart, series, top, 0).dx, _at(chart, series, top, 0).dy);
     for (var i = 1; i < series.length; i++) {
-      final previous = at(i - 1);
-      final current = at(i);
+      final previous = _at(chart, series, top, i - 1);
+      final current = _at(chart, series, top, i);
       final mid = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
       path.quadraticBezierTo(previous.dx, previous.dy, mid.dx, mid.dy);
     }
-    final last = at(series.length - 1);
+    final last = _at(chart, series, top, series.length - 1);
     path.lineTo(last.dx, last.dy);
     return path;
   }
