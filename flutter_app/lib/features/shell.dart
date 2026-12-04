@@ -35,8 +35,14 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.hairline))),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+      child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 22, offset: const Offset(0, 10))],
+      ),
       child: SafeArea(
         top: false,
         child: Stack(
@@ -63,6 +69,7 @@ class _Bar extends StatelessWidget {
             Positioned(top: 0, left: 0, right: 0, child: Center(child: _SnapButton(onSnap: onSnap))),
           ],
         ),
+      ),
       ),
     );
   }
@@ -149,7 +156,8 @@ class _SnapButtonState extends State<_SnapButton> {
             decoration: BoxDecoration(
               color: palette.fasting,
               shape: BoxShape.circle,
-              border: Border.all(color: SnapColors.of(context).canvas, width: 3),
+              border: Border.all(color: SnapColors.of(context).canvas, width: 4),
+              boxShadow: [BoxShadow(color: palette.fasting.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8))],
             ),
             child: SizedBox(
               width: 58,

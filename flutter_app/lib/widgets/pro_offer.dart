@@ -36,9 +36,14 @@ class ProOfferCard extends StatelessWidget {
       label: waiting ? '$title. ${SurfaceCopy.proWaiting}' : '$title. $price',
       child: HairlineCard(
         padding: const EdgeInsets.all(SnapSpace.s4),
+        wash: primary ? accent.withValues(alpha: 0.14) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (primary) ...[
+              Text('Best value', style: SnapType.caption.copyWith(color: accent)),
+              const SizedBox(height: SnapSpace.s2),
+            ],
             Row(
               children: [
                 Icon(icon, size: SnapIcon.row, color: accent),

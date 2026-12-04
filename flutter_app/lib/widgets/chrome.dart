@@ -20,11 +20,12 @@ class SnapScale {
 }
 
 class SnapButton extends StatelessWidget {
-  const SnapButton({super.key, required this.label, required this.onPress, this.variant = .primary});
+  const SnapButton({super.key, required this.label, required this.onPress, this.variant = .primary, this.expand = false});
 
   final String label;
   final VoidCallback? onPress;
   final FButtonVariant variant;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +36,9 @@ class SnapButton extends StatelessWidget {
         if (max < 48) max = 48;
         return FButton(
           variant: variant,
-          mainAxisSize: .min,
+          mainAxisSize: expand ? .max : .min,
           onPress: onPress,
-          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
+          child: expand ? Text(label, textAlign: TextAlign.center) : ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
         );
       },
     );
@@ -225,10 +226,19 @@ class HairlineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
-        border: Border.all(color: colors.hairline),
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 24, offset: const Offset(0, 12))],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(17),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(SnapRadius.card),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.alphaBlend(colors.litEdge.withValues(alpha: colors.dark ? 0.22 : 0.8), colors.card), colors.card],
+          ),
+        ),
+        child: ClipRRect(
+        borderRadius: BorderRadius.circular(SnapRadius.card),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,6 +246,7 @@ class HairlineCard extends StatelessWidget {
             ColoredBox(color: colors.litEdge, child: const SizedBox(height: 1)),
             ColoredBox(color: wash ?? const Color(0x00000000), child: Padding(padding: padding, child: child)),
           ],
+        ),
         ),
       ),
     );

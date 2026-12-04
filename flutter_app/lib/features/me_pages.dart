@@ -28,6 +28,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/fast_import_sheet.dart';
+import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
@@ -216,6 +217,12 @@ class ProPage extends ConsumerWidget {
       builder: (context, _) => MePage(
         title: 'SnapFast Pro',
         children: [
+          const Center(child: SnapScene(seed: 0, size: 200)),
+          const SizedBox(height: SnapSpace.s4),
+          const _ProBenefit(icon: FLucideIcons.timer, text: 'A quiet timer on this phone.'),
+          const _ProBenefit(icon: FLucideIcons.camera, text: 'Meal photos stay on this phone.'),
+          const _ProBenefit(icon: FLucideIcons.ban, text: 'There are no ads.'),
+          const SizedBox(height: SnapSpace.s4),
           MeNotice(hub.notice),
           if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName))
             FSwitch(
@@ -943,6 +950,28 @@ class _CitySearchState extends ConsumerState<_CitySearch> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ProBenefit extends StatelessWidget {
+  const _ProBenefit({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = SnapPalette.of(context).fasting;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: SnapIcon.row, color: accent),
+          const SizedBox(width: SnapSpace.s3),
+          Expanded(child: Text(text, style: SnapType.body)),
+        ],
+      ),
     );
   }
 }
