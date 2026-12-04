@@ -8,7 +8,9 @@ import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
 import 'package:snapfast/domain/fasting.dart';
 import 'package:snapfast/domain/rhythm_plan.dart';
+import 'package:snapfast/features/today_screen.dart';
 import 'package:snapfast/state/providers.dart';
+import 'package:snapfast/theme/tokens.dart';
 import 'package:snapfast/widgets/chrome.dart';
 
 void main() {
@@ -31,6 +33,10 @@ void main() {
     expect(faith, 'The fast is running.');
     expect(RegExp(r'\d').hasMatch(gentle), isFalse);
     expect(RegExp(r'\d').hasMatch(faith), isFalse);
+    expect(keptFastLine(20), 'You kept a 20 h fast.');
+    expect(keptFastLine(16.04), 'You kept a 16 h fast.');
+    expect(keptFastLine(20, calm: true), 'You kept the fast.');
+    expect(RegExp(r'\d').hasMatch(keptFastLine(20, calm: true)), isFalse);
   });
 
   testWidgets('protocol names stay inside the sheet at 360 and clear the rhythm line', (tester) async {
@@ -168,6 +174,63 @@ void main() {
     await _drop(tester);
   });
 
+  testWidgets('ending a finished fast shows one sheet, with the mood inside it', (tester) async {
+    await _surface(tester, const Size(360, 800));
+    final now = DateTime.now();
+    final box = _Box(Settings(
+      onboarded: true,
+      healthAck: true,
+      haptics: false,
+      activeFastStartMs: now.subtract(const Duration(hours: 20)).millisecondsSinceEpoch,
+    ));
+    await tester.pumpWidget(box.app);
+    await tester.pumpAndSettle();
+    final offset = _offset(tester);
+    await tester.tap(find.text('End fast'));
+    await tester.pumpAndSettle();
+    final sheet = find.byKey(const Key('sheet-surface'));
+    expect(sheet, findsOneWidget);
+    expect(find.text('Fast complete'), findsOneWidget);
+    expect(find.text('How did the fast feel?'), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('How did the fast feel?')), findsOneWidget);
+    final body = tester.widget<Text>(find.byKey(const Key('fast-complete-body'))).data!;
+    expect(body, 'You kept a 20 h fast.');
+    expect(body, isNot(contains(':')));
+    final tops = <double>[];
+    for (var level = 1; level <= 5; level++) {
+      final rect = tester.getRect(find.byKey(Key('check-face-$level')));
+      tops.add(rect.top);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(360));
+      expect(rect.width, greaterThanOrEqualTo(48));
+    }
+    for (final top in tops) {
+      expect((top - tops.first).abs(), lessThan(1));
+    }
+    expect(_offset(tester), offset);
+    await tester.tap(find.byKey(const Key('fast-complete-done')));
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    expect(find.text('How did the fast feel?'), findsNothing);
+    await _drop(tester);
+
+    final calm = _Box(Settings(
+      onboarded: true,
+      healthAck: true,
+      haptics: false,
+      gentle: true,
+      activeFastStartMs: now.subtract(const Duration(hours: 20)).millisecondsSinceEpoch,
+    ));
+    await tester.pumpWidget(calm.app);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('End fast'));
+    await tester.pumpAndSettle();
+    expect(find.text('You kept the fast.'), findsOneWidget);
+    expect(find.byKey(const Key('sheet-surface')), findsNothing);
+    expect(find.text('How did the fast feel?'), findsNothing);
+    await _drop(tester);
+  });
+
   testWidgets('weekday letters are not clipped at 360, and wide slots use 48 dp', (tester) async {
     await _surface(tester, const Size(360, 800));
     await tester.pumpWidget(_app(const Settings(onboarded: true, healthAck: true)));
@@ -178,6 +241,19 @@ void main() {
     expect(slot, lessThan(48), reason: 'at 360 a weekday slot is under 48 dp, so it is not a TapTarget');
     expect(find.descendant(of: row, matching: find.byType(TapTarget)), findsNothing);
     _expectWeekVisible(tester, row, 360);
+    final ring = tester.widget<Container>(find.byKey(const Key('week-today')));
+    final ringPaint = ring.decoration! as BoxDecoration;
+    expect(ringPaint.shape, BoxShape.circle);
+    expect(ringPaint.border, isNotNull);
+    final mark = tester.widget<Container>(find.byKey(const Key('week-today-mark')));
+    expect((mark.decoration! as BoxDecoration).color, SnapTokens.pause);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.byWidgetPredicate((widget) => widget is Semantics && (widget.properties.label?.endsWith('today') ?? false)),
+      ),
+      findsOneWidget,
+    );
     await _drop(tester);
 
     await _surface(tester, const Size(800, 600));
@@ -197,6 +273,11 @@ void main() {
 }
 
 int _closedWindow(DateTime now) => ((now.hour - 10 + 24) % 24) * 60;
+
+double _offset(WidgetTester tester) {
+  final child = find.descendant(of: find.byType(ListView).first, matching: find.byType(Text)).first;
+  return Scrollable.of(tester.element(child)).position.pixels;
+}
 
 Widget _app(Settings settings) {
   return ProviderScope(
