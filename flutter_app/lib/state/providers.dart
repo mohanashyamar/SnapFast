@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/cuisine.dart';
 import '../domain/vision.dart';
 import '../data/account.dart';
+import '../data/coach_client.dart';
+import '../data/coach_store.dart';
 import '../data/db.dart';
 import '../data/settings.dart';
 import '../platform/billing.dart';
@@ -73,6 +75,16 @@ final billingGatewayProvider = Provider<BillingGateway>((ref) {
 });
 
 final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvider).watchMeals());
+
+final coachStoreProvider = Provider<CoachStore>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryCoachStore();
+  return FileCoachStore();
+});
+
+final coachGatewayProvider = Provider<CoachGateway>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryCoachGateway();
+  return ProxyCoachGateway(account: ref.watch(accountProvider));
+});
 
 final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvider).watchFasts());
 

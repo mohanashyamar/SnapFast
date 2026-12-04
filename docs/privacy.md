@@ -1,6 +1,6 @@
 # SnapFast privacy
 
-This page is the honest description of the 2.8 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
+This page is the honest description of the 2.9 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
 
 ## What stays on the phone
 
@@ -17,6 +17,8 @@ If you agree, these go to SnapFast's vision proxy and then to a cloud model (xAI
 
 SnapFast's proxy does not store the photo, the transcript, or the label. The model may keep the request for a limited time under its own policy. Zero-data retention is a setting on the SnapFast model account and is not a promise until that account has it turned on.
 
+Pro coach sends the message you type to the same proxy and then to the model. The proxy does not store the chat. The history stays on the phone until you clear it, and it is not part of the encrypted backup. If you agree, the request can also include a short note: whether a fast is underway, and today's meal names. It does not include photos, calories, weight, or age. You can chat without that note.
+
 Barcode lookup sends the barcode to a food database. It does not send a photo.
 
 Purchases are handled by Google Play or the App Store. SnapFast sees whether Pro is active. It does not see your card. The price you see is the store's price.
@@ -29,4 +31,4 @@ There are no ads. The log is not sold. A missed day is not uploaded by itself. D
 
 ## Not medical advice
 
-Estimates, lessons, drink notes, and fasting stages are general information. They are not a diagnosis or a prescription.
+Estimates, lessons, drink notes, coach replies, and fasting stages are general information. They are not a diagnosis or a prescription. A message about an eating disorder, pregnancy, a health condition, or medication is answered with a note to talk to a doctor or a counsellor. Coach does not give a phone number.

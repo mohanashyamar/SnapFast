@@ -24,6 +24,12 @@ Redeploy after pulling this branch so the live script matches it: up to 8 items,
 
 `NUTRITION_API_KEY` in the Android project is an optional dev header (`X-SnapFast-Key`). Release builds clear it. Do not put `XAI_API_KEY` in the app.
 
+`TOKEN_CAP` bounds `max_output_tokens` on every model call. The default is 1024. A value above 2048 is clamped to 2048, and a value below 64 is raised to 64. The per-minute limit is per identity: a Firebase uid of 8 to 128 letters, digits, `_`, or `-`, otherwise the IP. One person's limit does not consume another's.
+
+`POST /coach` is the Pro coach. It takes `{ "text", "gentle", "faith", "context" }`. No photo. The system prompt is fixed in `src/coach.js`: humble, no medical claims, and a redirect to a professional for a health condition, pregnancy, an eating disorder, or medication. Eating-disorder and clinical language is answered on the worker and is not sent to the model. Gentle replies have digits removed. Faith replies that use religious wording are replaced with a neutral line. `COACH_DAILY` defaults to 12 and is a separate counter from `DAILY_QUOTA`. The message text is not logged or stored. See `docs/coach.md`.
+
+A request with `X-SnapFast-Harness: 1` adds a `usage` object (model, tokens, latency, token cap) to a meal response. The app does not send that header, so its meal JSON stays the same. The harness in `tools/vision-harness` uses it. See `docs/vision-harness.md`.
+
 ## Request and response
 
 `POST /` JSON:
@@ -50,7 +56,7 @@ Errors are `{ "error", "message" }` and never include the upstream body:
 | 401 | `unauthorized` (`APP_CHECK_MODE=enforce` and no header) |
 | 403 | `cors` (browser `Origin` not in `ALLOWED_ORIGINS`) |
 | 413 | `too_large` |
-| 429 | `quota` or `rate_limited` |
+| 429 | `quota`, `rate_limited`, `coach_cap`, or `coach_rate` |
 | 502 | `failed` |
 | 503 | `unavailable` (missing key, bad env, kill switch `VISION_ENABLED=false`) |
 

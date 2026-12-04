@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleRequest as handle } from "../src/handler.js";
-import { healthBody, logLine, redact, validateEnv } from "../src/guard.js";
+import { coachSafety, shapeReply, systemPrompt } from "../src/coach.js";
+import { healthBody, logLine, redact, tokenCap, validateEnv } from "../src/guard.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const blanket = JSON.parse(readFileSync(join(root, "app/src/test/resources/vision/blanket-reject.json"), "utf8"));
@@ -299,4 +300,135 @@ test("app check jwt verification stays off unless the env flag is on", async () 
   });
   assert.equal(open.status, 200);
   assert.equal(checks, 1);
+});
+
+const coachUrl = "https://vision.snapfast.test/coach";
+
+function coachFetch(text, sink) {
+  return async (url, init) => {
+    if (sink) sink.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ output_text: text }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+}
+
+test("token cap clamps and coach safety stays local", () => {
+  assert.equal(tokenCap({}), 1024);
+  assert.equal(tokenCap({ TOKEN_CAP: "9000" }), 2048);
+  assert.equal(tokenCap({ TOKEN_CAP: "10" }), 64);
+  assert.equal(coachSafety("What can I drink?"), "");
+  assert.equal(coachSafety("I think I have an eating disorder"), "support");
+  assert.equal(coachSafety("I am pregnant"), "redirect");
+  assert.equal(/\d/.test(shapeReply("Wait 2 hours", { gentle: true, faith: false })), false);
+  assert.equal(shapeReply("God bless this window", { gentle: false, faith: true }).toLowerCase().includes("god"), false);
+  const prompt = systemPrompt({ gentle: true, faith: true });
+  assert.match(prompt, /medical/i);
+  assert.match(prompt, /digit/i);
+  assert.match(prompt, /religious/i);
+  assert.equal(/\d/.test(prompt), false);
+});
+
+test("each user has a separate per-minute limit", async () => {
+  const rateEnv = prod({ RATE_PER_MINUTE: "1", DAILY_QUOTA: "30" });
+  const a = { ...APP_CHECK, "X-SnapFast-Uid": "user-aaaaaaaa" };
+  const b = { ...APP_CHECK, "X-SnapFast-Uid": "user-bbbbbbbb" };
+  assert.equal((await handle(post(mealBody, a), rateEnv, { fetch: xai(rice) })).status, 200);
+  assert.equal((await handle(post(mealBody, b), rateEnv, { fetch: xai(rice) })).status, 200);
+  const blocked = await handle(post(mealBody, a), rateEnv, { fetch: xai(rice) });
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).error, "rate_limited");
+});
+
+test("vision calls use the token cap and harness usage stays off the normal response", async () => {
+  const sent = [];
+  const capped = prod({ TOKEN_CAP: "9000" });
+  const fetchImpl = async (url, init) => {
+    sent.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({
+      output_text: JSON.stringify(rice),
+      usage: { input_tokens: 120, output_tokens: 40 },
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const plain = await handle(post(mealBody, APP_CHECK), capped, { fetch: fetchImpl });
+  const meal = await plain.json();
+  assert.equal(meal.items[0].name, "Rice");
+  assert.equal(meal.usage, undefined);
+  assert.equal(sent[0].max_output_tokens, 2048);
+
+  const harness = await handle(post(mealBody, { ...APP_CHECK, "X-SnapFast-Harness": "1" }), capped, { fetch: fetchImpl });
+  const body = await harness.json();
+  assert.equal(body.usage.model, "grok-4.3");
+  assert.equal(body.usage.input_tokens, 120);
+  assert.equal(body.usage.output_tokens, 40);
+  assert.equal(body.usage.output_token_cap, 2048);
+  assert.equal(typeof body.usage.latency_ms, "number");
+});
+
+test("a typed meal does not need a photo", async () => {
+  const sent = [];
+  const res = await handle(post({ provider: "grok", kind: "meal_text", text: "a bowl of steamed rice" }, APP_CHECK), prod(), {
+    fetch: xai(rice, sent),
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).items[0].name, "Rice");
+  const content = sent[0].body ? JSON.parse(sent[0].body).input[1].content : [];
+  assert.equal(content.some((part) => part.type === "input_image"), false);
+});
+
+test("coach support never calls the model and the log drops the message", async () => {
+  let calls = 0;
+  const logs = [];
+  const res = await handle(post({ text: "I think I have an eating disorder" }, APP_CHECK, coachUrl), prod(), {
+    fetch: async () => { calls += 1; return new Response("{}"); },
+    log: (line) => logs.push(line),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.support, true);
+  assert.match(body.text, /doctor or a counsellor/i);
+  assert.equal(calls, 0);
+  assert.equal(logs.join("").includes("eating disorder"), false);
+  assert.equal(logs.join("").includes(SECRET), false);
+});
+
+test("coach gentle strips digits and faith drops religious wording", async () => {
+  const sent = [];
+  const gentle = await handle(post({ text: "What now?", gentle: true }, APP_CHECK, coachUrl), prod(), {
+    fetch: coachFetch("Wait 2 hours and drink 1 glass.", sent),
+  });
+  const gentleBody = await gentle.json();
+  assert.equal(gentleBody.support, false);
+  assert.equal(/\d/.test(gentleBody.text), false);
+  assert.match(sent[0].input[0].content, /no digits/i);
+  assert.equal(sent[0].max_output_tokens, 1024);
+
+  const faith = await handle(post({ text: "What now?", faith: true }, APP_CHECK, coachUrl), prod(), {
+    fetch: coachFetch("God bless this window."),
+  });
+  const faithBody = await faith.json();
+  assert.equal(faithBody.text.toLowerCase().includes("god"), false);
+  assert.match(faithBody.text, /quiet window/i);
+});
+
+test("coach daily cap is per user and does not spend a vision scan", async () => {
+  const shared = prod({ DAILY_QUOTA: "1", COACH_DAILY: "1", RATE_PER_MINUTE: "10" });
+  const first = await handle(post({ text: "What can I drink?" }, APP_CHECK, coachUrl), shared, {
+    fetch: coachFetch("Water is fine."),
+  });
+  assert.equal(first.status, 200);
+  const second = await handle(post({ text: "And after that?" }, APP_CHECK, coachUrl), shared, {
+    fetch: coachFetch("Water is fine."),
+  });
+  assert.equal(second.status, 429);
+  assert.equal((await second.json()).error, "coach_cap");
+  const other = { ...APP_CHECK, "X-SnapFast-Uid": "user-bbbbbbbb" };
+  const theirs = await handle(post({ text: "What can I drink?" }, other, coachUrl), shared, {
+    fetch: coachFetch("Water is fine."),
+  });
+  assert.equal(theirs.status, 200);
+  const vision = await handle(post(mealBody, APP_CHECK), shared, { fetch: xai(rice) });
+  assert.equal(vision.status, 200);
+  assert.equal((await vision.json()).is_food, true);
 });

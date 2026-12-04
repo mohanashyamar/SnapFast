@@ -9,10 +9,19 @@
 import { INSTRUCTION, MEAL_SCHEMA, extractModelText, normalizeMeal, userText } from "./meal.js";
 import { verifyFirebaseAppCheck } from "./appcheck.js";
 import {
+  clampCoachText,
+  coachSafety,
+  safeContext,
+  shapeReply,
+  supportText,
+  systemPrompt,
+} from "./coach.js";
+import {
   GROK_MODELS,
   clampCuisine,
   clampHint,
   cleanImage,
+  coachDailyCap,
   corsFor,
   dailyCap,
   errorBody,
@@ -20,6 +29,7 @@ import {
   logLine,
   quotaIdentity,
   rateLimitPerMinute,
+  tokenCap,
   validateEnv,
 } from "./guard.js";
 
@@ -73,16 +83,28 @@ export async function handleRequest(request, env, deps = {}) {
     return respond("bad_request", cors.headers);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return respond("bad_request", cors.headers);
+  if (url.pathname === "/coach") {
+    return handleCoach(request, env, body, cors, log, started, fetchImpl);
+  }
   if (body.provider !== "grok" && body.provider !== "gemini") return respond("bad_provider", cors.headers);
 
-  const image = cleanImage(body.image_base64);
-  if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return respond("bad_request", cors.headers);
-  if (image.length > MAX_IMAGE) return respond("too_large", cors.headers);
-  const mime = body.mime_type === "image/png" ? "image/png" : body.mime_type === "image/jpeg" ? "image/jpeg" : "";
-  if (!mime) return respond("bad_request", cors.headers);
+  const textOnly = body.kind === "meal_text";
+  let image = "";
+  let mime = "";
+  let hint = clampHint(body.hint);
+  if (textOnly) {
+    hint = clampHint(body.text || body.hint);
+    if (!hint) return respond("bad_request", cors.headers);
+  } else {
+    image = cleanImage(body.image_base64);
+    if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return respond("bad_request", cors.headers);
+    if (image.length > MAX_IMAGE) return respond("too_large", cors.headers);
+    mime = body.mime_type === "image/png" ? "image/png" : body.mime_type === "image/jpeg" ? "image/jpeg" : "";
+    if (!mime) return respond("bad_request", cors.headers);
+    if (body.kind === "nutrition_label" && !hint) hint = "Nutrition label";
+  }
 
   const provider = body.provider;
-  const hint = clampHint(body.hint);
   const cuisine = clampCuisine(body.cuisine);
   const uid = request.headers.get("X-SnapFast-Uid") || "";
   const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
@@ -100,9 +122,10 @@ export async function handleRequest(request, env, deps = {}) {
   }
 
   try {
-    const meal = provider === "gemini"
+    const result = provider === "gemini"
       ? await callGemini(env, image, mime, hint, cuisine, fetchImpl)
       : await callGrok(env, image, mime, hint, cuisine, uid, fetchImpl);
+    const meal = result.meal;
     if (meal.is_food) {
       try {
         await quotaCommit(env, daily, 172800);
@@ -110,14 +133,28 @@ export async function handleRequest(request, env, deps = {}) {
         log({ level: "error", message: "quota_kv_error" });
       }
     }
+    const latency = Date.now() - started;
     log({
       message: "vision_done",
       provider,
       is_food: meal.is_food,
       status: 200,
-      latency_ms: Date.now() - started,
+      latency_ms: latency,
     });
-    return json(meal, 200, cors.headers);
+    const harness = request.headers.get("X-SnapFast-Harness") === "1";
+    const out = harness
+      ? {
+          ...meal,
+          usage: {
+            model: result.model,
+            input_tokens: result.usage.input_tokens,
+            output_tokens: result.usage.output_tokens,
+            latency_ms: latency,
+            output_token_cap: tokenCap(env),
+          },
+        }
+      : meal;
+    return json(out, 200, cors.headers);
   } catch (err) {
     const status = err && err.status === 503 ? 503 : 502;
     log({
@@ -255,15 +292,17 @@ async function callGrok(env, image, mime, hint, cuisine, uid, fetchImpl) {
     model,
     store: false,
     temperature: 0.2,
-    max_output_tokens: 1536,
+    max_output_tokens: tokenCap(env),
     input: [
       { role: "system", content: INSTRUCTION },
       {
         role: "user",
-        content: [
-          { type: "input_image", image_url: `data:${mime};base64,${image}` },
-          { type: "input_text", text: userText(hint, cuisine) },
-        ],
+        content: image
+          ? [
+              { type: "input_image", image_url: `data:${mime};base64,${image}` },
+              { type: "input_text", text: userText(hint, cuisine) },
+            ]
+          : [{ type: "input_text", text: userText(hint, cuisine) }],
       },
     ],
     text: { format: { type: "json_schema", name: "meal_estimate", strict: true, schema: MEAL_SCHEMA } },
@@ -281,7 +320,7 @@ async function callGrok(env, image, mime, hint, cuisine, uid, fetchImpl) {
     fail(res.status === 401 || res.status === 403 ? 503 : 502);
   }
   const data = await res.json();
-  return normalizeMeal(extractModelText(data));
+  return { meal: normalizeMeal(extractModelText(data)), usage: readUsage(data), model };
 }
 
 async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
@@ -295,8 +334,9 @@ async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
         { inline_data: { mime_type: mime, data: image } },
       ],
     }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1536 },
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: tokenCap(env) },
   };
+  if (!image) payload.contents[0].parts = [{ text: `${INSTRUCTION}\n${userText(hint, cuisine)}` }];
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetchImpl(url, {
     method: "POST",
@@ -309,7 +349,100 @@ async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
   }
   const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-  return normalizeMeal(text);
+  return { meal: normalizeMeal(text), usage: readUsage(data), model };
+}
+
+async function handleCoach(request, env, body, cors, log, started, fetchImpl) {
+  const text = clampCoachText(body.text);
+  if (!text) return respond("bad_request", cors.headers);
+  const gentle = body.gentle === true;
+  const faith = body.faith === true;
+  const context = safeContext(body.context, { gentle, faith });
+  const uid = request.headers.get("X-SnapFast-Uid") || "";
+  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
+
+  try {
+    if (await limited(env, identity, "rl", rateLimitPerMinute(env), minuteBucket(), 120)) {
+      return respond("coach_rate", cors.headers);
+    }
+  } catch {
+    log({ level: "error", message: "quota_kv_error" });
+    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+  }
+
+  const safety = coachSafety(text);
+  if (safety) {
+    log({ message: "coach_support", support: true, status: 200, latency_ms: Date.now() - started });
+    return json({ support: true, text: supportText(safety) }, 200, cors.headers);
+  }
+
+  let daily = null;
+  try {
+    daily = await quotaPeek(env, identity, "coach", coachDailyCap(env), dayBucket());
+    if (daily.blocked) return respond("coach_cap", cors.headers);
+  } catch {
+    log({ level: "error", message: "quota_kv_error" });
+    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+  }
+
+  try {
+    const reply = await callCoach(env, text, context, gentle, faith, uid, fetchImpl);
+    const shaped = shapeReply(reply, { gentle, faith });
+    try {
+      await quotaCommit(env, daily, 172800);
+    } catch {
+      log({ level: "error", message: "quota_kv_error" });
+    }
+    log({ message: "coach_done", support: false, status: 200, latency_ms: Date.now() - started });
+    return json({ support: false, text: shaped }, 200, cors.headers);
+  } catch (err) {
+    const status = err && err.status === 503 ? 503 : 502;
+    log({ level: "error", message: "coach_failed", status, latency_ms: Date.now() - started });
+    return respond(status === 503 ? "unavailable" : "failed", cors.headers);
+  }
+}
+
+async function callCoach(env, text, context, gentle, faith, uid, fetchImpl) {
+  const model = env.GROK_MODEL || "grok-4.3";
+  if (!env.XAI_API_KEY || !GROK_MODELS.has(model)) fail(503);
+  const user = context ? `${text}\n\nContext: ${context}` : text;
+  const payload = {
+    model,
+    store: false,
+    temperature: 0.4,
+    max_output_tokens: tokenCap(env),
+    input: [
+      { role: "system", content: systemPrompt({ gentle, faith }) },
+      { role: "user", content: user },
+    ],
+  };
+  if (uid) payload.safety_identifier = await sha256(uid);
+  const base = (env.XAI_BASE_URL || "https://api.x.ai/v1").replace(/\/$/, "");
+  const headers = {
+    Authorization: `Bearer ${env.XAI_API_KEY}`,
+    "Content-Type": "application/json",
+  };
+  if (env.XAI_ZDR === "true") headers["x-zero-data-retention"] = "true";
+  const res = await fetchImpl(`${base}/responses`, { method: "POST", headers, body: JSON.stringify(payload) });
+  if (!res.ok) {
+    await res.body?.cancel?.();
+    fail(res.status === 401 || res.status === 403 ? 503 : 502);
+  }
+  const data = await res.json();
+  return extractModelText(data);
+}
+
+function readUsage(data) {
+  const usage = data?.usage || data?.usageMetadata || {};
+  return {
+    input_tokens: finiteToken(usage.input_tokens ?? usage.prompt_tokens ?? usage.promptTokenCount),
+    output_tokens: finiteToken(usage.output_tokens ?? usage.completion_tokens ?? usage.candidatesTokenCount),
+  };
+}
+
+function finiteToken(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 }
 
 function fail(status) {

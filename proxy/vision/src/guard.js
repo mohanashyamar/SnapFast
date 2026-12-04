@@ -19,6 +19,8 @@ const ERRORS = {
   bad_provider: [400, "Unknown analyzer."],
   too_large: [413, "Photo is too large."],
   cors: [403, "Request was not accepted."],
+  coach_cap: [429, "That's enough for today."],
+  coach_rate: [429, "Too many messages. Wait a moment."],
 };
 
 export function errorBody(code) {
@@ -66,6 +68,8 @@ export function healthBody(env) {
     app_check_note: env.APP_CHECK_VERIFY === "true" ? "jwt" : mode === "enforce" ? "header_only" : mode === "staged" ? "not_required" : "off",
     quota: env.QUOTA_DISABLED === "true" ? "disabled" : env.QUOTA_KV ? "kv" : "off",
     zdr: env.XAI_ZDR === "true",
+    token_cap: tokenCap(env),
+    coach_daily: coachDailyCap(env),
   };
 }
 
@@ -108,6 +112,27 @@ export function dailyCap(env) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
 
+/** Hard ceiling for one model call. A higher TOKEN_CAP is clamped, never trusted. */
+export const TOKEN_CAP_CEILING = 2048;
+export const TOKEN_CAP_FLOOR = 64;
+export const TOKEN_CAP_DEFAULT = 1024;
+
+export function tokenCap(env) {
+  const n = Number(env?.TOKEN_CAP);
+  const chosen = Number.isFinite(n) && n > 0 ? Math.floor(n) : TOKEN_CAP_DEFAULT;
+  if (chosen > TOKEN_CAP_CEILING) return TOKEN_CAP_CEILING;
+  if (chosen < TOKEN_CAP_FLOOR) return TOKEN_CAP_FLOOR;
+  return chosen;
+}
+
+/** Coach replies per identity per day. Separate from the vision scan quota. */
+export function coachDailyCap(env) {
+  if (env?.COACH_DISABLED === "true") return 0;
+  const n = Number(env?.COACH_DAILY);
+  if (Number.isFinite(n) && n > 0) return Math.min(40, Math.floor(n));
+  return 12;
+}
+
 export function quotaIdentity(uid, ip) {
   const u = String(uid || "").trim();
   if (u.length >= 8 && u.length <= 128 && /^[A-Za-z0-9_-]+$/.test(u)) return `u:${u}`;
@@ -139,7 +164,10 @@ export function redact(value) {
   return String(value ?? "").replace(SECRETISH, "[redacted]");
 }
 
-const DROP_LOG_KEYS = new Set(["image", "image_base64", "body", "key", "authorization", "prompt", "hint"]);
+const DROP_LOG_KEYS = new Set([
+  "image", "image_base64", "body", "key", "authorization", "prompt", "hint",
+  "text", "context", "reply", "messages", "message_text",
+]);
 
 /** Structured log line. Drops photo and secret fields, then redacts anything that still looks like a key. */
 export function logLine(obj) {

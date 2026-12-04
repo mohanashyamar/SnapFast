@@ -25,3 +25,5 @@ ui-debug.log
 *-firebase-adminsdk-*.json
 *service-account*.json
 *serviceAccount*.json
+# Harness reports. They are generated from a live proxy and are not source.
+tools/vision-harness/out/
