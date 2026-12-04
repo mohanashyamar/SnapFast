@@ -57,7 +57,7 @@ class RhythmShare {
       return RhythmShareCopy(
         title: 'This week',
         well: any ? 'Filled stones kept a rhythm.' : 'A quiet week.',
-        pattern: 'Slate stones are rest days.',
+        pattern: 'A bar is a rest day. An open circle is a missed day.',
         idea: '',
         feel: feel,
       );

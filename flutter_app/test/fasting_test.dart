@@ -41,7 +41,7 @@ void main() {
     ];
     expect(
       FastingEngine.markDay(day: yesterday, meals: meals, settings: const FastingInput(), hideCalorieMiss: false),
-      DayMark.pause,
+      DayMark.empty,
     );
     expect(FastingEngine.streak(meals: meals, settings: const FastingInput(), hideCalorieMiss: false, today: today), 0);
     final kept = [

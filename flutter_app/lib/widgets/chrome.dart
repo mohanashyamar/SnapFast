@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
+import 'day_glyph.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
@@ -484,18 +485,36 @@ class HeatStrip extends StatelessWidget {
   final Set<int> mended;
   final void Function(int index)? onDay;
 
+  static const calmSummary = 'Filled stones kept a rhythm. A bar is a rest day. An open circle is a missed day.';
+
+  static String counted(int n, String singular, String plural) => n == 1 ? '1 $singular' : '$n $plural';
+
   static String summary(List<DayMark> marks, {required bool hideCounts}) {
     if (hideCounts) {
-      return marks.any((mark) => mark == DayMark.good) ? 'Filled stones kept a rhythm. Slate stones are rest days.' : 'A quiet stretch of rest days.';
+      final kept = marks.any((mark) => mark == DayMark.good);
+      final missed = marks.any((mark) => mark == DayMark.miss);
+      if (!kept && !missed) return 'A quiet stretch.';
+      return calmSummary;
     }
     final good = marks.where((mark) => mark == DayMark.good).length;
-    final rest = marks.length - good;
-    return '$good days with rhythm. $rest rest days.';
+    final rest = marks.where((mark) => mark == DayMark.pause).length;
+    final missed = marks.where((mark) => mark == DayMark.miss).length;
+    final empty = marks.where((mark) => mark == DayMark.empty).length;
+    final upcoming = marks.where((mark) => mark == DayMark.upcoming).length;
+    final parts = <String>[
+      '${counted(good, 'day', 'days')} with rhythm',
+      counted(rest, 'rest day', 'rest days'),
+      counted(missed, 'missed day', 'missed days'),
+      if (empty > 0) '${counted(empty, 'day', 'days')} with no log',
+      if (upcoming > 0) counted(upcoming, 'upcoming day', 'upcoming days'),
+    ];
+    return '${parts.join('. ')}.';
   }
 
   static Color colorOf(DayMark mark) => switch (mark) {
         DayMark.good => SnapTokens.fasting,
         DayMark.pause || DayMark.miss => SnapTokens.pause,
+        DayMark.empty || DayMark.upcoming => SnapTokens.label,
       };
 
   @override
@@ -504,6 +523,8 @@ class HeatStrip extends StatelessWidget {
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final grid = marks.length > 7;
     return Semantics(
+      container: true,
+      explicitChildNodes: true,
       label: summary(marks, hideCounts: hideCounts),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -532,6 +553,8 @@ class HeatStrip extends StatelessWidget {
     final mendedDay = day != null && mended.contains(day.year * 10000 + day.month * 100 + day.day);
     final mark = marks[i];
     final letter = day == null ? '' : letters[day.weekday - 1];
+    final now = DateTime.now();
+    final today = day != null && day.year == now.year && day.month == now.month && day.day == now.day;
     return GestureDetector(
       onTap: onDay == null ? null : () => onDay!(i),
       child: SizedBox(
@@ -541,14 +564,16 @@ class HeatStrip extends StatelessWidget {
           children: [
             if (day != null && marks.length <= 7)
               Text(letter, maxLines: 1, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
-            Container(
-              key: Key('heat-$i'),
-              height: 18,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 2),
-              decoration: BoxDecoration(
-                color: mark == DayMark.good ? palette.fasting : colorOf(mark),
-                borderRadius: BorderRadius.circular(4),
-                border: mendedDay ? Border.all(color: palette.fasting, width: 1.5) : null,
+            Semantics(
+              label: DayGlyph.label(mark, today: today),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 2),
+                child: DecoratedBox(
+                  decoration: mendedDay
+                      ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: palette.fasting, width: 1.5))
+                      : const BoxDecoration(),
+                  child: DayGlyph(key: Key('heat-$i'), mark: mark, today: today, size: 18),
+                ),
               ),
             ),
             if (day != null && !hideCounts)

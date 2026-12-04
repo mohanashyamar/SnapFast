@@ -11,6 +11,7 @@ import '../domain/rhythm_share.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/day_glyph.dart';
 
 class RhythmCard extends StatefulWidget {
   const RhythmCard({
@@ -100,14 +101,10 @@ class RhythmShareArt extends StatelessWidget {
     final shownDays = RhythmShare.tail(days);
     final copy = RhythmShare.card(marks: shownMarks, days: shownDays, feels: feels, gentle: gentle, faith: faith);
     final calm = gentle || faith;
-    final rest = colors.dark ? SnapTokens.pause : SnapTokens.pauseLight;
+    final now = DateTime.now();
     return DecoratedBox(
       key: const Key('rhythm-art'),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(SnapRadius.recess),
-        border: Border.all(color: colors.hairline),
-      ),
+      decoration: const BoxDecoration(color: Color(0x00000000)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -124,7 +121,7 @@ class RhythmShareArt extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Semantics(
-            label: calm ? 'Filled stones kept a rhythm. Slate stones are rest days.' : HeatStrip.summary(shownMarks, hideCounts: false),
+            label: calm ? HeatStrip.calmSummary : HeatStrip.summary(shownMarks, hideCounts: false),
             child: Row(
               children: [
                 for (var i = 0; i < shownMarks.length; i++)
@@ -133,14 +130,9 @@ class RhythmShareArt extends StatelessWidget {
                       children: [
                         Text(_letters[shownDays.length > i ? shownDays[i].weekday - 1 : i], style: SnapType.caption.copyWith(color: colors.label)),
                         const SizedBox(height: 4),
-                        Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: shownMarks[i] == DayMark.good ? palette.fasting : rest,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: shownMarks[i] == DayMark.good ? palette.fasting : colors.hairline),
-                          ),
+                        DayGlyph(
+                          mark: shownMarks[i],
+                          today: shownDays.length > i && shownDays[i].year == now.year && shownDays[i].month == now.month && shownDays[i].day == now.day,
                         ),
                       ],
                     ),

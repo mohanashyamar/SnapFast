@@ -151,6 +151,7 @@ void main() {
     await db.insertWeight(DateTime(2026, 12, 1).millisecondsSinceEpoch, 70);
     await tester.pumpWidget(_host(db, ProgressScreen(now: DateTime(2026, 12, 4)), settings: const Settings(onboarded: true, healthAck: true, gentle: true)));
     await tester.pump();
+    await tester.scrollUntilVisible(find.text('Weight'), 160, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Weight'));
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const Key('weight-trend'))).data, isNot(contains(RegExp(r'\d'))));

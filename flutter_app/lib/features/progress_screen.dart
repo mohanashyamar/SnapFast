@@ -87,6 +87,22 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       3 => 'Weight',
       _ => 'Calories',
     };
+    final weekDays = FastingEngine.calendarWeek(clock);
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final elapsed = weekDays.where((day) => !day.isAfter(today)).length;
+    final ahead = [for (final day in weekDays) day.isAfter(today)];
+    final weekChosen = switch (metric) {
+      1 => DayKey.sumOn([
+          for (final fast in fasts)
+            if (fast.endMs != null) (ms: fast.startMs, value: ((fast.endMs! - fast.startMs) / 3600000).round()),
+        ], weekDays),
+      2 => DayKey.sumOn([for (final drop in water) (ms: drop.timestamp, value: drop.ml)], weekDays),
+      3 => DayKey.latestOn([
+          for (final row in weights) (ms: row.timestamp, value: BodyLog.chartValue(row.kg, weightUnit)),
+        ], weekDays),
+      _ => DayKey.sumOn([for (final meal in meals) (ms: meal.timestamp, value: meal.calories)], weekDays),
+    };
+    final chartSeries = days == 7 ? weekChosen : chosen;
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
     final marks = [
       for (var i = days - 1; i >= 0; i--)
@@ -97,83 +113,65 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           hideCalorieMiss: gentle,
           repairedDays: repaired,
           restDays: rests,
+          now: clock,
         ),
     ];
-    final chart = HairlineCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          MicroLabel(title),
-          const SizedBox(height: 4),
-          Text(calm ? 'This stretch' : 'Last $days days', style: calm ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 190,
-            child: _chart(
-              chosen,
-              calm,
-              [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
-              metric == 3,
-              metric == 3 ? weightUnit.name : '',
-            ),
-          ),
-          if (metric == 3) ...[
-            const SizedBox(height: 8),
-            Text(
-              TrendLine.tone(TrendLine.ema(chosen), gentle: gentle),
-              key: const Key('weight-trend'),
-              style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              chosen.every((value) => value <= 0) ? ChartCopy.empty : (gentle ? ChartCopy.legendGentle : ChartCopy.legend),
-              key: const Key('weight-legend'),
-              style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
-            ),
-          ],
-          const SizedBox(height: 8),
-          SnapButton(
-            variant: .outline,
-            onPress: () => showSnapSheet<void>(
-              context: context,
-              title: 'Weight',
-              child: const WeightLogSheet(),
-            ),
-            label: '+ Log weight',
-          ),
-          if (metric == 3 && weights.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            SnapButton(
-              key: const Key('weight-same'),
-              variant: .outline,
-              label: gentle ? ChartCopy.sameGentle : ChartCopy.same,
-              onPress: () {
-                final latest = weights.first;
-                unawaited(ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, latest.kg));
-              },
-            ),
-          ],
-        ],
+    final weekMarks = [
+      for (final day in weekDays)
+        FastingEngine.markDay(
+          day: day,
+          meals: stamps,
+          settings: fasting,
+          hideCalorieMiss: gentle,
+          repairedDays: repaired,
+          restDays: rests,
+          now: clock,
+        ),
+    ];
+    final curve = SizedBox(
+      key: const Key('progress-curve'),
+      height: 132,
+      child: _chart(
+        chartSeries,
+        calm,
+        days == 7 ? weekDays : [for (var i = days - 1; i >= 0; i--) today.subtract(Duration(days: i))],
+        metric == 3,
+        metric == 3 ? weightUnit.name : '',
+        days == 7 ? ahead : const [],
       ),
     );
     return FScaffold(
       header: const FHeader(title: Text('Progress')),
-      child: LayoutBuilder(builder: (context, constraints) {
-      final phone = constraints.maxWidth < 480;
-      return ListView(
+      child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
-          Text(feelLine, key: const Key('feel-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+          HairlineCard(
+            key: const Key('insights-lead'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const MicroLabel('Insights'),
+                const SizedBox(height: 6),
+                Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chartSeries, through: days == 7 ? elapsed : null), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+                const SizedBox(height: 4),
+                Text(feelLine, key: const Key('feel-insight'), style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+                const SizedBox(height: 8),
+                Text(calm ? 'This stretch' : (days == 7 ? 'This week · $title' : 'Last $days days · $title'), style: calm ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                const SizedBox(height: 8),
+                curve,
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           RhythmCard(
-            marks: marks,
-            days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+            marks: weekMarks,
+            days: weekDays,
             gentle: gentle,
             faith: faith,
-            feels: RhythmShare.feelsFor(fasts, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))]),
+            feels: RhythmShare.feelsFor(fasts, weekDays),
           ),
           const SizedBox(height: 12),
           Row(
@@ -195,11 +193,42 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          if (phone) ...[
-            chart,
+          if (metric == 3) ...[
+            Text(
+              TrendLine.tone(TrendLine.ema(chosen), gentle: gentle),
+              key: const Key('weight-trend'),
+              style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              chosen.every((value) => value <= 0) ? ChartCopy.empty : (gentle ? ChartCopy.legendGentle : ChartCopy.legend),
+              key: const Key('weight-legend'),
+              style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+            ),
+            const SizedBox(height: 8),
+            SnapButton(
+              variant: .outline,
+              onPress: () => showSnapSheet<void>(
+                context: context,
+                title: 'Weight',
+                child: const WeightLogSheet(),
+              ),
+              label: '+ Log weight',
+            ),
+            if (weights.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SnapButton(
+                key: const Key('weight-same'),
+                variant: .outline,
+                label: gentle ? ChartCopy.sameGentle : ChartCopy.same,
+                onPress: () {
+                  final latest = weights.first;
+                  unawaited(ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, latest.kg));
+                },
+              ),
+            ],
             const SizedBox(height: 12),
           ],
-          Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chosen)),
           if (!gentle && !faith) ...[
             const SizedBox(height: 8),
             for (final line in WeekDigest.summarize(
@@ -240,10 +269,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             },
           ),
           ],
-          if (!phone) ...[
-            const SizedBox(height: 12),
-            chart,
-          ],
           const SizedBox(height: 12),
           HairlineCard(
             child: Column(
@@ -265,8 +290,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     final line = repaired.contains(ymd)
                         ? 'This day was mended. One quiet repair a week.'
                         : mark == DayMark.good
-                            ? 'A day with rhythm.'
-                            : 'A rest day. The slate mark is a pause.';
+                            ? 'A fasted day.'
+                            : mark == DayMark.miss
+                                ? 'A missed day. The slate mark is a pause, not a failure.'
+                                : mark == DayMark.pause
+                                    ? 'A rest day. The slate mark is a pause.'
+                                    : mark == DayMark.upcoming
+                                        ? 'This day has not arrived.'
+                                        : 'No log this day.';
                     showSnapSheet<void>(context: context, title: calm ? 'This day' : '${day.month}/${day.day}', child: Text(line, style: SnapType.body));
                   },
                 ),
@@ -284,8 +315,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           Text(insight, key: const Key('week-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
           ],
         ],
-      );
-      }),
+      ),
     );
   }
 
@@ -321,17 +351,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
   }
 
-  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight, String suffix) {
+  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight, String suffix, List<bool> ahead) {
     if (days.isEmpty) return const SizedBox.shrink();
     final values = [for (var i = 0; i < series.length; i++) hideNumbers ? (series[i] > 0 ? 1.0 : 0.0) : series[i].toDouble()];
     final smoothed = TrendLine.ema(series);
-    final trend = [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)];
+    final trend = weight ? [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)] : const <double?>[];
     final meal = weight ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal;
     return SnapCurve(
       values: values,
       trend: trend,
       color: meal,
       trendColor: suffix.isEmpty ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal,
+      quiet: hideNumbers,
+      ahead: ahead,
     );
   }
 }
@@ -342,18 +374,24 @@ String progressInsight({
   required bool faith,
   required int metric,
   required List<int> series,
+  int? through,
 }) {
-  if (gentle) return 'A quiet look at this stretch. Numbers stay tucked away.';
-  if (faith) return 'A quiet stretch. Rest days stay part of the rhythm.';
-  if (series.length < 2) return 'A few more days will show the shape of this window.';
-  final delta = series.last - series.first;
-  final subject = switch (metric) {
-    1 => 'Fasting time',
-    2 => 'Hydration',
-    3 => 'Weight',
-    _ => 'Intake',
+  final end = through == null ? series.length : through.clamp(0, series.length);
+  final window = series.take(end).toList();
+  final logged = window.where((value) => value > 0).length;
+  final span = window.length;
+  final openWeek = series.length == 7 && end < series.length;
+  final when = series.length == 7 ? (openWeek ? 'so far this week' : 'this week') : 'in this stretch';
+  if (gentle || faith) {
+    if (logged == 0) return 'Nothing is logged $when.';
+    if (span > 0 && logged == span) return 'Every day $when has a log.';
+    return 'Some days $when have a log.';
+  }
+  final loggedLine = switch (metric) {
+    1 => 'You logged a fast on $logged of $span days $when.',
+    2 => 'You logged water on $logged of $span days $when.',
+    3 => 'You logged weight on $logged of $span days $when.',
+    _ => 'You logged meals on $logged of $span days $when.',
   };
-  if (delta == 0) return '$subject is steady across this window.';
-  if (delta > 0) return '$subject is higher than the start of this window.';
-  return '$subject is lower than the start of this window.';
+  return loggedLine;
 }

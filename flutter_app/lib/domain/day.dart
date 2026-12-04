@@ -34,4 +34,29 @@ class DayKey {
     }
     return [for (var i = 0; i < days; i++) value[of(start.add(Duration(days: i)))] ?? 0];
   }
+
+  /// Totals on the given days, in that order. A day with no rows is 0.
+  static List<int> sumOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+    final totals = <int, int>{};
+    for (final row in rows) {
+      final key = fromMs(row.ms);
+      totals[key] = (totals[key] ?? 0) + row.value;
+    }
+    return [for (final day in days) totals[of(day)] ?? 0];
+  }
+
+  /// Latest value on each given day. Later timestamps win. A quiet day is 0.
+  static List<int> latestOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+    final at = <int, int>{};
+    final value = <int, int>{};
+    for (final row in rows) {
+      final key = fromMs(row.ms);
+      final previous = at[key];
+      if (previous == null || row.ms >= previous) {
+        at[key] = row.ms;
+        value[key] = row.value;
+      }
+    }
+    return [for (final day in days) value[of(day)] ?? 0];
+  }
 }

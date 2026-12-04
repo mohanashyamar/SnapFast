@@ -27,6 +27,7 @@ import '../widgets/check_in_banner.dart';
 import '../widgets/check_in_faces.dart';
 import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
+import '../widgets/day_glyph.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
 import '../widgets/snap_scene.dart';
@@ -164,10 +165,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final rests = RhythmPlan.dates(settings.restDays);
     final stages = RhythmRules.dialStages(gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith);
     final animate = HapticsService.motionAllowed(context);
-    final weekStart = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
+    final weekDays = FastingEngine.calendarWeek(clock);
+    final weekStart = weekDays.first;
     final weekMarks = [
-      for (var i = 0; i < 7; i++)
-        FastingEngine.markDay(day: weekStart.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests),
+      for (final day in weekDays)
+        FastingEngine.markDay(day: day, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests, now: clock),
     ];
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
@@ -364,7 +366,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests)} days with rhythm',
+                '${HeatStrip.counted(RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests), 'day', 'days')} with rhythm',
                 key: const Key('streak-count'),
                 style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()]),
               ),
@@ -536,7 +538,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           : null,
     );
     return Semantics(
-      label: settings.gentle || settings.faith ? 'Weekly rhythm. Filled stones kept a rhythm. Slate stones are rest days.' : 'Weekly rhythm. $good days with rhythm.',
+      label: settings.gentle || settings.faith ? 'Weekly rhythm. ${HeatStrip.calmSummary}' : 'Weekly rhythm. ${HeatStrip.counted(good, 'day', 'days')} with rhythm.',
       child: Row(
         key: const Key('week-dots'),
         children: [
@@ -596,39 +598,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Widget _stone(String letter, DayMark mark, {required bool today, VoidCallback? onMend}) {
-    final color = mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause;
     final quiet = SnapColors.of(context);
-    final day = mark == DayMark.good ? '$letter, rhythm day' : '$letter, rest day';
     final column = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
         const SizedBox(height: 4),
-        Container(
-          key: today ? const Key('week-today') : null,
-          width: 16,
-          height: 16,
-          alignment: Alignment.center,
-          decoration: today
-              ? BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: quiet.text, width: 1.5),
-                )
-              : null,
-          child: Container(
-            key: today ? const Key('week-today-mark') : null,
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-        ),
+        DayGlyph(key: today ? const Key('week-today') : null, mark: mark, today: today),
         if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
       ],
     );
     return Semantics(
       button: onMend != null,
-      label: onMend != null ? 'Mend yesterday' : (today ? '$day, today' : day),
+      label: onMend != null ? 'Mend yesterday' : DayGlyph.label(mark, today: today, letter: letter),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
