@@ -103,7 +103,7 @@ class CircleCopy {
   static const title = 'Circles';
   static const hub = 'A private circle, if you want one';
   static const lead = 'Two to twelve people. No rankings.';
-  static const offline = 'Circles need an account. The rest of SnapFast stays on this phone.';
+  static const offline = 'Circles are offline. This build has no account set up.';
   static const unreachable = 'The circle could not be reached. Your log is still on this phone.';
   static const empty = 'No circle yet.';
   static const create = 'Create a circle';

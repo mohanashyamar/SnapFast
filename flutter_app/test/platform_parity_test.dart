@@ -211,7 +211,7 @@ void main() {
     await _reveal(tester, find.byKey(const Key('pro-yearly')));
     await tester.tap(find.byKey(const Key('pro-yearly')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('snapfast_premium'), findsWidgets);
+    expect(find.text('The store has no plan yet.'), findsWidgets);
     await _reveal(tester, find.byKey(const Key('pro-restore')));
     await tester.tap(find.byKey(const Key('pro-restore')));
     await tester.pumpAndSettle();

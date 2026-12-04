@@ -56,6 +56,12 @@ class SurfaceCopy {
   static const proLifetime = 'Lifetime';
   static const proRestore = 'Restore purchases';
   static const proWaiting = 'Waiting for the store price.';
+  static const proNoPlan = 'The store has no plan yet.';
+  static const backupOffline = 'Backup is offline. This build has no account set up.';
+  static const accountOffline = 'Account deletion is offline. This build has no account set up.';
+  static const accountMissing = 'There is no account to delete.';
+  static const accountFailed = 'The account could not be deleted. Nothing on this phone was cleared.';
+  static const accountDeleted = 'The account is deleted, and the log on this phone is cleared.';
   static const proNote = 'Pro is the snapfast_premium subscription, with monthly and yearly plans, plus a one-time snapfast_lifetime purchase. The price is the store price. Ramadan times stay free. There are no ads.';
   static const proPreview = 'Staging Pro preview';
   static const proPreviewNote = 'Staging and debug only. Unlocks 30-day charts and premium palettes. No charge and no ads.';

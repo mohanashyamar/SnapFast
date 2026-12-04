@@ -159,14 +159,35 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 12),
           const MicroLabel('Backup'),
           const SizedBox(height: 8),
-          Text('${PlatformGuidance.backupPassword} Photos and keys stay on this phone. ${PlatformGuidance.backupSignedOut}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          if (!account.configured)
+            Text(SurfaceCopy.backupOffline, style: SnapType.body.copyWith(color: SnapColors.of(context).text))
+          else ...[
+            Text('${PlatformGuidance.backupPassword} Photos and keys stay on this phone. ${PlatformGuidance.backupSignedOut}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            const SizedBox(height: 8),
+            FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
+          ],
           const SizedBox(height: 8),
-          FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
+          FButton(key: const Key('backup-upload'), variant: .outline, onPress: !account.configured || !account.canBackup ? null : hub.upload, child: const _FitLabel('Back up')),
           const SizedBox(height: 8),
-          FButton(key: const Key('backup-upload'), variant: .outline, onPress: account.configured && !account.canBackup ? null : hub.upload, child: const _FitLabel('Back up')),
+          FButton(key: const Key('backup-restore'), variant: .outline, onPress: account.configured ? hub.download : null, child: const _FitLabel('Restore')),
+          const SizedBox(height: 16),
+          const MicroLabel('Account'),
           const SizedBox(height: 8),
-          FButton(key: const Key('backup-restore'), variant: .outline, onPress: hub.download, child: const _FitLabel('Restore')),
-          const SizedBox(height: 8),
+          if (!account.configured) ...[
+            Text(SurfaceCopy.accountOffline, style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+            const SizedBox(height: 8),
+          ],
+          FButton(
+            key: const Key('delete-account'),
+            variant: .outline,
+            onPress: () => showSnapSheet<void>(
+              context: context,
+              title: 'Delete account',
+              child: _DeleteAccountSheet(onDelete: hub.deleteSignedInAccount),
+            ),
+            child: const _FitLabel('Delete account'),
+          ),
+          const SizedBox(height: 16),
           const MicroLabel('Export'),
           const SizedBox(height: 8),
           FButton(
@@ -310,7 +331,7 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.sparkles,
           title: SurfaceCopy.proYearly,
-          price: _planPrice(hub, BillingLogic.yearly, 'One payment a year'),
+          price: _planPrice(hub, BillingLogic.yearly),
           waiting: false,
           buttonKey: const Key('pro-yearly-plan'),
           primary: true,
@@ -322,7 +343,7 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.calendar,
           title: SurfaceCopy.proMonthly,
-          price: _planPrice(hub, BillingLogic.monthly, 'Billed each month'),
+          price: _planPrice(hub, BillingLogic.monthly),
           waiting: false,
           buttonKey: const Key('pro-monthly'),
           selected: selected == BillingLogic.monthly,
@@ -333,7 +354,7 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.infinity,
           title: SurfaceCopy.proLifetime,
-          price: _planPrice(hub, BillingLogic.lifetime, 'One payment, on this phone'),
+          price: _planPrice(hub, BillingLogic.lifetime),
           waiting: false,
           buttonKey: const Key('pro-lifetime'),
           selected: selected == BillingLogic.lifetime,
@@ -345,10 +366,12 @@ class _PlanPickerState extends State<_PlanPicker> {
           key: const Key('pro-yearly'),
           expand: true,
           label: 'Continue',
-          onPress: () {
-            unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: widget.haptics));
-            unawaited(hub.buy(selected));
-          },
+          onPress: hub.plans.any((plan) => plan.basePlanId == selected)
+              ? () {
+                  unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: widget.haptics));
+                  unawaited(hub.buy(selected));
+                }
+              : null,
         ),
         const SizedBox(height: SnapSpace.s2),
         Center(
@@ -366,9 +389,72 @@ class _PlanPickerState extends State<_PlanPicker> {
   }
 }
 
-String _planPrice(MeHub hub, String id, String finished) {
-  final known = hub.plans.any((plan) => plan.basePlanId == id);
-  return known ? hub.planLabel(id) : finished;
+String _planPrice(MeHub hub, String id) {
+  final plan = hub.plans.where((item) => item.basePlanId == id).firstOrNull;
+  if (plan == null) return SurfaceCopy.proNoPlan;
+  return plan.hasTrial ? '${plan.price} · 7 day trial' : plan.price;
+}
+
+class _DeleteAccountSheet extends StatefulWidget {
+  const _DeleteAccountSheet({required this.onDelete});
+
+  final Future<void> Function() onDelete;
+
+  @override
+  State<_DeleteAccountSheet> createState() => _DeleteAccountSheetState();
+}
+
+class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
+  final typed = TextEditingController();
+  var busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    typed.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    typed.removeListener(_refresh);
+    typed.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = typed.text.trim() == 'DELETE' && !busy;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('This deletes the signed-in account and the cloud backup, then clears the log on this phone. It cannot be undone.', style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+        const SizedBox(height: 8),
+        FTextField(
+          key: const Key('delete-account-word'),
+          control: .managed(controller: typed),
+          label: const Text('Type DELETE'),
+        ),
+        const SizedBox(height: 8),
+        SnapButton(
+          key: const Key('delete-account-confirm'),
+          expand: true,
+          label: 'Delete account',
+          onPress: ready
+              ? () async {
+                  setState(() => busy = true);
+                  await widget.onDelete();
+                  if (context.mounted) Navigator.of(context).pop();
+                }
+              : null,
+        ),
+      ],
+    );
+  }
 }
 
 class _DebugFold extends StatefulWidget {

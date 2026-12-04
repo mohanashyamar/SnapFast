@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -127,17 +128,21 @@ class SnapSkeleton extends StatelessWidget {
     final color = SnapColors.of(context).hairline;
     return Semantics(
       label: 'Loading',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < lines; i++)
-            Container(
-              height: 12,
-              width: i == lines - 1 ? 160 : double.infinity,
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99)),
-            ),
-        ],
+      child: Skeletonizer(
+        key: const Key('snap-skeleton'),
+        enabled: true,
+        effect: SolidColorEffect(color: color),
+        ignoreContainers: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < lines; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Bone.text(width: i == lines - 1 ? 160 : double.infinity),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../config.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
+import '../domain/surface_copy.dart';
 import '../platform/google_client.dart';
 import 'vision_client.dart';
 
@@ -106,8 +107,9 @@ class AccountService {
   }
 
   Future<void> deleteAccount() async {
+    if (!configured) throw StateError(SurfaceCopy.accountOffline);
     final u = user;
-    if (u == null || u.isAnonymous) return;
+    if (u == null || u.isAnonymous) throw StateError(SurfaceCopy.accountMissing);
     final uid = u.uid;
     final db = FirebaseFirestore.instance;
     final chunks = await db.collection('users').doc(uid).collection('chunks').get();

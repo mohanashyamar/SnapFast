@@ -40,6 +40,24 @@ String curveSpoken(List<double> values, {required bool quiet, int open = 0}) {
   return 'Logged on $logged of $known days. $emptyLabel.';
 }
 
+/// Logged days that sit next to each other share a line. A no-log day starts a new run.
+List<List<int>> curveRuns(List<double?> heights) {
+  final runs = <List<int>>[];
+  List<int>? run;
+  for (var i = 0; i < heights.length; i++) {
+    if (heights[i] == null) {
+      run = null;
+      continue;
+    }
+    if (run == null) {
+      run = <int>[];
+      runs.add(run);
+    }
+    run.add(i);
+  }
+  return runs;
+}
+
 /// A smooth weight or intake curve with a soft fill. Gentle callers pass
 /// heights without raw figures, and this painter draws no numbers.
 class SnapCurve extends StatelessWidget {
@@ -154,27 +172,28 @@ class _CurvePainter extends CustomPainter {
         canvas.drawCircle(point, 2.6, Paint()..color = color);
       }
     }
-    if (!plan.bars && logged.length >= 2) {
-      final path = Path();
-      for (var k = 0; k < logged.length; k++) {
-        final i = logged[k];
-        final x = chart.left + column * i + column / 2;
-        final y = chart.bottom - chart.height * plan.heights[i]!;
-        if (k == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
+    if (!plan.bars) {
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = color;
+      for (final run in curveRuns(plan.heights)) {
+        if (run.length < 2) continue;
+        final path = Path();
+        for (var k = 0; k < run.length; k++) {
+          final i = run[k];
+          final x = chart.left + column * i + column / 2;
+          final y = chart.bottom - chart.height * plan.heights[i]!;
+          if (k == 0) {
+            path.moveTo(x, y);
+          } else {
+            path.lineTo(x, y);
+          }
         }
+        canvas.drawPath(path, stroke);
       }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = color,
-      );
     }
     if (trend.isEmpty || plan.bars) return;
     final trendMax = trend.whereType<double>().fold<double>(0, (a, b) => a > b ? a : b);

@@ -40,7 +40,8 @@ void main() {
     expect(BillingLogic.stagingPreviewAllowed(debugMode: false, packageName: 'com.snapfast.app'), isFalse);
     final gateway = MemoryBillingGateway();
     final missing = await gateway.buy(BillingLogic.lifetime);
-    expect(missing.message, contains('snapfast_lifetime'));
+    expect(missing.message, SurfaceCopy.proNoPlan);
+    expect(missing.message, isNot(contains('snapfast_lifetime')));
   });
 
   test('lessons unlock one a day and gentle copy has no digits', () {

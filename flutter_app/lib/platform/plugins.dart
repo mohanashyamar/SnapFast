@@ -12,6 +12,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../debug_log.dart';
 import '../domain/platform_guidance.dart';
+import '../domain/surface_copy.dart';
 import 'billing.dart';
 import 'health_sync.dart';
 import 'notification_gateway.dart';
@@ -329,7 +330,7 @@ class PluginBillingGateway implements BillingGateway {
       return const BillingOutcome(
         premium: false,
         phase: 'error',
-        message: 'The store has no SnapFast Pro plan for that choice. Product id snapfast_premium.',
+        message: SurfaceCopy.proNoPlan,
       );
     }
     final details = _details[plan.offerToken] ?? _details[BillingLogic.lifetimeId];
