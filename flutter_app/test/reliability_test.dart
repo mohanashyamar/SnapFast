@@ -202,7 +202,7 @@ void main() {
       ProgressScreen(now: DateTime(2026, 12, 3, 12)),
     ));
     await tester.pump();
-    expect(find.text('Nothing is logged this week.'), findsOneWidget);
+    expect(find.text('Nothing is logged so far this week.'), findsOneWidget);
     expect(find.textContaining('Average fast'), findsNothing);
     expect(find.textContaining('g a day'), findsNothing);
 

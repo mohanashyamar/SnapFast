@@ -87,6 +87,22 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       3 => 'Weight',
       _ => 'Calories',
     };
+    final weekDays = FastingEngine.calendarWeek(clock);
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final elapsed = weekDays.where((day) => !day.isAfter(today)).length;
+    final ahead = [for (final day in weekDays) day.isAfter(today)];
+    final weekChosen = switch (metric) {
+      1 => DayKey.sumOn([
+          for (final fast in fasts)
+            if (fast.endMs != null) (ms: fast.startMs, value: ((fast.endMs! - fast.startMs) / 3600000).round()),
+        ], weekDays),
+      2 => DayKey.sumOn([for (final drop in water) (ms: drop.timestamp, value: drop.ml)], weekDays),
+      3 => DayKey.latestOn([
+          for (final row in weights) (ms: row.timestamp, value: BodyLog.chartValue(row.kg, weightUnit)),
+        ], weekDays),
+      _ => DayKey.sumOn([for (final meal in meals) (ms: meal.timestamp, value: meal.calories)], weekDays),
+    };
+    final chartSeries = days == 7 ? weekChosen : chosen;
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
     final marks = [
       for (var i = days - 1; i >= 0; i--)
@@ -100,7 +116,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           now: clock,
         ),
     ];
-    final weekDays = FastingEngine.calendarWeek(clock);
     final weekMarks = [
       for (final day in weekDays)
         FastingEngine.markDay(
@@ -117,11 +132,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       key: const Key('progress-curve'),
       height: 132,
       child: _chart(
-        chosen,
+        chartSeries,
         calm,
-        [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+        days == 7 ? weekDays : [for (var i = days - 1; i >= 0; i--) today.subtract(Duration(days: i))],
         metric == 3,
         metric == 3 ? weightUnit.name : '',
+        days == 7 ? ahead : const [],
       ),
     );
     return FScaffold(
@@ -139,11 +155,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               children: [
                 const MicroLabel('Insights'),
                 const SizedBox(height: 6),
-                Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chosen), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+                Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chartSeries, through: days == 7 ? elapsed : null), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
                 const SizedBox(height: 4),
                 Text(feelLine, key: const Key('feel-insight'), style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
                 const SizedBox(height: 8),
-                Text(calm ? 'This stretch' : 'Last $days days · $title', style: calm ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                Text(calm ? 'This stretch' : (days == 7 ? 'This week · $title' : 'Last $days days · $title'), style: calm ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
                 const SizedBox(height: 8),
                 curve,
               ],
@@ -335,7 +351,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
   }
 
-  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight, String suffix) {
+  Widget _chart(List<int> series, bool hideNumbers, List<DateTime> days, bool weight, String suffix, List<bool> ahead) {
     if (days.isEmpty) return const SizedBox.shrink();
     final values = [for (var i = 0; i < series.length; i++) hideNumbers ? (series[i] > 0 ? 1.0 : 0.0) : series[i].toDouble()];
     final smoothed = TrendLine.ema(series);
@@ -347,6 +363,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       color: meal,
       trendColor: suffix.isEmpty ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal,
       quiet: hideNumbers,
+      ahead: ahead,
     );
   }
 }
@@ -357,10 +374,14 @@ String progressInsight({
   required bool faith,
   required int metric,
   required List<int> series,
+  int? through,
 }) {
-  final logged = series.where((value) => value > 0).length;
-  final span = series.length;
-  final when = span == 7 ? 'this week' : 'in this stretch';
+  final end = through == null ? series.length : through.clamp(0, series.length);
+  final window = series.take(end).toList();
+  final logged = window.where((value) => value > 0).length;
+  final span = window.length;
+  final openWeek = series.length == 7 && end < series.length;
+  final when = series.length == 7 ? (openWeek ? 'so far this week' : 'this week') : 'in this stretch';
   if (gentle || faith) {
     if (logged == 0) return 'Nothing is logged $when.';
     if (span > 0 && logged == span) return 'Every day $when has a log.';

@@ -303,7 +303,8 @@ void main() {
         expect(tester.takeException(), isNull, reason: '${dark ? 'dark' : 'light'} ${tone.faith ? 'faith' : tone.gentle ? 'gentle' : 'standard'}');
         final art = tester.widget<DecoratedBox>(find.byKey(const Key('rhythm-art')));
         final decoration = art.decoration as BoxDecoration;
-        expect(decoration.color, dark ? SnapColors.darkColors.card : SnapColors.lightColors.card);
+        expect(decoration.color, const Color(0x00000000));
+        expect(decoration.border, isNull);
         if (tone.gentle || tone.faith) {
           final texts = tester.widgetList<Text>(find.byType(Text)).map((text) => text.data ?? '').join('\n');
           expect(digit.hasMatch(texts), isFalse);

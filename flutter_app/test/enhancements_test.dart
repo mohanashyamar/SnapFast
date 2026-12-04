@@ -205,6 +205,15 @@ void main() {
         progressInsight(gentle: false, faith: false, metric: 0, series: const [0, 0, 420, 0, 0, 0, 0]),
         'You logged meals on 1 of 7 days this week.',
       );
+      expect(
+        progressInsight(gentle: false, faith: false, metric: 0, series: const [420, 420, 0, 420, 420, 0, 0], through: 5),
+        'You logged meals on 4 of 5 days so far this week.',
+      );
+      expect(
+        progressInsight(gentle: true, faith: false, metric: 0, series: const [0, 0, 0, 0, 0, 0, 0], through: 4),
+        'Nothing is logged so far this week.',
+      );
+      expect(progressInsight(gentle: true, faith: false, metric: 0, series: const [420, 0, 0, 0, 0, 0, 0], through: 5).contains(RegExp(r'\d')), isFalse);
     });
   });
 

@@ -104,7 +104,7 @@ class RhythmShareArt extends StatelessWidget {
     final now = DateTime.now();
     return DecoratedBox(
       key: const Key('rhythm-art'),
-      decoration: BoxDecoration(color: colors.card),
+      decoration: const BoxDecoration(color: Color(0x00000000)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

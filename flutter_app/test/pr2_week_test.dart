@@ -2,12 +2,14 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:snapfast/app.dart';
 import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
 import 'package:snapfast/domain/fasting.dart';
 import 'package:snapfast/domain/rhythm.dart';
 import 'package:snapfast/features/journal_screen.dart';
+import 'package:snapfast/features/progress_screen.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
 import 'package:snapfast/widgets/day_glyph.dart';
@@ -22,14 +24,16 @@ void main() {
     final plan = curvePlan([0, 0, 400, 0, 0, 0, 0]);
     expect(plan.bars, isTrue);
     expect(plan.heights, hasLength(7));
-    expect(plan.heights[2], 1);
+    expect(plan.heights[2], closeTo(0.8, 0.001));
     expect(plan.heights.where((height) => height == null), hasLength(6));
     expect(plan.heights.contains(0), isFalse);
     expect(curveSpoken([0, 0, 400, 0, 0, 0, 0], quiet: false), 'Logged on 1 of 7 days. 6 days have no log.');
+    expect(curveSpoken([420, 420, 0, 420, 420, 0, 0], quiet: false, open: 2), 'Logged on 4 of 5 days. 1 day has no log.');
     expect(curveSpoken([0, 0, 400, 0, 0, 0, 0], quiet: true).contains(RegExp(r'\d')), isFalse);
     final linked = curvePlan([120, 0, 80, 0, 200, 40, 0]);
     expect(linked.bars, isFalse);
     expect(linked.heights.where((height) => height == null), hasLength(3));
+    expect(linked.heights.whereType<double>().every((height) => height < 0.9), isTrue);
   });
 
   test('future days are upcoming and rest is only a marked rest day', () {
@@ -104,6 +108,49 @@ void main() {
     }
   });
 
+  testWidgets('the calorie chart matches the week so far', (tester) async {
+    await _surface(tester, const Size(360, 800));
+    final db = SnapFastDb.memory();
+    addTearDown(db.close);
+    for (final day in [DateTime(2026, 11, 30), DateTime(2026, 12, 1), DateTime(2026, 12, 3), DateTime(2026, 12, 4)]) {
+      await db.insertMeal(MealRowsCompanion.insert(
+        timestamp: DateTime(day.year, day.month, day.day, 13).millisecondsSinceEpoch,
+        name: 'Oats',
+        calories: 420,
+        proteinG: 12,
+        carbsG: 50,
+        fatG: 8,
+      ));
+    }
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        settingsSeedProvider.overrideWithValue(const Settings(onboarded: true, healthAck: true)),
+        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+        dbProvider.overrideWithValue(db),
+      ],
+      child: MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: SnapCanvas(
+          dark: false,
+          child: FTheme(
+            data: SnapThemes.light,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: ProgressScreen(now: DateTime(2026, 12, 4, 18)),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('This week · Calories'), findsOneWidget);
+    expect(find.text('You logged meals on 4 of 5 days so far this week.'), findsOneWidget);
+    expect(find.bySemanticsLabel('no log'), findsWidgets);
+    expect(find.bySemanticsLabel('upcoming'), findsWidgets);
+    await _drop(tester);
+  });
+
   testWidgets('the calorie curve is on the first Progress view at 360', (tester) async {
     await _surface(tester, const Size(360, 800));
     final now = DateTime.now();
@@ -116,6 +163,7 @@ void main() {
     final curve = tester.getRect(find.byKey(const Key('progress-curve')));
     final nav = tester.getRect(find.byKey(const Key('snap-tab'))).top;
     expect(find.byKey(const Key('insights-lead')), findsOneWidget);
+    expect(find.text('This week · Calories'), findsOneWidget);
     expect(curve.top, greaterThanOrEqualTo(0));
     expect(curve.bottom, lessThan(nav));
     expect(curve.height, greaterThan(80));

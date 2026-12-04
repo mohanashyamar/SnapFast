@@ -18,25 +18,32 @@ CurvePlan curvePlan(List<double> values) {
     logged++;
     if (value > peak) peak = value;
   }
-  final top = peak <= 0 ? 1.0 : peak;
+  // Headroom so a full day, and a flat week, sit below the top edge.
+  final top = peak <= 0 ? 1.0 : peak * 1.25;
   return CurvePlan(
     heights: [for (final value in values) value.isNaN || value <= 0 ? null : (value / top).clamp(0.0, 1.0)],
     bars: logged < 3,
   );
 }
 
-String curveSpoken(List<double> values, {required bool quiet}) {
-  final logged = values.where((value) => !value.isNaN && value > 0).length;
+/// [open] is how many trailing days have not arrived. They are not "no log".
+String curveSpoken(List<double> values, {required bool quiet, int open = 0}) {
+  final known = values.length - (open < 0 ? 0 : open);
+  var logged = 0;
+  for (var i = 0; i < known && i < values.length; i++) {
+    final value = values[i];
+    if (!value.isNaN && value > 0) logged++;
+  }
   if (quiet) return logged == 0 ? 'No log in this stretch.' : 'Some days have a log. Other days have no log.';
-  final empty = values.length - logged;
+  final empty = known - logged;
   final emptyLabel = empty == 1 ? '1 day has no log' : '$empty days have no log';
-  return 'Logged on $logged of ${values.length} days. $emptyLabel.';
+  return 'Logged on $logged of $known days. $emptyLabel.';
 }
 
 /// A smooth weight or intake curve with a soft fill. Gentle callers pass
 /// heights without raw figures, and this painter draws no numbers.
 class SnapCurve extends StatelessWidget {
-  const SnapCurve({super.key, required this.values, required this.trend, required this.color, required this.trendColor, this.quiet = false});
+  const SnapCurve({super.key, required this.values, required this.trend, required this.color, required this.trendColor, this.quiet = false, this.ahead = const []});
 
   final List<double> values;
   final List<double?> trend;
@@ -44,30 +51,61 @@ class SnapCurve extends StatelessWidget {
   final Color trendColor;
   final bool quiet;
 
+  /// True where the day has not arrived. Those columns stay empty.
+  final List<bool> ahead;
+
   @override
   Widget build(BuildContext context) {
+    final open = ahead.where((day) => day).length;
     return Semantics(
-      label: curveSpoken(values, quiet: quiet),
-      child: CustomPaint(
-        painter: _CurvePainter(
-          values: values,
-          trend: trend,
-          color: color,
-          trendColor: trendColor,
-          grid: SnapColors.of(context).hairline,
-          slot: SnapColors.of(context).label.withValues(alpha: 0.55),
-        ),
-        child: const SizedBox(width: double.infinity, height: 168),
+      label: curveSpoken(values, quiet: quiet, open: open),
+      container: true,
+      explicitChildNodes: true,
+      child: Stack(
+        children: [
+          const SizedBox(width: double.infinity, height: 168),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _CurvePainter(
+                values: values,
+                trend: trend,
+                ahead: ahead,
+                color: color,
+                trendColor: trendColor,
+                grid: SnapColors.of(context).hairline,
+                slot: SnapColors.of(context).label.withValues(alpha: 0.45),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  for (var i = 0; i < values.length; i++)
+                    Expanded(
+                      child: i < ahead.length && ahead[i]
+                          ? Semantics(label: 'upcoming', child: const SizedBox.expand())
+                          : values[i].isNaN || values[i] <= 0
+                              ? Semantics(label: 'no log', child: const SizedBox.expand())
+                              : const SizedBox.expand(),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _CurvePainter extends CustomPainter {
-  const _CurvePainter({required this.values, required this.trend, required this.color, required this.trendColor, required this.grid, required this.slot});
+  const _CurvePainter({required this.values, required this.trend, required this.ahead, required this.color, required this.trendColor, required this.grid, required this.slot});
 
   final List<double> values;
   final List<double?> trend;
+  final List<bool> ahead;
   final Color color;
   final Color trendColor;
   final Color grid;
@@ -85,22 +123,19 @@ class _CurvePainter extends CustomPainter {
       final y = chart.bottom - chart.height * (i / 4);
       canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
     }
+    canvas.drawLine(Offset(chart.left, chart.bottom), Offset(chart.right, chart.bottom), gridPaint);
     final column = chart.width / values.length;
     final logged = <int>[];
+    final tick = Paint()
+      ..color = slot
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
     for (var i = 0; i < plan.heights.length; i++) {
       final x = chart.left + column * i + column / 2;
       final height = plan.heights[i];
+      final later = i < ahead.length && ahead[i];
       if (height == null) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: Offset(x, chart.bottom - 7), width: column * 0.46, height: 12),
-            const Radius.circular(4),
-          ),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..color = slot,
-        );
+        if (!later) canvas.drawLine(Offset(x, chart.bottom), Offset(x, chart.bottom - 7), tick);
         continue;
       }
       logged.add(i);
@@ -174,5 +209,5 @@ class _CurvePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CurvePainter oldDelegate) => oldDelegate.values != values || oldDelegate.trend != trend || oldDelegate.color != color || oldDelegate.trendColor != trendColor || oldDelegate.slot != slot;
+  bool shouldRepaint(_CurvePainter oldDelegate) => oldDelegate.values != values || oldDelegate.trend != trend || oldDelegate.ahead != ahead || oldDelegate.color != color || oldDelegate.trendColor != trendColor || oldDelegate.slot != slot;
 }
