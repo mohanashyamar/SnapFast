@@ -169,6 +169,9 @@ class BackupDocument {
     'materialYou',
     'healthSync',
     'weightUnit',
+    'savedPresets',
+    'weekPlan',
+    'weekPlanOn',
   };
 
   static const formatVersion = 2;

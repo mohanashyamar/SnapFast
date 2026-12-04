@@ -9,6 +9,7 @@ import '../credits.dart';
 import '../data/settings.dart';
 import '../domain/cuisine.dart';
 import '../domain/fasting.dart';
+import '../domain/presets.dart';
 import '../domain/prayer.dart';
 import '../platform/billing.dart';
 import '../platform/wallpaper.dart';
@@ -63,6 +64,14 @@ class MeNotice extends StatelessWidget {
 int _shiftMinute(int minute, int delta) {
   final next = (minute + delta) % 1440;
   return next < 0 ? next + 1440 : next;
+}
+
+String _weekChip(int day, Settings settings, bool calm) {
+  const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  final id = PresetBook.readDay(settings.weekPlan, day);
+  if (id.isEmpty) return '${letters[day - 1]} Plan';
+  final preset = PresetBook.byId(settings.savedPresets, id, fallback: FastPreset.builtIn[2]);
+  return '${letters[day - 1]} ${calm ? preset.calmLabel : preset.label}';
 }
 
 String _calmProtocol(Protocol protocol) => switch (protocol.id) {
@@ -136,7 +145,14 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 8),
           const MicroLabel('Export'),
           const SizedBox(height: 8),
-          FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
+              FButton(key: const Key('export-share'), variant: .outline, onPress: hub.shareCsv, child: const Text('Share CSV')),
+            ],
+          ),
           const SizedBox(height: 8),
           FButton(key: const Key('restore-local'), variant: .outline, onPress: hub.importLocal, child: const Text('Restore saved JSON')),
         ],
@@ -211,6 +227,70 @@ class FastingSettingsPage extends ConsumerWidget {
               ),
           ],
         ),
+        const SizedBox(height: 12),
+        const MicroLabel('Presets'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final preset in PresetBook.all(settings.savedPresets))
+              PillButton(
+                key: Key('preset-${preset.id}'),
+                label: calm ? preset.calmLabel : preset.label,
+                selected: settings.protocolId == preset.id,
+                enabled: FastingEngine.protocolAllowed(Protocol.of(preset.isCustom ? 'custom' : preset.id), gentleSupport: settings.gentleSupport),
+                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(
+                      protocolId: preset.isCustom ? 'custom' : preset.id,
+                      customFastHours: preset.fastHours > 0 ? preset.fastHours : s.customFastHours,
+                      eatingStartMinute: preset.eatStartMinute >= 0 ? preset.eatStartMinute : s.eatingStartMinute,
+                    )),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final raw = constraints.maxWidth;
+            final width = raw.isFinite ? (raw - 72).clamp(48.0, raw) : 200.0;
+            return FButton(
+              key: const Key('preset-save'),
+              variant: .outline,
+              mainAxisSize: .max,
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(
+                    savedPresets: PresetBook.addSaved(s.savedPresets, fastHours: FastingEngine.fastHours(s.fasting), eatStartMinute: s.eatingStartMinute),
+                  )),
+              child: SizedBox(width: width, child: const Text('Save this window', textAlign: TextAlign.center, maxLines: 2)),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        const Text('Weekly reminders', style: SnapType.body),
+        const SizedBox(height: 4),
+        Text('A quiet note before the window opens and closes.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+        const SizedBox(height: 8),
+        FSwitch(
+          key: const Key('week-plan'),
+          value: settings.weekPlanOn,
+          semanticsLabel: 'Weekly reminders',
+          onChange: (value) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(weekPlanOn: value)),
+        ),
+        if (settings.weekPlanOn) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var day = 1; day <= 7; day++)
+                PillButton(
+                  key: Key('week-day-$day'),
+                  label: _weekChip(day, settings, calm),
+                  selected: PresetBook.readDay(settings.weekPlan, day).isNotEmpty,
+                  onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(weekPlan: PresetBook.cycleDay(s.weekPlan, s.savedPresets, day))),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -256,7 +336,7 @@ class FastingSettingsPage extends ConsumerWidget {
               : settings.gentle
                   ? 'Shift the window gently. Numbers stay tucked away.'
                   : 'Each step moves the window by an hour, or the water goal by 250 ml.',
-          style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, height: 1.35),
+          style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.35),
         ),
         const SizedBox(height: 8),
         const RhythmPlanCard(showShift: false),

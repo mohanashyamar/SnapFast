@@ -19,6 +19,7 @@ import '../domain/photo_quality.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
+import '../widgets/check_in_banner.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
@@ -280,6 +281,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
           if (host.mounted) {
             await HapticsService.play(host, SnapHaptic.selection, enabled: settings.haptics);
           }
+          ref.read(checkInOfferProvider.notifier).ask('meal');
           if (context.mounted) Navigator.of(context).pop();
         },
       )),
@@ -299,6 +301,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         fit: StackFit.expand,
         children: [
           if (_tab == 0) _photo(camera) else if (_tab == 1) _scanner() else _searchPane(),
+          const Positioned(left: 0, right: 0, top: 0, child: CheckInBanner()),
           if (_tab != 0)
           Positioned(
             left: 16,

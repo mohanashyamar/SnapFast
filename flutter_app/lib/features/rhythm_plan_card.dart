@@ -95,7 +95,7 @@ class _PlanActions extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final raw = constraints.maxWidth;
-        final max = !raw.isFinite ? 280.0 : (raw - 36 >= 48 ? raw - 36 : raw);
+        final max = !raw.isFinite ? 240.0 : (raw - 56 >= 48 ? raw - 56 : raw);
         return FButton(
           key: key,
           variant: primary ? .primary : .outline,

@@ -1,14 +1,21 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
 import '../data/settings.dart';
+import '../debug_log.dart';
+import '../domain/app_shortcut.dart';
 import '../domain/fasting.dart';
+import '../domain/home_status.dart';
+import '../domain/presets.dart';
 import '../domain/prayer.dart';
 import '../state/providers.dart';
+import 'home_bridge.dart';
 import 'reminders.dart';
 import 'wear.dart';
 import 'wear_snapshot.dart';
@@ -24,10 +31,52 @@ class PlatformHost extends ConsumerStatefulWidget {
 }
 
 class _PlatformHostState extends ConsumerState<PlatformHost> {
+  static const _platform = MethodChannel('com.snapfast.app/platform');
+
   @override
   void initState() {
     super.initState();
     ref.read(wearGatewayProvider).listen(_onWear);
+    _platform.setMethodCallHandler((call) async {
+      if (call.method == 'onShortcut') await _shortcut('${call.arguments ?? ''}');
+    });
+    unawaited(_readShortcut());
+  }
+
+  Future<void> _readShortcut() async {
+    try {
+      final value = await _platform.invokeMethod<String>('shortcut');
+      await _shortcut(value ?? '');
+    } catch (error) {
+      debugNote('shortcut', error);
+    }
+  }
+
+  Future<void> _shortcut(String raw) async {
+    final action = SnapShortcuts.parse(raw);
+    if (action == null) return;
+    final settings = ref.read(settingsProvider);
+    final db = ref.read(dbProvider);
+    final now = DateTime.now();
+    switch (action) {
+      case SnapShortcut.start:
+        await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+      case SnapShortcut.end:
+        if (settings.activeFastStartMs > 0) {
+          await db.insertFast(FastRowsCompanion.insert(
+            startMs: settings.activeFastStartMs,
+            endMs: Value(now.millisecondsSinceEpoch),
+            targetHours: FastingEngine.manualTargetHours(settings.fasting),
+            protocolId: settings.protocolId,
+          ));
+          ref.read(checkInOfferProvider.notifier).ask('fast');
+        }
+        await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+      case SnapShortcut.snap:
+        if (mounted) context.go('/snap');
+      case SnapShortcut.water:
+        await db.insertWater(now.millisecondsSinceEpoch, 250);
+    }
   }
 
   Future<void> _onWear(String raw) async {
@@ -48,6 +97,7 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
           ));
         }
         await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+        if (settings.activeFastStartMs > 0) ref.read(checkInOfferProvider.notifier).ask('fast');
       case WearAction.water:
         await db.insertWater(now.millisecondsSinceEpoch, 250);
       case null:
@@ -80,17 +130,30 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       a.activeFastStartMs == b.activeFastStartMs &&
       a.calorieTarget == b.calorieTarget &&
       a.waterTarget == b.waterTarget &&
-      a.pregnant == b.pregnant;
+      a.pregnant == b.pregnant &&
+      a.weekPlanOn == b.weekPlanOn &&
+      a.weekPlan == b.weekPlan &&
+      a.savedPresets == b.savedPresets &&
+      a.gentle == b.gentle &&
+      a.faith == b.faith;
 
   Future<void> _refresh(Settings settings) async {
     final now = DateTime.now();
     final ramadan = Hijri.isRamadan(now, settings.ramadanMode) || settings.observances.contains('ramadan');
     final times = ramadan ? PrayerCalc.day(now, City.byId(settings.cityId)) : null;
+    final window = ReminderWindow.resolve(
+      weekPlanOn: settings.weekPlanOn,
+      weekPlan: settings.weekPlan,
+      savedPresets: settings.savedPresets,
+      eatingStartMinute: settings.eatingStartMinute,
+      fastHours: FastingEngine.fastHours(settings.fasting),
+      now: now,
+    );
     final plan = ReminderPlanner.plan(
       now: now,
       remindersOn: settings.remindersOn,
-      eatingStartMinute: settings.eatingStartMinute,
-      fastHours: FastingEngine.fastHours(settings.fasting),
+      eatingStartMinute: window.eatStart,
+      fastHours: window.fastHours,
       activeFastStartMs: settings.activeFastStartMs,
       targetHours: FastingEngine.manualTargetHours(settings.fasting),
       hydration: settings.hydrationReminders,
@@ -100,7 +163,21 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       quietHours: settings.quietHoursOn,
       quietStartMinute: settings.quietStartMinute,
       quietEndMinute: settings.quietEndMinute,
+      leadMinutes: window.lead,
     );
+    final status = FastingEngine.status(settings.fasting, now);
+    final elapsed = FastingEngine.elapsedHours(status, now);
+    final stage = FastingEngine.stageAt(status.inEatingWindow || status.fastingOff ? 0 : elapsed);
+    final line = HomeStatus.text(
+      gentle: settings.gentle,
+      faith: settings.faith,
+      cap: settings.gentleSupport,
+      eating: status.inEatingWindow,
+      fastingOff: status.fastingOff,
+      stage: stage,
+      elapsed: HomeStatus.clock(elapsed),
+    );
+    await HomeBridge.push(line.title, line.detail);
     await ref.read(notificationGatewayProvider).replace(plan);
     final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
     final water = ref.read(waterProvider).value ?? const <WaterRow>[];

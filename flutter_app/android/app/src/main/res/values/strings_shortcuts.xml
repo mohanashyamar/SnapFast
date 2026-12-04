@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_start">Start fast</string>
+    <string name="shortcut_end">End fast</string>
+    <string name="shortcut_snap">Snap a meal</string>
+    <string name="shortcut_water">Log water</string>
+</resources>

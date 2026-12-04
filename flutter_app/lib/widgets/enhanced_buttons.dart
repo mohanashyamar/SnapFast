@@ -272,7 +272,6 @@ class ChipButton extends StatelessWidget {
                 child: Text(
                   '$count',
                   style: SnapType.caption.copyWith(
-                    fontSize: 11,
                     color: palette.fasting,
                     fontWeight: FontWeight.w600,
                   ),

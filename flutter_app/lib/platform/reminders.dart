@@ -38,15 +38,23 @@ class ReminderPlanner {
     bool quietHours = false,
     int quietStartMinute = 22 * 60,
     int quietEndMinute = 7 * 60,
+    int leadMinutes = 0,
   }) {
     if (!remindersOn) return const [];
     final eat = fastHours.clamp(0, 23);
     final window = (24 - eat) * 60;
-    final open = _next(now, eatingStartMinute);
-    final close = _next(now, (eatingStartMinute + window) % 1440);
+    final lead = leadMinutes.clamp(0, 180);
+    final open = _next(now, (eatingStartMinute - lead + 1440) % 1440);
+    final close = _next(now, (eatingStartMinute + window - lead + 1440) % 1440);
+    final openBody = lead > 0
+        ? 'The eating window opens soon. A meal is there if you want it.'
+        : 'Your eating window is open. A meal photo is there if you want it.';
+    final closeBody = lead > 0
+        ? 'The eating window closes soon. The fast can continue quietly.'
+        : 'The eating window has closed. The fast can continue quietly.';
     final items = <PlannedNotice>[
-      PlannedNotice(id: windowOpen, title: 'SnapFast', body: 'Your eating window is open. A meal photo is there if you want it.', when: open),
-      PlannedNotice(id: windowClose, title: 'SnapFast', body: 'The eating window has closed. The fast can continue quietly.', when: close),
+      PlannedNotice(id: windowOpen, title: 'SnapFast', body: openBody, when: open),
+      PlannedNotice(id: windowClose, title: 'SnapFast', body: closeBody, when: close),
     ];
     if (activeFastStartMs > 0 && targetHours > 0) {
       final reached = DateTime.fromMillisecondsSinceEpoch(activeFastStartMs).add(Duration(hours: targetHours));

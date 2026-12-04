@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="start_fast"
+        android:shortcutLongLabel="@string/shortcut_start"
+        android:shortcutShortLabel="@string/shortcut_start">
+        <intent
+            android:action="com.snapfast.app.SHORTCUT_START"
+            android:targetClass="com.snapfast.app.MainActivity"
+            android:targetPackage="com.snapfast.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="end_fast"
+        android:shortcutLongLabel="@string/shortcut_end"
+        android:shortcutShortLabel="@string/shortcut_end">
+        <intent
+            android:action="com.snapfast.app.SHORTCUT_END"
+            android:targetClass="com.snapfast.app.MainActivity"
+            android:targetPackage="com.snapfast.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="snap_meal"
+        android:shortcutLongLabel="@string/shortcut_snap"
+        android:shortcutShortLabel="@string/shortcut_snap">
+        <intent
+            android:action="com.snapfast.app.SHORTCUT_SNAP"
+            android:targetClass="com.snapfast.app.MainActivity"
+            android:targetPackage="com.snapfast.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="log_water"
+        android:shortcutLongLabel="@string/shortcut_water"
+        android:shortcutShortLabel="@string/shortcut_water">
+        <intent
+            android:action="com.snapfast.app.SHORTCUT_WATER"
+            android:targetClass="com.snapfast.app.MainActivity"
+            android:targetPackage="com.snapfast.app" />
+    </shortcut>
+</shortcuts>

@@ -1,6 +1,8 @@
 package com.snapfast.app
 
+import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
@@ -11,26 +13,46 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var wearChannel: MethodChannel? = null
+    private var shortcutChannel: MethodChannel? = null
+    private var pendingShortcut: String? = null
     private val messageListener = MessageClient.OnMessageReceivedListener { event: MessageEvent ->
         if (event.path == "/snapfast/action") {
             wearChannel?.invokeMethod("onAction", event.data.toString(Charsets.UTF_8))
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pendingShortcut = shortcutOf(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val action = shortcutOf(intent) ?: return
+        pendingShortcut = action
+        shortcutChannel?.invokeMethod("onShortcut", action)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.snapfast.app/platform")
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "sdkInt" -> result.success(Build.VERSION.SDK_INT)
-                    "packageName" -> result.success(packageName)
-                    "webClientId" -> {
-                        val id = resources.getIdentifier("default_web_client_id", "string", packageName)
-                        result.success(if (id == 0) "" else getString(id))
-                    }
-                    else -> result.notImplemented()
+        val platform = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.snapfast.app/platform")
+        shortcutChannel = platform
+        platform.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "sdkInt" -> result.success(Build.VERSION.SDK_INT)
+                "packageName" -> result.success(packageName)
+                "webClientId" -> {
+                    val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+                    result.success(if (id == 0) "" else getString(id))
                 }
+                "shortcut" -> {
+                    result.success(pendingShortcut ?: "")
+                    pendingShortcut = null
+                }
+                else -> result.notImplemented()
             }
+        }
         val wear = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.snapfast.app/wear")
         wearChannel = wear
         wear.setMethodCallHandler { call, result ->
@@ -83,6 +105,14 @@ class MainActivity : FlutterActivity() {
                 .addOnFailureListener { result.success(false) }
         }.onFailure { result.success(false) }
     }
+}
+
+private fun shortcutOf(intent: Intent?): String? = when (intent?.action) {
+    "com.snapfast.app.SHORTCUT_START" -> "start"
+    "com.snapfast.app.SHORTCUT_END" -> "end"
+    "com.snapfast.app.SHORTCUT_SNAP" -> "snap"
+    "com.snapfast.app.SHORTCUT_WATER" -> "water"
+    else -> null
 }
 
 private fun Map<*, *>.long(key: String): Long = when (val value = this[key]) {
