@@ -32,18 +32,24 @@ class QuickWaterLog extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const MicroLabel('Quick water'),
-              if (target > 0 && !calm)
-                Text(
-                  '$drunk / $target ml',
-                  style: SnapType.figures(
-                    SnapType.caption.copyWith(
-                      color: SnapColors.of(context).label,
+              if (target > 0 && !calm) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$drunk / $target ml',
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SnapType.figures(
+                      SnapType.caption.copyWith(
+                        color: SnapColors.of(context).label,
+                      ),
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 8),

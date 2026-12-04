@@ -69,14 +69,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     super.dispose();
   }
 
-  void _toastFor(String message, {VoidCallback? undo}) {
+  void _toastFor(String message, {VoidCallback? undo, Duration duration = const Duration(milliseconds: 1600)}) {
     _toastTimer?.cancel();
     setState(() {
       _toast = message;
       _undo = undo;
     });
     if (!HapticsService.motionAllowed(context)) return;
-    _toastTimer = Timer(const Duration(milliseconds: 1600), () {
+    _toastTimer = Timer(duration, () {
       if (mounted) {
         setState(() {
           _toast = null;
@@ -224,6 +224,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           Center(
             child: Text(
               RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
+              key: const Key('fast-status-line'),
               style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
           ),
@@ -249,6 +250,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
+          if (_toast != null) ...[
+            const SizedBox(height: 8),
+            SnapToast(message: _toast!, onUndo: _undo),
+          ],
           _heroHead(context, settings, stage, clock),
           if (phone) ...hero,
           const RhythmPlanCard(),
@@ -262,10 +267,6 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               settings.hideScores ? 'Suhoor and iftar follow the city you set.' : PrayerCalc.day(clock, City.byId(settings.cityId)).label,
               style: settings.hideScores ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
             ),
-          ],
-          if (_toast != null) ...[
-            const SizedBox(height: 8),
-            SnapToast(message: _toast!, onUndo: _undo),
           ],
           if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
             const SizedBox(height: 8),
@@ -434,13 +435,18 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         onPress: () async {
           final now = LiveClock.read(context);
           final elapsed = FastingEngine.elapsedHours(status, now);
-          await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: settings.activeFastStartMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
+          final startMs = settings.activeFastStartMs;
+          final id = await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: startMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
           ref.read(checkInOfferProvider.notifier).ask('fast');
           if (!context.mounted) return;
           await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
           if (!context.mounted) return;
-          if (settings.faith) {
-            _toastFor('Fast complete');
+          void undo() {
+            unawaited(ref.read(dbProvider).deleteFast(id));
+            unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: startMs)));
+          }
+          if (settings.faith || settings.gentle) {
+            _toastFor('Fast complete', undo: undo, duration: const Duration(seconds: 6));
             return;
           }
           if (elapsed + 0.05 >= status.targetHours && status.targetHours > 0) {
@@ -448,8 +454,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             if (!context.mounted) return;
             await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
             if (!context.mounted) return;
-            await _done(context, elapsed, calm: settings.gentle);
+            await _done(context, elapsed, onUndo: undo);
+            return;
           }
+          _toastFor('Fast ended', undo: undo, duration: const Duration(seconds: 6));
         },
       );
     }
@@ -458,7 +466,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       label: 'Start fast',
       onPress: () {
         final now = LiveClock.read(context);
-        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+        final since = now.millisecondsSinceEpoch;
+        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
+        _toastFor(
+          'Fast started',
+          undo: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0)),
+          duration: const Duration(seconds: 6),
+        );
       },
     );
   }
@@ -591,31 +605,26 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     return showSnapSheet<void>(
       context: context,
       title: 'Protocol',
+      side: .ttb,
       child: Consumer(
         builder: (context, ref, _) {
           final settings = ref.watch(settingsProvider);
-          return SizedBox(
-            height: 56,
-            child: SingleChildScrollView(
-              key: const Key('protocol-pills'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final protocol in Protocol.all) ...[
-                    PillButton(
-                      label: protocol.label,
-                      selected: settings.protocolId == protocol.id,
-                      enabled: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport),
-                      onPress: () {
-                        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id));
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
+          return Wrap(
+            key: const Key('protocol-pills'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final protocol in Protocol.all)
+                PillButton(
+                  label: protocol.label,
+                  selected: settings.protocolId == protocol.id,
+                  enabled: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport),
+                  onPress: () {
+                    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id));
+                    Navigator.of(context).pop();
+                  },
+                ),
+            ],
           );
         },
       ),
@@ -678,13 +687,29 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
   }
 
-  Future<void> _done(BuildContext context, double hours, {required bool calm}) {
+  Future<void> _done(BuildContext context, double hours, {required VoidCallback onUndo}) {
     return showSnapSheet<void>(
       context: context,
       title: 'Fast complete',
-      child: Text(
-        calm ? 'The fast is complete.' : 'You kept the fast for ${_elapsed(hours)}.',
-        style: SnapType.figures(SnapType.body),
+      child: Builder(
+        builder: (sheet) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('You kept the fast for ${_elapsed(hours)}.', key: const Key('fast-complete-body'), style: SnapType.figures(SnapType.body)),
+            const SizedBox(height: SnapSpace.s4),
+            FButton(key: const Key('fast-complete-done'), onPress: () => Navigator.of(sheet).pop(), child: const Text('Done')),
+            Center(
+              child: TapTarget(
+                key: const Key('fast-undo'),
+                onTap: () {
+                  onUndo();
+                  Navigator.of(sheet).pop();
+                },
+                child: Text('Undo', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

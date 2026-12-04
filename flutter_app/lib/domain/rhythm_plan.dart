@@ -64,6 +64,9 @@ class RhythmPlan {
     SunTimes? todaySun,
     SunTimes? tomorrowSun,
   }) {
+    if (input.activeFastStartMs > 0 && !input.pregnant) {
+      return _running(input: input, gentle: gentle, faith: faith, sentence: true);
+    }
     if (faith && todaySun != null && tomorrowSun != null) {
       final span = faithSpan(now, todaySun, tomorrowSun);
       if (restDay) return 'A pause today. The next window still follows suhoor and iftar.';
@@ -91,6 +94,9 @@ class RhythmPlan {
 
   /// A short line under the timer. Gentle and faith stay free of clock digits.
   static String endsLine({required FastingInput input, required DateTime now, required bool gentle, required bool faith}) {
+    if (input.activeFastStartMs > 0 && !input.pregnant) {
+      return _running(input: input, gentle: gentle, faith: faith, sentence: false);
+    }
     final planned = window(input, now);
     if (gentle || faith) {
       if (planned.off) return 'The day is open.';
@@ -105,6 +111,15 @@ class RhythmPlan {
     if (faith) return on ? 'Pause is on' : 'Pause today';
     if (gentle) return on ? 'Resting' : 'Rest today';
     return on ? 'Rest day on' : 'Rest today';
+  }
+
+  /// A running fast is the status. Gentle and faith stay free of clock digits.
+  static String _running({required FastingInput input, required bool gentle, required bool faith, required bool sentence}) {
+    if (gentle || faith) return 'The fast is running.';
+    final start = DateTime.fromMillisecondsSinceEpoch(input.activeFastStartMs);
+    final end = start.add(Duration(hours: FastingEngine.manualTargetHours(input)));
+    final clock = _hm(end);
+    return sentence ? 'Fasting until $clock.' : 'Fasting until $clock';
   }
 
   static String _hm(DateTime time) {
