@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../config.dart';
 import '../domain/cuisine.dart';
 import '../debug_log.dart';
+import '../domain/label_food.dart';
 import '../domain/vision.dart';
 
 class VisionHeaders {
@@ -85,6 +86,52 @@ class VisionClient {
     final code = lastStatus;
     if (code == 401 || code == 403 || code == 503) return MealEstimate.problem('unavailable', 'grok');
     return MealEstimate.problem('failed', 'grok');
+  }
+
+  /// A typed or spoken description. The same proxy, without a photo.
+  Future<MealEstimate> describe(String text, {CuisineDb? dishes, String? cuisine}) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return MealEstimate.problem('failed', 'text');
+    if (!online) return MealEstimate.problem('offline', 'text');
+    if (!url.startsWith('https://')) return MealEstimate.problem('unavailable', 'text');
+    final body = jsonEncode({
+      'provider': 'grok',
+      'kind': 'meal_text',
+      'text': trimmed.length > 400 ? trimmed.substring(0, 400) : trimmed,
+      'cuisine': cuisine,
+    });
+    try {
+      final res = await _http.post(Uri.parse(url), headers: headers.toMap(), body: body).timeout(timeout);
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        return VisionMealParser.parse(res.body, dishes: dishes, cuisine: cuisine, source: 'text');
+      }
+      if (res.statusCode == 429) return MealEstimate.problem('quota', 'text');
+    } on SocketException {
+      return MealEstimate.problem('offline', 'text');
+    } on TimeoutException {
+      return MealEstimate.problem('timeout', 'text');
+    } catch (error) {
+      debugNote('describe meal', error);
+    }
+    return MealEstimate.problem('failed', 'text');
+  }
+
+  /// A nutrition-label photo. Null means the numbers were not readable.
+  Future<LabelFood?> readLabel(Uint8List jpeg) async {
+    if (!online || !url.startsWith('https://')) return null;
+    final body = jsonEncode({
+      'provider': 'grok',
+      'kind': 'nutrition_label',
+      'image_base64': base64Encode(jpeg),
+      'mime_type': 'image/jpeg',
+    });
+    try {
+      final res = await _http.post(Uri.parse(url), headers: headers.toMap(), body: body).timeout(timeout);
+      if (res.statusCode >= 200 && res.statusCode < 300) return LabelFood.parse(res.body);
+    } catch (error) {
+      debugNote('label scan', error);
+    }
+    return null;
   }
 
   static bool _retryStatus(int code) => code >= 500 && code <= 599;

@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
     private var wearChannel: MethodChannel? = null
     private var shortcutChannel: MethodChannel? = null
     private var pendingShortcut: String? = null
+    private var speech: SpeechBridge? = null
     private val messageListener = MessageClient.OnMessageReceivedListener { event: MessageEvent ->
         if (event.path == "/snapfast/action") {
             wearChannel?.invokeMethod("onAction", event.data.toString(Charsets.UTF_8))
@@ -63,9 +64,11 @@ class MainActivity : FlutterActivity() {
             }
         }
         Wearable.getMessageClient(this).addListener(messageListener)
+        speech = SpeechBridge(this).also { it.register(flutterEngine) }
     }
 
     override fun onDestroy() {
+        speech?.stop()
         runCatching { Wearable.getMessageClient(this).removeListener(messageListener) }
         super.onDestroy()
     }

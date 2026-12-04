@@ -13,16 +13,21 @@ import '../debug_log.dart';
 import '../data/food_api.dart';
 import '../data/vision_client.dart';
 import '../domain/cuisine.dart';
+import '../domain/described_meal.dart';
 import '../domain/fasting.dart';
+import '../domain/label_food.dart';
 import '../domain/meal_jpeg.dart';
 import '../domain/photo_quality.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
+import '../platform/speech_capture.dart';
 import '../state/providers.dart';
 import '../widgets/check_in_banner.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/describe_meal_card.dart';
+import '../widgets/label_food_sheet.dart';
 import '../widgets/meal_editor.dart';
 import 'persist.dart';
 import 'quick_actions.dart';
@@ -57,6 +62,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   String? _lastBarcode;
   final _hint = TextEditingController();
   final _query = TextEditingController();
+  final _describe = TextEditingController();
+  var _labelNext = false;
   List<PackagedFood> _hits = const [];
   List<Dish> _dishes = const [];
 
@@ -96,6 +103,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     _camera?.dispose();
     _hint.dispose();
     _query.dispose();
+    _describe.dispose();
+    unawaited(SpeechCapture.stop());
     super.dispose();
   }
 
@@ -128,7 +137,14 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         _issues = issues;
         _busy = false;
       });
-      if (issues.isEmpty) await _analyze(jpeg);
+      if (issues.isEmpty) {
+        if (_labelNext) {
+          _labelNext = false;
+          await _readLabel(jpeg);
+        } else {
+          await _analyze(jpeg);
+        }
+      }
     } catch (error) {
       debugNote('photo prepare', error);
       if (mounted) setState(() { _busy = false; _message = 'Could not read that photo.'; });
@@ -249,14 +265,79 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
         message == 'Could not read that photo.';
   }
 
-  Future<void> _show(MealEstimate estimate) async {
+  Future<void> _describeMeal() async {
+    final text = _describe.text.trim();
+    if (text.isEmpty) {
+      setState(() => _message = DescribedMeal.emptyNote);
+      return;
+    }
+    setState(() => _busy = true);
+    final settings = ref.read(settingsProvider);
+    final cuisine = ref.read(cuisineProvider).value;
+    final cuisineId = settings.cuisineId.isEmpty ? null : settings.cuisineId;
+    final headers = await ref.read(accountProvider).visionHeaders();
+    final client = widget.client ?? VisionClient(headers: headers);
+    MealEstimate remote;
+    try {
+      remote = await client.describe(text, dishes: cuisine, cuisine: cuisineId);
+    } catch (error) {
+      debugNote('describe', error);
+      remote = MealEstimate.problem('failed', 'text');
+    }
+    final estimate = DescribedMeal.choose(text: text, remote: remote, dishes: cuisine, cuisine: cuisineId);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await _show(estimate, note: estimate.source == 'phone' ? DescribedMeal.offlineNote : '');
+  }
+
+  Future<void> _speak() async {
+    final ok = await SpeechCapture.listen((words) {
+      if (!mounted || words.trim().isEmpty) return;
+      _describe.text = words.trim();
+      setState(() => _message = null);
+    });
+    if (!ok && mounted) {
+      setState(() => _message = 'Voice stays on the device. It is not available in this build.');
+    }
+  }
+
+  Future<void> _readLabel(Uint8List jpeg) async {
+    setState(() { _busy = true; _lastJpeg = jpeg; });
+    final headers = await ref.read(accountProvider).visionHeaders();
+    final client = widget.client ?? VisionClient(headers: headers);
+    LabelFood? food;
+    try {
+      food = await client.readLabel(jpeg);
+    } catch (error) {
+      debugNote('label', error);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    await _openLabel(food);
+  }
+
+  Future<void> _openLabel(LabelFood? food) async {
+    if (!mounted) return;
+    await showSnapSheet<void>(
+      context: context,
+      title: 'Label',
+      expand: true,
+      child: LabelFoodSheet(
+        food: food,
+        note: food == null ? LabelFood.offlineNote : LabelFood.readyNote,
+        onSave: (row) => unawaited(ref.read(dbProvider).insertCustomFood(row)),
+      ),
+    );
+  }
+
+  Future<void> _show(MealEstimate estimate, {String note = ''}) async {
     if (!mounted) return;
     await showSnapSheet<void>(
       context: context,
       title: 'Meal',
       expand: true,
       child: Builder(builder: (context) => MealEditor(
-        draft: MealDraft(estimate: estimate, photo: _lastJpeg, loggedAt: DateTime.now()),
+        draft: MealDraft(estimate: estimate, photo: _lastJpeg, loggedAt: DateTime.now(), note: note),
         gentle: ref.read(settingsProvider).gentle,
         faith: ref.read(settingsProvider).faith,
         onRetake: () {
@@ -429,6 +510,23 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                   child: PillButton(label: _hint.text.isEmpty ? 'Add a dish hint' : _hint.text, selected: false, onPress: () => setState(() => _hintOpen = true)),
                 ),
               const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PillButton(
+                  key: const Key('scan-label'),
+                  label: 'Scan a label',
+                  selected: _labelNext,
+                  onPress: _busy
+                      ? null
+                      : () {
+                          setState(() => _labelNext = true);
+                          if (_camera == null) {
+                            unawaited(_openLabel(null));
+                          }
+                        },
+                ),
+              ),
+              const SizedBox(height: 10),
               if (_issues.isNotEmpty && _held != null)
                 PhotoQualityWarning(
                   issue: 'This looks ${_issues.map((e) => e.name).join(', ')}. A clearer photo reads more accurately.',
@@ -487,6 +585,13 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       child: ListView(
         padding: EdgeInsets.fromLTRB(16, 64, 16, 24 + MediaQuery.viewInsetsOf(context).bottom),
         children: [
+          DescribeMealCard(
+            controller: _describe,
+            busy: _busy,
+            onEstimate: _describeMeal,
+            onSpeak: _speak,
+          ),
+          const SizedBox(height: 12),
           FTextField(control: .managed(controller: _query), label: const Text('Search dishes and packaged food')),
           const SizedBox(height: 8),
           SnapFade(child: SingleChildScrollView(
@@ -581,7 +686,9 @@ bool snapNoticeIsCalm(String message) {
       message == 'Allow meal analysis in Me before snapping.' ||
       message == 'No product for that barcode.' ||
       message == 'Nothing matched.' ||
-      message == 'Camera unavailable. You can still pick a photo.';
+      message == 'Camera unavailable. You can still pick a photo.' ||
+      message == DescribedMeal.emptyNote ||
+      message == 'Voice stays on the device. It is not available in this build.';
 }
 
 Color snapNoticeColor(String message, SnapColors colors) => snapNoticeIsCalm(message) ? colors.notice : colors.error;

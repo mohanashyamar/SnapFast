@@ -77,6 +77,7 @@ class Settings {
     this.savedPresets = '',
     this.weekPlan = '',
     this.weekPlanOn = false,
+    this.stageAlerts = false,
   });
 
   final bool onboarded;
@@ -139,6 +140,7 @@ class Settings {
   final String savedPresets;
   final String weekPlan;
   final bool weekPlanOn;
+  final bool stageAlerts;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -240,6 +242,7 @@ class Settings {
     String? savedPresets,
     String? weekPlan,
     bool? weekPlanOn,
+    bool? stageAlerts,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -302,6 +305,7 @@ class Settings {
       savedPresets: savedPresets ?? this.savedPresets,
       weekPlan: weekPlan ?? this.weekPlan,
       weekPlanOn: weekPlanOn ?? this.weekPlanOn,
+      stageAlerts: stageAlerts ?? this.stageAlerts,
     );
   }
 
@@ -366,6 +370,7 @@ class Settings {
         'savedPresets': savedPresets,
         'weekPlan': weekPlan,
         'weekPlanOn': weekPlanOn,
+        'stageAlerts': stageAlerts,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -431,6 +436,7 @@ class Settings {
       savedPresets: o['savedPresets'] as String? ?? '',
       weekPlan: o['weekPlan'] as String? ?? '',
       weekPlanOn: o['weekPlanOn'] == true,
+      stageAlerts: o['stageAlerts'] == true,
     );
   }
 }

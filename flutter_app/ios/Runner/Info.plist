@@ -48,7 +48,13 @@
 		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>SnapFast uses the camera to photograph meals.</string>
+	<string>SnapFast uses the camera to photograph meals and nutrition labels.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SnapFast uses the microphone so a meal can be spoken on this iPhone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>SnapFast turns speech into a meal description on this iPhone. The words are not uploaded.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SnapFast reads a photo you choose so it can estimate the meal.</string>
 	<key>NSHealthShareUsageDescription</key>
