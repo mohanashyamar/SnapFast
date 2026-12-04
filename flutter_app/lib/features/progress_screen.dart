@@ -453,8 +453,16 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               spots: trendSpots,
               isCurved: true,
               color: SnapPalette.of(context).fasting,
-              barWidth: 2,
+              barWidth: 2.5,
               dotData: const FlDotData(show: false),
+              belowBarData: BarAreaData(
+                show: true,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [SnapPalette.of(context).fasting.withValues(alpha: 0.22), SnapPalette.of(context).fasting.withValues(alpha: 0)],
+                ),
+              ),
             ),
         ],
       ),

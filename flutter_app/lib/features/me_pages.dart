@@ -28,6 +28,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/fast_import_sheet.dart';
+import '../widgets/snap_mark.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
@@ -216,6 +217,8 @@ class ProPage extends ConsumerWidget {
       builder: (context, _) => MePage(
         title: 'SnapFast Pro',
         children: [
+          const Center(child: SnapMark(size: 64)),
+          const SizedBox(height: SnapSpace.s3),
           MeNotice(hub.notice),
           if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName))
             FSwitch(

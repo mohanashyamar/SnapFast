@@ -226,8 +226,18 @@ class HairlineCard extends StatelessWidget {
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
         border: Border.all(color: colors.hairline),
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 22, offset: const Offset(0, 10))],
       ),
-      child: ClipRRect(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.alphaBlend(colors.litEdge.withValues(alpha: colors.dark ? 0.16 : 0.72), colors.card), colors.card],
+          ),
+          borderRadius: BorderRadius.circular(SnapRadius.card),
+        ),
+        child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -236,6 +246,7 @@ class HairlineCard extends StatelessWidget {
             ColoredBox(color: colors.litEdge, child: const SizedBox(height: 1)),
             ColoredBox(color: wash ?? const Color(0x00000000), child: Padding(padding: padding, child: child)),
           ],
+        ),
         ),
       ),
     );

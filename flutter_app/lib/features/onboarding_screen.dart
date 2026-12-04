@@ -14,6 +14,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/snap_mark.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
@@ -191,7 +192,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Container(
                       height: 4,
                       margin: const EdgeInsets.only(right: 4),
-                      color: i <= step ? SnapTokens.fasting : SnapColors.of(context).hairline,
+                      decoration: BoxDecoration(
+                        color: i <= step ? SnapTokens.fasting : SnapColors.of(context).hairline,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     ),
                   ),
               ],
@@ -257,6 +261,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _welcome() {
     return _pad([
+      const Center(child: SnapMark()),
+      const SizedBox(height: 12),
       const Text('A quiet fasting timer and a meal camera.', style: SnapType.body),
       const SizedBox(height: 16),
       const Center(

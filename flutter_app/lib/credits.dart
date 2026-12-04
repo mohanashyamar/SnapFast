@@ -1,5 +1,6 @@
 /// Direct dependencies and the license each package publishes.
 /// Inter ships inside Forui under the SIL Open Font License.
+/// Fraunces and Outfit are bundled from Google Fonts under the SIL Open Font License.
 const packageLicenses = <String, String>{
   'flutter': 'BSD-3-Clause',
   'material_ui': 'BSD-3-Clause',

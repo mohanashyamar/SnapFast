@@ -38,6 +38,8 @@ class SnapTokens {
   static const recessLight = Color(0xFFE4E9EE);
   static const notice = Color(0xFFE0A84A);
   static const noticeLight = Color(0xFF8A5A10);
+  static const lift = Color(0x66000000);
+  static const liftLight = Color(0x1A12161C);
 }
 
 class SnapColors {
@@ -53,6 +55,7 @@ class SnapColors {
     required this.litEdge,
     required this.notice,
     required this.error,
+    required this.lift,
   });
 
   final bool dark;
@@ -66,6 +69,7 @@ class SnapColors {
   final Color litEdge;
   final Color notice;
   final Color error;
+  final Color lift;
 
   static const darkColors = SnapColors(
     dark: true,
@@ -79,6 +83,7 @@ class SnapColors {
     litEdge: SnapTokens.litEdge,
     notice: SnapTokens.notice,
     error: SnapTokens.error,
+    lift: SnapTokens.lift,
   );
 
   static const lightColors = SnapColors(
@@ -93,6 +98,7 @@ class SnapColors {
     litEdge: SnapTokens.litEdgeLight,
     notice: SnapTokens.noticeLight,
     error: SnapTokens.errorLight,
+    lift: SnapTokens.liftLight,
   );
 
   static SnapColors of(BuildContext context) => SnapCanvas.darkOf(context) ? darkColors : lightColors;
@@ -101,14 +107,18 @@ class SnapColors {
 class SnapType {
   const SnapType._();
 
-  static const displayTimer = TextStyle(fontSize: 46, fontWeight: FontWeight.w500, fontFeatures: [FontFeature.tabularFigures()]);
-  static const stageTitle = TextStyle(fontSize: 26, fontWeight: FontWeight.w600, height: 1.15);
-  static const sectionTitle = TextStyle(fontSize: 18, fontWeight: FontWeight.w600);
-  static const body = TextStyle(fontSize: 15, height: 1.35);
-  static const value = TextStyle(fontSize: 16, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]);
-  static const label = TextStyle(fontSize: 12, height: 1.3);
-  static const caption = TextStyle(fontSize: 12, height: 1.3, fontWeight: FontWeight.w500);
-  static const micro = TextStyle(fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600);
+  static const displayFace = 'Fraunces';
+  static const bodyFace = 'Outfit';
+  static const fallback = [bodyFace, 'packages/forui/Inter'];
+
+  static const displayTimer = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 46, fontWeight: FontWeight.w500, height: 1.05, fontFeatures: [FontFeature.tabularFigures()]);
+  static const stageTitle = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 26, fontWeight: FontWeight.w600, height: 1.15);
+  static const sectionTitle = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 18, fontWeight: FontWeight.w600, height: 1.2);
+  static const body = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 15, height: 1.35);
+  static const value = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 16, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]);
+  static const label = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 12, height: 1.3);
+  static const caption = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 12, height: 1.3, fontWeight: FontWeight.w500);
+  static const micro = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 1.1, fontWeight: FontWeight.w600);
 
   static TextStyle figures(TextStyle style) => style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
@@ -176,9 +186,15 @@ class SnapCanvas extends InheritedWidget {
 class SnapThemes {
   const SnapThemes._();
 
+  static FTypography type(FColors colors) => FTypography(
+        display: FTypeface.inherit(colors: colors, touch: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
+        body: FTypeface.inherit(colors: colors, touch: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
+      );
+
   static final dark = FThemeData(
     touch: true,
     debugLabel: 'SnapFast Dark',
+    typography: type(FColors.neutralDark),
     colors: FColors.neutralDark.copyWith(
       background: SnapTokens.canvas,
       foreground: SnapTokens.text,
@@ -200,6 +216,7 @@ class SnapThemes {
   static final light = FThemeData(
     touch: true,
     debugLabel: 'SnapFast Light',
+    typography: type(FColors.neutralLight),
     colors: FColors.neutralLight.copyWith(
       background: SnapTokens.canvasLight,
       foreground: SnapTokens.textLight,

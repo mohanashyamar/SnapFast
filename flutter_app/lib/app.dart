@@ -32,8 +32,8 @@ class SnapFastApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       themeMode: mode,
-      theme: ThemeData(brightness: Brightness.light, useMaterial3: true),
-      darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
+      theme: ThemeData(brightness: Brightness.light, useMaterial3: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
+      darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
       builder: (context, child) {
         return _Wallpaper(
           enabled: materialYou,
@@ -93,6 +93,7 @@ class _WallpaperState extends State<_Wallpaper> {
       touch: true,
       debugLabel: base.debugLabel,
       colors: base.colors.copyWith(primary: palette.fasting, primaryForeground: palette.ink),
+      typography: base.typography,
     );
     return FTheme(
       data: data,

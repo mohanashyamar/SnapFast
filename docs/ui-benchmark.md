@@ -18,3 +18,5 @@ Tap counts are the taps after the person is already on that screen, unless the r
 Loading uses a still skeleton on Recipes and on Circles, with no repeating motion, so the screen can settle. Empty states stay one sentence and, where an action exists, one button. Challenge days and circle actions are 48 dp, and the primary button sits at the bottom of the thumb zone. Page changes in onboarding still ease over 280 ms unless reduce motion is on. The Apple Watch face is the same two words, Fasting or Eating, plus Start or End.
 
 Recipes, measurements, and the progress PDF are new screens. They use the same type, cards, and 48 dp targets. Gentle copy on those screens has no digits. None of this is medical advice.
+
+The 2.12.0 visual pass is scored separately in docs/ui-visual-audit.md. It keeps this tap map and the same palette. It changes type, card depth, and the fasting ring.
