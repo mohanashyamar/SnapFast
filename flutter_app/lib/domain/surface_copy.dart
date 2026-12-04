@@ -42,7 +42,7 @@ class SurfaceCopy {
   static const privacyStaysTitle = 'What stays on this phone';
   static const privacyStaysBody = 'Meals, fasts, water, weight, lessons, and settings stay on this phone unless you choose an encrypted backup. SnapFast cannot read that backup.';
   static const privacyLeavesTitle = 'What can leave';
-  static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s proxy and then to a cloud model for an estimate. SnapFast does not store the photo or the transcript. The model may keep the request for a limited time under its own policy. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price.';
+  static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s proxy and then to a cloud model for an estimate. SnapFast does not store the photo or the transcript. Coach messages go to the same proxy and are not stored there. A short note about today\'s fast and meal names is included only if you agree. The chat stays on this phone. The model may keep a request for a limited time under its own policy. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price.';
   static const privacyNotTitle = 'What is not collected';
   static const privacyNotBody = 'There are no ads and no sale of your log. A missed day is not sent anywhere. You can decline AI estimates and still log by hand. This is not medical advice.';
 

@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config.dart';
+import '../domain/coach.dart';
 import '../domain/cuisine.dart';
 import '../domain/surface_copy.dart';
 import '../domain/fasting.dart';
@@ -65,6 +66,12 @@ class MeScreen extends ConsumerWidget {
               title: 'SnapFast Pro',
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.messageCircle,
+              title: CoachCopy.title,
+              subtitle: settings.premium ? CoachCopy.hubOn : CoachCopy.hubOff,
+              onTap: () => context.go('/me/coach'),
             ),
             const MicroLabel('Your rhythm'),
             SnapNavRow(

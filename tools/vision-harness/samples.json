@@ -1,0 +1,27 @@
+{
+  "note": "Original synthetic samples for the SnapFast vision harness. Not user photos. The image is a generated 1x1 PNG.",
+  "samples": [
+    {
+      "id": "blank-pixel",
+      "kind": "photo",
+      "mime_type": "image/png",
+      "image_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "hint": "synthetic blank pixel",
+      "reference": { "is_food": false, "name": "", "calories": null }
+    },
+    {
+      "id": "steamed-rice",
+      "kind": "text",
+      "text": "a bowl of steamed rice",
+      "reference": { "is_food": true, "name": "rice", "calories": 200 }
+    },
+    {
+      "id": "oats-label",
+      "kind": "label",
+      "mime_type": "image/png",
+      "image_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "hint": "synthetic label: rolled oats, serving 40 grams, 150 kcal, protein 5 g, carbohydrate 27 g, fat 3 g",
+      "reference": { "is_food": true, "name": "oats", "calories": 150 }
+    }
+  ]
+}

@@ -84,6 +84,7 @@ class Settings {
     this.programPaused = false,
     this.programHoldDay = 0,
     this.programEase = 0,
+    this.coachConsent = false,
   });
 
   final bool onboarded;
@@ -153,6 +154,7 @@ class Settings {
   final bool programPaused;
   final int programHoldDay;
   final int programEase;
+  final bool coachConsent;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -261,6 +263,7 @@ class Settings {
     bool? programPaused,
     int? programHoldDay,
     int? programEase,
+    bool? coachConsent,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -330,6 +333,7 @@ class Settings {
       programPaused: programPaused ?? this.programPaused,
       programHoldDay: programHoldDay ?? this.programHoldDay,
       programEase: programEase ?? this.programEase,
+      coachConsent: coachConsent ?? this.coachConsent,
     );
   }
 
@@ -401,6 +405,7 @@ class Settings {
         'programPaused': programPaused,
         'programHoldDay': programHoldDay,
         'programEase': programEase,
+        'coachConsent': coachConsent,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -473,6 +478,7 @@ class Settings {
       programPaused: o['programPaused'] == true,
       programHoldDay: (o['programHoldDay'] as num?)?.toInt() ?? 0,
       programEase: (o['programEase'] as num?)?.toInt() ?? 0,
+      coachConsent: o['coachConsent'] == true,
     );
   }
 }

@@ -179,6 +179,7 @@ class BackupDocument {
     'programPaused',
     'programHoldDay',
     'programEase',
+    'coachConsent',
   };
 
   static const formatVersion = 2;
