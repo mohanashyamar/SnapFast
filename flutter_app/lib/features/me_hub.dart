@@ -13,6 +13,8 @@ import '../data/db.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../domain/export.dart';
+import '../domain/week_insight.dart';
+import '../platform/share_sheet.dart';
 import '../domain/platform_guidance.dart';
 import '../platform/billing.dart';
 import '../platform/device_facts.dart';
@@ -242,12 +244,43 @@ class MeHub extends ChangeNotifier {
       await File('${dir.path}/snapfast-meals-$stamp.csv').writeAsString(LocalExport.mealsCsv(meals));
       await File('${dir.path}/snapfast-fasts-$stamp.csv').writeAsString(LocalExport.fastsCsv(fasts));
       await File('${dir.path}/snapfast-water-$stamp.csv').writeAsString(LocalExport.waterCsv(water));
-      final empty = meals.isEmpty && fasts.isEmpty && water.isEmpty && weights.isEmpty;
+      await File('${dir.path}/snapfast-weight-$stamp.csv').writeAsString(LocalExport.weightsCsv(weights));
+      final notes = await db.allCheckIns();
+      await File('${dir.path}/snapfast-checkins-$stamp.csv').writeAsString(LocalExport.checkInsCsv(_notes(notes)));
+      await CsvShare.send(await _archive());
+      final empty = meals.isEmpty && fasts.isEmpty && water.isEmpty && weights.isEmpty && notes.isEmpty;
       _note(empty ? PlatformGuidance.exportEmpty : PlatformGuidance.exportSaved);
     } catch (error) {
       debugNote('local export', error);
       _note(PlatformGuidance.exportFailed);
     }
+  }
+
+  Future<void> shareCsv() async {
+    try {
+      final shared = await CsvShare.send(await _archive());
+      _note(shared ? 'Ready to share.' : PlatformGuidance.exportFailed);
+    } catch (error) {
+      debugNote('share csv', error);
+      _note(PlatformGuidance.exportFailed);
+    }
+  }
+
+  Future<String> _archive() async {
+    final db = ref.read(dbProvider);
+    return LocalExport.archive(
+      meals: await db.allMeals(),
+      fasts: await db.allFasts(),
+      water: await db.allWater(),
+      weights: await db.allWeights(),
+      checkIns: _notes(await db.allCheckIns()),
+    );
+  }
+
+  List<({int atMs, String kind, int level, String word})> _notes(List<CheckInRow> notes) {
+    return [
+      for (final note in notes) (atMs: note.timestamp, kind: note.kind, level: note.level, word: CheckFaces.word(note.level)),
+    ];
   }
 
   Future<void> upload() async {

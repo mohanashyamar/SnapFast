@@ -21,6 +21,7 @@ import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
@@ -177,6 +178,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
+          const CheckInBanner(),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -398,6 +400,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   withinWindow: status.inEatingWindow || status.fastingOff,
                   itemsJson: MealItems.encode(edit.estimate.forLog(), note: edit.note),
                 ));
+            ref.read(checkInOfferProvider.notifier).ask('meal');
             if (sheet.mounted) Navigator.of(sheet).pop();
           },
         ),
@@ -416,6 +419,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           final now = LiveClock.read(context);
           final elapsed = FastingEngine.elapsedHours(status, now);
           await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: settings.activeFastStartMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
+          ref.read(checkInOfferProvider.notifier).ask('fast');
           if (!context.mounted) return;
           await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
           if (!context.mounted) return;

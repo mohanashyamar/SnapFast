@@ -31,6 +31,32 @@ class LocalExport {
     return '${lines.join('\n')}\n';
   }
 
+  static String weightsCsv(List<WeightRow> weights) {
+    final lines = ['time,kg,source'];
+    for (final row in weights) {
+      lines.add('${iso(row.timestamp)},${row.kg},${csv(row.source)}');
+    }
+    return '${lines.join('\n')}\n';
+  }
+
+  static String checkInsCsv(List<({int atMs, String kind, int level, String word})> notes) {
+    final lines = ['time,kind,level,word'];
+    for (final note in notes) {
+      lines.add('${iso(note.atMs)},${csv(note.kind)},${note.level},${csv(note.word)}');
+    }
+    return '${lines.join('\n')}\n';
+  }
+
+  static String archive({
+    required List<MealRow> meals,
+    required List<FastRow> fasts,
+    required List<WaterRow> water,
+    required List<WeightRow> weights,
+    required List<({int atMs, String kind, int level, String word})> checkIns,
+  }) {
+    return '${mealsCsv(meals)}\n${fastsCsv(fasts)}\n${waterCsv(water)}\n${weightsCsv(weights)}\n${checkInsCsv(checkIns)}';
+  }
+
   static String waterCsv(List<WaterRow> water) {
     final lines = ['time,ml'];
     for (final drop in water) {

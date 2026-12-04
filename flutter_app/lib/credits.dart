@@ -30,4 +30,6 @@ const packageLicenses = <String, String>{
   'in_app_purchase': 'BSD-3-Clause',
   'in_app_purchase_android': 'BSD-3-Clause',
   'flutter_timezone': 'Apache-2.0',
+  'home_widget': 'BSD-3-Clause',
+  'share_plus': 'BSD-3-Clause',
 };

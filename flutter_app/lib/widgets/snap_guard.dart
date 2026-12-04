@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../theme/tokens.dart';
+
 /// Replaces the red error widget with a calm full-screen note.
 class SnapGuard {
   const SnapGuard._();
@@ -16,15 +18,15 @@ class SnapErrorFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFF0A0D10),
+    return ColoredBox(
+      color: SnapTokens.canvas,
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFFF2F5F7), fontSize: 16, height: 1.35),
+            style: SnapType.body.copyWith(color: SnapTokens.text),
           ),
         ),
       ),

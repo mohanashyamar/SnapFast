@@ -10,10 +10,12 @@ import '../domain/fasting.dart';
 import '../domain/feel_insight.dart';
 import '../domain/rhythm_plan.dart';
 import '../domain/rhythm_share.dart';
+import '../domain/week_insight.dart';
 import '../domain/week_stats.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'rhythm_card.dart';
@@ -55,6 +57,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final weightSeries = DayKey.latest([
       for (final row in weights) (ms: row.timestamp, value: BodyLog.chartValue(row.kg, weightUnit)),
     ], clock, days);
+    final notes = ref.watch(checkInsProvider).value ?? const <CheckInRow>[];
+    final insight = WeekInsight.line(
+      notes: [for (final note in notes) (atMs: note.timestamp, level: note.level)],
+      mealTimes: [for (final meal in meals) meal.timestamp],
+      gentle: gentle,
+      faith: faith,
+      clock: clock,
+    );
     final feelLine = FeelInsight.line(
       fasts: fasts,
       water: water,
@@ -94,6 +104,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
+          const CheckInBanner(),
           Text(feelLine, key: const Key('feel-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
           const SizedBox(height: 12),
           RhythmCard(
@@ -238,6 +249,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ? 'Longer charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'
                   : '30-day charts are part of Premium. SnapFast has no ads. The switch on Me is a staging preview and does not charge anything.'),
             ),
+          const SizedBox(height: 12),
+          Text(insight, key: const Key('week-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
           ],
         ],
       ),

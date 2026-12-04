@@ -15,7 +15,9 @@ import '../domain/fast_log.dart';
 import '../domain/meal_favorites.dart';
 import '../domain/meal_timing.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/fast_editor.dart';
 import '../widgets/loading_state.dart';
@@ -67,6 +69,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
+          const CheckInBanner(),
           SizedBox(
             height: 128,
             child: SnapFade(
@@ -354,12 +357,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             if (!hideNumbers)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('${meal.calories} kcal  ·  P ${meal.proteinG.toStringAsFixed(0)}  ·  C ${meal.carbsG.toStringAsFixed(0)}  ·  F ${meal.fatG.toStringAsFixed(0)}', style: const TextStyle(color: SnapTokens.meal, fontSize: 12, fontFeatures: [FontFeature.tabularFigures()])),
+                child: Text('${meal.calories} kcal  ·  P ${meal.proteinG.toStringAsFixed(0)}  ·  C ${meal.carbsG.toStringAsFixed(0)}  ·  F ${meal.fatG.toStringAsFixed(0)}', style: SnapType.figures(SnapType.caption.copyWith(color: SnapPalette.of(context).meal))),
               ),
             if (items.isNotEmpty) ...[
               const SizedBox(height: 8),
               for (final item in items)
-                Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()])),
+                Text(hideNumbers ? item.name : '${item.name}  ${item.grams} g', style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
             ],
             if (note.isNotEmpty) ...[
               const SizedBox(height: SnapSpace.s2),
@@ -440,6 +443,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
 
   Future<void> _quickLog(MealRow meal) async {
     await ref.read(dbProvider).insertMeal(quickLogCompanion(meal, timestamp: DateTime.now().millisecondsSinceEpoch));
+    ref.read(checkInOfferProvider.notifier).ask('meal');
   }
 
   List<FastWindow> _windows(Iterable<FastRow> fasts, {int? exceptId}) {
@@ -549,6 +553,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           now: now,
           withinWindow: status.inEatingWindow || status.fastingOff,
         ));
+    ref.read(checkInOfferProvider.notifier).ask('meal');
   }
 
   Future<void> _relog(WidgetRef ref, MealRow meal) async {
@@ -563,6 +568,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           source: const Value('relog'),
           itemsJson: Value(meal.itemsJson),
         ));
+    ref.read(checkInOfferProvider.notifier).ask('meal');
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, MealRow meal, bool gentle, bool faith) async {
@@ -616,6 +622,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final item = MealItem(name: food.name, grams: food.grams, kcal: food.kcal, p: food.proteinG, c: food.carbsG, f: food.fatG);
     final estimate = MealEstimate(items: [item], confidence: 1, source: 'custom', fatAnswered: true);
     await ref.read(dbProvider).insertMeal(mealCompanion(estimate, timestamp: DateTime.now().millisecondsSinceEpoch, withinWindow: true, source: 'custom'));
+    ref.read(checkInOfferProvider.notifier).ask('meal');
   }
 }
 

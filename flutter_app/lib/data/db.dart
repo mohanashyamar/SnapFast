@@ -74,6 +74,17 @@ class Cosmetics extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('CheckInRow')
+class CheckIns extends Table {
+  @override
+  String get tableName => 'check_ins';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get timestamp => integer()();
+  TextColumn get kind => text()();
+  IntColumn get level => integer()();
+}
+
 class CustomFoodRows extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -84,15 +95,15 @@ class CustomFoodRows extends Table {
   RealColumn get fatG => real()();
 }
 
-@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows, StageDiscoveries, Milestones, Cosmetics])
+@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows, CheckIns, StageDiscoveries, Milestones, Cosmetics])
 class SnapFastDb extends _$SnapFastDb {
   SnapFastDb(super.e);
 
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
-  /// Phase 8 stays on schema 4. Meal notes live in `items_json`. Rest days live in settings.
+  /// Schema 5 adds check-ins. Meal notes stay in `items_json`. Rest days stay in settings.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -104,6 +115,7 @@ class SnapFastDb extends _$SnapFastDb {
           if (from < 2) await _indexes();
           if (from < 3) await _rhythmTables(migrator);
           if (from < 4) await _phase6Columns(migrator);
+          if (from < 5) await migrator.createTable(checkIns);
         },
       );
 
@@ -171,6 +183,13 @@ class SnapFastDb extends _$SnapFastDb {
   Future<bool> replaceWeight(WeightRow row) => update(weightRows).replace(row);
 
   Future<List<WeightRow>> allWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Future<int> insertCheckIn(int timestamp, String kind, int level) =>
+      into(checkIns).insert(CheckInsCompanion.insert(timestamp: timestamp, kind: kind, level: level.clamp(1, 5)));
+
+  Future<List<CheckInRow>> allCheckIns() => (select(checkIns)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Stream<List<CheckInRow>> watchCheckIns() => (select(checkIns)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
   Future<int> insertCustomFood(CustomFoodRowsCompanion row) => into(customFoodRows).insert(row);
 

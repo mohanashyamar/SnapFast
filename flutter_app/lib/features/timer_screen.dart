@@ -10,9 +10,21 @@ import '../domain/rhythm.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/fast_ring.dart';
 import '../widgets/live_clock.dart';
+
+String _timerPlan(Protocol protocol) => switch (protocol.id) {
+      '12:12' => 'Balanced',
+      '14:10' => 'Shorter',
+      '16:8' => 'Steady',
+      '18:6' => 'Longer',
+      'OMAD' => 'One meal',
+      '5:2' => 'Two easy days',
+      'custom' => 'Your plan',
+      _ => 'A plan',
+    };
 
 class TimerScreen extends ConsumerWidget {
   const TimerScreen({super.key, this.now});
@@ -30,7 +42,7 @@ class _TimerBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider.select((s) => (protocolId: s.protocolId, gentleSupport: s.gentleSupport, customFastHours: s.customFastHours, gentle: s.gentle)));
+    final settings = ref.watch(settingsProvider.select((s) => (protocolId: s.protocolId, gentleSupport: s.gentleSupport, customFastHours: s.customFastHours, gentle: s.gentle, faith: s.faith)));
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
 
     return FScaffold(
@@ -45,6 +57,7 @@ class _TimerBody extends ConsumerWidget {
         scrollCacheExtent: const ScrollCacheExtent.pixels(700),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
         children: [
+          const CheckInBanner(),
           const _TimerLive(),
           const SizedBox(height: 18),
           const MicroLabel('Protocol'),
@@ -55,7 +68,7 @@ class _TimerBody extends ConsumerWidget {
             children: [
               for (final protocol in Protocol.all)
                 PillButton(
-                  label: protocol.label,
+                  label: settings.gentle || settings.faith ? _timerPlan(protocol) : protocol.label,
                   selected: settings.protocolId == protocol.id,
                   enabled: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport),
                   onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id)),
@@ -65,7 +78,7 @@ class _TimerBody extends ConsumerWidget {
           if (settings.protocolId == 'custom') ...[
             const SizedBox(height: 12),
             Text(
-              'Custom ${settings.gentleSupport ? settings.customFastHours.clamp(12, 14) : settings.customFastHours.clamp(12, 23)} h fast',
+              settings.gentle ? 'Your plan' : 'Custom ${settings.gentleSupport ? settings.customFastHours.clamp(12, 14) : settings.customFastHours.clamp(12, 23)} h fast',
               style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
             ),
             const SizedBox(height: 8),
@@ -179,6 +192,7 @@ class _TimerLive extends ConsumerWidget {
                       targetHours: status.targetHours,
                       protocolId: settings.protocolId,
                     ));
+                    ref.read(checkInOfferProvider.notifier).ask('fast');
                     if (!context.mounted) return;
                     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
                   },
@@ -213,9 +227,9 @@ class _TimerLive extends ConsumerWidget {
               children: [
                 MicroLabel(shown.label),
                 const SizedBox(height: 8),
-                Text(FastingEngine.stageNoteFor(shown), style: const TextStyle(fontSize: 15, height: 1.4)),
+                Text(FastingEngine.stageNoteFor(shown), style: SnapType.body),
                 const SizedBox(height: 8),
-                Text(FastingEngine.stageNote, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12, height: 1.4)),
+                Text(FastingEngine.stageNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.4)),
               ],
             ),
           ),

@@ -873,10 +873,9 @@ class $FastRowsTable extends FastRows with TableInfo<$FastRowsTable, FastRow> {
         data['${effectivePrefix}feel'],
       ),
       note: attachedDatabase.typeMapping.read(
-            DriftSqlType.string,
-            data['${effectivePrefix}note'],
-          ) ??
-          '',
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
     );
   }
 
@@ -945,7 +944,7 @@ class FastRow extends DataClass implements Insertable<FastRow> {
       endMs: serializer.fromJson<int?>(json['endMs']),
       targetHours: serializer.fromJson<int>(json['targetHours']),
       protocolId: serializer.fromJson<String>(json['protocolId']),
-      feel: json['feel'] == null ? null : serializer.fromJson<String?>(json['feel']),
+      feel: serializer.fromJson<String?>(json['feel']),
       note: json['note'] == null ? '' : serializer.fromJson<String>(json['note']),
     );
   }
@@ -1011,7 +1010,8 @@ class FastRow extends DataClass implements Insertable<FastRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, startMs, endMs, targetHours, protocolId, feel, note);
+  int get hashCode =>
+      Object.hash(id, startMs, endMs, targetHours, protocolId, feel, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2100,6 +2100,298 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
   }
 }
 
+class $CheckInsTable extends CheckIns
+    with TableInfo<$CheckInsTable, CheckInRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CheckInsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<int> timestamp = GeneratedColumn<int>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, timestamp, kind, level];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'check_ins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CheckInRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CheckInRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CheckInRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+    );
+  }
+
+  @override
+  $CheckInsTable createAlias(String alias) {
+    return $CheckInsTable(attachedDatabase, alias);
+  }
+}
+
+class CheckInRow extends DataClass implements Insertable<CheckInRow> {
+  final int id;
+  final int timestamp;
+  final String kind;
+  final int level;
+  const CheckInRow({
+    required this.id,
+    required this.timestamp,
+    required this.kind,
+    required this.level,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['timestamp'] = Variable<int>(timestamp);
+    map['kind'] = Variable<String>(kind);
+    map['level'] = Variable<int>(level);
+    return map;
+  }
+
+  CheckInsCompanion toCompanion(bool nullToAbsent) {
+    return CheckInsCompanion(
+      id: Value(id),
+      timestamp: Value(timestamp),
+      kind: Value(kind),
+      level: Value(level),
+    );
+  }
+
+  factory CheckInRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CheckInRow(
+      id: serializer.fromJson<int>(json['id']),
+      timestamp: serializer.fromJson<int>(json['timestamp']),
+      kind: serializer.fromJson<String>(json['kind']),
+      level: serializer.fromJson<int>(json['level']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'timestamp': serializer.toJson<int>(timestamp),
+      'kind': serializer.toJson<String>(kind),
+      'level': serializer.toJson<int>(level),
+    };
+  }
+
+  CheckInRow copyWith({int? id, int? timestamp, String? kind, int? level}) =>
+      CheckInRow(
+        id: id ?? this.id,
+        timestamp: timestamp ?? this.timestamp,
+        kind: kind ?? this.kind,
+        level: level ?? this.level,
+      );
+  CheckInRow copyWithCompanion(CheckInsCompanion data) {
+    return CheckInRow(
+      id: data.id.present ? data.id.value : this.id,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      level: data.level.present ? data.level.value : this.level,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInRow(')
+          ..write('id: $id, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('kind: $kind, ')
+          ..write('level: $level')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, timestamp, kind, level);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CheckInRow &&
+          other.id == this.id &&
+          other.timestamp == this.timestamp &&
+          other.kind == this.kind &&
+          other.level == this.level);
+}
+
+class CheckInsCompanion extends UpdateCompanion<CheckInRow> {
+  final Value<int> id;
+  final Value<int> timestamp;
+  final Value<String> kind;
+  final Value<int> level;
+  const CheckInsCompanion({
+    this.id = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.level = const Value.absent(),
+  });
+  CheckInsCompanion.insert({
+    this.id = const Value.absent(),
+    required int timestamp,
+    required String kind,
+    required int level,
+  }) : timestamp = Value(timestamp),
+       kind = Value(kind),
+       level = Value(level);
+  static Insertable<CheckInRow> custom({
+    Expression<int>? id,
+    Expression<int>? timestamp,
+    Expression<String>? kind,
+    Expression<int>? level,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (kind != null) 'kind': kind,
+      if (level != null) 'level': level,
+    });
+  }
+
+  CheckInsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? timestamp,
+    Value<String>? kind,
+    Value<int>? level,
+  }) {
+    return CheckInsCompanion(
+      id: id ?? this.id,
+      timestamp: timestamp ?? this.timestamp,
+      kind: kind ?? this.kind,
+      level: level ?? this.level,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<int>(timestamp.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CheckInsCompanion(')
+          ..write('id: $id, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('kind: $kind, ')
+          ..write('level: $level')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StageDiscoveriesTable extends StageDiscoveries
     with TableInfo<$StageDiscoveriesTable, StageDiscovery> {
   @override
@@ -2743,6 +3035,7 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
   late final $WaterRowsTable waterRows = $WaterRowsTable(this);
   late final $WeightRowsTable weightRows = $WeightRowsTable(this);
   late final $CustomFoodRowsTable customFoodRows = $CustomFoodRowsTable(this);
+  late final $CheckInsTable checkIns = $CheckInsTable(this);
   late final $StageDiscoveriesTable stageDiscoveries = $StageDiscoveriesTable(
     this,
   );
@@ -2758,6 +3051,7 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
     waterRows,
     weightRows,
     customFoodRows,
+    checkIns,
     stageDiscoveries,
     milestones,
     cosmetics,
@@ -2776,6 +3070,7 @@ typedef $$MealRowsTableCreateCompanionBuilder = MealRowsCompanion Function({
   Value<bool> withinWindow,
   Value<String> source,
   Value<String> itemsJson,
+  Value<bool> pinned,
 });
 typedef $$MealRowsTableUpdateCompanionBuilder = MealRowsCompanion Function({
   Value<int> id,
@@ -2789,6 +3084,7 @@ typedef $$MealRowsTableUpdateCompanionBuilder = MealRowsCompanion Function({
   Value<bool> withinWindow,
   Value<String> source,
   Value<String> itemsJson,
+  Value<bool> pinned,
 });
 
 class $$MealRowsTableFilterComposer
@@ -2852,6 +3148,11 @@ class $$MealRowsTableFilterComposer
 
   ColumnFilters<String> get itemsJson => $composableBuilder(
     column: $table.itemsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2919,6 +3220,11 @@ class $$MealRowsTableOrderingComposer
     column: $table.itemsJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MealRowsTableAnnotationComposer
@@ -2964,6 +3270,9 @@ class $$MealRowsTableAnnotationComposer
 
   GeneratedColumn<String> get itemsJson =>
       $composableBuilder(column: $table.itemsJson, builder: (column) => column);
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 }
 
 class $$MealRowsTableTableManager
@@ -3005,6 +3314,7 @@ class $$MealRowsTableTableManager
                 Value<bool> withinWindow = const Value.absent(),
                 Value<String> source = const Value.absent(),
                 Value<String> itemsJson = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
               }) => MealRowsCompanion(
                 id: id,
                 timestamp: timestamp,
@@ -3017,6 +3327,7 @@ class $$MealRowsTableTableManager
                 withinWindow: withinWindow,
                 source: source,
                 itemsJson: itemsJson,
+                pinned: pinned,
               ),
           createCompanionCallback:
               ({
@@ -3031,6 +3342,7 @@ class $$MealRowsTableTableManager
                 Value<bool> withinWindow = const Value.absent(),
                 Value<String> source = const Value.absent(),
                 Value<String> itemsJson = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
               }) => MealRowsCompanion.insert(
                 id: id,
                 timestamp: timestamp,
@@ -3043,6 +3355,7 @@ class $$MealRowsTableTableManager
                 withinWindow: withinWindow,
                 source: source,
                 itemsJson: itemsJson,
+                pinned: pinned,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3081,6 +3394,8 @@ typedef $$FastRowsTableCreateCompanionBuilder = FastRowsCompanion Function({
   Value<int?> endMs,
   required int targetHours,
   required String protocolId,
+  Value<String?> feel,
+  Value<String> note,
 });
 typedef $$FastRowsTableUpdateCompanionBuilder = FastRowsCompanion Function({
   Value<int> id,
@@ -3088,6 +3403,8 @@ typedef $$FastRowsTableUpdateCompanionBuilder = FastRowsCompanion Function({
   Value<int?> endMs,
   Value<int> targetHours,
   Value<String> protocolId,
+  Value<String?> feel,
+  Value<String> note,
 });
 
 class $$FastRowsTableFilterComposer
@@ -3121,6 +3438,16 @@ class $$FastRowsTableFilterComposer
 
   ColumnFilters<String> get protocolId => $composableBuilder(
     column: $table.protocolId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get feel => $composableBuilder(
+    column: $table.feel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3158,6 +3485,16 @@ class $$FastRowsTableOrderingComposer
     column: $table.protocolId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get feel => $composableBuilder(
+    column: $table.feel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FastRowsTableAnnotationComposer
@@ -3187,6 +3524,12 @@ class $$FastRowsTableAnnotationComposer
     column: $table.protocolId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get feel =>
+      $composableBuilder(column: $table.feel, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 }
 
 class $$FastRowsTableTableManager
@@ -3222,12 +3565,16 @@ class $$FastRowsTableTableManager
                 Value<int?> endMs = const Value.absent(),
                 Value<int> targetHours = const Value.absent(),
                 Value<String> protocolId = const Value.absent(),
+                Value<String?> feel = const Value.absent(),
+                Value<String> note = const Value.absent(),
               }) => FastRowsCompanion(
                 id: id,
                 startMs: startMs,
                 endMs: endMs,
                 targetHours: targetHours,
                 protocolId: protocolId,
+                feel: feel,
+                note: note,
               ),
           createCompanionCallback:
               ({
@@ -3236,12 +3583,16 @@ class $$FastRowsTableTableManager
                 Value<int?> endMs = const Value.absent(),
                 required int targetHours,
                 required String protocolId,
+                Value<String?> feel = const Value.absent(),
+                Value<String> note = const Value.absent(),
               }) => FastRowsCompanion.insert(
                 id: id,
                 startMs: startMs,
                 endMs: endMs,
                 targetHours: targetHours,
                 protocolId: protocolId,
+                feel: feel,
+                note: note,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3841,6 +4192,185 @@ typedef $$CustomFoodRowsTableProcessedTableManager =
       CustomFoodRow,
       PrefetchHooks Function()
     >;
+typedef $$CheckInsTableCreateCompanionBuilder = CheckInsCompanion Function({
+  Value<int> id,
+  required int timestamp,
+  required String kind,
+  required int level,
+});
+typedef $$CheckInsTableUpdateCompanionBuilder = CheckInsCompanion Function({
+  Value<int> id,
+  Value<int> timestamp,
+  Value<String> kind,
+  Value<int> level,
+});
+
+class $$CheckInsTableFilterComposer
+    extends Composer<_$SnapFastDb, $CheckInsTable> {
+  $$CheckInsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CheckInsTableOrderingComposer
+    extends Composer<_$SnapFastDb, $CheckInsTable> {
+  $$CheckInsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CheckInsTableAnnotationComposer
+    extends Composer<_$SnapFastDb, $CheckInsTable> {
+  $$CheckInsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+}
+
+class $$CheckInsTableTableManager
+    extends
+        RootTableManager<
+          _$SnapFastDb,
+          $CheckInsTable,
+          CheckInRow,
+          $$CheckInsTableFilterComposer,
+          $$CheckInsTableOrderingComposer,
+          $$CheckInsTableAnnotationComposer,
+          $$CheckInsTableCreateCompanionBuilder,
+          $$CheckInsTableUpdateCompanionBuilder,
+          (
+            CheckInRow,
+            BaseReferences<_$SnapFastDb, $CheckInsTable, CheckInRow>,
+          ),
+          CheckInRow,
+          PrefetchHooks Function()
+        > {
+  $$CheckInsTableTableManager(_$SnapFastDb db, $CheckInsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CheckInsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CheckInsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CheckInsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> timestamp = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> level = const Value.absent(),
+              }) => CheckInsCompanion(
+                id: id,
+                timestamp: timestamp,
+                kind: kind,
+                level: level,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int timestamp,
+                required String kind,
+                required int level,
+              }) => CheckInsCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                kind: kind,
+                level: level,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CheckInsTable, CheckInRow>(table),
+                  BaseReferences<_$SnapFastDb, $CheckInsTable, CheckInRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CheckInsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SnapFastDb,
+      $CheckInsTable,
+      CheckInRow,
+      $$CheckInsTableFilterComposer,
+      $$CheckInsTableOrderingComposer,
+      $$CheckInsTableAnnotationComposer,
+      $$CheckInsTableCreateCompanionBuilder,
+      $$CheckInsTableUpdateCompanionBuilder,
+      (CheckInRow, BaseReferences<_$SnapFastDb, $CheckInsTable, CheckInRow>),
+      CheckInRow,
+      PrefetchHooks Function()
+    >;
 typedef $$StageDiscoveriesTableCreateCompanionBuilder =
     StageDiscoveriesCompanion Function({
       required String stage,
@@ -4310,6 +4840,8 @@ class $SnapFastDbManager {
       $$WeightRowsTableTableManager(_db, _db.weightRows);
   $$CustomFoodRowsTableTableManager get customFoodRows =>
       $$CustomFoodRowsTableTableManager(_db, _db.customFoodRows);
+  $$CheckInsTableTableManager get checkIns =>
+      $$CheckInsTableTableManager(_db, _db.checkIns);
   $$StageDiscoveriesTableTableManager get stageDiscoveries =>
       $$StageDiscoveriesTableTableManager(_db, _db.stageDiscoveries);
   $$MilestonesTableTableManager get milestones =>

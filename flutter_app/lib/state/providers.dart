@@ -96,3 +96,16 @@ final finishProvider = StreamProvider<List<Cosmetic>>((ref) {
 final weightsProvider = StreamProvider<List<WeightRow>>((ref) => ref.watch(dbProvider).watchWeights());
 
 final customFoodsProvider = StreamProvider<List<CustomFoodRow>>((ref) => ref.watch(dbProvider).watchCustomFoods());
+
+final checkInsProvider = StreamProvider<List<CheckInRow>>((ref) => ref.watch(dbProvider).watchCheckIns());
+
+class CheckInOffer extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void ask(String kind) => state = kind;
+
+  void clear() => state = null;
+}
+
+final checkInOfferProvider = NotifierProvider<CheckInOffer, String?>(CheckInOffer.new);

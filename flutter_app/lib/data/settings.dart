@@ -74,6 +74,9 @@ class Settings {
     this.rhythmSeen = 0,
     this.weightUnit = 'kg',
     this.restDays = const {},
+    this.savedPresets = '',
+    this.weekPlan = '',
+    this.weekPlanOn = false,
   });
 
   final bool onboarded;
@@ -133,6 +136,9 @@ class Settings {
   final int rhythmSeen;
   final String weightUnit;
   final Set<int> restDays;
+  final String savedPresets;
+  final String weekPlan;
+  final bool weekPlanOn;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -231,6 +237,9 @@ class Settings {
     int? rhythmSeen,
     String? weightUnit,
     Set<int>? restDays,
+    String? savedPresets,
+    String? weekPlan,
+    bool? weekPlanOn,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -290,6 +299,9 @@ class Settings {
       rhythmSeen: rhythmSeen ?? this.rhythmSeen,
       weightUnit: weightUnit ?? this.weightUnit,
       restDays: restDays ?? this.restDays,
+      savedPresets: savedPresets ?? this.savedPresets,
+      weekPlan: weekPlan ?? this.weekPlan,
+      weekPlanOn: weekPlanOn ?? this.weekPlanOn,
     );
   }
 
@@ -351,6 +363,9 @@ class Settings {
         'rhythmSeen': rhythmSeen,
         'weightUnit': weightUnit == 'lb' ? 'lb' : 'kg',
         'restDays': restDays.toList(),
+        'savedPresets': savedPresets,
+        'weekPlan': weekPlan,
+        'weekPlanOn': weekPlanOn,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -413,6 +428,9 @@ class Settings {
       rhythmSeen: (o['rhythmSeen'] as num?)?.toInt() ?? 0,
       weightUnit: o['weightUnit'] == 'lb' ? 'lb' : 'kg',
       restDays: _intSet(o['restDays']),
+      savedPresets: o['savedPresets'] as String? ?? '',
+      weekPlan: o['weekPlan'] as String? ?? '',
+      weekPlanOn: o['weekPlanOn'] == true,
     );
   }
 }
