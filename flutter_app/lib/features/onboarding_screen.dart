@@ -14,6 +14,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
@@ -251,12 +252,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   bool get _bodyUnclear => double.tryParse(weight.text) == null || double.tryParse(height.text) == null || int.tryParse(age.text) == null;
 
-  Widget _pad(List<Widget> children) {
-    return ListView(padding: const EdgeInsets.all(20), children: children);
+  Widget _pad(int scene, List<Widget> children) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+      children: [
+        Center(child: SnapScene(seed: scene, size: 168)),
+        const SizedBox(height: 12),
+        ...children,
+      ],
+    );
   }
 
   Widget _welcome() {
-    return _pad([
+    return _pad(0, [
       const Text('A quiet fasting timer and a meal camera.', style: SnapType.body),
       const SizedBox(height: 16),
       const Center(
@@ -274,7 +282,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _feelWake() {
-    return _pad([
+    return _pad(1, [
       const Text('How familiar does fasting feel?', style: SnapType.body),
       const SizedBox(height: 12),
       _choice('New to fasting', experience == 'new', () => setState(() => experience = 'new')),
@@ -305,7 +313,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _modes() {
-    return _pad([
+    return _pad(2, [
       const Text('Choose what should stay quiet.', style: SnapType.body),
       const SizedBox(height: 12),
       FSwitch(value: gentle, label: const Text('Gentle'), description: const Text('Hides raw numbers and the longest stages.'), onChange: (v) => setState(() => gentle = v)),
@@ -331,7 +339,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _health() {
-    return _pad([
+    return _pad(3, [
       const Text('Fasting is not right for everyone. This acknowledgement is required before the app opens.', style: SnapType.body),
       const SizedBox(height: 16),
       FSwitch(
@@ -346,7 +354,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _body() {
-    return _pad([
+    return _pad(4, [
       const Text(PlatformGuidance.onboardingSkipBody, style: SnapType.body),
       if (_bodyUnclear) ...[
         const SizedBox(height: 8),
@@ -370,7 +378,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _plan() {
     final motion = HapticsService.motionAllowed(context);
-    return _pad([
+    return _pad(5, [
       if (!gentle)
         Center(
           child: StageDial(

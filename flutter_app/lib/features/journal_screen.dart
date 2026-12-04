@@ -24,6 +24,7 @@ import '../widgets/fast_editor.dart';
 import '../widgets/loading_state.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
+import '../widgets/snap_scene.dart';
 import 'journal_enhancements.dart';
 import 'persist.dart';
 
@@ -351,7 +352,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         child: GestureDetector(
         onTap: () => _edit(context, ref, meal, gentle, faith),
         child: RepaintBoundary(child: HairlineCard(
-        child: Column(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _journalThumb(meal),
+            const SizedBox(width: 12),
+            Expanded(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(meal.name, style: SnapType.body.copyWith(fontWeight: FontWeight.w600)),
@@ -391,12 +397,22 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               ],
             ),
           ],
+        )),
+          ],
         ),
       ),
       ),
       ),
       ),
     );
+  }
+
+  Widget _journalThumb(MealRow meal) {
+    final path = meal.photoPath;
+    if (PhotoPresence.exists(path)) {
+      return ClipRRect(borderRadius: BorderRadius.circular(20), child: SnapPhoto(file: File(path!), size: 96, radius: 20));
+    }
+    return const MealMark(size: 96);
   }
 
   Widget _fastCard(FastRow fast, bool gentle, bool faith) {

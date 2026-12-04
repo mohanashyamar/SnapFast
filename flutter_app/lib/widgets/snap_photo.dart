@@ -2,8 +2,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:image/image.dart' as img;
 
-import '../theme/tokens.dart';
+import '../theme/palettes.dart';
 
 /// Remembers photo paths that exist so lists do not stat the disk on every frame.
 class PhotoPresence {
@@ -22,7 +23,7 @@ class PhotoPresence {
 }
 
 /// A decoded photo capped to its display size so scrolling stays light.
-class SnapPhoto extends StatelessWidget {
+class SnapPhoto extends StatefulWidget {
   const SnapPhoto({super.key, this.file, this.bytes, this.size, this.radius = 12});
 
   final File? file;
@@ -31,36 +32,93 @@ class SnapPhoto extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) {
-    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final logical = size ?? MediaQuery.sizeOf(context).shortestSide;
-    final cache = (logical * pixelRatio).round().clamp(1, 2048);
-    final child = bytes != null
-        ? Image.memory(
-            bytes!,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            filterQuality: FilterQuality.medium,
-            cacheWidth: cache,
-            errorBuilder: _fallback,
-          )
-        : file != null
-            ? Image.file(
-                file!,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                filterQuality: FilterQuality.medium,
-                cacheWidth: cache,
-                errorBuilder: _fallback,
-              )
-            : const SizedBox.shrink();
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(width: size, height: size, child: child),
-    );
+  State<SnapPhoto> createState() => _SnapPhotoState();
+}
+
+class _SnapPhotoState extends State<SnapPhoto> {
+  img.Image? _pixels;
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  Widget _fallback(BuildContext context, Object error, StackTrace? stack) {
-    return ColoredBox(color: SnapColors.of(context).sheet);
+  @override
+  void didUpdateWidget(SnapPhoto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.file?.path != widget.file?.path || oldWidget.bytes != widget.bytes || oldWidget.size != widget.size) _load();
   }
+
+  void _load() {
+    _pixels = null;
+    _bytes = null;
+    try {
+      final data = widget.bytes ?? _readSmall(widget.file);
+      if (data == null) return;
+      final logical = widget.size;
+      if (logical == null || logical > 160) {
+        _bytes = data;
+        return;
+      }
+      final decoded = img.decodeImage(data);
+      if (decoded == null) {
+        _bytes = data;
+        return;
+      }
+      final target = logical.round().clamp(1, 128);
+      _pixels = decoded.width == target ? decoded : img.copyResize(decoded, width: target);
+    } on Object {
+      // A missing file or a bad decode keeps the meal wash.
+    }
+  }
+
+  Uint8List? _readSmall(File? file) {
+    if (file == null || !file.existsSync()) return null;
+    if (file.lengthSync() > 2 * 1024 * 1024) return null;
+    return file.readAsBytesSync();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pixels = _pixels;
+    final child = pixels != null
+        ? CustomPaint(painter: _PixelPainter(pixels), child: SizedBox(width: widget.size, height: widget.size))
+        : _bytes == null
+            ? const SizedBox.shrink()
+            : Image.memory(_bytes!, fit: BoxFit.cover, gaplessPlayback: true, filterQuality: FilterQuality.medium);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.radius),
+      child: SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: ColoredBox(color: SnapPalette.of(context).meal.withValues(alpha: 0.2), child: child),
+      ),
+    );
+  }
+}
+
+class _PixelPainter extends CustomPainter {
+  const _PixelPainter(this.image);
+
+  final img.Image image;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    final sx = size.width / image.width;
+    final sy = size.height / image.height;
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final pixel = image.getPixel(x, y);
+        final alpha = pixel.a.round();
+        paint.color = Color.fromARGB(alpha == 0 ? 255 : alpha, pixel.r.round(), pixel.g.round(), pixel.b.round());
+        canvas.drawRect(Rect.fromLTWH(x * sx, y * sy, sx + 0.15, sy + 0.15), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PixelPainter oldDelegate) => oldDelegate.image != image;
 }

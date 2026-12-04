@@ -28,6 +28,7 @@ import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
+import '../widgets/snap_scene.dart';
 import 'persist.dart';
 import 'rhythm_card.dart';
 import '../widgets/live_clock.dart';
@@ -177,7 +178,73 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
         ),
       ),
-      child: ListView(
+      child: LayoutBuilder(builder: (context, box) {
+        final phone = box.maxWidth < 480;
+        final ring = box.maxWidth >= 380 ? 300.0 : 268.0;
+        final hero = <Widget>[
+          if (!settings.faith) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: _stoneBand(context),
+              child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Center(
+            child: StageAura(
+              color: status.inEatingWindow || status.fastingOff ? SnapColors.of(context).label : stageHue(stage, dark: SnapColors.of(context).dark),
+              animate: animate,
+              child: ClockBuilder(
+                builder: (context, now) {
+                  final live = FastingEngine.status(settings.fasting, now);
+                  final liveHours = FastingEngine.elapsedHours(live, now);
+                  final liveStage = FastingEngine.stageAt(live.inEatingWindow || live.fastingOff ? 0 : liveHours);
+                  final liveHeadline = settings.gentle || settings.faith ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting') : liveStage.label;
+                  final liveCenter = settings.gentle || settings.faith
+                      ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
+                      : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
+                  final resting = live.inEatingWindow || live.fastingOff;
+                  return RepaintBoundary(child: StageDial(
+                    hours: resting ? 0 : liveHours,
+                    stages: stages,
+                    finish: DialFinish.of(settings.dialFinish),
+                    headline: liveHeadline,
+                    center: liveCenter,
+                    gentle: settings.gentle,
+                    faith: settings.faith,
+                    cap: settings.gentleSupport,
+                    eating: resting,
+                    size: ring,
+                    arc: resting ? SnapColors.of(context).label : stageHue(liveStage, dark: SnapColors.of(context).dark),
+                    onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
+                  ));
+                },
+              ),
+            ),
+          ),
+          if (!settings.faith)
+            Center(
+              child: TapTarget(
+                onTap: () => _guide(context, settings),
+                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text('Stages', style: SnapType.caption)),
+              ),
+            ),
+          const SizedBox(height: 8),
+          _cta(context, ref, settings, status, clock),
+          Center(
+            child: Semantics(
+              button: true,
+              label: 'Open timer',
+              excludeSemantics: true,
+              child: TapTarget(
+                onTap: () => context.push('/timer'),
+                child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ];
+        return ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
@@ -191,7 +258,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               SnapButton(key: const Key('protocol-open'), variant: .outline, onPress: () => _protocols(context), label: settings.hideScores ? 'Plan' : Protocol.of(settings.protocolId).label),
             ],
           ),
-          const SizedBox(height: 8),
+          if (phone) ...hero,
           const RhythmPlanCard(),
           if (ramadanCount != null) ...[
             const SizedBox(height: SnapSpace.s2),
@@ -235,65 +302,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 feels: RhythmShare.feelsFor(fasts, [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))]),
               ),
             ),
-          if (!settings.faith) ...[
-            const SizedBox(height: 8),
-            SizedBox(
-              height: _stoneBand(context),
-              child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Center(
-            child: StageAura(
-              color: status.inEatingWindow || status.fastingOff ? SnapColors.of(context).label : stageHue(stage, dark: SnapColors.of(context).dark),
-              animate: animate,
-              child: ClockBuilder(
-                builder: (context, now) {
-                  final live = FastingEngine.status(settings.fasting, now);
-                  final liveHours = FastingEngine.elapsedHours(live, now);
-                  final liveStage = FastingEngine.stageAt(live.inEatingWindow || live.fastingOff ? 0 : liveHours);
-                  final liveHeadline = settings.gentle || settings.faith ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting') : liveStage.label;
-                  final liveCenter = settings.gentle || settings.faith
-                      ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
-                      : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
-                  final resting = live.inEatingWindow || live.fastingOff;
-                  return RepaintBoundary(child: StageDial(
-                    hours: resting ? 0 : liveHours,
-                    stages: stages,
-                    finish: DialFinish.of(settings.dialFinish),
-                    headline: liveHeadline,
-                    center: liveCenter,
-                    gentle: settings.gentle,
-                    faith: settings.faith,
-                    cap: settings.gentleSupport,
-                    eating: resting,
-                    arc: resting ? SnapColors.of(context).label : stageHue(liveStage, dark: SnapColors.of(context).dark),
-                    onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
-                  ));
-                },
-              ),
-            ),
-          ),
-          if (!settings.faith)
-            Center(
-              child: TapTarget(
-                onTap: () => _guide(context, settings),
-                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text('Stages', style: SnapType.caption)),
-              ),
-            ),
-          const SizedBox(height: 8),
-          _cta(context, ref, settings, status, clock),
-          Center(
-            child: Semantics(
-              button: true,
-              label: 'Open timer',
-              excludeSemantics: true,
-              child: TapTarget(
-                onTap: () => context.push('/timer'),
-                child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
-              ),
-            ),
-          ),
+          if (!phone) ...hero,
           const SizedBox(height: 12),
           WaterVessel(
             fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
@@ -356,7 +365,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
-                      SizedBox(width: 40, height: 40, child: Center(child: _thumb(meal))),
+                      SizedBox(width: 64, height: 64, child: Center(child: _thumb(meal))),
                       const SizedBox(width: 10),
                       Expanded(child: Text(meal.name, style: SnapType.body)),
                       Text(_hm(DateTime.fromMillisecondsSinceEpoch(meal.timestamp)), style: SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label))),
@@ -366,7 +375,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
         ],
-      ),
+      );
+      }),
     );
   }
 
@@ -423,10 +433,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
 
   Widget _cta(BuildContext context, WidgetRef ref, Settings settings, FastingStatus status, DateTime clock) {
     if (status.fastingOff || status.inEatingWindow) {
-      return SnapButton(onPress: () => context.push('/snap'), label: 'Snap a meal');
+      return SnapButton(expand: true, onPress: () => context.push('/snap'), label: 'Snap a meal');
     }
     if (status.manualFast) {
       return SnapButton(
+        expand: true,
         label: 'End fast',
         onPress: () async {
           final now = LiveClock.read(context);
@@ -451,6 +462,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       );
     }
     return SnapButton(
+      expand: true,
       label: 'Start fast',
       onPress: () {
         final now = LiveClock.read(context);
@@ -524,9 +536,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   Widget _thumb(MealRow meal) {
     final path = meal.photoPath;
     if (PhotoPresence.exists(path)) {
-      return SnapPhoto(file: File(path!), size: 40, radius: 8);
+      return ClipRRect(borderRadius: BorderRadius.circular(16), child: SnapPhoto(file: File(path!), size: 64, radius: 16));
     }
-    return Container(width: 10, height: 10, decoration: BoxDecoration(color: SnapTokens.meal, borderRadius: BorderRadius.circular(99)));
+    return const MealMark(size: 64);
   }
 
   Future<void> _protocols(BuildContext context) {
