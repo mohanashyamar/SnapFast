@@ -16,6 +16,7 @@ class ProOfferCard extends StatelessWidget {
     required this.buttonKey,
     required this.onPress,
     this.primary = false,
+    this.badge,
     this.showButton = true,
     this.selected = false,
   });
@@ -27,6 +28,9 @@ class ProOfferCard extends StatelessWidget {
   final Key buttonKey;
   final VoidCallback onPress;
   final bool primary;
+
+  /// Draws the Best value mark. Defaults to [primary]. Pass false when no store price is loaded.
+  final bool? badge;
   final bool showButton;
   final bool selected;
 
@@ -44,7 +48,7 @@ class ProOfferCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (primary) ...[
+            if (badge ?? primary) ...[
               Text('Best value', style: SnapType.caption.copyWith(color: accent)),
               const SizedBox(height: SnapSpace.s2),
             ],

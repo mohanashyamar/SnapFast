@@ -54,9 +54,13 @@ class SurfaceCopy {
   static const proMonthly = 'Monthly';
   static const proYearly = 'Yearly';
   static const proLifetime = 'Lifetime';
+  static const proYearlyDetail = 'One payment a year';
+  static const proMonthlyDetail = 'Billed each month';
+  static const proLifetimeDetail = 'One payment, on this phone';
   static const proRestore = 'Restore purchases';
   static const proWaiting = 'Waiting for the store price.';
   static const proNoPlan = 'The store has no plan yet.';
+  static const proPricesPending = 'Prices will show here once the store lists SnapFast Pro.';
   static const backupOffline = 'Backup is offline. This build has no account set up.';
   static const accountOffline = 'Account deletion is offline. This build has no account set up.';
   static const accountMissing = 'There is no account to delete.';

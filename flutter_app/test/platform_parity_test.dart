@@ -8,6 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:snapfast/app.dart';
 import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
+import 'package:snapfast/domain/surface_copy.dart';
 import 'package:snapfast/platform/billing.dart';
 import 'package:snapfast/platform/google_client.dart';
 import 'package:snapfast/platform/health_sync.dart';
@@ -17,6 +18,7 @@ import 'package:snapfast/platform/wallpaper.dart';
 import 'package:snapfast/platform/wear.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/palettes.dart';
+import 'package:snapfast/widgets/chrome.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -209,9 +211,10 @@ void main() {
     await tester.tap(find.text('SnapFast Pro'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('pro-yearly')));
-    await tester.tap(find.byKey(const Key('pro-yearly')));
-    await tester.pumpAndSettle();
-    expect(find.text('The store has no plan yet.'), findsWidgets);
+    expect(find.text(SurfaceCopy.proPricesPending), findsOneWidget);
+    expect(find.text(SurfaceCopy.proYearlyDetail), findsOneWidget);
+    expect(find.text('Best value'), findsNothing);
+    expect(tester.widget<SnapButton>(find.byKey(const Key('pro-yearly'))).onPress == null, isTrue);
     await _reveal(tester, find.byKey(const Key('pro-restore')));
     await tester.tap(find.byKey(const Key('pro-restore')));
     await tester.pumpAndSettle();

@@ -171,23 +171,6 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 8),
           FButton(key: const Key('backup-restore'), variant: .outline, onPress: account.configured ? hub.download : null, child: const _FitLabel('Restore')),
           const SizedBox(height: 16),
-          const MicroLabel('Account'),
-          const SizedBox(height: 8),
-          if (!account.configured) ...[
-            Text(SurfaceCopy.accountOffline, style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
-            const SizedBox(height: 8),
-          ],
-          FButton(
-            key: const Key('delete-account'),
-            variant: .outline,
-            onPress: () => showSnapSheet<void>(
-              context: context,
-              title: 'Delete account',
-              child: _DeleteAccountSheet(onDelete: hub.deleteSignedInAccount),
-            ),
-            child: const _FitLabel('Delete account'),
-          ),
-          const SizedBox(height: 16),
           const MicroLabel('Export'),
           const SizedBox(height: 8),
           FButton(
@@ -243,6 +226,28 @@ class AccountPage extends ConsumerWidget {
               );
             },
             child: const _FitLabel('Import fast history'),
+          ),
+          const SizedBox(height: SnapSpace.s8),
+          const MicroLabel('Delete account'),
+          const SizedBox(height: 8),
+          if (!account.canBackup) ...[
+            Text(
+              account.configured ? SurfaceCopy.accountMissing : SurfaceCopy.accountOffline,
+              style: SnapType.body.copyWith(color: SnapColors.of(context).text),
+            ),
+            const SizedBox(height: 8),
+          ],
+          FButton(
+            key: const Key('delete-account'),
+            variant: account.canBackup ? .destructive : .outline,
+            onPress: account.canBackup
+                ? () => showSnapSheet<void>(
+                      context: context,
+                      title: 'Delete account',
+                      child: _DeleteAccountSheet(onDelete: hub.deleteSignedInAccount),
+                    )
+                : null,
+            child: const _FitLabel('Delete account'),
           ),
         ],
       ),
@@ -331,10 +336,11 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.sparkles,
           title: SurfaceCopy.proYearly,
-          price: _planPrice(hub, BillingLogic.yearly),
+          price: _planPrice(hub, BillingLogic.yearly, SurfaceCopy.proYearlyDetail),
           waiting: false,
           buttonKey: const Key('pro-yearly-plan'),
           primary: true,
+          badge: _planListed(hub, BillingLogic.yearly),
           selected: selected == BillingLogic.yearly,
           showButton: false,
           onPress: () => setState(() => selected = BillingLogic.yearly),
@@ -343,7 +349,7 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.calendar,
           title: SurfaceCopy.proMonthly,
-          price: _planPrice(hub, BillingLogic.monthly),
+          price: _planPrice(hub, BillingLogic.monthly, SurfaceCopy.proMonthlyDetail),
           waiting: false,
           buttonKey: const Key('pro-monthly'),
           selected: selected == BillingLogic.monthly,
@@ -354,7 +360,7 @@ class _PlanPickerState extends State<_PlanPicker> {
         ProOfferCard(
           icon: FLucideIcons.infinity,
           title: SurfaceCopy.proLifetime,
-          price: _planPrice(hub, BillingLogic.lifetime),
+          price: _planPrice(hub, BillingLogic.lifetime, SurfaceCopy.proLifetimeDetail),
           waiting: false,
           buttonKey: const Key('pro-lifetime'),
           selected: selected == BillingLogic.lifetime,
@@ -362,6 +368,15 @@ class _PlanPickerState extends State<_PlanPicker> {
           onPress: () => setState(() => selected = BillingLogic.lifetime),
         ),
         const SizedBox(height: SnapSpace.s4),
+        if (hub.plans.isEmpty) ...[
+          Text(
+            SurfaceCopy.proPricesPending,
+            key: const Key('pro-prices'),
+            textAlign: TextAlign.center,
+            style: SnapType.body.copyWith(color: SnapColors.of(context).label),
+          ),
+          const SizedBox(height: SnapSpace.s3),
+        ],
         SnapButton(
           key: const Key('pro-yearly'),
           expand: true,
@@ -389,11 +404,13 @@ class _PlanPickerState extends State<_PlanPicker> {
   }
 }
 
-String _planPrice(MeHub hub, String id) {
+String _planPrice(MeHub hub, String id, String descriptor) {
   final plan = hub.plans.where((item) => item.basePlanId == id).firstOrNull;
-  if (plan == null) return SurfaceCopy.proNoPlan;
+  if (plan == null) return descriptor;
   return plan.hasTrial ? '${plan.price} · 7 day trial' : plan.price;
 }
+
+bool _planListed(MeHub hub, String id) => hub.plans.any((plan) => plan.basePlanId == id);
 
 class _DeleteAccountSheet extends StatefulWidget {
   const _DeleteAccountSheet({required this.onDelete});

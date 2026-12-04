@@ -330,6 +330,11 @@ Future<void> _dragUntil(WidgetTester tester, Finder target) async {
 Future<void> _aboveNav(WidgetTester tester, Finder target, String name) async {
   double navTop() => tester.getRect(find.byKey(const Key('snap-tab'))).top;
   for (var i = 0; i < 14; i++) {
+    if (target.evaluate().isEmpty) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -140));
+      await tester.pumpAndSettle();
+      continue;
+    }
     final rect = tester.getRect(target);
     if (rect.top >= 0 && rect.bottom <= navTop() + 0.5 && rect.height > 0) return;
     final delta = rect.top < 0 ? 120.0 : -140.0;
