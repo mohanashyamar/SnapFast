@@ -1,10 +1,10 @@
 # SnapFast privacy
 
-This page is the honest description of the 2.10 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
+This page is the honest description of the 2.11 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
 
 ## What stays on the phone
 
-Meals, fasts, water, weight, body measurements, custom foods, fiber, sugar, sodium, recipes, meal plans, lessons, the starter plan, and settings stay on the phone. A progress PDF is made on the phone and leaves only if you share it yourself. An encrypted backup leaves the phone only if you sign in and tap Back up. SnapFast cannot read that backup. A lost passphrase cannot be recovered.
+Meals, fasts, water, weight, body measurements, custom foods, fiber, sugar, sodium, recipes, meal plans, lessons, the starter plan, challenges, and settings stay on the phone. A challenge never leaves the phone. An optional circle can share only the fasting signal you choose, such as fasting now or finished a fast today. It does not share weight, meals, or photos. You can leave or delete what you wrote. A progress PDF is made on the phone and leaves only if you share it yourself. An encrypted backup leaves the phone only if you sign in and tap Back up. SnapFast cannot read that backup. A lost passphrase cannot be recovered.
 
 ## What can leave the phone
 

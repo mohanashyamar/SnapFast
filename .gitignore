@@ -21,6 +21,7 @@ google-services.json
 .firebase/
 firebase-debug.log
 firestore-debug.log
+firestore/node_modules/
 ui-debug.log
 *-firebase-adminsdk-*.json
 *service-account*.json

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import '../data/db.dart';
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
+import '../domain/watch_link.dart';
+import '../platform/watch_bridge.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -58,6 +62,7 @@ class _TimerBody extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
         children: [
           const CheckInBanner(),
+          const _WatchSync(),
           const _TimerLive(),
           const SizedBox(height: 18),
           const MicroLabel('Protocol'),
@@ -123,6 +128,55 @@ class _TimerBody extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _WatchSync extends ConsumerStatefulWidget {
+  const _WatchSync();
+
+  @override
+  ConsumerState<_WatchSync> createState() => _WatchSyncState();
+}
+
+class _WatchSyncState extends ConsumerState<_WatchSync> {
+  @override
+  void initState() {
+    super.initState();
+    final settings = ref.read(settingsProvider);
+    unawaited(WatchBridge.push(WatchSnapshot.of(fasting: settings.activeFastStartMs > 0, gentle: settings.gentle, sinceMs: settings.activeFastStartMs)));
+    WatchBridge.listen((command) {
+      unawaited(_command(command));
+    });
+  }
+
+  Future<void> _command(String command) async {
+    final settings = ref.read(settingsProvider);
+    if (command == 'start' && settings.activeFastStartMs == 0) {
+      final since = DateTime.now().millisecondsSinceEpoch;
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
+      await WatchBridge.push(WatchSnapshot.of(fasting: true, gentle: settings.gentle, sinceMs: since));
+    }
+    if (command == 'end' && settings.activeFastStartMs > 0) {
+      final now = DateTime.now();
+      final status = FastingEngine.status(settings.fasting, now);
+      await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(
+            startMs: settings.activeFastStartMs,
+            endMs: Value(now.millisecondsSinceEpoch),
+            targetHours: status.targetHours,
+            protocolId: settings.protocolId,
+          ));
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+      await WatchBridge.push(WatchSnapshot.of(fasting: false, gentle: settings.gentle, sinceMs: 0));
+    }
+  }
+
+  @override
+  void dispose() {
+    WatchBridge.listen(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _TimerLive extends ConsumerWidget {
@@ -195,6 +249,7 @@ class _TimerLive extends ConsumerWidget {
                     ref.read(checkInOfferProvider.notifier).ask('fast');
                     if (!context.mounted) return;
                     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
+                    unawaited(WatchBridge.push(WatchSnapshot.of(fasting: false, gentle: settings.gentle, sinceMs: 0)));
                   },
                   label: 'End fast',
                 ),
@@ -213,7 +268,9 @@ class _TimerLive extends ConsumerWidget {
           SnapButton(
             onPress: () {
               final now = LiveClock.read(context);
-              ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+              final since = now.millisecondsSinceEpoch;
+              ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
+              unawaited(WatchBridge.push(WatchSnapshot.of(fasting: true, gentle: settings.gentle, sinceMs: since)));
             },
             label: 'Start fast',
           ),

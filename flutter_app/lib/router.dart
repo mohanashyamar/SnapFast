@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/challenges_page.dart';
+import 'features/circles_page.dart';
 import 'features/coach_page.dart';
 import 'features/measures_page.dart';
 import 'features/recipes_page.dart';
@@ -67,6 +69,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'recipes', pageBuilder: (context, state) => _slide(state, const RecipesPage())),
                 GoRoute(path: 'measures', pageBuilder: (context, state) => _slide(state, const MeasuresPage())),
                 GoRoute(path: 'report', pageBuilder: (context, state) => _slide(state, const ReportPage())),
+                GoRoute(path: 'circles', pageBuilder: (context, state) => _slide(state, const CirclesPage())),
+                GoRoute(path: 'challenges', pageBuilder: (context, state) => _slide(state, const ChallengesPage())),
               ],
             ),
           ]),

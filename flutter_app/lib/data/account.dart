@@ -117,4 +117,26 @@ class AccountService {
     await db.collection('users').doc(uid).collection('backup').doc('meta').delete();
     await u.delete();
   }
+
+  /// Email-link sign-in for a circle. Returns false until a continue URL is set.
+  Future<bool> sendEmailLink(String email) async {
+    const url = AppConfig.emailLinkUrl;
+    if (!configured || !url.startsWith('https://') || !email.contains('@')) return false;
+    await FirebaseAuth.instance.sendSignInLinkToEmail(
+      email: email.trim(),
+      actionCodeSettings: ActionCodeSettings(
+        url: url,
+        handleCodeInApp: true,
+        androidPackageName: AppConfig.circleAndroidPackage,
+        androidInstallApp: true,
+        iOSBundleId: AppConfig.circleIosBundle,
+      ),
+    );
+    return true;
+  }
+
+  Future<void> completeEmailLink(String email, String link) async {
+    if (!configured || !link.contains('oobCode')) return;
+    await FirebaseAuth.instance.signInWithEmailLink(email: email.trim(), emailLink: link);
+  }
 }

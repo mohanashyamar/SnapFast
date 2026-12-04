@@ -183,6 +183,8 @@ class BackupDocument {
     'showNutrients',
     'measureUnit',
     'recipePlan',
+    'challengePlan',
+    'circleShare',
   };
 
   static const formatVersion = 2;

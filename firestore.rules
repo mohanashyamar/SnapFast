@@ -1,11 +1,30 @@
 rules_version = '2';
-// SnapFast v1.1: each signed-in user can read and write only their own encrypted backup.
-// Anonymous users (App Check quota uid) get no storage. Everything else is denied.
+// Backup stays private to a non-anonymous account.
+// A circle may share only a chosen fasting signal. There is no ranking collection.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMember(circleId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid));
+    }
+    function pulseOk() {
+      return request.resource.data.keys().hasOnly(['share', 'status'])
+        && request.resource.data.share in ['off', 'fasting', 'finished', 'both']
+        && request.resource.data.status in ['quiet', 'fasting', 'finished']
+        && (
+          (request.resource.data.share == 'off' && request.resource.data.status == 'quiet')
+          || (request.resource.data.share == 'fasting' && request.resource.data.status in ['quiet', 'fasting'])
+          || (request.resource.data.share == 'finished' && request.resource.data.status in ['quiet', 'finished'])
+          || (request.resource.data.share == 'both' && request.resource.data.status in ['quiet', 'fasting', 'finished'])
+        );
+    }
+
     match /users/{uid} {
       function isOwner() {
-        return request.auth != null && request.auth.uid == uid
+        return signedIn() && request.auth.uid == uid
           && request.auth.token.firebase.sign_in_provider != 'anonymous';
       }
       allow read, delete: if isOwner();
@@ -23,6 +42,134 @@ service cloud.firestore {
           && request.resource.data.d is bytes && request.resource.data.d.size() <= 700000;
       }
     }
+
+    match /circles/{circleId} {
+      allow get: if isMember(circleId);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.auth.uid == request.resource.data.ownerUid
+        && request.resource.data.keys().hasOnly(['ownerUid', 'name', 'inviteCode', 'memberCount'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 32
+        && request.resource.data.inviteCode is string
+        && request.resource.data.inviteCode.size() == 8
+        && request.resource.data.memberCount == 1
+        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.circleId == circleId
+        && getAfter(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid)).data.uid == request.auth.uid;
+      allow update: if signedIn() && (
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+          && request.resource.data.memberCount == resource.data.memberCount + 1
+          && request.resource.data.memberCount <= 12
+          && !exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid)).data.uid == request.auth.uid
+        ) || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+          && request.resource.data.memberCount == resource.data.memberCount - 1
+          && request.resource.data.memberCount >= 1
+          && exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid))
+          && !existsAfter(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid))
+        )
+      );
+      allow delete: if signedIn()
+        && resource.data.memberCount == 1
+        && exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid));
+
+      match /members/{memberId} {
+        allow get, list: if isMember(circleId);
+        allow create: if signedIn() && request.auth.uid == memberId
+          && request.resource.data.keys().hasOnly(['uid', 'name'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 24
+          && (
+            (
+              getAfter(/databases/$(database)/documents/circles/$(circleId)).data.ownerUid == request.auth.uid
+              && getAfter(/databases/$(database)/documents/circles/$(circleId)).data.memberCount == 1
+            ) || (
+              get(/databases/$(database)/documents/circles/$(circleId)).data.memberCount < 12
+              && getAfter(/databases/$(database)/documents/circles/$(circleId)).data.memberCount == get(/databases/$(database)/documents/circles/$(circleId)).data.memberCount + 1
+              && exists(/databases/$(database)/documents/invites/$(get(/databases/$(database)/documents/circles/$(circleId)).data.inviteCode))
+            )
+          );
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == memberId;
+      }
+
+      match /pulses/{pulseId} {
+        allow get: if isMember(circleId)
+          && !exists(/databases/$(database)/documents/blocks/$(pulseId)/targets/$(request.auth.uid));
+        allow list: if false;
+        allow create: if signedIn() && request.auth.uid == pulseId && pulseOk()
+          && existsAfter(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid));
+        allow update: if signedIn() && request.auth.uid == pulseId && isMember(circleId) && pulseOk();
+        allow delete: if signedIn() && request.auth.uid == pulseId;
+      }
+
+      match /cheers/{cheerId} {
+        allow get, list: if isMember(circleId);
+        allow create: if isMember(circleId)
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'kind'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid is string
+          && request.resource.data.toUid != request.auth.uid
+          && request.resource.data.kind == 'cheer'
+          && exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.resource.data.toUid))
+          && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.toUid)/targets/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid)/targets/$(request.resource.data.toUid));
+        allow update: if false;
+        allow delete: if signedIn() && resource.data.fromUid == request.auth.uid;
+      }
+
+      match /reports/{reportId} {
+        allow create: if isMember(circleId)
+          && request.resource.data.keys().hasOnly(['fromUid', 'targetUid', 'note'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.targetUid is string
+          && request.resource.data.note is string
+          && request.resource.data.note.size() > 0
+          && request.resource.data.note.size() <= 140;
+        allow read: if signedIn() && resource.data.fromUid == request.auth.uid;
+        allow update: if false;
+        allow delete: if signedIn() && resource.data.fromUid == request.auth.uid;
+      }
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn() && code.size() == 8;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.auth.uid == request.resource.data.ownerUid
+        && request.resource.data.keys().hasOnly(['circleId', 'ownerUid'])
+        && request.resource.data.circleId is string
+        && existsAfter(/databases/$(database)/documents/circles/$(request.resource.data.circleId));
+      allow update: if false;
+      allow delete: if signedIn() && (
+        request.auth.uid == resource.data.ownerUid
+        || !existsAfter(/databases/$(database)/documents/circles/$(resource.data.circleId))
+      );
+    }
+
+    match /memberships/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['circleId'])
+        && request.resource.data.circleId is string
+        && existsAfter(/databases/$(database)/documents/circles/$(request.resource.data.circleId)/members/$(uid));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /blocks/{uid}/targets/{other} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && other != uid
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == other;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
