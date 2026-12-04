@@ -1,0 +1,1417 @@
+screen_id,surface,criterion,score,justification
+S01,Onboarding welcome,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S01,Onboarding welcome,n2,4,Copy is English and does not scold a missed day.
+S01,Onboarding welcome,n3,4,Just start skips the rest. Back exists after the first step.
+S01,Onboarding welcome,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S01,Onboarding welcome,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S01,Onboarding welcome,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S01,Onboarding welcome,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S01,Onboarding welcome,n8,2,A large empty sage field sits between the sentence and the ring. ui-audit-v4/before/360x800/onboarding-0-light.png.
+S01,Onboarding welcome,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S01,Onboarding welcome,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S01,Onboarding welcome,hierarchy,2,The empty field is taller than the sentence and the ring combined on a tall phone.
+S01,Onboarding welcome,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S01,Onboarding welcome,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S01,Onboarding welcome,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S01,Onboarding welcome,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S01,Onboarding welcome,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S01,Onboarding welcome,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S01,Onboarding welcome,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S01,Onboarding welcome,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S01,Onboarding welcome,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S01,Onboarding welcome,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S01,Onboarding welcome,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S01,Onboarding welcome,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S01,Onboarding welcome,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S02,Onboarding wake,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S02,Onboarding wake,n2,4,Copy is English and does not scold a missed day.
+S02,Onboarding wake,n3,4,Just start skips the rest. Back exists after the first step.
+S02,Onboarding wake,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S02,Onboarding wake,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S02,Onboarding wake,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S02,Onboarding wake,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S02,Onboarding wake,n8,3,The welcome step leaves a tall empty sage field between the sentence and the ring.
+S02,Onboarding wake,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S02,Onboarding wake,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S02,Onboarding wake,hierarchy,3,"The sentence, then empty field, then the ring, then two actions. The empty field is the largest region."
+S02,Onboarding wake,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S02,Onboarding wake,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S02,Onboarding wake,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S02,Onboarding wake,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S02,Onboarding wake,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S02,Onboarding wake,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S02,Onboarding wake,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S02,Onboarding wake,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S02,Onboarding wake,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S02,Onboarding wake,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S02,Onboarding wake,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S02,Onboarding wake,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S02,Onboarding wake,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S03,Onboarding modes,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S03,Onboarding modes,n2,4,Copy is English and does not scold a missed day.
+S03,Onboarding modes,n3,4,Just start skips the rest. Back exists after the first step.
+S03,Onboarding modes,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S03,Onboarding modes,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S03,Onboarding modes,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S03,Onboarding modes,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S03,Onboarding modes,n8,3,The welcome step leaves a tall empty sage field between the sentence and the ring.
+S03,Onboarding modes,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S03,Onboarding modes,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S03,Onboarding modes,hierarchy,3,"The sentence, then empty field, then the ring, then two actions. The empty field is the largest region."
+S03,Onboarding modes,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S03,Onboarding modes,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S03,Onboarding modes,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S03,Onboarding modes,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S03,Onboarding modes,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S03,Onboarding modes,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S03,Onboarding modes,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S03,Onboarding modes,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S03,Onboarding modes,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S03,Onboarding modes,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S03,Onboarding modes,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S03,Onboarding modes,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S03,Onboarding modes,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S04,Onboarding health,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S04,Onboarding health,n2,4,Copy is English and does not scold a missed day.
+S04,Onboarding health,n3,4,Just start skips the rest. Back exists after the first step.
+S04,Onboarding health,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S04,Onboarding health,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S04,Onboarding health,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S04,Onboarding health,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S04,Onboarding health,n8,3,The welcome step leaves a tall empty sage field between the sentence and the ring.
+S04,Onboarding health,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S04,Onboarding health,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S04,Onboarding health,hierarchy,3,"The sentence, then empty field, then the ring, then two actions. The empty field is the largest region."
+S04,Onboarding health,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S04,Onboarding health,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S04,Onboarding health,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S04,Onboarding health,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S04,Onboarding health,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S04,Onboarding health,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S04,Onboarding health,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S04,Onboarding health,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S04,Onboarding health,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S04,Onboarding health,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S04,Onboarding health,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S04,Onboarding health,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S04,Onboarding health,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S05,Onboarding body,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S05,Onboarding body,n2,4,Copy is English and does not scold a missed day.
+S05,Onboarding body,n3,4,Just start skips the rest. Back exists after the first step.
+S05,Onboarding body,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S05,Onboarding body,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S05,Onboarding body,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S05,Onboarding body,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S05,Onboarding body,n8,3,The welcome step leaves a tall empty sage field between the sentence and the ring.
+S05,Onboarding body,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S05,Onboarding body,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S05,Onboarding body,hierarchy,3,"The sentence, then empty field, then the ring, then two actions. The empty field is the largest region."
+S05,Onboarding body,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S05,Onboarding body,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S05,Onboarding body,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S05,Onboarding body,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S05,Onboarding body,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S05,Onboarding body,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S05,Onboarding body,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S05,Onboarding body,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S05,Onboarding body,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S05,Onboarding body,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S05,Onboarding body,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S05,Onboarding body,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S05,Onboarding body,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S06,Onboarding plan,n1,4,Step n of 6 is on the page. The footer says what the next tap does.
+S06,Onboarding plan,n2,4,Copy is English and does not scold a missed day.
+S06,Onboarding plan,n3,4,Just start skips the rest. Back exists after the first step.
+S06,Onboarding plan,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S06,Onboarding plan,n5,4,Health acknowledgement cannot be skipped. The test widget_test covers that.
+S06,Onboarding plan,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S06,Onboarding plan,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S06,Onboarding plan,n8,3,The welcome step leaves a tall empty sage field between the sentence and the ring.
+S06,Onboarding plan,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S06,Onboarding plan,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S06,Onboarding plan,hierarchy,3,"The sentence, then empty field, then the ring, then two actions. The empty field is the largest region."
+S06,Onboarding plan,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S06,Onboarding plan,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S06,Onboarding plan,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S06,Onboarding plan,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S06,Onboarding plan,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S06,Onboarding plan,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S06,Onboarding plan,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S06,Onboarding plan,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S06,Onboarding plan,target_48,4,Continue is a full-width button. Just start is a TapTarget. The decorative dial uses onTap _noop at onboarding_screen.dart:295.
+S06,Onboarding plan,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S06,Onboarding plan,text_scale,5,a11y_test.dart:404 pumps Onboarding at text scale 2.0 on 320 and 360.
+S06,Onboarding plan,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S06,Onboarding plan,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S07,Today eating,n1,3,The ring shows a stage and a time. The line under it can describe the eating window even when a fast is running.
+S07,Today eating,n2,4,Copy is English and does not scold a missed day.
+S07,Today eating,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S07,Today eating,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S07,Today eating,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S07,Today eating,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S07,Today eating,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S07,Today eating,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S07,Today eating,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S07,Today eating,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S07,Today eating,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S07,Today eating,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S07,Today eating,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S07,Today eating,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S07,Today eating,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S07,Today eating,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S07,Today eating,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S07,Today eating,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S07,Today eating,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S07,Today eating,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S07,Today eating,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S07,Today eating,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S07,Today eating,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S07,Today eating,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S08,Today start-fast,n1,3,The ring shows a stage and a time. The line under it can describe the eating window even when a fast is running.
+S08,Today start-fast,n2,4,Copy is English and does not scold a missed day.
+S08,Today start-fast,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S08,Today start-fast,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S08,Today start-fast,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S08,Today start-fast,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S08,Today start-fast,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S08,Today start-fast,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S08,Today start-fast,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S08,Today start-fast,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S08,Today start-fast,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S08,Today start-fast,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S08,Today start-fast,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S08,Today start-fast,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S08,Today start-fast,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S08,Today start-fast,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S08,Today start-fast,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S08,Today start-fast,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S08,Today start-fast,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S08,Today start-fast,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S08,Today start-fast,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S08,Today start-fast,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S08,Today start-fast,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S08,Today start-fast,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S09,Today running,n1,2,The ring shows a 5:00 fast while the line says Ends at 20:00 and the card says Eating until 20:00. today-running-light.png.
+S09,Today running,n2,4,Copy is English and does not scold a missed day.
+S09,Today running,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S09,Today running,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S09,Today running,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S09,Today running,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S09,Today running,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S09,Today running,n8,3,The rhythm card repeats an eating-window line that the ring contradicts.
+S09,Today running,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S09,Today running,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S09,Today running,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S09,Today running,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S09,Today running,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S09,Today running,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S09,Today running,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S09,Today running,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S09,Today running,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S09,Today running,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S09,Today running,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S09,Today running,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S09,Today running,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S09,Today running,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S09,Today running,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S09,Today running,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S10,Today after end,n1,2,After End fast the captured frame is the eating home. The Fast complete sheet is not visible. today-complete-light.png. The sheet is coded at today_screen.dart:682.
+S10,Today after end,n2,4,Copy is English and does not scold a missed day.
+S10,Today after end,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S10,Today after end,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S10,Today after end,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S10,Today after end,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S10,Today after end,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S10,Today after end,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S10,Today after end,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S10,Today after end,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S10,Today after end,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S10,Today after end,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S10,Today after end,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S10,Today after end,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S10,Today after end,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S10,Today after end,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S10,Today after end,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S10,Today after end,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S10,Today after end,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S10,Today after end,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S10,Today after end,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S10,Today after end,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S10,Today after end,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S10,Today after end,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S11,Today empty,n1,3,The ring shows a stage and a time. The line under it can describe the eating window even when a fast is running.
+S11,Today empty,n2,4,Copy is English and does not scold a missed day.
+S11,Today empty,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S11,Today empty,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S11,Today empty,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S11,Today empty,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S11,Today empty,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S11,Today empty,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S11,Today empty,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S11,Today empty,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S11,Today empty,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S11,Today empty,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S11,Today empty,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S11,Today empty,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S11,Today empty,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S11,Today empty,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S11,Today empty,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S11,Today empty,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S11,Today empty,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S11,Today empty,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S11,Today empty,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S11,Today empty,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S11,Today empty,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S11,Today empty,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S12,Today with history,n1,3,The ring shows a stage and a time. The line under it can describe the eating window even when a fast is running.
+S12,Today with history,n2,4,Copy is English and does not scold a missed day.
+S12,Today with history,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S12,Today with history,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S12,Today with history,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S12,Today with history,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S12,Today with history,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S12,Today with history,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S12,Today with history,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S12,Today with history,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S12,Today with history,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S12,Today with history,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S12,Today with history,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S12,Today with history,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S12,Today with history,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S12,Today with history,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S12,Today with history,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S12,Today with history,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S12,Today with history,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S12,Today with history,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S12,Today with history,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S12,Today with history,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S12,Today with history,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S12,Today with history,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S13,Today gentle,n1,4,The center says Eating and the line says the window is open. No digits. today-gentle-light.png.
+S13,Today gentle,n2,5,"Gentle copy hides the clock and the stage name, which is the mode the person chose."
+S13,Today gentle,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S13,Today gentle,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S13,Today gentle,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S13,Today gentle,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S13,Today gentle,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S13,Today gentle,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S13,Today gentle,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S13,Today gentle,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S13,Today gentle,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S13,Today gentle,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S13,Today gentle,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S13,Today gentle,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S13,Today gentle,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S13,Today gentle,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S13,Today gentle,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S13,Today gentle,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S13,Today gentle,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S13,Today gentle,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S13,Today gentle,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S13,Today gentle,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S13,Today gentle,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S13,Today gentle,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S14,Today faith,n1,4,The center says Eating. There is no weekday row and no stage name. today-faith-light.png.
+S14,Today faith,n2,5,Faith copy stays plain. The window line mentions iftar and suhoor without an icon of either.
+S14,Today faith,n3,3,Start fast and End fast commit on one tap. There is no undo.
+S14,Today faith,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S14,Today faith,n5,3,Nothing asks before a fast starts or ends. The only preview is the protocol sheet.
+S14,Today faith,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S14,Today faith,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S14,Today faith,n8,4,The ring is the one large object. The rhythm card repeats the window once you scroll.
+S14,Today faith,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S14,Today faith,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S14,Today faith,hierarchy,4,"Greeting, pills, ring, then the button, in that order on a 360-wide phone."
+S14,Today faith,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S14,Today faith,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S14,Today faith,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S14,Today faith,iconography,5,No religious image. The same SnapMark is used.
+S14,Today faith,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S14,Today faith,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S14,Today faith,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S14,Today faith,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S14,Today faith,target_48,3,"At 360 the weekday slot is under 48, so the stone drops TapTarget and uses a GestureDetector. today_screen.dart."
+S14,Today faith,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S14,Today faith,text_scale,5,a11y_test.dart:396 pumps Today at text scale 2.0 on 320 and 360 and expects no exception.
+S14,Today faith,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S14,Today faith,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S15,Journal,n1,4,The header names the tab. Selected chips show the current filter.
+S15,Journal,n2,3,"The day total can read 1 meals. The day names themselves fit, including Yesterday."
+S15,Journal,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S15,Journal,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S15,Journal,n5,3,Delete and re-log do not ask a second time.
+S15,Journal,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S15,Journal,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S15,Journal,n8,4,One column of cards. Filters wrap instead of clipping.
+S15,Journal,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S15,Journal,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S15,Journal,hierarchy,4,"Title, then the control row, then the content card."
+S15,Journal,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S15,Journal,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S15,Journal,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S15,Journal,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S15,Journal,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S15,Journal,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S15,Journal,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S15,Journal,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S15,Journal,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S15,Journal,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S15,Journal,text_scale,5,"Journal, Progress, and the Me tab are in the 2.0x loop at a11y_test.dart:398."
+S15,Journal,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S15,Journal,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S16,Journal empty,n1,4,The header names the tab. Selected chips show the current filter.
+S16,Journal empty,n2,4,Copy is English and does not scold a missed day.
+S16,Journal empty,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S16,Journal empty,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S16,Journal empty,n5,3,Delete and re-log do not ask a second time.
+S16,Journal empty,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S16,Journal empty,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S16,Journal empty,n8,4,One column of cards. Filters wrap instead of clipping.
+S16,Journal empty,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S16,Journal empty,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S16,Journal empty,hierarchy,4,"Title, then the control row, then the content card."
+S16,Journal empty,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S16,Journal empty,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S16,Journal empty,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S16,Journal empty,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S16,Journal empty,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S16,Journal empty,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S16,Journal empty,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S16,Journal empty,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S16,Journal empty,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S16,Journal empty,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S16,Journal empty,text_scale,5,"Journal, Progress, and the Me tab are in the 2.0x loop at a11y_test.dart:398."
+S16,Journal empty,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S16,Journal empty,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S17,Progress,n1,4,The header names the tab. Selected chips show the current filter.
+S17,Progress,n2,4,Copy is English and does not scold a missed day.
+S17,Progress,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S17,Progress,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S17,Progress,n5,3,Delete and re-log do not ask a second time.
+S17,Progress,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S17,Progress,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S17,Progress,n8,3,"7D, 30D, and four metric chips sit above a chart the first screen does not show."
+S17,Progress,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S17,Progress,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S17,Progress,hierarchy,3,On 360x800 the calorie curve starts under the tab bar. The first view is the rhythm card and the chips. progress-light.png.
+S17,Progress,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S17,Progress,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S17,Progress,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S17,Progress,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S17,Progress,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S17,Progress,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S17,Progress,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S17,Progress,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S17,Progress,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S17,Progress,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S17,Progress,text_scale,5,"Journal, Progress, and the Me tab are in the 2.0x loop at a11y_test.dart:398."
+S17,Progress,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S17,Progress,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S18,Progress empty,n1,4,The header names the tab. Selected chips show the current filter.
+S18,Progress empty,n2,4,Copy is English and does not scold a missed day.
+S18,Progress empty,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S18,Progress empty,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S18,Progress empty,n5,3,Delete and re-log do not ask a second time.
+S18,Progress empty,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S18,Progress empty,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S18,Progress empty,n8,4,One column of cards. Filters wrap instead of clipping.
+S18,Progress empty,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S18,Progress empty,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S18,Progress empty,hierarchy,4,"Title, then the control row, then the content card."
+S18,Progress empty,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S18,Progress empty,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S18,Progress empty,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S18,Progress empty,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S18,Progress empty,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S18,Progress empty,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S18,Progress empty,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S18,Progress empty,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S18,Progress empty,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S18,Progress empty,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S18,Progress empty,text_scale,5,"Journal, Progress, and the Me tab are in the 2.0x loop at a11y_test.dart:398."
+S18,Progress empty,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S18,Progress empty,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S19,Timer,n1,4,The header names the tab. Selected chips show the current filter.
+S19,Timer,n2,4,Copy is English and does not scold a missed day.
+S19,Timer,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S19,Timer,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S19,Timer,n5,3,Delete and re-log do not ask a second time.
+S19,Timer,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S19,Timer,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S19,Timer,n8,4,One column of cards. Filters wrap instead of clipping.
+S19,Timer,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S19,Timer,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S19,Timer,hierarchy,4,"Title, then the control row, then the content card."
+S19,Timer,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S19,Timer,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S19,Timer,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S19,Timer,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S19,Timer,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S19,Timer,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S19,Timer,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S19,Timer,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S19,Timer,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S19,Timer,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S19,Timer,text_scale,5,Timer is in the 2.0x loop at a11y_test.dart:406.
+S19,Timer,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S19,Timer,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S20,Me,n1,4,The header names the tab. Selected chips show the current filter.
+S20,Me,n2,4,Copy is English and does not scold a missed day.
+S20,Me,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S20,Me,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S20,Me,n5,3,Delete and re-log do not ask a second time.
+S20,Me,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S20,Me,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S20,Me,n8,4,One column of cards. Filters wrap instead of clipping.
+S20,Me,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S20,Me,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S20,Me,hierarchy,4,"Title, then the control row, then the content card."
+S20,Me,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S20,Me,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S20,Me,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S20,Me,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S20,Me,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S20,Me,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S20,Me,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S20,Me,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S20,Me,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S20,Me,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S20,Me,text_scale,5,"Journal, Progress, and the Me tab are in the 2.0x loop at a11y_test.dart:398."
+S20,Me,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S20,Me,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S21,Account and backup,n1,4,The nested header names the page. A switch shows its on or off value.
+S21,Account and backup,n2,4,Copy is English and does not scold a missed day.
+S21,Account and backup,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S21,Account and backup,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S21,Account and backup,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S21,Account and backup,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S21,Account and backup,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S21,Account and backup,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S21,Account and backup,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S21,Account and backup,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S21,Account and backup,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S21,Account and backup,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S21,Account and backup,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S21,Account and backup,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S21,Account and backup,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S21,Account and backup,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S21,Account and backup,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S21,Account and backup,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S21,Account and backup,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S21,Account and backup,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S21,Account and backup,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S21,Account and backup,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S21,Account and backup,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S21,Account and backup,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S22,Paywall,n1,2,Continue is on screen. Restore purchases is under the tab bar at 360x800. paywall-light.png.
+S22,Paywall,n2,4,Copy is English and does not scold a missed day.
+S22,Paywall,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S22,Paywall,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S22,Paywall,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S22,Paywall,n6,4,"Yearly is selected with a filled radio, so Continue has an object."
+S22,Paywall,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S22,Paywall,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S22,Paywall,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S22,Paywall,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S22,Paywall,hierarchy,3,"The plans and Continue fit. Restore, the legal note, and Debug are below the tab bar."
+S22,Paywall,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S22,Paywall,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S22,Paywall,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S22,Paywall,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S22,Paywall,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S22,Paywall,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S22,Paywall,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S22,Paywall,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S22,Paywall,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S22,Paywall,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S22,Paywall,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S22,Paywall,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S22,Paywall,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S23,Fasting settings,n1,4,The nested header names the page. A switch shows its on or off value.
+S23,Fasting settings,n2,4,Copy is English and does not scold a missed day.
+S23,Fasting settings,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S23,Fasting settings,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S23,Fasting settings,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S23,Fasting settings,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S23,Fasting settings,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S23,Fasting settings,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S23,Fasting settings,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S23,Fasting settings,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S23,Fasting settings,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S23,Fasting settings,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S23,Fasting settings,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S23,Fasting settings,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S23,Fasting settings,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S23,Fasting settings,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S23,Fasting settings,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S23,Fasting settings,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S23,Fasting settings,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S23,Fasting settings,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S23,Fasting settings,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S23,Fasting settings,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S23,Fasting settings,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S23,Fasting settings,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S24,Food and cuisines,n1,4,The nested header names the page. A switch shows its on or off value.
+S24,Food and cuisines,n2,4,Copy is English and does not scold a missed day.
+S24,Food and cuisines,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S24,Food and cuisines,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S24,Food and cuisines,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S24,Food and cuisines,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S24,Food and cuisines,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S24,Food and cuisines,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S24,Food and cuisines,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S24,Food and cuisines,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S24,Food and cuisines,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S24,Food and cuisines,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S24,Food and cuisines,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S24,Food and cuisines,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S24,Food and cuisines,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S24,Food and cuisines,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S24,Food and cuisines,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S24,Food and cuisines,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S24,Food and cuisines,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S24,Food and cuisines,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S24,Food and cuisines,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S24,Food and cuisines,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S24,Food and cuisines,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S24,Food and cuisines,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S25,Appearance,n1,4,The nested header names the page. A switch shows its on or off value.
+S25,Appearance,n2,4,Copy is English and does not scold a missed day.
+S25,Appearance,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S25,Appearance,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S25,Appearance,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S25,Appearance,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S25,Appearance,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S25,Appearance,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S25,Appearance,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S25,Appearance,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S25,Appearance,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S25,Appearance,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S25,Appearance,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S25,Appearance,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S25,Appearance,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S25,Appearance,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S25,Appearance,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S25,Appearance,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S25,Appearance,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S25,Appearance,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S25,Appearance,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S25,Appearance,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S25,Appearance,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S25,Appearance,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S26,Reminders,n1,4,The nested header names the page. A switch shows its on or off value.
+S26,Reminders,n2,4,Copy is English and does not scold a missed day.
+S26,Reminders,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S26,Reminders,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S26,Reminders,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S26,Reminders,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S26,Reminders,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S26,Reminders,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S26,Reminders,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S26,Reminders,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S26,Reminders,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S26,Reminders,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S26,Reminders,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S26,Reminders,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S26,Reminders,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S26,Reminders,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S26,Reminders,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S26,Reminders,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S26,Reminders,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S26,Reminders,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S26,Reminders,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S26,Reminders,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S26,Reminders,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S26,Reminders,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S27,Gentle settings,n1,4,The nested header names the page. A switch shows its on or off value.
+S27,Gentle settings,n2,4,Copy is English and does not scold a missed day.
+S27,Gentle settings,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S27,Gentle settings,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S27,Gentle settings,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S27,Gentle settings,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S27,Gentle settings,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S27,Gentle settings,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S27,Gentle settings,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S27,Gentle settings,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S27,Gentle settings,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S27,Gentle settings,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S27,Gentle settings,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S27,Gentle settings,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S27,Gentle settings,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S27,Gentle settings,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S27,Gentle settings,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S27,Gentle settings,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S27,Gentle settings,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S27,Gentle settings,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S27,Gentle settings,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S27,Gentle settings,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S27,Gentle settings,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S27,Gentle settings,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S28,Health and wear,n1,4,The nested header names the page. A switch shows its on or off value.
+S28,Health and wear,n2,4,Copy is English and does not scold a missed day.
+S28,Health and wear,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S28,Health and wear,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S28,Health and wear,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S28,Health and wear,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S28,Health and wear,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S28,Health and wear,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S28,Health and wear,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S28,Health and wear,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S28,Health and wear,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S28,Health and wear,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S28,Health and wear,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S28,Health and wear,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S28,Health and wear,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S28,Health and wear,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S28,Health and wear,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S28,Health and wear,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S28,Health and wear,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S28,Health and wear,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S28,Health and wear,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S28,Health and wear,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S28,Health and wear,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S28,Health and wear,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S29,About and credits,n1,4,The nested header names the page. A switch shows its on or off value.
+S29,About and credits,n2,4,Copy is English and does not scold a missed day.
+S29,About and credits,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S29,About and credits,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S29,About and credits,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S29,About and credits,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S29,About and credits,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S29,About and credits,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S29,About and credits,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S29,About and credits,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S29,About and credits,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S29,About and credits,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S29,About and credits,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S29,About and credits,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S29,About and credits,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S29,About and credits,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S29,About and credits,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S29,About and credits,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S29,About and credits,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S29,About and credits,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S29,About and credits,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S29,About and credits,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S29,About and credits,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S29,About and credits,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S30,Privacy,n1,4,The nested header names the page. A switch shows its on or off value.
+S30,Privacy,n2,4,Copy is English and does not scold a missed day.
+S30,Privacy,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S30,Privacy,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S30,Privacy,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S30,Privacy,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S30,Privacy,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S30,Privacy,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S30,Privacy,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S30,Privacy,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S30,Privacy,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S30,Privacy,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S30,Privacy,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S30,Privacy,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S30,Privacy,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S30,Privacy,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S30,Privacy,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S30,Privacy,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S30,Privacy,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S30,Privacy,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S30,Privacy,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S30,Privacy,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S30,Privacy,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S30,Privacy,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S31,Lessons,n1,4,The nested header names the page. A switch shows its on or off value.
+S31,Lessons,n2,4,Copy is English and does not scold a missed day.
+S31,Lessons,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S31,Lessons,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S31,Lessons,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S31,Lessons,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S31,Lessons,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S31,Lessons,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S31,Lessons,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S31,Lessons,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S31,Lessons,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S31,Lessons,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S31,Lessons,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S31,Lessons,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S31,Lessons,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S31,Lessons,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S31,Lessons,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S31,Lessons,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S31,Lessons,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S31,Lessons,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S31,Lessons,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S31,Lessons,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S31,Lessons,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S31,Lessons,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S32,Lessons failed,n1,4,The nested header names the page. A switch shows its on or off value.
+S32,Lessons failed,n2,4,Copy is English and does not scold a missed day.
+S32,Lessons failed,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S32,Lessons failed,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S32,Lessons failed,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S32,Lessons failed,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S32,Lessons failed,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S32,Lessons failed,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S32,Lessons failed,n9,4,The failed lesson state has Try again. lessons-error is captured and LessonsPage sets _failed at learn_pages.dart:113.
+S32,Lessons failed,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S32,Lessons failed,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S32,Lessons failed,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S32,Lessons failed,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S32,Lessons failed,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S32,Lessons failed,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S32,Lessons failed,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S32,Lessons failed,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S32,Lessons failed,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S32,Lessons failed,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S32,Lessons failed,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S32,Lessons failed,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S32,Lessons failed,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S32,Lessons failed,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S32,Lessons failed,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S33,Program,n1,4,The nested header names the page. A switch shows its on or off value.
+S33,Program,n2,4,Copy is English and does not scold a missed day.
+S33,Program,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S33,Program,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S33,Program,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S33,Program,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S33,Program,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S33,Program,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S33,Program,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S33,Program,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S33,Program,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S33,Program,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S33,Program,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S33,Program,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S33,Program,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S33,Program,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S33,Program,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S33,Program,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S33,Program,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S33,Program,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S33,Program,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S33,Program,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S33,Program,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S33,Program,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S34,Drinks,n1,4,The nested header names the page. A switch shows its on or off value.
+S34,Drinks,n2,4,Copy is English and does not scold a missed day.
+S34,Drinks,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S34,Drinks,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S34,Drinks,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S34,Drinks,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S34,Drinks,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S34,Drinks,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S34,Drinks,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S34,Drinks,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S34,Drinks,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S34,Drinks,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S34,Drinks,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S34,Drinks,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S34,Drinks,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S34,Drinks,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S34,Drinks,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S34,Drinks,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S34,Drinks,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S34,Drinks,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S34,Drinks,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S34,Drinks,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S34,Drinks,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S34,Drinks,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S35,Coach,n1,4,The nested header names the page. A switch shows its on or off value.
+S35,Coach,n2,4,Copy is English and does not scold a missed day.
+S35,Coach,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S35,Coach,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S35,Coach,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S35,Coach,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S35,Coach,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S35,Coach,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S35,Coach,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S35,Coach,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S35,Coach,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S35,Coach,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S35,Coach,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S35,Coach,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S35,Coach,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S35,Coach,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S35,Coach,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S35,Coach,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S35,Coach,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S35,Coach,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S35,Coach,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S35,Coach,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S35,Coach,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S35,Coach,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S36,Recipes,n1,4,The nested header names the page. A switch shows its on or off value.
+S36,Recipes,n2,4,Copy is English and does not scold a missed day.
+S36,Recipes,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S36,Recipes,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S36,Recipes,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S36,Recipes,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S36,Recipes,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S36,Recipes,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S36,Recipes,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S36,Recipes,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S36,Recipes,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S36,Recipes,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S36,Recipes,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S36,Recipes,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S36,Recipes,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S36,Recipes,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S36,Recipes,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S36,Recipes,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S36,Recipes,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S36,Recipes,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S36,Recipes,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S36,Recipes,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S36,Recipes,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S36,Recipes,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S37,Measures,n1,4,The nested header names the page. A switch shows its on or off value.
+S37,Measures,n2,4,Copy is English and does not scold a missed day.
+S37,Measures,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S37,Measures,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S37,Measures,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S37,Measures,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S37,Measures,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S37,Measures,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S37,Measures,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S37,Measures,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S37,Measures,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S37,Measures,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S37,Measures,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S37,Measures,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S37,Measures,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S37,Measures,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S37,Measures,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S37,Measures,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S37,Measures,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S37,Measures,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S37,Measures,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S37,Measures,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S37,Measures,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S37,Measures,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S38,Report,n1,4,The nested header names the page. A switch shows its on or off value.
+S38,Report,n2,4,Copy is English and does not scold a missed day.
+S38,Report,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S38,Report,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S38,Report,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S38,Report,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S38,Report,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S38,Report,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S38,Report,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S38,Report,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S38,Report,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S38,Report,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S38,Report,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S38,Report,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S38,Report,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S38,Report,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S38,Report,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S38,Report,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S38,Report,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S38,Report,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S38,Report,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S38,Report,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S38,Report,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S38,Report,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S39,Circles,n1,3,With no Firebase project the store is OfflineCircleStore and the page says the circle is offline. providers.dart:92.
+S39,Circles,n2,4,Copy is English and does not scold a missed day.
+S39,Circles,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S39,Circles,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S39,Circles,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S39,Circles,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S39,Circles,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S39,Circles,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S39,Circles,n9,3,The offline notice is the recovery. There is no way to finish sign-in until a continue URL exists.
+S39,Circles,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S39,Circles,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S39,Circles,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S39,Circles,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S39,Circles,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S39,Circles,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S39,Circles,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S39,Circles,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S39,Circles,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S39,Circles,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S39,Circles,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S39,Circles,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S39,Circles,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S39,Circles,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S39,Circles,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S40,Challenges,n1,4,The nested header names the page. A switch shows its on or off value.
+S40,Challenges,n2,4,Copy is English and does not scold a missed day.
+S40,Challenges,n3,4,The back chevron returns to Me. context.pop is on the nested header.
+S40,Challenges,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S40,Challenges,n5,3,Most switches apply immediately. Backup asks for a password of 8 or more characters.
+S40,Challenges,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S40,Challenges,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S40,Challenges,n8,4,A single column of cards or switches. No illustration except Pro and About.
+S40,Challenges,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S40,Challenges,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S40,Challenges,hierarchy,4,"Title, then the first control. Nothing competes with the header."
+S40,Challenges,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S40,Challenges,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S40,Challenges,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S40,Challenges,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S40,Challenges,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S40,Challenges,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S40,Challenges,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S40,Challenges,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S40,Challenges,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S40,Challenges,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S40,Challenges,text_scale,3,"Not in the 2.0x loop in a11y_test.dart:391, which covers Today, Journal, Progress, Me, Onboarding, and Timer only."
+S40,Challenges,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S40,Challenges,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S41,Snap,n1,4,The header names the tab. Selected chips show the current filter.
+S41,Snap,n2,4,Copy is English and does not scold a missed day.
+S41,Snap,n3,4,Back is the tab bar. Destructive rows use a labeled button.
+S41,Snap,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S41,Snap,n5,3,Delete and re-log do not ask a second time.
+S41,Snap,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S41,Snap,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S41,Snap,n8,4,One column of cards. Filters wrap instead of clipping.
+S41,Snap,n9,4,An offline photo keeps a hand-entry message. snap-offline-light.png and snap_screen.dart.
+S41,Snap,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S41,Snap,hierarchy,4,"Title, then the control row, then the content card."
+S41,Snap,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S41,Snap,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S41,Snap,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S41,Snap,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S41,Snap,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S41,Snap,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S41,Snap,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S41,Snap,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S41,Snap,target_48,5,TapTarget enforces 48 by 48 at chrome.dart:60. FButton and SnapNavRow use that floor. The 800-wide a11y test measures it.
+S41,Snap,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S41,Snap,text_scale,3,Snap is not in the 2.0x overflow loop.
+S41,Snap,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S41,Snap,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+S42,Meal editor,n1,4,The sheet title names the task. The page behind is dimmed.
+S42,Meal editor,n2,4,Copy is English and does not scold a missed day.
+S42,Meal editor,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+S42,Meal editor,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+S42,Meal editor,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+S42,Meal editor,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+S42,Meal editor,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+S42,Meal editor,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+S42,Meal editor,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+S42,Meal editor,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+S42,Meal editor,hierarchy,4,"Title, then the choices, then the commit."
+S42,Meal editor,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+S42,Meal editor,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+S42,Meal editor,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+S42,Meal editor,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+S42,Meal editor,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+S42,Meal editor,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+S42,Meal editor,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+S42,Meal editor,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+S42,Meal editor,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+S42,Meal editor,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+S42,Meal editor,text_scale,3,Sheets are not in the 2.0x overflow loop.
+S42,Meal editor,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+S42,Meal editor,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H01,Sheet: Protocol,n1,4,The sheet title names the task. The page behind is dimmed.
+H01,Sheet: Protocol,n2,4,Copy is English and does not scold a missed day.
+H01,Sheet: Protocol,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H01,Sheet: Protocol,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H01,Sheet: Protocol,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H01,Sheet: Protocol,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H01,Sheet: Protocol,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H01,Sheet: Protocol,n8,2,The protocol row cuts the last chip. OMAD reads as OMA. start-sheet-light.png.
+H01,Sheet: Protocol,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H01,Sheet: Protocol,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H01,Sheet: Protocol,hierarchy,2,The sheet title overlaps the rhythm line behind it.
+H01,Sheet: Protocol,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H01,Sheet: Protocol,spacing,2,A horizontal scroll is used where the row is wider than the sheet.
+H01,Sheet: Protocol,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H01,Sheet: Protocol,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H01,Sheet: Protocol,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H01,Sheet: Protocol,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H01,Sheet: Protocol,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H01,Sheet: Protocol,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H01,Sheet: Protocol,target_48,2,"The last plan is not fully on screen, so its tap target is clipped."
+H01,Sheet: Protocol,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H01,Sheet: Protocol,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H01,Sheet: Protocol,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H01,Sheet: Protocol,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H02,Sheet: Field guide,n1,4,The sheet title names the task. The page behind is dimmed.
+H02,Sheet: Field guide,n2,4,Copy is English and does not scold a missed day.
+H02,Sheet: Field guide,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H02,Sheet: Field guide,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H02,Sheet: Field guide,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H02,Sheet: Field guide,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H02,Sheet: Field guide,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H02,Sheet: Field guide,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H02,Sheet: Field guide,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H02,Sheet: Field guide,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H02,Sheet: Field guide,hierarchy,4,"Title, then the choices, then the commit."
+H02,Sheet: Field guide,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H02,Sheet: Field guide,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H02,Sheet: Field guide,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H02,Sheet: Field guide,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H02,Sheet: Field guide,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H02,Sheet: Field guide,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H02,Sheet: Field guide,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H02,Sheet: Field guide,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H02,Sheet: Field guide,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H02,Sheet: Field guide,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H02,Sheet: Field guide,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H02,Sheet: Field guide,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H02,Sheet: Field guide,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H03,Sheet: Today macros,n1,4,The sheet title names the task. The page behind is dimmed.
+H03,Sheet: Today macros,n2,4,Copy is English and does not scold a missed day.
+H03,Sheet: Today macros,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H03,Sheet: Today macros,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H03,Sheet: Today macros,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H03,Sheet: Today macros,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H03,Sheet: Today macros,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H03,Sheet: Today macros,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H03,Sheet: Today macros,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H03,Sheet: Today macros,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H03,Sheet: Today macros,hierarchy,4,"Title, then the choices, then the commit."
+H03,Sheet: Today macros,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H03,Sheet: Today macros,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H03,Sheet: Today macros,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H03,Sheet: Today macros,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H03,Sheet: Today macros,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H03,Sheet: Today macros,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H03,Sheet: Today macros,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H03,Sheet: Today macros,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H03,Sheet: Today macros,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H03,Sheet: Today macros,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H03,Sheet: Today macros,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H03,Sheet: Today macros,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H03,Sheet: Today macros,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H04,Sheet: Fast complete,n1,4,The sheet title names the task. The page behind is dimmed.
+H04,Sheet: Fast complete,n2,4,Copy is English and does not scold a missed day.
+H04,Sheet: Fast complete,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H04,Sheet: Fast complete,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H04,Sheet: Fast complete,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H04,Sheet: Fast complete,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H04,Sheet: Fast complete,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H04,Sheet: Fast complete,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H04,Sheet: Fast complete,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H04,Sheet: Fast complete,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H04,Sheet: Fast complete,hierarchy,4,"Title, then the choices, then the commit."
+H04,Sheet: Fast complete,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H04,Sheet: Fast complete,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H04,Sheet: Fast complete,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H04,Sheet: Fast complete,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H04,Sheet: Fast complete,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H04,Sheet: Fast complete,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H04,Sheet: Fast complete,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H04,Sheet: Fast complete,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H04,Sheet: Fast complete,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H04,Sheet: Fast complete,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H04,Sheet: Fast complete,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H04,Sheet: Fast complete,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H04,Sheet: Fast complete,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H05,Sheet: Meal,n1,4,The sheet title names the task. The page behind is dimmed.
+H05,Sheet: Meal,n2,4,Copy is English and does not scold a missed day.
+H05,Sheet: Meal,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H05,Sheet: Meal,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H05,Sheet: Meal,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H05,Sheet: Meal,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H05,Sheet: Meal,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H05,Sheet: Meal,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H05,Sheet: Meal,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H05,Sheet: Meal,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H05,Sheet: Meal,hierarchy,4,"Title, then the choices, then the commit."
+H05,Sheet: Meal,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H05,Sheet: Meal,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H05,Sheet: Meal,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H05,Sheet: Meal,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H05,Sheet: Meal,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H05,Sheet: Meal,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H05,Sheet: Meal,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H05,Sheet: Meal,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H05,Sheet: Meal,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H05,Sheet: Meal,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H05,Sheet: Meal,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H05,Sheet: Meal,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H05,Sheet: Meal,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H06,Sheet: Search meals,n1,4,The sheet title names the task. The page behind is dimmed.
+H06,Sheet: Search meals,n2,4,Copy is English and does not scold a missed day.
+H06,Sheet: Search meals,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H06,Sheet: Search meals,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H06,Sheet: Search meals,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H06,Sheet: Search meals,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H06,Sheet: Search meals,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H06,Sheet: Search meals,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H06,Sheet: Search meals,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H06,Sheet: Search meals,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H06,Sheet: Search meals,hierarchy,4,"Title, then the choices, then the commit."
+H06,Sheet: Search meals,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H06,Sheet: Search meals,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H06,Sheet: Search meals,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H06,Sheet: Search meals,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H06,Sheet: Search meals,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H06,Sheet: Search meals,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H06,Sheet: Search meals,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H06,Sheet: Search meals,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H06,Sheet: Search meals,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H06,Sheet: Search meals,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H06,Sheet: Search meals,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H06,Sheet: Search meals,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H06,Sheet: Search meals,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H07,Sheet: Fast editor,n1,4,The sheet title names the task. The page behind is dimmed.
+H07,Sheet: Fast editor,n2,4,Copy is English and does not scold a missed day.
+H07,Sheet: Fast editor,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H07,Sheet: Fast editor,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H07,Sheet: Fast editor,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H07,Sheet: Fast editor,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H07,Sheet: Fast editor,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H07,Sheet: Fast editor,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H07,Sheet: Fast editor,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H07,Sheet: Fast editor,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H07,Sheet: Fast editor,hierarchy,4,"Title, then the choices, then the commit."
+H07,Sheet: Fast editor,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H07,Sheet: Fast editor,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H07,Sheet: Fast editor,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H07,Sheet: Fast editor,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H07,Sheet: Fast editor,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H07,Sheet: Fast editor,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H07,Sheet: Fast editor,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H07,Sheet: Fast editor,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H07,Sheet: Fast editor,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H07,Sheet: Fast editor,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H07,Sheet: Fast editor,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H07,Sheet: Fast editor,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H07,Sheet: Fast editor,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H08,Sheet: Weight,n1,4,The sheet title names the task. The page behind is dimmed.
+H08,Sheet: Weight,n2,4,Copy is English and does not scold a missed day.
+H08,Sheet: Weight,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H08,Sheet: Weight,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H08,Sheet: Weight,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H08,Sheet: Weight,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H08,Sheet: Weight,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H08,Sheet: Weight,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H08,Sheet: Weight,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H08,Sheet: Weight,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H08,Sheet: Weight,hierarchy,4,"Title, then the choices, then the commit."
+H08,Sheet: Weight,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H08,Sheet: Weight,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H08,Sheet: Weight,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H08,Sheet: Weight,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H08,Sheet: Weight,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H08,Sheet: Weight,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H08,Sheet: Weight,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H08,Sheet: Weight,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H08,Sheet: Weight,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H08,Sheet: Weight,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H08,Sheet: Weight,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H08,Sheet: Weight,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H08,Sheet: Weight,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H09,Sheet: Day detail,n1,4,The sheet title names the task. The page behind is dimmed.
+H09,Sheet: Day detail,n2,4,Copy is English and does not scold a missed day.
+H09,Sheet: Day detail,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H09,Sheet: Day detail,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H09,Sheet: Day detail,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H09,Sheet: Day detail,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H09,Sheet: Day detail,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H09,Sheet: Day detail,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H09,Sheet: Day detail,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H09,Sheet: Day detail,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H09,Sheet: Day detail,hierarchy,4,"Title, then the choices, then the commit."
+H09,Sheet: Day detail,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H09,Sheet: Day detail,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H09,Sheet: Day detail,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H09,Sheet: Day detail,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H09,Sheet: Day detail,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H09,Sheet: Day detail,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H09,Sheet: Day detail,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H09,Sheet: Day detail,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H09,Sheet: Day detail,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H09,Sheet: Day detail,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H09,Sheet: Day detail,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H09,Sheet: Day detail,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H09,Sheet: Day detail,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H10,Sheet: Import fasts,n1,4,The sheet title names the task. The page behind is dimmed.
+H10,Sheet: Import fasts,n2,4,Copy is English and does not scold a missed day.
+H10,Sheet: Import fasts,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H10,Sheet: Import fasts,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H10,Sheet: Import fasts,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H10,Sheet: Import fasts,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H10,Sheet: Import fasts,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H10,Sheet: Import fasts,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H10,Sheet: Import fasts,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H10,Sheet: Import fasts,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H10,Sheet: Import fasts,hierarchy,4,"Title, then the choices, then the commit."
+H10,Sheet: Import fasts,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H10,Sheet: Import fasts,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H10,Sheet: Import fasts,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H10,Sheet: Import fasts,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H10,Sheet: Import fasts,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H10,Sheet: Import fasts,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H10,Sheet: Import fasts,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H10,Sheet: Import fasts,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H10,Sheet: Import fasts,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H10,Sheet: Import fasts,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H10,Sheet: Import fasts,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H10,Sheet: Import fasts,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H10,Sheet: Import fasts,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H11,Sheet: City,n1,4,The sheet title names the task. The page behind is dimmed.
+H11,Sheet: City,n2,4,Copy is English and does not scold a missed day.
+H11,Sheet: City,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H11,Sheet: City,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H11,Sheet: City,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H11,Sheet: City,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H11,Sheet: City,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H11,Sheet: City,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H11,Sheet: City,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H11,Sheet: City,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H11,Sheet: City,hierarchy,4,"Title, then the choices, then the commit."
+H11,Sheet: City,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H11,Sheet: City,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H11,Sheet: City,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H11,Sheet: City,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H11,Sheet: City,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H11,Sheet: City,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H11,Sheet: City,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H11,Sheet: City,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H11,Sheet: City,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H11,Sheet: City,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H11,Sheet: City,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H11,Sheet: City,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H11,Sheet: City,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H12,Sheet: Sign in,n1,4,The sheet title names the task. The page behind is dimmed.
+H12,Sheet: Sign in,n2,4,Copy is English and does not scold a missed day.
+H12,Sheet: Sign in,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H12,Sheet: Sign in,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H12,Sheet: Sign in,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H12,Sheet: Sign in,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H12,Sheet: Sign in,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H12,Sheet: Sign in,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H12,Sheet: Sign in,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H12,Sheet: Sign in,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H12,Sheet: Sign in,hierarchy,4,"Title, then the choices, then the commit."
+H12,Sheet: Sign in,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H12,Sheet: Sign in,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H12,Sheet: Sign in,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H12,Sheet: Sign in,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H12,Sheet: Sign in,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H12,Sheet: Sign in,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H12,Sheet: Sign in,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H12,Sheet: Sign in,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H12,Sheet: Sign in,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H12,Sheet: Sign in,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H12,Sheet: Sign in,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H12,Sheet: Sign in,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H12,Sheet: Sign in,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H13,Sheet: Before an estimate,n1,4,The sheet title names the task. The page behind is dimmed.
+H13,Sheet: Before an estimate,n2,4,Copy is English and does not scold a missed day.
+H13,Sheet: Before an estimate,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H13,Sheet: Before an estimate,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H13,Sheet: Before an estimate,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H13,Sheet: Before an estimate,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H13,Sheet: Before an estimate,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H13,Sheet: Before an estimate,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H13,Sheet: Before an estimate,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H13,Sheet: Before an estimate,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H13,Sheet: Before an estimate,hierarchy,4,"Title, then the choices, then the commit."
+H13,Sheet: Before an estimate,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H13,Sheet: Before an estimate,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H13,Sheet: Before an estimate,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H13,Sheet: Before an estimate,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H13,Sheet: Before an estimate,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H13,Sheet: Before an estimate,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H13,Sheet: Before an estimate,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H13,Sheet: Before an estimate,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H13,Sheet: Before an estimate,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H13,Sheet: Before an estimate,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H13,Sheet: Before an estimate,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H13,Sheet: Before an estimate,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H13,Sheet: Before an estimate,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H14,Sheet: Label,n1,4,The sheet title names the task. The page behind is dimmed.
+H14,Sheet: Label,n2,4,Copy is English and does not scold a missed day.
+H14,Sheet: Label,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H14,Sheet: Label,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H14,Sheet: Label,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H14,Sheet: Label,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H14,Sheet: Label,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H14,Sheet: Label,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H14,Sheet: Label,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H14,Sheet: Label,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H14,Sheet: Label,hierarchy,4,"Title, then the choices, then the commit."
+H14,Sheet: Label,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H14,Sheet: Label,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H14,Sheet: Label,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H14,Sheet: Label,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H14,Sheet: Label,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H14,Sheet: Label,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H14,Sheet: Label,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H14,Sheet: Label,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H14,Sheet: Label,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H14,Sheet: Label,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H14,Sheet: Label,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H14,Sheet: Label,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H14,Sheet: Label,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H15,Sheet: Recipe plan,n1,4,The sheet title names the task. The page behind is dimmed.
+H15,Sheet: Recipe plan,n2,4,Copy is English and does not scold a missed day.
+H15,Sheet: Recipe plan,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H15,Sheet: Recipe plan,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H15,Sheet: Recipe plan,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H15,Sheet: Recipe plan,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H15,Sheet: Recipe plan,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H15,Sheet: Recipe plan,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H15,Sheet: Recipe plan,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H15,Sheet: Recipe plan,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H15,Sheet: Recipe plan,hierarchy,4,"Title, then the choices, then the commit."
+H15,Sheet: Recipe plan,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H15,Sheet: Recipe plan,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H15,Sheet: Recipe plan,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H15,Sheet: Recipe plan,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H15,Sheet: Recipe plan,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H15,Sheet: Recipe plan,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H15,Sheet: Recipe plan,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H15,Sheet: Recipe plan,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H15,Sheet: Recipe plan,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H15,Sheet: Recipe plan,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H15,Sheet: Recipe plan,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H15,Sheet: Recipe plan,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H15,Sheet: Recipe plan,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H16,Sheet: Lesson,n1,4,The sheet title names the task. The page behind is dimmed.
+H16,Sheet: Lesson,n2,4,Copy is English and does not scold a missed day.
+H16,Sheet: Lesson,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H16,Sheet: Lesson,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H16,Sheet: Lesson,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H16,Sheet: Lesson,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H16,Sheet: Lesson,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H16,Sheet: Lesson,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H16,Sheet: Lesson,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H16,Sheet: Lesson,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H16,Sheet: Lesson,hierarchy,4,"Title, then the choices, then the commit."
+H16,Sheet: Lesson,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H16,Sheet: Lesson,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H16,Sheet: Lesson,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H16,Sheet: Lesson,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H16,Sheet: Lesson,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H16,Sheet: Lesson,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H16,Sheet: Lesson,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H16,Sheet: Lesson,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H16,Sheet: Lesson,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H16,Sheet: Lesson,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H16,Sheet: Lesson,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H16,Sheet: Lesson,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H16,Sheet: Lesson,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
+H17,Sheet: Program day,n1,4,The sheet title names the task. The page behind is dimmed.
+H17,Sheet: Program day,n2,4,Copy is English and does not scold a missed day.
+H17,Sheet: Program day,n3,4,The sheet dismisses. The parent screen is unchanged until a button commits.
+H17,Sheet: Program day,n4,4,"The screen uses SnapType, SnapColors, and the shared FScaffold or sheet chrome."
+H17,Sheet: Program day,n5,4,"The commit button is inside the sheet, so a stray tap on the page does not save."
+H17,Sheet: Program day,n6,4,Actions are labeled on the control. The person does not have to remember a gesture.
+H17,Sheet: Program day,n7,3,There is one path for the task. No alternate shortcut beyond the raised Snap button.
+H17,Sheet: Program day,n8,4,A title and a short form. The protocol sheet is the exception and is overridden.
+H17,Sheet: Program day,n9,3,A failure is a short line of copy. There is no structured diagnose-and-retry pattern.
+H17,Sheet: Program day,n10,3,"Help is the field guide, lesson, or caption on the page. There is no separate help center."
+H17,Sheet: Program day,hierarchy,4,"Title, then the choices, then the commit."
+H17,Sheet: Program day,typography,4,Outfit for UI and Fraunces for the timer. Sizes come from SnapType.
+H17,Sheet: Program day,spacing,4,Gaps use SnapSpace. Page padding is the scaffold 12 plus the list 16.
+H17,Sheet: Program day,colour,4,"Sage is the only accent. Rest and miss stay slate #6B7785, never red."
+H17,Sheet: Program day,iconography,4,Icons are Lucide. The mark is the original SnapMark. No borrowed artwork.
+H17,Sheet: Program day,motion,4,Motion is a short ease. router.dart:96 drops the slide when animations are disabled.
+H17,Sheet: Program day,tokens,5,"Colour, type, and space resolve through SnapColors, SnapType, and SnapSpace."
+H17,Sheet: Program day,contrast_text,5,Light body #12161C on #F3F5F7 is 16.60:1. Light label #5C6B7A on #F3F5F7 is 5.00:1. Dark body #F2F5F7 on #0A0D10 is 17.79:1. Dark label #8B97A6 on #0A0D10 is 6.56:1.
+H17,Sheet: Program day,contrast_ui,4,"Pause #6B7785 on the light canvas is 4.17:1, which passes 3:1 for a non-text mark and fails 4.5:1 as text. White on fastingLight #0E7A56 is 5.33:1."
+H17,Sheet: Program day,target_48,4,Sheet buttons use FButton or PillButton. A horizontal row can still clip the last chip.
+H17,Sheet: Program day,semantics,4,Primary controls expose a Semantics label. Decorative icons are excluded where the row label covers them.
+H17,Sheet: Program day,text_scale,3,Sheets are not in the 2.0x overflow loop.
+H17,Sheet: Program day,reduced_motion,4,Page transitions check MediaQuery.disableAnimations at router.dart:96. The stage dial paints the final frame when reduce-motion is on.
+H17,Sheet: Program day,focus,3,flutter_app/lib has no FocusTraversalGroup. Focus follows widget order.
