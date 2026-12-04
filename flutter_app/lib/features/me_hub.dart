@@ -16,6 +16,7 @@ import '../domain/export.dart';
 import '../domain/week_insight.dart';
 import '../platform/share_sheet.dart';
 import '../domain/platform_guidance.dart';
+import '../domain/surface_copy.dart';
 import '../platform/billing.dart';
 import '../platform/device_facts.dart';
 import '../platform/google_client.dart';
@@ -120,6 +121,22 @@ class MeHub extends ChangeNotifier {
       return;
     }
     await run(() => account.signInGoogle(resourceClientId: id));
+  }
+
+  Future<void> deleteSignedInAccount() async {
+    final account = ref.read(accountProvider);
+    try {
+      await account.deleteAccount();
+    } on StateError catch (error) {
+      _note(error.message);
+      return;
+    } catch (error) {
+      debugNote('delete account', error);
+      _note(SurfaceCopy.accountFailed);
+      return;
+    }
+    await ref.read(dbProvider).clearLocal();
+    _note(SurfaceCopy.accountDeleted);
   }
 
   Future<void> buy(String basePlanId) async {
@@ -286,7 +303,7 @@ class MeHub extends ChangeNotifier {
   Future<void> upload() async {
     final account = ref.read(accountProvider);
     if (!account.configured) {
-      _note('This build has no Firebase project.');
+      _note(SurfaceCopy.backupOffline);
       return;
     }
     if (!account.canBackup) {
@@ -313,7 +330,7 @@ class MeHub extends ChangeNotifier {
   Future<void> download() async {
     final account = ref.read(accountProvider);
     if (!account.configured) {
-      _note('This build has no Firebase project.');
+      _note(SurfaceCopy.backupOffline);
       return;
     }
     if (!account.canBackup) {
@@ -396,13 +413,7 @@ class MeHub extends ChangeNotifier {
 
   String planLabel(String id) {
     final plan = plans.where((item) => item.basePlanId == id).firstOrNull;
-    if (plan == null) {
-      return switch (id) {
-        'yearly' => 'Yearly price from the store',
-        'lifetime' => 'Lifetime price from the store',
-        _ => 'Monthly price from the store',
-      };
-    }
+    if (plan == null) return SurfaceCopy.proNoPlan;
     return '${plan.title} ${plan.price}${plan.hasTrial ? ' · 7 day trial' : ''}';
   }
 }

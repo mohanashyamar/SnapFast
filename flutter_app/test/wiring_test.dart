@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('backup-upload')));
     await tester.pumpAndSettle();
-    expect(find.text('This build has no Firebase project.'), findsOneWidget);
+    expect(find.text('Backup is offline. This build has no account set up.'), findsOneWidget);
 
     await _finish(tester);
   });

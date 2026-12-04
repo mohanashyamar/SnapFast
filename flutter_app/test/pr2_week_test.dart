@@ -34,6 +34,10 @@ void main() {
     expect(linked.bars, isFalse);
     expect(linked.heights.where((height) => height == null), hasLength(3));
     expect(linked.heights.whereType<double>().every((height) => height < 0.9), isTrue);
+    expect(curveRuns(curvePlan([420, 420, 0, 420, 420, 0, 0]).heights), [
+      [0, 1],
+      [3, 4],
+    ]);
   });
 
   test('future days are upcoming and rest is only a marked rest day', () {

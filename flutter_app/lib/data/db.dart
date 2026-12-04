@@ -205,6 +205,15 @@ class SnapFastDb extends _$SnapFastDb {
 
   Future<int> deleteWeight(int id) => (delete(weightRows)..where((t) => t.id.equals(id))).go();
 
+  /// Removes every row. Settings outside this database are left alone.
+  Future<void> clearLocal() {
+    return transaction(() async {
+      for (final table in allTables) {
+        await delete(table).go();
+      }
+    });
+  }
+
   Stream<List<WeightRow>> watchWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
   Future<int> insertWater(int timestamp, int ml) => into(waterRows).insert(WaterRowsCompanion.insert(timestamp: timestamp, ml: ml));

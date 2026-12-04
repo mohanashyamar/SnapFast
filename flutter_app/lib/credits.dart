@@ -34,4 +34,5 @@ const packageLicenses = <String, String>{
   'home_widget': 'BSD-3-Clause',
   'share_plus': 'BSD-3-Clause',
   'pdf': 'Apache-2.0',
+  'skeletonizer': 'MIT',
 };

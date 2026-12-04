@@ -1,4 +1,5 @@
 import '../config.dart';
+import '../domain/surface_copy.dart';
 
 class StoreOffer {
   const StoreOffer({required this.basePlanId, this.offerId, required this.price, this.offerToken});
@@ -87,12 +88,7 @@ class MemoryBillingGateway implements BillingGateway {
     final plans = BillingLogic.choose(offers);
     final plan = plans.where((p) => p.basePlanId == basePlanId).firstOrNull;
     if (plan == null) {
-      final product = basePlanId == BillingLogic.lifetime ? BillingLogic.lifetimeId : BillingLogic.productId;
-      return BillingOutcome(
-        premium: false,
-        phase: 'error',
-        message: 'The store has no SnapFast Pro plan for that choice. Product id $product.',
-      );
+      return const BillingOutcome(premium: false, phase: 'error', message: SurfaceCopy.proNoPlan);
     }
     phase = 'purchased';
     return BillingOutcome(premium: true, phase: phase, message: '${plan.title} is active. ${plan.price}.');
