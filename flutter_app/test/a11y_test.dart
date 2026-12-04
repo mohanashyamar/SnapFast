@@ -267,7 +267,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel('1 days with rhythm. 0 rest days. 1 missed days.'),
+      find.bySemanticsLabel('1 day with rhythm. 0 rest days. 1 missed day.'),
       findsOneWidget,
     );
 

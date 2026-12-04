@@ -15,10 +15,13 @@ class DayGlyph extends StatelessWidget {
   static const slate = SnapTokens.pause;
 
   static String label(DayMark mark, {bool today = false, String? letter}) {
+    if (mark == DayMark.upcoming) return 'upcoming';
     final state = switch (mark) {
       DayMark.good => 'fasted',
       DayMark.pause => 'rest',
       DayMark.miss => 'missed',
+      DayMark.empty => 'no log',
+      DayMark.upcoming => 'upcoming',
     };
     final named = letter == null ? state : '$letter, $state';
     return today ? '$named, today' : named;
@@ -33,6 +36,7 @@ class DayGlyph extends StatelessWidget {
         today: today,
         fasted: SnapPalette.of(context).fasting,
         slate: slate,
+        quiet: SnapColors.of(context).hairline,
         todayInk: SnapColors.of(context).text,
       ),
     );
@@ -45,6 +49,7 @@ class DayMarkPainter extends CustomPainter {
     required this.today,
     required this.fasted,
     required this.slate,
+    required this.quiet,
     required this.todayInk,
   });
 
@@ -52,6 +57,7 @@ class DayMarkPainter extends CustomPainter {
   final bool today;
   final Color fasted;
   final Color slate;
+  final Color quiet;
   final Color todayInk;
 
   @override
@@ -89,10 +95,27 @@ class DayMarkPainter extends CustomPainter {
             ..strokeWidth = 1.6
             ..color = slate,
         );
+      case DayMark.empty:
+        _slot(canvas, center, inner, quiet.withValues(alpha: 0.85));
+      case DayMark.upcoming:
+        _slot(canvas, center, inner * 0.72, quiet.withValues(alpha: 0.45));
     }
+  }
+
+  void _slot(Canvas canvas, Offset center, double inner, Color ink) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: center, width: inner * 1.15, height: inner * 1.15),
+        Radius.circular(inner * 0.28),
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = ink,
+    );
   }
 
   @override
   bool shouldRepaint(DayMarkPainter oldDelegate) =>
-      oldDelegate.mark != mark || oldDelegate.today != today || oldDelegate.fasted != fasted || oldDelegate.slate != slate || oldDelegate.todayInk != todayInk;
+      oldDelegate.mark != mark || oldDelegate.today != today || oldDelegate.fasted != fasted || oldDelegate.slate != slate || oldDelegate.quiet != quiet || oldDelegate.todayInk != todayInk;
 }

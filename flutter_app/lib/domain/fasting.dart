@@ -120,7 +120,7 @@ class MealStamp {
   final bool withinWindow;
 }
 
-enum DayMark { good, pause, miss }
+enum DayMark { good, pause, miss, empty, upcoming }
 
 class FastingEngine {
   const FastingEngine._();
@@ -264,9 +264,16 @@ class FastingEngine {
     return status(s, noon).calorieTarget;
   }
 
+  /// Monday-start week that Today and Progress share.
+  static List<DateTime> calendarWeek(DateTime clock) {
+    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
+    return [for (var i = 0; i < 7; i++) start.add(Duration(days: i))];
+  }
+
   /// Empty days and rest days pause the streak. They do not add a day and they
   /// do not wipe it. A logged day that misses the window, or (when numbers are
-  /// shown) goes over the calorie target, stops the count.
+  /// shown) goes over the calorie target, stops the count. Rest is only a day
+  /// the user marked. A later day in the week is upcoming, not a rest.
   static DayMark markDay({
     required DateTime day,
     required List<MealStamp> meals,
@@ -274,8 +281,12 @@ class FastingEngine {
     required bool hideCalorieMiss,
     Set<DateTime> restDays = const {},
     Set<int> repairedDays = const {},
+    DateTime? now,
   }) {
     final date = DateTime(day.year, day.month, day.day);
+    final today = now ?? DateTime.now();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    if (date.isAfter(todayDate)) return DayMark.upcoming;
     final ymd = date.year * 10000 + date.month * 100 + date.day;
     if (repairedDays.contains(ymd)) return DayMark.good;
     if (restDays.any((d) => d.year == date.year && d.month == date.month && d.day == date.day)) {
@@ -285,7 +296,7 @@ class FastingEngine {
       final t = DateTime.fromMillisecondsSinceEpoch(m.timestampMs);
       return t.year == date.year && t.month == date.month && t.day == date.day;
     }).toList();
-    if (dayMeals.isEmpty) return DayMark.pause;
+    if (dayMeals.isEmpty) return DayMark.empty;
     if (dayMeals.any((m) => !m.withinWindow)) return DayMark.miss;
     if (!hideCalorieMiss) {
       final kcal = dayMeals.fold<int>(0, (a, m) => a + m.calories);

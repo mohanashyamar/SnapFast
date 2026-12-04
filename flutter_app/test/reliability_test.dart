@@ -202,7 +202,7 @@ void main() {
       ProgressScreen(now: DateTime(2026, 12, 3, 12)),
     ));
     await tester.pump();
-    expect(find.text('A quiet look at this stretch. Numbers stay tucked away.'), findsOneWidget);
+    expect(find.text('Nothing is logged this week.'), findsOneWidget);
     expect(find.textContaining('Average fast'), findsNothing);
     expect(find.textContaining('g a day'), findsNothing);
 
@@ -213,6 +213,7 @@ void main() {
     await tester.pump();
     await tester.scrollUntilVisible(find.text('No finished fast in this window.'), 160, scrollable: find.byType(Scrollable).first);
     expect(find.text('No finished fast in this window.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Water goal met on 0 of 7 days.'), 80, scrollable: find.byType(Scrollable).first);
     expect(find.text('Water goal met on 0 of 7 days.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 150));

@@ -97,6 +97,20 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           hideCalorieMiss: gentle,
           repairedDays: repaired,
           restDays: rests,
+          now: clock,
+        ),
+    ];
+    final weekDays = FastingEngine.calendarWeek(clock);
+    final weekMarks = [
+      for (final day in weekDays)
+        FastingEngine.markDay(
+          day: day,
+          meals: stamps,
+          settings: fasting,
+          hideCalorieMiss: gentle,
+          repairedDays: repaired,
+          restDays: rests,
+          now: clock,
         ),
     ];
     final curve = SizedBox(
@@ -137,11 +151,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
           const SizedBox(height: 12),
           RhythmCard(
-            marks: marks,
-            days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+            marks: weekMarks,
+            days: weekDays,
             gentle: gentle,
             faith: faith,
-            feels: RhythmShare.feelsFor(fasts, [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))]),
+            feels: RhythmShare.feelsFor(fasts, weekDays),
           ),
           const SizedBox(height: 12),
           Row(
@@ -199,7 +213,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ],
             const SizedBox(height: 12),
           ],
-          Text(progressInsight(gentle: gentle, faith: faith, metric: metric, series: chosen)),
           if (!gentle && !faith) ...[
             const SizedBox(height: 8),
             for (final line in WeekDigest.summarize(
@@ -264,7 +277,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                             ? 'A fasted day.'
                             : mark == DayMark.miss
                                 ? 'A missed day. The slate mark is a pause, not a failure.'
-                                : 'A rest day. The slate mark is a pause.';
+                                : mark == DayMark.pause
+                                    ? 'A rest day. The slate mark is a pause.'
+                                    : mark == DayMark.upcoming
+                                        ? 'This day has not arrived.'
+                                        : 'No log this day.';
                     showSnapSheet<void>(context: context, title: calm ? 'This day' : '${day.month}/${day.day}', child: Text(line, style: SnapType.body));
                   },
                 ),
@@ -322,13 +339,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     if (days.isEmpty) return const SizedBox.shrink();
     final values = [for (var i = 0; i < series.length; i++) hideNumbers ? (series[i] > 0 ? 1.0 : 0.0) : series[i].toDouble()];
     final smoothed = TrendLine.ema(series);
-    final trend = [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)];
+    final trend = weight ? [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)] : const <double?>[];
     final meal = weight ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal;
     return SnapCurve(
       values: values,
       trend: trend,
       color: meal,
       trendColor: suffix.isEmpty ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal,
+      quiet: hideNumbers,
     );
   }
 }
@@ -340,17 +358,19 @@ String progressInsight({
   required int metric,
   required List<int> series,
 }) {
-  if (gentle) return 'A quiet look at this stretch. Numbers stay tucked away.';
-  if (faith) return 'A quiet stretch. Rest days stay part of the rhythm.';
-  if (series.length < 2) return 'A few more days will show the shape of this window.';
-  final delta = series.last - series.first;
-  final subject = switch (metric) {
-    1 => 'Fasting time',
-    2 => 'Hydration',
-    3 => 'Weight',
-    _ => 'Intake',
+  final logged = series.where((value) => value > 0).length;
+  final span = series.length;
+  final when = span == 7 ? 'this week' : 'in this stretch';
+  if (gentle || faith) {
+    if (logged == 0) return 'Nothing is logged $when.';
+    if (span > 0 && logged == span) return 'Every day $when has a log.';
+    return 'Some days $when have a log.';
+  }
+  final loggedLine = switch (metric) {
+    1 => 'You logged a fast on $logged of $span days $when.',
+    2 => 'You logged water on $logged of $span days $when.',
+    3 => 'You logged weight on $logged of $span days $when.',
+    _ => 'You logged meals on $logged of $span days $when.',
   };
-  if (delta == 0) return '$subject is steady across this window.';
-  if (delta > 0) return '$subject is higher than the start of this window.';
-  return '$subject is lower than the start of this window.';
+  return loggedLine;
 }

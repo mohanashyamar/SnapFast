@@ -108,7 +108,7 @@ class RhythmRules {
         dates: dates,
       );
     }
-    final well = good == 0 ? 'A quiet week. Today is a fine place to begin.' : '$good days kept a rhythm.';
+    final well = good == 0 ? 'A quiet week. Today is a fine place to begin.' : '${good == 1 ? '1 day' : '$good days'} kept a rhythm.';
     return (
       well: well,
       pattern: 'Meals and water tended to show up on the same days.',

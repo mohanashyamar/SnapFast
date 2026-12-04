@@ -165,10 +165,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final rests = RhythmPlan.dates(settings.restDays);
     final stages = RhythmRules.dialStages(gentle: settings.gentle, cap: settings.gentleSupport, faith: settings.faith);
     final animate = HapticsService.motionAllowed(context);
-    final weekStart = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
+    final weekDays = FastingEngine.calendarWeek(clock);
+    final weekStart = weekDays.first;
     final weekMarks = [
-      for (var i = 0; i < 7; i++)
-        FastingEngine.markDay(day: weekStart.add(Duration(days: i)), meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests),
+      for (final day in weekDays)
+        FastingEngine.markDay(day: day, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests, now: clock),
     ];
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
@@ -365,7 +366,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                '${RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests)} days with rhythm',
+                '${HeatStrip.counted(RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests), 'day', 'days')} with rhythm',
                 key: const Key('streak-count'),
                 style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()]),
               ),
@@ -537,7 +538,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           : null,
     );
     return Semantics(
-      label: settings.gentle || settings.faith ? 'Weekly rhythm. ${HeatStrip.calmSummary}' : 'Weekly rhythm. $good days with rhythm.',
+      label: settings.gentle || settings.faith ? 'Weekly rhythm. ${HeatStrip.calmSummary}' : 'Weekly rhythm. ${HeatStrip.counted(good, 'day', 'days')} with rhythm.',
       child: Row(
         key: const Key('week-dots'),
         children: [

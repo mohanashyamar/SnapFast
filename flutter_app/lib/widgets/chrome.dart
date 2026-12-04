@@ -487,22 +487,34 @@ class HeatStrip extends StatelessWidget {
 
   static const calmSummary = 'Filled stones kept a rhythm. A bar is a rest day. An open circle is a missed day.';
 
+  static String counted(int n, String singular, String plural) => n == 1 ? '1 $singular' : '$n $plural';
+
   static String summary(List<DayMark> marks, {required bool hideCounts}) {
     if (hideCounts) {
       final kept = marks.any((mark) => mark == DayMark.good);
       final missed = marks.any((mark) => mark == DayMark.miss);
-      if (!kept && !missed) return 'A quiet stretch of rest days.';
+      if (!kept && !missed) return 'A quiet stretch.';
       return calmSummary;
     }
     final good = marks.where((mark) => mark == DayMark.good).length;
     final rest = marks.where((mark) => mark == DayMark.pause).length;
     final missed = marks.where((mark) => mark == DayMark.miss).length;
-    return '$good days with rhythm. $rest rest days. $missed missed days.';
+    final empty = marks.where((mark) => mark == DayMark.empty).length;
+    final upcoming = marks.where((mark) => mark == DayMark.upcoming).length;
+    final parts = <String>[
+      '${counted(good, 'day', 'days')} with rhythm',
+      counted(rest, 'rest day', 'rest days'),
+      counted(missed, 'missed day', 'missed days'),
+      if (empty > 0) '${counted(empty, 'day', 'days')} with no log',
+      if (upcoming > 0) counted(upcoming, 'upcoming day', 'upcoming days'),
+    ];
+    return '${parts.join('. ')}.';
   }
 
   static Color colorOf(DayMark mark) => switch (mark) {
         DayMark.good => SnapTokens.fasting,
         DayMark.pause || DayMark.miss => SnapTokens.pause,
+        DayMark.empty || DayMark.upcoming => SnapTokens.label,
       };
 
   @override

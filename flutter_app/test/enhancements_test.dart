@@ -190,15 +190,20 @@ void main() {
     test('gentle and faith stay free of scores', () {
       expect(
         progressInsight(gentle: true, faith: false, metric: 0, series: const [100, 200]),
-        'A quiet look at this stretch. Numbers stay tucked away.',
+        'Every day in this stretch has a log.',
       );
+      expect(progressInsight(gentle: true, faith: false, metric: 0, series: const [100, 200]).contains(RegExp(r'\d')), isFalse);
       expect(
         progressInsight(gentle: false, faith: true, metric: 1, series: const [1, 4]),
-        'A quiet stretch. Rest days stay part of the rhythm.',
+        'Every day in this stretch has a log.',
       );
       expect(
         progressInsight(gentle: false, faith: false, metric: 2, series: const [500, 800]),
-        'Hydration is higher than the start of this window.',
+        'You logged water on 2 of 2 days in this stretch.',
+      );
+      expect(
+        progressInsight(gentle: false, faith: false, metric: 0, series: const [0, 0, 420, 0, 0, 0, 0]),
+        'You logged meals on 1 of 7 days this week.',
       );
     });
   });

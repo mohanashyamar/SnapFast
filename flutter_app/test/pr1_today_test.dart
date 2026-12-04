@@ -244,7 +244,7 @@ void main() {
     _expectWeekVisible(tester, row, 360);
     final today = tester.widget<DayGlyph>(find.byKey(const Key('week-today')));
     expect(today.today, isTrue);
-    expect(today.mark, DayMark.pause);
+    expect(today.mark, DayMark.empty);
     expect(DayGlyph.slate, SnapTokens.pause);
     expect(DayGlyph.slate, isNot(SnapTokens.error));
     expect(

@@ -6,6 +6,7 @@ import 'package:snapfast/app.dart';
 import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
 import 'package:snapfast/domain/fasting.dart';
+import 'package:snapfast/domain/rhythm.dart';
 import 'package:snapfast/features/journal_screen.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
@@ -17,11 +18,59 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('a single meal keeps its neighbouring days on the curve', () {
-    final heights = curveDayHeights([0, 0, 400, 0, 0, 0, 0]);
-    expect(heights, hasLength(7));
-    expect(heights[2], 1);
-    expect(heights.where((height) => height == 0), hasLength(6));
+  test('a one-meal week is bars and empty slots, not a zero line', () {
+    final plan = curvePlan([0, 0, 400, 0, 0, 0, 0]);
+    expect(plan.bars, isTrue);
+    expect(plan.heights, hasLength(7));
+    expect(plan.heights[2], 1);
+    expect(plan.heights.where((height) => height == null), hasLength(6));
+    expect(plan.heights.contains(0), isFalse);
+    expect(curveSpoken([0, 0, 400, 0, 0, 0, 0], quiet: false), 'Logged on 1 of 7 days. 6 days have no log.');
+    expect(curveSpoken([0, 0, 400, 0, 0, 0, 0], quiet: true).contains(RegExp(r'\d')), isFalse);
+    final linked = curvePlan([120, 0, 80, 0, 200, 40, 0]);
+    expect(linked.bars, isFalse);
+    expect(linked.heights.where((height) => height == null), hasLength(3));
+  });
+
+  test('future days are upcoming and rest is only a marked rest day', () {
+    final friday = DateTime(2026, 12, 4);
+    final sunday = DateTime(2026, 12, 6);
+    final wednesday = DateTime(2026, 12, 2);
+    expect(
+      FastingEngine.markDay(day: sunday, meals: const [], settings: const FastingInput(), hideCalorieMiss: false, now: friday),
+      DayMark.upcoming,
+    );
+    expect(DayGlyph.label(DayMark.upcoming), 'upcoming');
+    expect(
+      FastingEngine.markDay(day: wednesday, meals: const [], settings: const FastingInput(), hideCalorieMiss: false, now: friday),
+      DayMark.empty,
+    );
+    expect(DayGlyph.label(DayMark.empty), 'no log');
+    expect(
+      FastingEngine.markDay(
+        day: wednesday,
+        meals: const [],
+        settings: const FastingInput(),
+        hideCalorieMiss: false,
+        restDays: {wednesday},
+        now: friday,
+      ),
+      DayMark.pause,
+    );
+    final week = RhythmRules.week(
+      marks: const [DayMark.miss, DayMark.good, DayMark.empty, DayMark.good, DayMark.good, DayMark.upcoming, DayMark.upcoming],
+      days: FastingEngine.calendarWeek(friday),
+      gentle: false,
+      faith: false,
+    );
+    expect(week.well, '3 days kept a rhythm.');
+    final one = RhythmRules.week(
+      marks: const [DayMark.empty, DayMark.empty, DayMark.empty, DayMark.empty, DayMark.good, DayMark.upcoming, DayMark.upcoming],
+      days: FastingEngine.calendarWeek(friday),
+      gentle: false,
+      faith: false,
+    );
+    expect(one.well, '1 day kept a rhythm.');
   });
 
   test('rest and missed stay slate and read as different days', () {
