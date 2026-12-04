@@ -21,6 +21,7 @@ import '../platform/wallpaper.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
 import '../domain/surface_copy.dart';
+import '../platform/crash_report.dart';
 import '../platform/haptics.dart';
 import '../widgets/pro_offer.dart';
 import '../state/providers.dart';
@@ -797,6 +798,31 @@ class AppearancePage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 10),
+          FSwitch(
+            key: const Key('haptics-on'),
+            value: settings.haptics,
+            label: const Text('Haptics'),
+            description: const Text('A light tap when a fast starts, ends, or completes.'),
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
+          ),
+          FSwitch(
+            key: const Key('crash-reports'),
+            value: settings.crashReports && CrashReport.configured,
+            enabled: CrashReport.configured,
+            label: const Text(SurfaceCopy.crashReports),
+            description: Text(CrashReport.configured ? SurfaceCopy.crashReportsOn : SurfaceCopy.crashReportsOff),
+            onChange: CrashReport.configured
+                ? (v) {
+                    unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(crashReports: v)));
+                    if (v) {
+                      unawaited(CrashReport.start());
+                    } else {
+                      unawaited(CrashReport.stop());
+                    }
+                  }
+                : null,
+          ),
+          const SizedBox(height: 10),
           for (final id in SnapPalettes.ids)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -830,11 +856,6 @@ class AppearancePage extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-          ),
-          FSwitch(
-            value: settings.haptics,
-            label: const Text('Haptics'),
-            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
           ),
           const SizedBox(height: 10),
           Text('Dial finish', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),

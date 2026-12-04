@@ -30,7 +30,7 @@ class RhythmPlanCard extends ConsumerWidget {
       input: settings.fasting,
       now: now,
       restDay: resting,
-      gentle: gentle,
+      gentle: gentle || settings.restMode,
       faith: faith,
       todaySun: todaySun,
       tomorrowSun: tomorrowSun,
@@ -44,7 +44,7 @@ class RhythmPlanCard extends ConsumerWidget {
           Text(line, key: const Key('rhythm-preview'), style: SnapType.body),
           const SizedBox(height: SnapSpace.s3),
           _PlanActions(
-            showShift: showShift && !faith,
+            showShift: showShift && !faith && !settings.restMode,
             resting: resting,
             restLabel: RhythmPlan.restLabel(on: resting, gentle: gentle, faith: faith),
             onEarlier: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: RhythmPlan.shiftStart(s.eatingStartMinute, -1))),

@@ -18,12 +18,14 @@ import '../domain/vision.dart';
 import '../domain/rhythm.dart';
 import 'nutrient_card.dart';
 import '../domain/rhythm_plan.dart';
+import '../domain/surface_copy.dart';
 import '../domain/rhythm_share.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
+import '../widgets/fast_complete_hero.dart';
 import '../widgets/check_in_faces.dart';
 import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
@@ -224,18 +226,21 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   final live = FastingEngine.status(settings.fasting, now);
                   final liveHours = FastingEngine.elapsedHours(live, now);
                   final liveStage = FastingEngine.stageAt(live.inEatingWindow || live.fastingOff ? 0 : liveHours);
-                  final liveHeadline = settings.gentle || settings.faith ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting') : liveStage.label;
-                  final liveCenter = settings.gentle || settings.faith
-                      ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
-                      : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00');
-                  final resting = live.inEatingWindow || live.fastingOff;
+                  final paused = settings.restMode;
+                  final liveHeadline = paused ? 'Resting' : (settings.gentle || settings.faith ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting') : liveStage.label);
+                  final liveCenter = paused
+                      ? 'Resting'
+                      : (settings.gentle || settings.faith
+                          ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
+                          : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00'));
+                  final resting = paused || live.inEatingWindow || live.fastingOff;
                   return RepaintBoundary(child: StageDial(
                     hours: resting ? 0 : liveHours,
                     stages: stages,
                     finish: DialFinish.of(settings.dialFinish),
                     headline: liveHeadline,
                     center: liveCenter,
-                    gentle: settings.gentle,
+                    gentle: settings.gentle || paused,
                     faith: settings.faith,
                     cap: settings.gentleSupport,
                     eating: resting,
@@ -250,7 +255,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 6),
           Center(
             child: Text(
-              RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
+              settings.restMode ? 'The day can wait.' : RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
               key: const Key('fast-status-line'),
               style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
@@ -268,6 +273,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ),
+          if (!settings.restMode)
+            Center(
+              child: TapTarget(
+                key: const Key('rest-start'),
+                onTap: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(restMode: true)),
+                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text(SurfaceCopy.restStart, style: SnapType.label)),
+              ),
+            ),
           const SizedBox(height: 16),
         ];
         return ListView(
@@ -278,6 +291,26 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
+          if (settings.restMode)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: HairlineCard(
+                key: const Key('rest-banner'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(SurfaceCopy.restBanner, style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
+                    const SizedBox(height: 8),
+                    FButton(
+                      key: const Key('rest-resume'),
+                      variant: .outline,
+                      onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(restMode: false)),
+                      child: const Text(SurfaceCopy.restResume),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_toast != null) ...[
             const SizedBox(height: 8),
             SnapToast(message: _toast!, onUndo: _undo),
@@ -292,8 +325,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           if (ramadan) ...[
             const SizedBox(height: 6),
             Text(
-              settings.hideScores ? 'Suhoor and iftar follow the city you set.' : PrayerCalc.day(clock, City.byId(settings.cityId)).label,
-              style: settings.hideScores ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+              settings.hideScores || settings.restMode ? 'Suhoor and iftar follow the city you set.' : PrayerCalc.day(clock, City.byId(settings.cityId)).label,
+              style: settings.hideScores || settings.restMode ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
             ),
           ],
           if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
@@ -327,7 +360,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 12),
           WaterVessel(
             fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
-            label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideScores ? 'Water' : '$drunk ml'),
+            label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideScores || settings.restMode ? 'Water' : '$drunk ml'),
             goalMet: drunk >= settings.waterTarget && settings.waterTarget > 0,
             animate: animate,
             onAdd250: () => _addWater(context, ref, settings, 250),
@@ -337,7 +370,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const QuickWaterLog(),
           const SizedBox(height: 8),
           HydrationProgress(drunk: drunk, target: settings.waterTarget),
-          if (!settings.faith && !settings.gentle && !settings.gentleSupport && !status.manualFast) ...[
+          if (!settings.faith && !settings.gentle && !settings.gentleSupport && !status.manualFast && !settings.restMode) ...[
             const SizedBox(height: 8),
             QuickFastPresets(now: clock),
           ],
@@ -352,7 +385,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               padding: const EdgeInsets.only(top: 8),
               child: NutrientQuiet(meals: todayMeals),
             ),
-          if (!settings.hideNumbers) ...[
+          if (!settings.hideNumbers && !settings.restMode) ...[
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
@@ -362,7 +395,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ],
-          if (!settings.hideScores)
+          if (!settings.hideScores && !settings.restMode)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
@@ -405,7 +438,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final base = LiveClock.read(context).millisecondsSinceEpoch;
     final id = await ref.read(dbProvider).insertWater(ml == 500 ? base + 1 : base, ml);
     if (!context.mounted) return;
-    _toastFor(settings.hideNumbers ? 'Water logged' : '$ml ml logged', undo: () {
+    _toastFor(settings.hideNumbers || settings.restMode ? 'Water logged' : '$ml ml logged', undo: () {
       ref.read(dbProvider).deleteWater(id);
     });
     await HapticsService.play(context, SnapHaptic.soft, enabled: settings.haptics);
@@ -453,6 +486,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   Widget _cta(BuildContext context, WidgetRef ref, Settings settings, FastingStatus status, DateTime clock) {
+    if (settings.restMode && !status.manualFast) return const SizedBox.shrink();
     if (status.fastingOff || status.inEatingWindow) {
       return SnapButton(expand: true, onPress: () => context.push('/snap'), label: 'Snap a meal');
     }
@@ -483,14 +517,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             return;
           }
           if (elapsed + 0.05 >= status.targetHours && status.targetHours > 0) {
-            await HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
-            if (!context.mounted) return;
             await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
             if (!context.mounted) return;
             _home();
             await _done(context, elapsed, onUndo: undo);
             return;
           }
+          await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+          if (!context.mounted) return;
           _toastFor('Fast ended', undo: undo, duration: const Duration(seconds: 6), after: offerFeel);
         },
       );
@@ -502,6 +536,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         final now = LiveClock.read(context);
         final since = now.millisecondsSinceEpoch;
         ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
+        unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
         _toastFor(
           'Fast started',
           undo: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0)),
@@ -588,7 +623,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       children: [
         Text(greet, style: SnapType.sectionTitle),
         chip(
-          settings.hideScores ? 'Plan' : Protocol.of(settings.protocolId).label,
+          settings.hideScores || settings.restMode ? 'Plan' : Protocol.of(settings.protocolId).label,
           key: const Key('protocol-open'),
           onTap: () => _protocols(context),
         ),
@@ -751,7 +786,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(keptFastLine(hours), key: const Key('fast-complete-body'), style: SnapType.figures(SnapType.body)),
+                FastCompleteHero(line: keptFastLine(hours)),
                 const SizedBox(height: SnapSpace.s4),
                 const Text('How did the fast feel?', style: SnapType.body),
                 const SizedBox(height: 4),

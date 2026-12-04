@@ -35,4 +35,7 @@ const packageLicenses = <String, String>{
   'share_plus': 'BSD-3-Clause',
   'pdf': 'Apache-2.0',
   'skeletonizer': 'MIT',
+  'sentry_flutter': 'MIT',
+  'motor': 'MIT',
+  'table_calendar': 'Apache-2.0',
 };
