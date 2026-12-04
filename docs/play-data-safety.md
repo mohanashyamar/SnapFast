@@ -11,7 +11,7 @@ Match the form to `docs/privacy.md`. These are suggestions, not a completed cons
 | Text (typed meal descriptions) | Yes, after consent | Yes, with the vision model | App functionality. |
 | Health info (meals, fasts, weight, body measurements) | On device. In the cloud only inside an encrypted backup the person chooses. A progress PDF is made on the device and shared only if the person sends it. | No, except a short fast-and-meal-name note sent with Pro coach only after a separate agreement | App functionality. SnapFast cannot read the backup. The coach note is not stored by the proxy. |
 | Coach chat text | Yes, only if the person uses Pro coach | Yes, with the model through the SnapFast proxy | App functionality. History stays on the device. The proxy does not store it. |
-| Email address | Only if the person signs in | No | Account and backup. |
+| Email address | Only if the person signs in | No | Account, backup, and an optional circle. |
 | Purchase history | Google Play handles the purchase. The app stores whether Pro is on | No | App functionality. |
 | Device or other IDs | App Check token and an anonymous Firebase id, when Firebase is configured | With Firebase for abuse prevention | Fraud prevention, security, and app functionality. Not linked to a name unless the person signs in. |
 

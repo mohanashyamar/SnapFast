@@ -1,0 +1,126 @@
+const fs = require('fs');
+const path = require('path');
+const test = require('node:test');
+const {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds,
+} = require('@firebase/rules-unit-testing');
+const {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  collection,
+  getDocs,
+} = require('firebase/firestore');
+
+const rules = fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8');
+let env;
+
+function context(uid, provider) {
+  return env.authenticatedContext(uid, { firebase: { sign_in_provider: provider } });
+}
+
+async function openCircle(uid) {
+  const db = context(uid, 'anonymous').firestore();
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'circles/c1'), {
+    ownerUid: uid,
+    name: 'A circle',
+    inviteCode: 'ABCDEFGH',
+    memberCount: 1,
+  });
+  batch.set(doc(db, 'invites/ABCDEFGH'), { circleId: 'c1', ownerUid: uid });
+  batch.set(doc(db, 'circles/c1/members/' + uid), { uid, name: 'A member' });
+  batch.set(doc(db, 'circles/c1/pulses/' + uid), { share: 'off', status: 'quiet' });
+  batch.set(doc(db, 'memberships/' + uid), { circleId: 'c1' });
+  await batch.commit();
+  return db;
+}
+
+test.before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'snapfast-rules',
+    firestore: { rules },
+  });
+});
+
+test.after(async () => {
+  await env.cleanup();
+});
+
+test.beforeEach(async () => {
+  await env.clearFirestore();
+});
+
+test('a stranger cannot read a circle and an anonymous user cannot read a backup', async () => {
+  await openCircle('alice');
+  const stranger = context('erin', 'anonymous').firestore();
+  await assertFails(getDoc(doc(stranger, 'circles/c1')));
+  const anon = context('alice', 'anonymous').firestore();
+  await assertFails(getDoc(doc(anon, 'users/alice/backup/meta')));
+  const email = context('bob', 'password').firestore();
+  await assertSucceeds(setDoc(doc(email, 'users/bob/backup/meta'), { parts: 1, updatedAt: new Date(), v: 1 }));
+  await assertFails(getDoc(doc(email, 'users/alice/backup/meta')));
+});
+
+test('a member cannot publish weight, meals, or a status they did not choose', async () => {
+  const db = await openCircle('alice');
+  await assertFails(setDoc(doc(db, 'circles/c1/pulses/alice'), { share: 'fasting', status: 'fasting', weight: 70 }));
+  await assertFails(setDoc(doc(db, 'circles/c1/pulses/alice'), { share: 'fasting', status: 'finished' }));
+  await assertSucceeds(updateDoc(doc(db, 'circles/c1/pulses/alice'), { share: 'fasting', status: 'fasting' }));
+});
+
+test('a cheer is only a cheer, and invites cannot be listed', async () => {
+  const alice = await openCircle('alice');
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'circles/c1/members/erin'), { uid: 'erin', name: 'Erin' });
+  });
+  await assertFails(setDoc(doc(alice, 'circles/c1/cheers/one'), { fromUid: 'alice', toUid: 'erin', kind: 'cheer', count: 3 }));
+  await assertSucceeds(setDoc(doc(alice, 'circles/c1/cheers/one'), { fromUid: 'alice', toUid: 'erin', kind: 'cheer' }));
+  await assertFails(getDocs(collection(alice, 'invites')));
+  const erin = context('erin', 'anonymous').firestore();
+  await assertSucceeds(getDoc(doc(erin, 'invites/ABCDEFGH')));
+  const sam = context('sam', 'anonymous').firestore();
+  await assertFails(setDoc(doc(sam, 'circles/c1/reports/r1'), { fromUid: 'sam', targetUid: 'alice', note: 'A report' }));
+});
+
+test('a full circle refuses another person and a long report is refused', async () => {
+  const alice = await openCircle('alice');
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'circles/c1'), { memberCount: 12 });
+  });
+  const next = context('zoe', 'anonymous').firestore();
+  const batch = writeBatch(next);
+  batch.update(doc(next, 'circles/c1'), { memberCount: 13 });
+  batch.set(doc(next, 'circles/c1/members/zoe'), { uid: 'zoe', name: 'Zoe' });
+  batch.set(doc(next, 'circles/c1/pulses/zoe'), { share: 'off', status: 'quiet' });
+  batch.set(doc(next, 'memberships/zoe'), { circleId: 'c1' });
+  await assertFails(batch.commit());
+  await assertFails(setDoc(doc(alice, 'circles/c1/reports/long'), {
+    fromUid: 'alice',
+    targetUid: 'erin',
+    note: 'x'.repeat(141),
+  }));
+  await assertSucceeds(setDoc(doc(alice, 'circles/c1/reports/ok'), {
+    fromUid: 'alice',
+    targetUid: 'erin',
+    note: 'A short report',
+  }));
+  await assertFails(getDoc(doc(next, 'circles/c1/reports/ok')));
+});
+
+test('a block hides a pulse and someone else cannot delete a membership', async () => {
+  const alice = await openCircle('alice');
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'circles/c1/members/erin'), { uid: 'erin', name: 'Erin' });
+  });
+  await assertSucceeds(setDoc(doc(alice, 'blocks/alice/targets/erin'), { uid: 'erin' }));
+  const erin = context('erin', 'anonymous').firestore();
+  await assertFails(getDoc(doc(erin, 'circles/c1/pulses/alice')));
+  await assertFails(deleteDoc(doc(erin, 'memberships/alice')));
+  await assertSucceeds(deleteDoc(doc(alice, 'memberships/alice')));
+});

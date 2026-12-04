@@ -4,6 +4,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../config.dart';
+import '../domain/challenges.dart';
+import '../domain/circles.dart';
 import '../domain/coach.dart';
 import '../domain/measures.dart';
 import '../domain/progress_report.dart';
@@ -149,6 +151,18 @@ class MeScreen extends ConsumerWidget {
               title: ReportCopy.title,
               subtitle: ReportCopy.hub,
               onTap: () => context.go('/me/report'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.users,
+              title: CircleCopy.title,
+              subtitle: CircleCopy.hub,
+              onTap: () => context.go('/me/circles'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.footprints,
+              title: ChallengeCopy.title,
+              subtitle: ChallengeCopy.hub,
+              onTap: () => context.go('/me/challenges'),
             ),
             SnapNavRow(
               icon: FLucideIcons.lock,

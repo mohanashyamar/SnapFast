@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config.dart';
+import '../data/circle_store.dart';
 import '../domain/cuisine.dart';
 import '../domain/vision.dart';
 import '../data/account.dart';
@@ -84,6 +86,11 @@ final coachStoreProvider = Provider<CoachStore>((ref) {
 final coachGatewayProvider = Provider<CoachGateway>((ref) {
   if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryCoachGateway();
   return ProxyCoachGateway(account: ref.watch(accountProvider));
+});
+
+final circleStoreProvider = Provider<CircleStore>((ref) {
+  if (!AppConfig.firebaseConfigured) return const OfflineCircleStore();
+  return FirestoreCircleStore(ref.watch(accountProvider));
 });
 
 final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvider).watchFasts());

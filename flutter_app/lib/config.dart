@@ -2,8 +2,8 @@
 class AppRelease {
   const AppRelease._();
 
-  static const name = '2.10.0';
-  static const code = 35;
+  static const name = '2.11.0';
+  static const code = 36;
   static const label = '$name+$code';
 }
 
@@ -31,4 +31,9 @@ class AppConfig {
   /// Play Console product ids. Override with --dart-define when the console ids differ.
   static const subscriptionProductId = String.fromEnvironment('BILLING_SUBSCRIPTION_ID', defaultValue: 'snapfast_premium');
   static const lifetimeProductId = String.fromEnvironment('BILLING_LIFETIME_ID', defaultValue: 'snapfast_lifetime');
+
+  /// Continue URL for circle email-link sign-in. Empty keeps that path off.
+  static const emailLinkUrl = String.fromEnvironment('CIRCLE_EMAIL_LINK_URL');
+  static const circleAndroidPackage = String.fromEnvironment('CIRCLE_ANDROID_PACKAGE', defaultValue: 'com.snapfast.app');
+  static const circleIosBundle = String.fromEnvironment('CIRCLE_IOS_BUNDLE', defaultValue: 'com.snapfast.app');
 }

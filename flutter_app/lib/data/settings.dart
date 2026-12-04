@@ -88,6 +88,8 @@ class Settings {
     this.showNutrients = true,
     this.measureUnit = 'cm',
     this.recipePlan = '',
+    this.challengePlan = '',
+    this.circleShare = 'off',
   });
 
   final bool onboarded;
@@ -161,6 +163,8 @@ class Settings {
   final bool showNutrients;
   final String measureUnit;
   final String recipePlan;
+  final String challengePlan;
+  final String circleShare;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -273,6 +277,8 @@ class Settings {
     bool? showNutrients,
     String? measureUnit,
     String? recipePlan,
+    String? challengePlan,
+    String? circleShare,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -346,6 +352,8 @@ class Settings {
       showNutrients: showNutrients ?? this.showNutrients,
       measureUnit: measureUnit ?? this.measureUnit,
       recipePlan: recipePlan ?? this.recipePlan,
+      challengePlan: challengePlan ?? this.challengePlan,
+      circleShare: circleShare ?? this.circleShare,
     );
   }
 
@@ -421,6 +429,8 @@ class Settings {
         'showNutrients': showNutrients,
         'measureUnit': measureUnit,
         'recipePlan': recipePlan,
+        'challengePlan': challengePlan,
+        'circleShare': circleShare,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -497,6 +507,8 @@ class Settings {
       showNutrients: o['showNutrients'] != false,
       measureUnit: o['measureUnit'] == 'in' ? 'in' : 'cm',
       recipePlan: o['recipePlan'] as String? ?? '',
+      challengePlan: o['challengePlan'] as String? ?? '',
+      circleShare: const {'off', 'fasting', 'finished', 'both'}.contains(o['circleShare']) ? o['circleShare'] as String : 'off',
     );
   }
 }
