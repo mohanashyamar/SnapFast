@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +11,7 @@ import '../config.dart';
 import '../credits.dart';
 import '../data/settings.dart';
 import '../domain/cuisine.dart';
+import '../data/db.dart';
 import '../domain/fasting.dart';
 import '../domain/presets.dart';
 import '../domain/prayer.dart';
@@ -19,6 +23,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/fast_import_sheet.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
@@ -155,6 +160,40 @@ class AccountPage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           FButton(key: const Key('restore-local'), variant: .outline, onPress: hub.importLocal, child: const Text('Restore saved JSON')),
+          const SizedBox(height: 12),
+          const MicroLabel('Import'),
+          const SizedBox(height: 8),
+          Text('Bring fasts from a Zero or Fasty CSV. A preview comes first.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          const SizedBox(height: 8),
+          FButton(
+            key: const Key('import-fasts'),
+            variant: .outline,
+            onPress: () async {
+              final existing = await ref.read(dbProvider).allFasts();
+              if (!context.mounted) return;
+              await showSnapSheet<void>(
+                context: context,
+                title: 'Import fasts',
+                expand: true,
+                child: FastImportSheet(
+                  existingStartMs: [for (final row in existing) row.startMs],
+                  gentle: ref.read(settingsProvider).gentle,
+                  onAdd: (rows) {
+                    final db = ref.read(dbProvider);
+                    for (final row in rows) {
+                      unawaited(db.insertFast(FastRowsCompanion.insert(
+                        startMs: row.start.millisecondsSinceEpoch,
+                        endMs: Value(row.end.millisecondsSinceEpoch),
+                        targetHours: row.hours.clamp(1, 72),
+                        protocolId: 'imported',
+                      )));
+                    }
+                  },
+                ),
+              );
+            },
+            child: const Text('Import fast history'),
+          ),
         ],
       ),
     );
@@ -289,6 +328,19 @@ class FastingSettingsPage extends ConsumerWidget {
                   onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(weekPlan: PresetBook.cycleDay(s.weekPlan, s.savedPresets, day))),
                 ),
             ],
+          ),
+        ],
+        if (!settings.faith) ...[
+          const SizedBox(height: 12),
+          const Text('Stage notes', style: SnapType.body),
+          const SizedBox(height: 4),
+          Text('Optional. A quiet note when a rough label is reached.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          const SizedBox(height: 8),
+          FSwitch(
+            key: const Key('stage-alerts'),
+            value: settings.stageAlerts,
+            semanticsLabel: 'Stage notes',
+            onChange: (value) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(stageAlerts: value)),
           ),
         ],
         const SizedBox(height: 8),

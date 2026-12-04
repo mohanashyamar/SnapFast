@@ -172,6 +172,7 @@ class BackupDocument {
     'savedPresets',
     'weekPlan',
     'weekPlanOn',
+    'stageAlerts',
   };
 
   static const formatVersion = 2;

@@ -75,6 +75,36 @@ class PluginNotificationGateway implements NotificationGateway {
     await _ensure();
     await _plugin.show(id: notice.id, title: notice.title, body: notice.body, notificationDetails: _details);
   }
+
+  static const ongoingId = 40;
+
+  @override
+  Future<void> showOngoing({required String title, required String body, required int progress, required bool showProgress}) async {
+    await _ensure();
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'fasting-live',
+        'Fast in progress',
+        importance: Importance.low,
+        priority: Priority.low,
+        ongoing: true,
+        autoCancel: false,
+        onlyAlertOnce: true,
+        showProgress: showProgress,
+        maxProgress: 100,
+        progress: progress.clamp(0, 100),
+        channelShowBadge: false,
+      ),
+      iOS: const DarwinNotificationDetails(presentAlert: false, presentBadge: false, presentSound: false),
+    );
+    await _plugin.show(id: ongoingId, title: title, body: body, notificationDetails: details);
+  }
+
+  @override
+  Future<void> clearOngoing() async {
+    await _ensure();
+    await _plugin.cancel(id: ongoingId);
+  }
 }
 
 class PluginHealthGateway implements HealthGateway {

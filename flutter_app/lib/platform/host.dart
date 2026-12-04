@@ -10,12 +10,14 @@ import '../data/db.dart';
 import '../data/settings.dart';
 import '../debug_log.dart';
 import '../domain/app_shortcut.dart';
+import '../domain/fast_glance.dart';
 import '../domain/fasting.dart';
 import '../domain/home_status.dart';
 import '../domain/presets.dart';
 import '../domain/prayer.dart';
 import '../state/providers.dart';
 import 'home_bridge.dart';
+import 'live_bridge.dart';
 import 'reminders.dart';
 import 'wear.dart';
 import 'wear_snapshot.dart';
@@ -135,7 +137,8 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       a.weekPlan == b.weekPlan &&
       a.savedPresets == b.savedPresets &&
       a.gentle == b.gentle &&
-      a.faith == b.faith;
+      a.faith == b.faith &&
+      a.stageAlerts == b.stageAlerts;
 
   Future<void> _refresh(Settings settings) async {
     final now = DateTime.now();
@@ -178,7 +181,43 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       elapsed: HomeStatus.clock(elapsed),
     );
     await HomeBridge.push(line.title, line.detail);
-    await ref.read(notificationGatewayProvider).replace(plan);
+    final alerts = StageAlerts.plan(
+      enabled: settings.stageAlerts,
+      gentle: settings.gentle,
+      faith: settings.faith,
+      cap: settings.gentleSupport,
+      activeFastStartMs: settings.activeFastStartMs,
+      now: now,
+      quietHours: settings.quietHoursOn,
+      quietStartMinute: settings.quietStartMinute,
+      quietEndMinute: settings.quietEndMinute,
+    );
+    await ref.read(notificationGatewayProvider).replace([
+      ...plan,
+      for (final alert in alerts) PlannedNotice(id: alert.id, title: 'SnapFast', body: alert.body, when: alert.when),
+    ]);
+    final glance = FastGlance.text(
+      gentle: settings.gentle,
+      faith: settings.faith,
+      cap: settings.gentleSupport,
+      eating: status.inEatingWindow,
+      fastingOff: status.fastingOff,
+      stage: stage,
+      elapsedHours: elapsed,
+      targetHours: FastingEngine.manualTargetHours(settings.fasting),
+    );
+    final gateway = ref.read(notificationGatewayProvider);
+    if (settings.activeFastStartMs > 0 && !status.inEatingWindow && !status.fastingOff) {
+      await gateway.showOngoing(
+        title: glance.title,
+        body: glance.body,
+        progress: glance.progress,
+        showProgress: !settings.gentle && !settings.faith,
+      );
+    } else {
+      await gateway.clearOngoing();
+    }
+    await LiveBridge.push(glance.title, glance.body, glance.progress);
     final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
     final water = ref.read(waterProvider).value ?? const <WaterRow>[];
     await ref.read(wearGatewayProvider).push(wearPayloadFor(settings: settings, meals: meals, water: water, now: now));

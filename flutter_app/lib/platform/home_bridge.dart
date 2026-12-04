@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:home_widget/home_widget.dart';
 
 import '../debug_log.dart';
@@ -8,6 +10,7 @@ class HomeBridge {
 
   static Future<void> push(String title, String detail) async {
     try {
+      if (Platform.isIOS) await HomeWidget.setAppGroupId('group.com.snapfast.app');
       await HomeWidget.saveWidgetData<String>('title', title);
       await HomeWidget.saveWidgetData<String>('detail', detail);
       await HomeWidget.updateWidget(qualifiedAndroidName: 'com.snapfast.app.FastingWidget');

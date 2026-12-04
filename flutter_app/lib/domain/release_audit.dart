@@ -9,7 +9,6 @@ class ReleaseAudit {
     'android.permission.READ_CONTACTS',
     'android.permission.ACCESS_FINE_LOCATION',
     'android.permission.ACCESS_BACKGROUND_LOCATION',
-    'android.permission.RECORD_AUDIO',
     'android.permission.READ_CALL_LOG',
   ];
 
@@ -17,6 +16,7 @@ class ReleaseAudit {
     final issues = <String>[];
     if (!xml.contains('android.permission.INTERNET')) issues.add('INTERNET');
     if (!xml.contains('android.permission.CAMERA')) issues.add('CAMERA');
+    if (!xml.contains('android.permission.RECORD_AUDIO')) issues.add('RECORD_AUDIO');
     if (!xml.contains('android.hardware.camera" android:required="false"')) issues.add('camera-optional');
     if (!xml.contains('android:windowSoftInputMode="adjustResize"')) issues.add('adjustResize');
     if (!xml.contains('android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"')) {
