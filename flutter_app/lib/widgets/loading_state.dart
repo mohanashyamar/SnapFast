@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import 'snap_scene.dart';
 
 /// Enhanced loading states with consistent visual language
 class SnapLoading extends StatelessWidget {
@@ -165,10 +166,12 @@ class SnapEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const SnapMark(size: 84),
+          const SizedBox(height: SnapSpace.s3),
           if (icon != null) ...[
             Icon(
               icon!,
-              size: 64,
+              size: 28,
               color: colors.label.withValues(alpha: 0.5),
             ),
             const SizedBox(height: SnapSpace.s3),

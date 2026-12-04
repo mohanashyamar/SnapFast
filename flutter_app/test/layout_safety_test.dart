@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,4 +144,57 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
   });
+
+  testWidgets('weekday row stays inside a 390-wide screen', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(app(const Settings(onboarded: true, healthAck: true)));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const Key('week-dots'));
+    final letters = find.descendant(
+      of: row,
+      matching: find.byWidgetPredicate((widget) {
+        if (widget is! Text) return false;
+        final data = widget.data;
+        return data == 'M' || data == 'T' || data == 'W' || data == 'F' || data == 'S';
+      }),
+    );
+    final dots = find.descendant(
+      of: row,
+      matching: find.byWidgetPredicate((widget) {
+        final decoration = widget is Container ? widget.decoration : null;
+        return decoration is BoxDecoration && decoration.shape == BoxShape.circle && decoration.borderRadius == null;
+      }),
+    );
+    expect(letters, findsNWidgets(7));
+    expect(dots, findsNWidgets(7));
+    for (final element in [...letters.evaluate(), ...dots.evaluate()]) {
+      final box = element.renderObject! as RenderBox;
+      final rect = MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
+      expect(rect.left, greaterThanOrEqualTo(0), reason: 'weekday mark starts off the left edge');
+      expect(rect.right, lessThanOrEqualTo(390), reason: 'weekday mark runs off the right edge');
+      expect(rect.width, greaterThanOrEqualTo(6), reason: 'weekday mark is clipped to a sliver');
+      expect(_clippedByAncestor(box), isFalse, reason: 'weekday mark is clipped by a parent');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 400));
+  });
+}
+
+bool _clippedByAncestor(RenderBox box) {
+  final rect = MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
+  RenderObject? parent = box.parent;
+  while (parent != null) {
+    if (parent is RenderBox && (parent is RenderClipRect || parent is RenderClipRRect || parent is RenderClipPath || parent is RenderClipOval)) {
+      final clip = MatrixUtils.transformRect(parent.getTransformTo(null), Offset.zero & parent.size);
+      const slop = 0.5;
+      if (rect.left < clip.left - slop || rect.right > clip.right + slop || rect.top < clip.top - slop || rect.bottom > clip.bottom + slop) {
+        return true;
+      }
+    }
+    parent = parent.parent;
+  }
+  return false;
 }

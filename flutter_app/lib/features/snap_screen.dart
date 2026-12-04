@@ -28,6 +28,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/ai_consent.dart';
 import '../widgets/chrome.dart';
+import '../widgets/snap_scene.dart';
 import '../widgets/describe_meal_card.dart';
 import '../widgets/label_food_sheet.dart';
 import '../widgets/meal_editor.dart';
@@ -499,6 +500,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       fit: StackFit.expand,
       children: [
         if (camera != null && camera.value.isInitialized) CameraPreview(camera) else const ColoredBox(color: SnapTokens.canvas),
+        if (camera == null || !camera.value.isInitialized) const IgnorePointer(child: Center(child: SnapMark(size: 168))),
         const IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(

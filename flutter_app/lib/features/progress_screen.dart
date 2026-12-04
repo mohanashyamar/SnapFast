@@ -184,21 +184,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          SnapFade(
-            child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                PillButton(label: 'Calories', selected: metric == 0, onPress: () => setState(() => metric = 0)),
-                const SizedBox(width: 8),
-                PillButton(label: 'Fasting', selected: metric == 1, onPress: () => setState(() => metric = 1)),
-                const SizedBox(width: 8),
-                PillButton(label: 'Water', selected: metric == 2, onPress: () => setState(() => metric = 2)),
-                const SizedBox(width: 8),
-                PillButton(label: 'Weight', selected: metric == 3, onPress: () => setState(() => metric = 3)),
-              ],
-            ),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              PillButton(label: 'Calories', selected: metric == 0, onPress: () => setState(() => metric = 0)),
+              PillButton(label: 'Fasting', selected: metric == 1, onPress: () => setState(() => metric = 1)),
+              PillButton(label: 'Water', selected: metric == 2, onPress: () => setState(() => metric = 2)),
+              PillButton(label: 'Weight', selected: metric == 3, onPress: () => setState(() => metric = 3)),
+            ],
           ),
           const SizedBox(height: 10),
           if (phone) ...[

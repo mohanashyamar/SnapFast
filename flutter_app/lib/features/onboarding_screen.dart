@@ -215,13 +215,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           if (step == 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: SnapButton(
+            Center(
+              child: TapTarget(
                 key: const Key('ob-just-start'),
-                variant: .outline,
-                onPress: () => _go(3),
-                label: 'Just start',
+                onTap: () => _go(3),
+                child: const Center(child: Text('Just start', style: SnapType.label)),
               ),
             ),
           Padding(
@@ -256,7 +254,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       children: [
-        Center(child: SnapScene(seed: scene, size: 168)),
+        Center(child: SnapScene(seed: scene, size: 120)),
         const SizedBox(height: 12),
         ...children,
       ],
@@ -264,21 +262,48 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _welcome() {
-    return _pad(0, [
-      const Text('A quiet fasting timer and a meal camera.', style: SnapType.body),
-      const SizedBox(height: 16),
-      const Center(
-        child: StageDial(
-          hours: 6,
-          stages: Stage.values,
-          finish: DialFinish.obsidian,
-          headline: 'Early',
-          center: '6:00',
-          onTap: _noop,
-          size: 220,
+    final ink = SnapPalette.of(context).fasting;
+    final paper = SnapColors.of(context).canvas;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ink.withValues(alpha: 0.30), paper],
         ),
       ),
-    ]);
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+          final tall = constraints.maxHeight >= 520 && scale < 1.35;
+          final body = Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+            child: Column(
+              mainAxisSize: tall ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                SnapMark(size: tall ? 84 : 56),
+                const SizedBox(height: 8),
+                const Text('A quiet fasting timer and a meal camera.', style: SnapType.body, textAlign: TextAlign.center),
+                if (tall) const Spacer() else const SizedBox(height: 12),
+                Center(
+                  child: StageDial(
+                    hours: 6,
+                    stages: Stage.values,
+                    finish: DialFinish.obsidian,
+                    headline: 'Early',
+                    center: '6:00',
+                    onTap: _noop,
+                    size: tall ? 210 : 148,
+                  ),
+                ),
+              ],
+            ),
+          );
+          if (tall) return SizedBox(height: constraints.maxHeight, child: body);
+          return SingleChildScrollView(child: body);
+        },
+      ),
+    );
   }
 
   Widget _feelWake() {

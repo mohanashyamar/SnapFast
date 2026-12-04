@@ -12,6 +12,7 @@ import '../platform/haptics.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 import 'snap_photo.dart';
+import 'snap_scene.dart';
 
 class MealDraft {
   MealDraft({required this.estimate, this.mealId, this.photo, this.loggedAt, this.note = ''});
@@ -159,8 +160,10 @@ class _MealEditorState extends State<MealEditor> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.draft.photo != null)
-              SnapPhoto(bytes: widget.draft.photo, size: 72, radius: SnapRadius.recess),
-            if (widget.draft.photo != null) const SizedBox(width: 12),
+              SnapPhoto(bytes: widget.draft.photo, size: 72, radius: SnapRadius.recess)
+            else
+              const SnapMark(size: 44),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

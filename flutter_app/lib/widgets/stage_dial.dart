@@ -174,6 +174,23 @@ class _SmoothArc extends StatefulWidget {
 class _SmoothArcState extends State<_SmoothArc> {
   late double from = widget.hours;
 
+  _DialPainter _dialPainter(BuildContext context, double hours) {
+    final colors = SnapColors.of(context);
+    final track = colors.dark
+        ? Color.alphaBlend(widget.arc.withValues(alpha: 0.36), colors.card)
+        : Color.alphaBlend(widget.arc.withValues(alpha: 0.38), colors.canvas);
+    return _DialPainter(
+      hours: hours,
+      stages: widget.stages,
+      finish: widget.finish,
+      eating: widget.eating,
+      arc: widget.arc,
+      disc: colors.card,
+      track: track,
+      marker: colors.dark ? colors.label : const Color(0xFF1C2430),
+    );
+  }
+
   @override
   void didUpdateWidget(_SmoothArc oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -184,7 +201,7 @@ class _SmoothArcState extends State<_SmoothArc> {
   Widget build(BuildContext context) {
     if (HapticsService.reduceMotionOf(context)) {
       return CustomPaint(
-        painter: _DialPainter(hours: widget.hours, stages: widget.stages, finish: widget.finish, eating: widget.eating, arc: widget.arc, disc: SnapColors.of(context).card),
+        painter: _dialPainter(context, widget.hours),
         child: widget.child,
       );
     }
@@ -193,7 +210,7 @@ class _SmoothArcState extends State<_SmoothArc> {
       duration: const Duration(milliseconds: 720),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => CustomPaint(
-        painter: _DialPainter(hours: value, stages: widget.stages, finish: widget.finish, eating: widget.eating, arc: widget.arc, disc: SnapColors.of(context).card),
+        painter: _dialPainter(context, value),
         child: child,
       ),
       child: widget.child,
@@ -209,7 +226,7 @@ String stageDialLabel({required double hours, required bool gentle, required boo
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc, required this.disc});
+  _DialPainter({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc, required this.disc, required this.track, required this.marker});
 
   final double hours;
   final List<Stage> stages;
@@ -217,6 +234,8 @@ class _DialPainter extends CustomPainter {
   final bool eating;
   final Color arc;
   final Color disc;
+  final Color track;
+  final Color marker;
 
   static int spanOf(Stage stage) => switch (stage) {
         Stage.fed => 4,
@@ -243,56 +262,51 @@ class _DialPainter extends CustomPainter {
     );
     canvas.drawCircle(center, well * 0.72, Paint()..color = arc.withValues(alpha: 0.08));
     final total = stages.fold<int>(0, (sum, stage) => sum + spanOf(stage));
-    final track = Paint()
+    final trackPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 20
+      ..strokeWidth = 14
       ..strokeCap = StrokeCap.round
-      ..color = eating ? arc.withValues(alpha: 0.22) : Color(finish.track);
+      ..color = eating ? arc.withValues(alpha: 0.16) : track;
     final glow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 28
+      ..strokeWidth = 22
       ..strokeCap = StrokeCap.round
-      ..color = arc.withValues(alpha: 0.2);
+      ..color = arc.withValues(alpha: 0.16)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     final lit = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 16
+      ..strokeWidth = 12
       ..strokeCap = StrokeCap.round
       ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [arc, Color.lerp(arc, SnapTokens.text, 0.35)!],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color.lerp(arc, SnapTokens.text, 0.45)!, arc],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     final rect = Rect.fromCircle(center: center, radius: radius);
-    if (eating) {
-      canvas.drawArc(rect, 0, math.pi * 2, false, track);
-      return;
+    canvas.drawArc(rect, 0, math.pi * 2, false, trackPaint);
+    if (eating || total == 0) return;
+    final progressHours = hours.clamp(0, total.toDouble());
+    final sweep = (progressHours / total) * math.pi * 2;
+    if (sweep > 0) {
+      canvas.drawArc(rect, -math.pi / 2, sweep, false, glow);
+      canvas.drawArc(rect, -math.pi / 2, sweep, false, lit);
     }
     var cursor = -math.pi / 2;
-    final gap = stages.length <= 1 ? 0.0 : 0.08;
-    final progressHours = hours.clamp(0, total.toDouble());
-    var consumed = 0.0;
     for (final stage in stages) {
-      final sweep = (spanOf(stage) / total) * math.pi * 2;
-      final paintSweep = math.max(0.0, sweep - gap);
-      canvas.drawArc(rect, cursor, paintSweep, false, track);
-      final room = spanOf(stage).toDouble();
-      final fill = ((progressHours - consumed) / room).clamp(0.0, 1.0);
-      if (fill > 0) {
-        canvas.drawArc(rect, cursor, paintSweep * fill, false, glow);
-        canvas.drawArc(rect, cursor, paintSweep * fill, false, lit);
-      }
-      consumed += room;
-      cursor += sweep;
+      final spot = Offset(center.dx + math.cos(cursor) * radius, center.dy + math.sin(cursor) * radius);
+      canvas.drawCircle(spot, 5, Paint()..color = disc);
+      canvas.drawCircle(spot, 2.4, Paint()..color = marker);
+      cursor += (spanOf(stage) / total) * math.pi * 2;
     }
-    final angle = -math.pi / 2 + (total == 0 ? 0 : (progressHours / total) * math.pi * 2);
+    final angle = -math.pi / 2 + sweep;
     final bead = Offset(center.dx + math.cos(angle) * radius, center.dy + math.sin(angle) * radius);
-    canvas.drawCircle(bead, 18, Paint()..color = arc.withValues(alpha: 0.22));
-    canvas.drawCircle(bead, 9, Paint()..color = arc);
-    canvas.drawCircle(bead + const Offset(-2.2, -2.2), 2.6, Paint()..color = SnapTokens.text.withValues(alpha: 0.9));
+    canvas.drawCircle(bead, 11, Paint()..color = arc.withValues(alpha: 0.22));
+    canvas.drawCircle(bead, 6.5, Paint()..color = arc);
+    canvas.drawCircle(bead + const Offset(-1.6, -1.6), 2.1, Paint()..color = SnapTokens.text.withValues(alpha: 0.9));
   }
 
   @override
-  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages || oldDelegate.eating != eating || oldDelegate.arc != arc || oldDelegate.disc != disc;
+  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages || oldDelegate.eating != eating || oldDelegate.arc != arc || oldDelegate.disc != disc || oldDelegate.track != track || oldDelegate.marker != marker;
 }
 
 Color stageHue(Stage stage, {required bool dark}) {

@@ -89,6 +89,18 @@ class RhythmPlan {
     return planned.open ? 'Eating until $close.' : 'Next window opens at $open.';
   }
 
+  /// A short line under the timer. Gentle and faith stay free of clock digits.
+  static String endsLine({required FastingInput input, required DateTime now, required bool gentle, required bool faith}) {
+    final planned = window(input, now);
+    if (gentle || faith) {
+      if (planned.off) return 'The day is open.';
+      return planned.open ? 'The window is open.' : 'The next window is on its way.';
+    }
+    if (planned.off) return 'Meals can land any time.';
+    if (planned.open) return 'Ends at ${_hm(planned.closes)}';
+    return 'Opens at ${_hm(planned.opens)}';
+  }
+
   static String restLabel({required bool on, required bool gentle, required bool faith}) {
     if (faith) return on ? 'Pause is on' : 'Pause today';
     if (gentle) return on ? 'Resting' : 'Rest today';
