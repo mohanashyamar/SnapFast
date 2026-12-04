@@ -1,0 +1,212 @@
+[
+  {
+    "id": "l01",
+    "title": "A fast is a window",
+    "body": "A fast, here, is the stretch between the last meal and the next one. It is not a contest and it does not grade you. Some people use a shorter window. Some use a longer one. The point of this lesson is only to name the window, so the rest of the day has a shape. You can change the shape later. Nothing in the app is lost if you do.",
+    "gentle": "A fast is the stretch between meals. It is not a contest. The window can be shorter or longer. You can change it later.",
+    "faith": "A fast is a quiet stretch between meals. It is not a score. The window can change when your day changes."
+  },
+  {
+    "id": "l02",
+    "title": "Hunger comes in waves",
+    "body": "Hunger rarely climbs in a straight line. It swells, eases, and swells again. A wave can last a few minutes and then quiet down, especially if you drink water or step away from the kitchen. You do not have to outlast every wave. Ending the fast is allowed. Noticing the wave is the skill, not winning it.",
+    "gentle": "Hunger swells and eases. A wave can pass if you give it a little time and a drink of water. Ending the fast is allowed.",
+    "faith": "Hunger swells and eases. You can notice a wave without treating it as a test. Ending the fast is allowed."
+  },
+  {
+    "id": "l03",
+    "title": "Water first",
+    "body": "Thirst and hunger feel similar. Before you decide the fast is over, try a glass of water and wait a short while. Plain water, and sparkling water with nothing added, are the simple choices. If you are still hungry after that, the hunger is real and you can eat. This is ordinary care, not a rule you can fail.",
+    "gentle": "Thirst and hunger feel similar. A glass of water, then a short wait, is a simple check. Eating after that is fine.",
+    "faith": "Thirst and hunger can feel alike. Water, then a pause, is a simple check. Eating after that is fine."
+  },
+  {
+    "id": "l04",
+    "title": "Black coffee and plain tea",
+    "body": "Many people keep black coffee or plain tea during a fast. Milk, sugar, and syrups are a different drink. If you are unsure, the drink check in the app lists the ordinary notes. None of those notes are medical advice. If a drink leaves you unwell, stop and eat.",
+    "gentle": "Plain coffee and plain tea are common during a fast. Milk and sugar are a different drink. If you feel unwell, eat.",
+    "faith": "Plain coffee and plain tea are common. Milk and sugar change the drink. If you feel unwell, eat."
+  },
+  {
+    "id": "l05",
+    "title": "A gentle restart",
+    "body": "A missed day is not a debt. The next window can be the short one, even if you had planned something longer. Start when you are ready, not to make up for yesterday. The slate color on a missed day means the day passed. It is not a mark against you.",
+    "gentle": "A missed day is not a debt. The next window can be the short one. Start when you are ready.",
+    "faith": "A missed day is not a debt. The next quiet window can be the short one. Start when you are ready."
+  },
+  {
+    "id": "l06",
+    "title": "The first meal",
+    "body": "The meal that opens the window can be ordinary. Soup, fruit, yogurt, rice, or eggs are enough. You do not need a special plate. Eat slowly enough to notice when you are comfortable, then stop. A second serving can wait. The estimate from a photo is a guess you can edit.",
+    "gentle": "The meal that opens the window can be ordinary. Eat until you are comfortable. A photo estimate is a guess you can edit.",
+    "faith": "The meal that opens the window can be simple. Eat until you are comfortable. A photo estimate is a guess you can edit."
+  },
+  {
+    "id": "l07",
+    "title": "Eating until comfortable",
+    "body": "Comfortable is the aim, not empty and not stuffed. It takes a little time for a meal to register. Putting the fork down for a minute is a useful pause. If you eat past comfortable, the next fast can still start when you want. There is no penalty in the log.",
+    "gentle": "Comfortable is the aim. A short pause mid meal helps you notice. Eating past that does not spoil the next fast.",
+    "faith": "Comfortable is the aim. A pause mid meal helps you notice. Eating past that does not spoil the next fast."
+  },
+  {
+    "id": "l08",
+    "title": "Protein without a target speech",
+    "body": "A meal with some protein tends to last longer than a meal of only sweets. Eggs, yogurt, beans, fish, chicken, or tofu are ordinary choices. You do not have to hit a number. If Gentle mode is on, the app hides the grams. The idea is simply a meal that holds you.",
+    "gentle": "A meal with beans, eggs, yogurt, fish, or tofu tends to last. You do not have to hit a number.",
+    "faith": "A meal with beans, eggs, yogurt, fish, or tofu tends to last. There is no number to chase."
+  },
+  {
+    "id": "l09",
+    "title": "Plants on the plate",
+    "body": "Vegetables, fruit, and beans add bulk and fiber, which many people find settling. They are not a moral category. A meal of rice and a cooked vegetable is a complete enough plate. If raw salad feels harsh after a fast, cook the vegetables. Comfort beats a rule.",
+    "gentle": "Vegetables, fruit, and beans can make a meal more settling. Cook them if raw food feels harsh. Comfort beats a rule.",
+    "faith": "Vegetables, fruit, and beans can make a meal more settling. Cook them if that feels easier. Comfort beats a rule."
+  },
+  {
+    "id": "l10",
+    "title": "Sleep and the morning",
+    "body": "A short night makes hunger louder. If you slept badly, a shorter window is a reasonable day. Caffeine can cover tiredness for a while and then drop you. None of this diagnoses a sleep problem. It only says the fast can flex when the night was hard.",
+    "gentle": "A short night makes hunger louder. A shorter window is a reasonable day. The fast can flex.",
+    "faith": "A hard night makes hunger louder. A shorter window is a reasonable day. The fast can flex."
+  },
+  {
+    "id": "l11",
+    "title": "Headaches and ordinary care",
+    "body": "A headache during a fast can come from thirst, caffeine, or a hard day. Water and rest are ordinary care. This app cannot tell you the cause, and it is not medical advice. If a headache is severe, new, or keeps returning, talk with a clinician. Ending the fast is always allowed.",
+    "gentle": "A headache can come from thirst or a hard day. Water and rest are ordinary care. This is not medical advice. Ending the fast is allowed.",
+    "faith": "A headache can come from thirst or a hard day. Water and rest are ordinary care. This is not medical advice. Ending the fast is allowed."
+  },
+  {
+    "id": "l12",
+    "title": "Walking",
+    "body": "A walk is enough movement on a fasting day. You do not need a workout to make the fast count. If you feel lightheaded, stop and eat. The timer does not award points for steps. Gentle mode will not show you a step score, because there is not one.",
+    "gentle": "A walk is enough. If you feel lightheaded, stop and eat. There is no score for steps.",
+    "faith": "A walk is enough. If you feel lightheaded, stop and eat. There is no score attached to movement."
+  },
+  {
+    "id": "l13",
+    "title": "Social meals",
+    "body": "A dinner with other people can be the meal that opens or closes the window. You can shift the window in settings rather than skip the table. Explaining your fast is optional. A missed plan because you stayed at the table is still a fine day.",
+    "gentle": "A shared meal can be the one that opens the window. You can shift the plan. Staying at the table is a fine day.",
+    "faith": "A shared table can open the window. You can shift the plan. Staying with people is a fine day."
+  },
+  {
+    "id": "l14",
+    "title": "Travel days",
+    "body": "Airports, late flights, and hotel breakfasts scramble a window. Use the shorter plan on those days. Drink water when you can. Log the meal you actually ate, even if the time looks odd. The journal can hold a past meal. You do not have to reconstruct a perfect day.",
+    "gentle": "Travel scrambles a window. Use the shorter plan. Log the meal you actually ate. A perfect day is not required.",
+    "faith": "Travel scrambles a window. Use the shorter plan. Log the meal you actually ate. A perfect day is not required."
+  },
+  {
+    "id": "l15",
+    "title": "Workday fasting",
+    "body": "Meetings and a busy morning can make a fast feel accidental. Decide the window before the day starts, then let the work happen. A snack you needed in a meeting can be logged without a speech. The app will not scold you. If the day ran long, end the fast when you eat.",
+    "gentle": "Decide the window before the day starts. A snack you needed can be logged. The app will not scold you.",
+    "faith": "Decide the window before the day starts. A snack you needed can be logged. Nothing here scolds you."
+  },
+  {
+    "id": "l16",
+    "title": "Evening hunger",
+    "body": "The last hour is often the loudest. A glass of water, a short walk, or brushing your teeth can carry you to the meal. If it does not, eat. Pushing into the night only to watch a number is not the point, and Gentle mode hides that number for this reason.",
+    "gentle": "The last stretch is often the loudest. Water or a short walk may help. If it does not, eat.",
+    "faith": "The last stretch is often the loudest. Water or a short walk may help. If it does not, eat."
+  },
+  {
+    "id": "l17",
+    "title": "Late meals",
+    "body": "A late dinner is still a meal. You can log it for the day it happened. The next window starts after it, not at an ideal clock time. If late meals leave you uncomfortable, try an earlier one tomorrow. One late night does not reset your practice.",
+    "gentle": "A late dinner is still a meal. The next window starts after it. One late night does not reset anything.",
+    "faith": "A late dinner is still a meal. The next quiet window starts after it. One late night does not reset anything."
+  },
+  {
+    "id": "l18",
+    "title": "Photos are estimates",
+    "body": "A meal photo is a guess. The model can miss a sauce, a second serving, or a shared platter. Edit the items before you save. If you are offline, the phone keeps a humble fallback and does not invent precise numbers. Barcode scans and your own custom foods stay available.",
+    "gentle": "A meal photo is a guess. Edit the items before you save. Offline, the phone does not invent a precise meal.",
+    "faith": "A meal photo is a guess. Edit the items before you save. Offline, the phone does not invent a precise meal."
+  },
+  {
+    "id": "l19",
+    "title": "Typing a meal",
+    "body": "A sentence is enough. Say what was on the plate in ordinary words. The app turns that into items you can edit. If the guess is wrong, change it. Voice uses the same path and stays on the device until you ask for an estimate. You can always type.",
+    "gentle": "A sentence is enough. The items stay editable. Voice uses the same path, and you can always type.",
+    "faith": "A sentence is enough. The items stay editable. Voice uses the same path, and you can always type."
+  },
+  {
+    "id": "l20",
+    "title": "Labels",
+    "body": "A nutrition label can fill a custom food. Check the name and the numbers before you save them. If the scan misses, the form stays blank so you can type. Gentle mode still stores the food. It just does not wave the figures at you on the fasting screens.",
+    "gentle": "A label can fill a custom food. Check it before you save. If the scan misses, type the food yourself.",
+    "faith": "A label can fill a custom food. Check it before you save. If the scan misses, type the food yourself."
+  },
+  {
+    "id": "l21",
+    "title": "What leaves the phone",
+    "body": "When you agree, a meal photo, a typed description, a voice transcript, or a label photo goes to a cloud model through SnapFast's proxy so it can estimate the meal. SnapFast does not keep the photo. The model may keep the request for a limited time. You can decline and log by hand. The privacy screen says this in full.",
+    "gentle": "When you agree, a photo, a description, or a transcript goes to a cloud model for an estimate. You can decline and log by hand.",
+    "faith": "When you agree, a photo, a description, or a transcript goes to a cloud model for an estimate. You can decline and log by hand."
+  },
+  {
+    "id": "l22",
+    "title": "The weekly shape",
+    "body": "A week can mix shorter and longer windows. The fasting settings let you save a window and assign days. You do not have to use that. Two steady days and a softer weekend is a respectable pattern. Missed days stay slate. They are not crossed out.",
+    "gentle": "A week can mix shorter and longer windows. A softer day is allowed. Missed days are not crossed out.",
+    "faith": "A week can mix quieter and longer windows. A softer day is allowed. Missed days are not crossed out."
+  },
+  {
+    "id": "l23",
+    "title": "Rest days",
+    "body": "A rest day is a planned pause, not a failure. Use one when you are ill, traveling, or simply tired. The plan card can mark it. Fasting through illness is not a virtue this app will ask of you. If you are pregnant, the app already asks you not to fast.",
+    "gentle": "A rest day is a planned pause. Illness, travel, and tiredness are reasons. Fasting through illness is not asked of you.",
+    "faith": "A rest day is a planned pause. Illness, travel, and tiredness are reasons. Fasting through illness is not asked of you."
+  },
+  {
+    "id": "l24",
+    "title": "Faith, without pictures",
+    "body": "If you fast for a tradition, the app can stay plain. There are no icons, points, or ranks for that practice. Prayer times, when you turn them on, are numbers for suhoor and iftar and nothing more decorative. Ramadan tools stay free. You can ignore all of this and still use the timer.",
+    "gentle": "If you fast for a tradition, the app stays plain. There are no points. You can ignore this and still use the timer.",
+    "faith": "The app stays plain. There are no pictures, points, or ranks. Timing tools stay free. You can use only the timer."
+  },
+  {
+    "id": "l25",
+    "title": "A long daylight fast",
+    "body": "Some seasons have a long gap between the early meal and the evening meal. Prepare the early meal the night before if mornings are hard. The evening meal can be unhurried. Dates and water are a gentle way to open, and they are optional. This is not a demand and not medical advice.",
+    "gentle": "A long gap between meals needs an easy early meal and an unhurried evening one. Opening slowly is optional.",
+    "faith": "A long gap between an early meal and an evening meal can be met slowly. An easy early meal helps. Nothing here is required."
+  },
+  {
+    "id": "l26",
+    "title": "Suhoor and iftar, plainly",
+    "body": "Suhoor is the early meal. Iftar is the evening meal. The app can show those times for a city you pick. They are calculations, not a ruling. Your community's time is the one that matters if they differ. The count of the day, when it is shown, is plain text.",
+    "gentle": "The early meal and the evening meal have times you can look up. They are calculations. Your community's time can differ.",
+    "faith": "An early meal and an evening meal can have calculated times. They are not a ruling. A community time can differ."
+  },
+  {
+    "id": "l27",
+    "title": "The drink check",
+    "body": "Water, black coffee, and plain tea are the usual keeps. Milk, juice, soda, and broth may break a fast. Diet soda is one people disagree about. The list is on the phone and does not call a server. It will not tell you that a drink is safe for you. If you have a condition, ask a clinician.",
+    "gentle": "Water, black coffee, and plain tea are the usual keeps. Milk, juice, soda, and broth may break a fast. The list is not personal advice.",
+    "faith": "Water, black coffee, and plain tea are the usual keeps. Milk, juice, soda, and broth may break a fast. The list is not personal advice."
+  },
+  {
+    "id": "l28",
+    "title": "Editing is the point",
+    "body": "Every estimate opens so you can change it. Rename a food, change the amount, or add oil if it was there. Saving a wrong guess teaches the log the wrong day. A minute of editing is worth more than a perfect model. Custom foods you save can be reused.",
+    "gentle": "Every estimate opens so you can change it. A minute of editing beats a perfect guess. Saved foods can be reused.",
+    "faith": "Every estimate opens so you can change it. Editing beats a perfect guess. Saved foods can be reused."
+  },
+  {
+    "id": "l29",
+    "title": "No streak to protect",
+    "body": "There is no streak you can lose. A gap does not erase the days you kept. The app will not sell you a repair for a broken chain, beyond the one free weekly mend that already exists for a missed eating day. Come back when you want. The lessons wait. They do not expire in a guilt sense. An unread lesson simply stays next.",
+    "gentle": "There is no streak to protect. A gap does not erase the days you kept. Come back when you want.",
+    "faith": "There is no streak to protect. A gap does not erase the days you kept. Come back when you want."
+  },
+  {
+    "id": "l30",
+    "title": "Keeping it small",
+    "body": "The useful practice is the one you can repeat on an ordinary Tuesday. A shorter window, a simple first meal, water, and an honest log will do more than an ambitious plan you abandon. The fourteen day program, if you use it, starts small on purpose. You can pause it. You can ignore it. The timer will still be there.",
+    "gentle": "The useful practice is the one you can repeat. A shorter window, a simple meal, and water are enough. You can pause any plan.",
+    "faith": "The useful practice is the one you can repeat. A quiet window, a simple meal, and water are enough. You can pause any plan."
+  }
+]

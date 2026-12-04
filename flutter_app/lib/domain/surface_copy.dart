@@ -1,0 +1,62 @@
+/// User-facing copy for the 2.8 surfaces. Widgets read these constants.
+class SurfaceCopy {
+  const SurfaceCopy._();
+
+  static const lessonsTitle = 'Lessons';
+  static const programTitle = 'Starter plan';
+  static const drinksTitle = 'Drinks';
+  static const privacyTitle = 'Privacy';
+  static const lessonsIntro = 'One short read a day. Earlier ones stay open. Nothing is lost if you skip a day.';
+  static const lessonsLoading = 'Opening the lessons.';
+  static const lessonsFailed = 'The lessons did not open. You can try again.';
+  static const lessonsEmpty = 'No lessons are bundled in this build.';
+  static const lessonsRetry = 'Try again';
+  static const lessonsOpen = 'Open';
+  static const lessonsLater = 'Later';
+  static const lessonSheet = 'Lesson';
+
+  static const programOff = 'An optional two week walk from a shorter window toward yours.';
+  static const programEmpty = 'The plan is off. It can wait.';
+  static const programStart = 'Start the plan';
+  static const programLeave = 'Leave the plan';
+  static const programEase = 'Soften today';
+  static const programHold = 'Hold this day';
+  static const programResume = 'Continue';
+  static const programTimer = 'Open the timer';
+  static const programLesson = 'Read a lesson';
+  static const programLoading = 'Looking at your days.';
+  static const programFailed = 'Your days could not be read. The plan is still here.';
+  static const programHeld = 'Held for now.';
+  static const programDaySheet = 'This day';
+  static const programToday = 'Today on the plan';
+  static const programQuiet = 'A quiet earlier day';
+  static const programAhead = 'A later day';
+
+  static String programDay(int index) => 'Day $index of 14';
+
+  static String programDayMissed(int index) => 'Day $index of 14, not logged';
+
+  static const drinksKept = 'Usually kept';
+  static const drinksBreak = 'May break a fast';
+
+  static const privacyStaysTitle = 'What stays on this phone';
+  static const privacyStaysBody = 'Meals, fasts, water, weight, lessons, and settings stay on this phone unless you choose an encrypted backup. SnapFast cannot read that backup.';
+  static const privacyLeavesTitle = 'What can leave';
+  static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s proxy and then to a cloud model for an estimate. SnapFast does not store the photo or the transcript. The model may keep the request for a limited time under its own policy. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price.';
+  static const privacyNotTitle = 'What is not collected';
+  static const privacyNotBody = 'There are no ads and no sale of your log. A missed day is not sent anywhere. You can decline AI estimates and still log by hand. This is not medical advice.';
+
+  static const consentTitle = 'Before an estimate';
+  static const consentBody = 'A photo, a typed meal, a voice transcript, or a label photo goes to a cloud model through SnapFast so it can estimate the meal. SnapFast does not keep the photo. You can decline and log by hand.';
+  static const consentAgree = 'Agree and continue';
+  static const consentSkip = 'Not now';
+
+  static const proMonthly = 'Monthly';
+  static const proYearly = 'Yearly';
+  static const proLifetime = 'Lifetime';
+  static const proRestore = 'Restore purchases';
+  static const proWaiting = 'Waiting for the store price.';
+  static const proNote = 'Pro is the snapfast_premium subscription, with monthly and yearly plans, plus a one-time snapfast_lifetime purchase. The price is the store price. Ramadan times stay free. There are no ads.';
+  static const proPreview = 'Staging Pro preview';
+  static const proPreviewNote = 'Staging and debug only. Unlocks 30-day charts and premium palettes. No charge and no ads.';
+}

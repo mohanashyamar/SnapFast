@@ -78,6 +78,12 @@ class Settings {
     this.weekPlan = '',
     this.weekPlanOn = false,
     this.stageAlerts = false,
+    this.lessonsStartMs = 0,
+    this.programOn = false,
+    this.programStartMs = 0,
+    this.programPaused = false,
+    this.programHoldDay = 0,
+    this.programEase = 0,
   });
 
   final bool onboarded;
@@ -141,6 +147,12 @@ class Settings {
   final String weekPlan;
   final bool weekPlanOn;
   final bool stageAlerts;
+  final int lessonsStartMs;
+  final bool programOn;
+  final int programStartMs;
+  final bool programPaused;
+  final int programHoldDay;
+  final int programEase;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -243,6 +255,12 @@ class Settings {
     String? weekPlan,
     bool? weekPlanOn,
     bool? stageAlerts,
+    int? lessonsStartMs,
+    bool? programOn,
+    int? programStartMs,
+    bool? programPaused,
+    int? programHoldDay,
+    int? programEase,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -306,6 +324,12 @@ class Settings {
       weekPlan: weekPlan ?? this.weekPlan,
       weekPlanOn: weekPlanOn ?? this.weekPlanOn,
       stageAlerts: stageAlerts ?? this.stageAlerts,
+      lessonsStartMs: lessonsStartMs ?? this.lessonsStartMs,
+      programOn: programOn ?? this.programOn,
+      programStartMs: programStartMs ?? this.programStartMs,
+      programPaused: programPaused ?? this.programPaused,
+      programHoldDay: programHoldDay ?? this.programHoldDay,
+      programEase: programEase ?? this.programEase,
     );
   }
 
@@ -371,6 +395,12 @@ class Settings {
         'weekPlan': weekPlan,
         'weekPlanOn': weekPlanOn,
         'stageAlerts': stageAlerts,
+        'lessonsStartMs': lessonsStartMs,
+        'programOn': programOn,
+        'programStartMs': programStartMs,
+        'programPaused': programPaused,
+        'programHoldDay': programHoldDay,
+        'programEase': programEase,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -437,6 +467,12 @@ class Settings {
       weekPlan: o['weekPlan'] as String? ?? '',
       weekPlanOn: o['weekPlanOn'] == true,
       stageAlerts: o['stageAlerts'] == true,
+      lessonsStartMs: (o['lessonsStartMs'] as num?)?.toInt() ?? 0,
+      programOn: o['programOn'] == true,
+      programStartMs: (o['programStartMs'] as num?)?.toInt() ?? 0,
+      programPaused: o['programPaused'] == true,
+      programHoldDay: (o['programHoldDay'] as num?)?.toInt() ?? 0,
+      programEase: (o['programEase'] as num?)?.toInt() ?? 0,
     );
   }
 }

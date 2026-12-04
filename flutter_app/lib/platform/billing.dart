@@ -1,3 +1,5 @@
+import '../config.dart';
+
 class StoreOffer {
   const StoreOffer({required this.basePlanId, this.offerId, required this.price, this.offerToken});
 
@@ -28,9 +30,11 @@ class BillingOutcome {
 class BillingLogic {
   const BillingLogic._();
 
-  static const productId = 'snapfast_premium';
+  static const productId = AppConfig.subscriptionProductId;
+  static const lifetimeId = AppConfig.lifetimeProductId;
   static const monthly = 'monthly';
   static const yearly = 'yearly';
+  static const lifetime = 'lifetime';
   static const trialOffer = 'trial-7d';
 
   static bool stagingPreviewAllowed({required bool debugMode, required String packageName}) =>
@@ -41,6 +45,7 @@ class BillingLogic {
     return [
       (monthly, 'Monthly'),
       (yearly, 'Yearly'),
+      (lifetime, 'Lifetime'),
     ].map((slot) {
       final forPlan = offers.where((o) => o.basePlanId == slot.$1).toList();
       if (forPlan.isEmpty) return null;
@@ -82,10 +87,11 @@ class MemoryBillingGateway implements BillingGateway {
     final plans = BillingLogic.choose(offers);
     final plan = plans.where((p) => p.basePlanId == basePlanId).firstOrNull;
     if (plan == null) {
-      return const BillingOutcome(
+      final product = basePlanId == BillingLogic.lifetime ? BillingLogic.lifetimeId : BillingLogic.productId;
+      return BillingOutcome(
         premium: false,
         phase: 'error',
-        message: 'The store has no SnapFast Pro plan for that choice. Product id snapfast_premium.',
+        message: 'The store has no SnapFast Pro plan for that choice. Product id $product.',
       );
     }
     phase = 'purchased';

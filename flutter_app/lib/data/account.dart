@@ -49,6 +49,7 @@ class AccountService {
   Future<UserCredential> signInAnonymous() => FirebaseAuth.instance.signInAnonymously();
 
   /// App Check token, Firebase id token, and uid. The vision Worker keys quota off the uid.
+  /// SnapFast does not copy these tokens into preferences. The Firebase SDK keeps them.
   Future<VisionHeaders> visionHeaders() async {
     if (!configured) return const VisionHeaders();
     var appCheck = '';

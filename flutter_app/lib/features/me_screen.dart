@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../config.dart';
 import '../domain/cuisine.dart';
+import '../domain/surface_copy.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -85,6 +86,24 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/reminders'),
             ),
             SnapNavRow(
+              icon: FLucideIcons.bookOpen,
+              title: SurfaceCopy.lessonsTitle,
+              subtitle: 'A short read, one a day',
+              onTap: () => context.go('/me/lessons'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.calendar,
+              title: SurfaceCopy.programTitle,
+              subtitle: settings.programOn ? 'The guided days are on' : 'An optional two week walk',
+              onTap: () => context.go('/me/program'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.cupSoda,
+              title: SurfaceCopy.drinksTitle,
+              subtitle: SurfaceCopy.drinksBreak,
+              onTap: () => context.go('/me/drinks'),
+            ),
+            SnapNavRow(
               icon: FLucideIcons.shield,
               title: 'Gentle & Safety',
               subtitle: settings.gentle ? 'Gentle mode on' : 'Standard mode',
@@ -102,6 +121,12 @@ class MeScreen extends ConsumerWidget {
               title: 'Health & Wear OS',
               subtitle: settings.healthSync ? 'Health connected' : hub.wear.label,
               onTap: () => context.go('/me/devices'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.lock,
+              title: SurfaceCopy.privacyTitle,
+              subtitle: 'What stays, and what can leave',
+              onTap: () => context.go('/me/privacy'),
             ),
             SnapNavRow(
               icon: FLucideIcons.info,

@@ -277,4 +277,26 @@ test("redact and health helpers hide secret material", () => {
   const health = healthBody(prod());
   assert.equal(JSON.stringify(health).includes(SECRET), false);
   assert.equal(health.app_check_verified, false);
+  assert.equal(health.app_check_verify, false);
+});
+
+test("app check jwt verification stays off unless the env flag is on", async () => {
+  let checks = 0;
+  const verifyAppCheck = async () => {
+    checks += 1;
+    return false;
+  };
+  const flagged = prod({ APP_CHECK_MODE: "enforce", APP_CHECK_VERIFY: "true" });
+  const denied = await handle(post(mealBody, APP_CHECK), flagged, { verifyAppCheck, fetch: xai(rice) });
+  assert.equal(denied.status, 401);
+  assert.equal(checks, 1);
+  const health = healthBody(flagged);
+  assert.equal(health.app_check_verify, true);
+  assert.equal(health.app_check_note, "jwt");
+  const open = await handle(post(mealBody, APP_CHECK), prod({ APP_CHECK_MODE: "enforce" }), {
+    verifyAppCheck,
+    fetch: xai(rice),
+  });
+  assert.equal(open.status, 200);
+  assert.equal(checks, 1);
 });

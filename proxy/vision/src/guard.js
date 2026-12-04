@@ -59,10 +59,11 @@ export function healthBody(env) {
     ready: v.ok && enabled && Boolean(env.XAI_API_KEY),
     enabled,
     app_check: mode || "off",
-    app_check_verified: false,
-    // staged does not require a token. enforce only checks that a header is present.
-    // Neither mode verifies the Play Integrity JWT.
-    app_check_note: mode === "enforce" ? "header_only" : mode === "staged" ? "not_required" : "off",
+    app_check_verify: env.APP_CHECK_VERIFY === "true",
+    app_check_verified: env.APP_CHECK_VERIFY === "true",
+    // Default off. staged does not require a token. enforce without APP_CHECK_VERIFY
+    // only checks that a header is present. APP_CHECK_VERIFY=true checks the JWT.
+    app_check_note: env.APP_CHECK_VERIFY === "true" ? "jwt" : mode === "enforce" ? "header_only" : mode === "staged" ? "not_required" : "off",
     quota: env.QUOTA_DISABLED === "true" ? "disabled" : env.QUOTA_KV ? "kv" : "off",
     zdr: env.XAI_ZDR === "true",
   };

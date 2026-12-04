@@ -1,0 +1,58 @@
+import 'package:flutter/widgets.dart';
+
+import '../domain/surface_copy.dart';
+import '../theme/palettes.dart';
+import '../theme/tokens.dart';
+import 'chrome.dart';
+
+/// One store plan on the paywall. The price string comes from the store.
+class ProOfferCard extends StatelessWidget {
+  const ProOfferCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.price,
+    required this.waiting,
+    required this.buttonKey,
+    required this.onPress,
+    this.primary = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String price;
+  final bool waiting;
+  final Key buttonKey;
+  final VoidCallback onPress;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final accent = SnapPalette.of(context).fasting;
+    final priceStyle = waiting ? SnapType.caption.copyWith(color: colors.label) : SnapType.value.copyWith(color: accent);
+    return Semantics(
+      container: true,
+      label: waiting ? '$title. ${SurfaceCopy.proWaiting}' : '$title. $price',
+      child: HairlineCard(
+        padding: const EdgeInsets.all(SnapSpace.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: SnapIcon.row, color: accent),
+                const SizedBox(width: SnapSpace.s3),
+                Expanded(child: Text(title, style: SnapType.sectionTitle.copyWith(color: colors.text))),
+              ],
+            ),
+            const SizedBox(height: SnapSpace.s2),
+            Text(waiting ? SurfaceCopy.proWaiting : price, style: priceStyle),
+            const SizedBox(height: SnapSpace.s3),
+            SnapButton(key: buttonKey, label: title, variant: primary ? .primary : .outline, onPress: onPress),
+          ],
+        ),
+      ),
+    );
+  }
+}

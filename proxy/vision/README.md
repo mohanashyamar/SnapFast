@@ -156,7 +156,7 @@ Firebase is not configured in this repo (no `FIREBASE_APP_ID`, `FIREBASE_API_KEY
 
 - Leave `APP_CHECK_MODE=staged`. Requests are accepted. Health reports `app_check_verified: false` and `app_check_note: "not_required"`.
 - The app does not send `X-Firebase-AppCheck` while those values are blank. Quota is then per IP (`CF-Connecting-IP`), not per user.
-- `APP_CHECK_MODE=enforce` only checks that the header is non-trivial. It does **not** verify the token. `server/appcheck.js` is the intended verifier and is not called by this Worker.
+- `APP_CHECK_MODE=enforce` only checks that the header is non-trivial, unless `APP_CHECK_VERIFY=true`. That flag is off by default and is documented in [docs/app-check.md](../../docs/app-check.md). When it is on, the Worker verifies the App Check JWT. Leave it off until you mean to enforce.
 - Do not tell Play or users that App Check is enforced.
 
 ## Tests

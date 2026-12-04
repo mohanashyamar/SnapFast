@@ -396,7 +396,13 @@ class MeHub extends ChangeNotifier {
 
   String planLabel(String id) {
     final plan = plans.where((item) => item.basePlanId == id).firstOrNull;
-    if (plan == null) return id == 'yearly' ? 'Yearly price from the store' : 'Monthly price from the store';
+    if (plan == null) {
+      return switch (id) {
+        'yearly' => 'Yearly price from the store',
+        'lifetime' => 'Lifetime price from the store',
+        _ => 'Monthly price from the store',
+      };
+    }
     return '${plan.title} ${plan.price}${plan.hasTrial ? ' · 7 day trial' : ''}';
   }
 }

@@ -2,8 +2,8 @@
 class AppRelease {
   const AppRelease._();
 
-  static const name = '2.7.0';
-  static const code = 32;
+  static const name = '2.8.0';
+  static const code = 33;
   static const label = '$name+$code';
 }
 
@@ -27,4 +27,8 @@ class AppConfig {
       projectId.isNotEmpty && appId.isNotEmpty && apiKey.isNotEmpty && senderId.isNotEmpty;
 
   static bool get nutritionConfigured => nutritionUrl.startsWith('https://');
+
+  /// Play Console product ids. Override with --dart-define when the console ids differ.
+  static const subscriptionProductId = String.fromEnvironment('BILLING_SUBSCRIPTION_ID', defaultValue: 'snapfast_premium');
+  static const lifetimeProductId = String.fromEnvironment('BILLING_LIFETIME_ID', defaultValue: 'snapfast_lifetime');
 }

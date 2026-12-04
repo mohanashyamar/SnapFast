@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/drinks_page.dart';
 import 'features/journal_screen.dart';
+import 'features/learn_pages.dart';
+import 'features/privacy_page.dart';
 import 'features/me_pages.dart';
 import 'features/me_screen.dart';
 import 'features/onboarding_screen.dart';
@@ -52,6 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'gentle', pageBuilder: (context, state) => _slide(state, const GentlePage())),
                 GoRoute(path: 'devices', pageBuilder: (context, state) => _slide(state, const DevicesPage())),
                 GoRoute(path: 'credits', pageBuilder: (context, state) => _slide(state, const CreditsPage())),
+                GoRoute(path: 'privacy', pageBuilder: (context, state) => _slide(state, const PrivacyPage())),
+                GoRoute(path: 'lessons', pageBuilder: (context, state) => _slide(state, const LessonsPage())),
+                GoRoute(path: 'program', pageBuilder: (context, state) => _slide(state, const ProgramPage())),
+                GoRoute(path: 'drinks', pageBuilder: (context, state) => _slide(state, const DrinksPage())),
               ],
             ),
           ]),
