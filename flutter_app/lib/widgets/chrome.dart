@@ -285,6 +285,9 @@ class PillButton extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final colors = SnapColors.of(context);
     final on = selected && enabled;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final pill = 32.0 * (scale < 1 ? 1 : scale);
+    final slack = pill >= 48 ? 0.0 : (48 - pill) / 2;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -292,25 +295,33 @@ class PillButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: TapTarget(
-      onTap: enabled ? onPress : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: on ? palette.fasting : colors.sheet,
-            borderRadius: BorderRadius.circular(SnapRadius.pill),
-          border: Border.all(color: on ? palette.fasting : colors.hairline),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: !enabled ? SnapTokens.pause : (on ? palette.ink : colors.text),
-            fontSize: SnapType.label.fontSize,
-            fontWeight: FontWeight.w600,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        onTap: enabled ? onPress : null,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: slack),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: pill,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: on ? palette.fasting : colors.sheet,
+              borderRadius: BorderRadius.circular(SnapRadius.pill),
+              border: Border.all(color: on ? palette.fasting : colors.hairline),
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: !enabled ? SnapTokens.pause : (on ? palette.ink : colors.text),
+                  fontSize: SnapType.label.fontSize,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
           ),
         ),
-      ),
       ),
     );
   }

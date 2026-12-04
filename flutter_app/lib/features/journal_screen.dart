@@ -72,32 +72,34 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
-          SizedBox(
-            height: 128,
-            child: SnapFade(
-              child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
+          Row(
+            children: [
+              for (var i = 0; i < 7; i++)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => offset = i),
+                    behavior: HitTestBehavior.opaque,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        PillButton(
-                          label: _dayLabel(i),
-                          selected: offset == i,
-                          onPress: () => setState(() => offset = i),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _dayLabel(i),
+                            style: SnapType.label.copyWith(color: offset == i ? SnapPalette.of(context).fasting : SnapColors.of(context).label),
+                          ),
                         ),
-                        Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
+                        ),
                         if (_logged(i, meals, fasts, water))
                           Container(width: 6, height: 6, decoration: const BoxDecoration(color: SnapTokens.fasting, shape: BoxShape.circle)),
                       ],
                     ),
                   ),
-              ],
-              ),
-            ),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           Wrap(

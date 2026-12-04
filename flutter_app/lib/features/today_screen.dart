@@ -490,18 +490,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
     return Semantics(
       label: settings.gentle || settings.faith ? 'Weekly rhythm. Filled stones kept a rhythm. Slate stones are rest days.' : 'Weekly rhythm. $good days with rhythm.',
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final fitted = constraints.maxWidth >= 48 * 7;
-          final row = Row(
-            key: const Key('week-dots'),
-            children: [
-              for (var i = 0; i < 7; i++) fitted ? Expanded(child: Center(child: stone(i))) : stone(i),
-            ],
-          );
-          if (fitted) return row;
-          return SingleChildScrollView(scrollDirection: Axis.horizontal, child: row);
-        },
+      child: Row(
+        key: const Key('week-dots'),
+        children: [
+          for (var i = 0; i < 7; i++) Expanded(child: stone(i)),
+        ],
       ),
     );
   }
@@ -512,17 +505,29 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final greet = clock.hour < 12 ? 'Good morning' : clock.hour < 17 ? 'Good afternoon' : 'Good evening';
     final calm = settings.gentle || settings.faith;
     Widget chip(String label, {Key? key, required VoidCallback onTap, bool filled = false}) {
+      final scale = MediaQuery.textScalerOf(context).scale(1);
+      final pill = 32.0 * (scale < 1 ? 1 : scale);
+      final slack = pill >= 48 ? 0.0 : (48 - pill) / 2;
       return TapTarget(
         key: key,
         onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: filled ? accent.withValues(alpha: 0.16) : colors.card,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Text(label, style: SnapType.label.copyWith(color: filled ? accent : colors.text)),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: slack),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: filled ? accent.withValues(alpha: 0.16) : colors.card,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: SizedBox(
+              height: pill,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(label, style: SnapType.label.copyWith(color: filled ? accent : colors.text)),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -546,22 +551,30 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   Widget _stone(String letter, DayMark mark, {VoidCallback? onMend}) {
     final color = mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause;
     final quiet = SnapColors.of(context);
+    final column = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
+        const SizedBox(height: 4),
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
+      ],
+    );
     return Semantics(
       button: onMend != null,
       label: onMend != null ? 'Mend yesterday' : (mark == DayMark.good ? '$letter, rhythm day' : '$letter, rest day'),
       excludeSemantics: true,
-      child: TapTarget(
-        onTap: onMend,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
-            const SizedBox(height: 4),
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final roomy = constraints.maxWidth >= 48 && constraints.maxHeight >= 48;
+          if (roomy) return Center(child: TapTarget(onTap: onMend, child: column));
+          return GestureDetector(
+            onTap: onMend,
+            behavior: HitTestBehavior.opaque,
+            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: column)),
+          );
+        },
       ),
     );
   }

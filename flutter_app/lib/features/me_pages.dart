@@ -240,53 +240,7 @@ class ProPage extends ConsumerWidget {
           const _ProBenefit(icon: FLucideIcons.ban, text: 'There are no ads.'),
           const SizedBox(height: SnapSpace.s4),
           MeNotice(hub.notice),
-          ProOfferCard(
-            icon: FLucideIcons.sparkles,
-            title: SurfaceCopy.proYearly,
-            price: _planPrice(hub, BillingLogic.yearly, 'One payment a year'),
-            waiting: false,
-            buttonKey: const Key('pro-yearly-plan'),
-            primary: true,
-            showButton: false,
-            onPress: () => unawaited(hub.buy(BillingLogic.yearly)),
-          ),
-          const SizedBox(height: SnapSpace.s3),
-          ProOfferCard(
-            icon: FLucideIcons.calendar,
-            title: SurfaceCopy.proMonthly,
-            price: _planPrice(hub, BillingLogic.monthly, 'Billed each month'),
-            waiting: false,
-            buttonKey: const Key('pro-monthly'),
-            showButton: false,
-            onPress: () => unawaited(hub.buy(BillingLogic.monthly)),
-          ),
-          const SizedBox(height: SnapSpace.s3),
-          ProOfferCard(
-            icon: FLucideIcons.infinity,
-            title: SurfaceCopy.proLifetime,
-            price: _planPrice(hub, BillingLogic.lifetime, 'One payment, on this phone'),
-            waiting: false,
-            buttonKey: const Key('pro-lifetime'),
-            showButton: false,
-            onPress: () => unawaited(hub.buy(BillingLogic.lifetime)),
-          ),
-          const SizedBox(height: SnapSpace.s4),
-          SnapButton(
-            key: const Key('pro-yearly'),
-            expand: true,
-            label: 'Continue',
-            onPress: () {
-              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-              unawaited(hub.buy(BillingLogic.yearly));
-            },
-          ),
-          const SizedBox(height: SnapSpace.s2),
-          Center(
-            child: SnapButton(key: const Key('pro-restore'), label: SurfaceCopy.proRestore, variant: .outline, onPress: () {
-              unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
-              unawaited(hub.restore());
-            }),
-          ),
+          _PlanPicker(hub: hub, haptics: settings.haptics),
           Padding(
             padding: const EdgeInsets.only(top: SnapSpace.s3),
             child: Text(SurfaceCopy.proNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
@@ -306,6 +260,84 @@ class ProPage extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _PlanPicker extends StatefulWidget {
+  const _PlanPicker({required this.hub, required this.haptics});
+
+  final MeHub hub;
+  final bool haptics;
+
+  @override
+  State<_PlanPicker> createState() => _PlanPickerState();
+}
+
+class _PlanPickerState extends State<_PlanPicker> {
+  String selected = BillingLogic.yearly;
+
+  @override
+  Widget build(BuildContext context) {
+    final hub = widget.hub;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProOfferCard(
+          icon: FLucideIcons.sparkles,
+          title: SurfaceCopy.proYearly,
+          price: _planPrice(hub, BillingLogic.yearly, 'One payment a year'),
+          waiting: false,
+          buttonKey: const Key('pro-yearly-plan'),
+          primary: true,
+          selected: selected == BillingLogic.yearly,
+          showButton: false,
+          onPress: () => setState(() => selected = BillingLogic.yearly),
+        ),
+        const SizedBox(height: SnapSpace.s3),
+        ProOfferCard(
+          icon: FLucideIcons.calendar,
+          title: SurfaceCopy.proMonthly,
+          price: _planPrice(hub, BillingLogic.monthly, 'Billed each month'),
+          waiting: false,
+          buttonKey: const Key('pro-monthly'),
+          selected: selected == BillingLogic.monthly,
+          showButton: false,
+          onPress: () => setState(() => selected = BillingLogic.monthly),
+        ),
+        const SizedBox(height: SnapSpace.s3),
+        ProOfferCard(
+          icon: FLucideIcons.infinity,
+          title: SurfaceCopy.proLifetime,
+          price: _planPrice(hub, BillingLogic.lifetime, 'One payment, on this phone'),
+          waiting: false,
+          buttonKey: const Key('pro-lifetime'),
+          selected: selected == BillingLogic.lifetime,
+          showButton: false,
+          onPress: () => setState(() => selected = BillingLogic.lifetime),
+        ),
+        const SizedBox(height: SnapSpace.s4),
+        SnapButton(
+          key: const Key('pro-yearly'),
+          expand: true,
+          label: 'Continue',
+          onPress: () {
+            unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: widget.haptics));
+            unawaited(hub.buy(selected));
+          },
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        Center(
+          child: TapTarget(
+            key: const Key('pro-restore'),
+            onTap: () {
+              unawaited(HapticsService.play(context, SnapHaptic.light, enabled: widget.haptics));
+              unawaited(hub.restore());
+            },
+            child: Text(SurfaceCopy.proRestore, style: SnapType.label.copyWith(color: SnapPalette.of(context).fasting)),
+          ),
+        ),
+      ],
     );
   }
 }

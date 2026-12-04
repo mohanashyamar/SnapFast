@@ -177,8 +177,8 @@ class _SmoothArcState extends State<_SmoothArc> {
   _DialPainter _dialPainter(BuildContext context, double hours) {
     final colors = SnapColors.of(context);
     final track = colors.dark
-        ? Color.alphaBlend(widget.arc.withValues(alpha: 0.24), colors.card)
-        : Color.alphaBlend(widget.arc.withValues(alpha: 0.18), colors.canvas);
+        ? Color.alphaBlend(widget.arc.withValues(alpha: 0.36), colors.card)
+        : Color.alphaBlend(widget.arc.withValues(alpha: 0.38), colors.canvas);
     return _DialPainter(
       hours: hours,
       stages: widget.stages,
@@ -187,7 +187,7 @@ class _SmoothArcState extends State<_SmoothArc> {
       arc: widget.arc,
       disc: colors.card,
       track: track,
-      marker: colors.label.withValues(alpha: colors.dark ? 0.45 : 0.38),
+      marker: colors.dark ? colors.label : const Color(0xFF1C2430),
     );
   }
 
@@ -285,17 +285,18 @@ class _DialPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
     canvas.drawArc(rect, 0, math.pi * 2, false, trackPaint);
     if (eating || total == 0) return;
-    var cursor = -math.pi / 2;
-    for (final stage in stages) {
-      final spot = Offset(center.dx + math.cos(cursor) * radius, center.dy + math.sin(cursor) * radius);
-      canvas.drawCircle(spot, 3.4, Paint()..color = marker);
-      cursor += (spanOf(stage) / total) * math.pi * 2;
-    }
     final progressHours = hours.clamp(0, total.toDouble());
     final sweep = (progressHours / total) * math.pi * 2;
     if (sweep > 0) {
       canvas.drawArc(rect, -math.pi / 2, sweep, false, glow);
       canvas.drawArc(rect, -math.pi / 2, sweep, false, lit);
+    }
+    var cursor = -math.pi / 2;
+    for (final stage in stages) {
+      final spot = Offset(center.dx + math.cos(cursor) * radius, center.dy + math.sin(cursor) * radius);
+      canvas.drawCircle(spot, 5, Paint()..color = disc);
+      canvas.drawCircle(spot, 2.4, Paint()..color = marker);
+      cursor += (spanOf(stage) / total) * math.pi * 2;
     }
     final angle = -math.pi / 2 + sweep;
     final bead = Offset(center.dx + math.cos(angle) * radius, center.dy + math.sin(angle) * radius);

@@ -17,6 +17,7 @@ class ProOfferCard extends StatelessWidget {
     required this.onPress,
     this.primary = false,
     this.showButton = true,
+    this.selected = false,
   });
 
   final IconData icon;
@@ -27,6 +28,7 @@ class ProOfferCard extends StatelessWidget {
   final VoidCallback onPress;
   final bool primary;
   final bool showButton;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class ProOfferCard extends StatelessWidget {
       label: waiting ? '$title. ${SurfaceCopy.proWaiting}' : '$title. $price',
       child: HairlineCard(
         padding: const EdgeInsets.all(SnapSpace.s4),
-        wash: primary ? accent.withValues(alpha: 0.14) : null,
+        wash: selected || primary ? accent.withValues(alpha: selected ? 0.2 : 0.14) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -51,6 +53,8 @@ class ProOfferCard extends StatelessWidget {
                 Icon(icon, size: SnapIcon.row, color: accent),
                 const SizedBox(width: SnapSpace.s3),
                 Expanded(child: Text(title, style: SnapType.sectionTitle.copyWith(color: colors.text))),
+                const SizedBox(width: SnapSpace.s2),
+                _PlanMark(selected: selected, color: accent, ink: SnapPalette.of(context).ink),
               ],
             ),
             const SizedBox(height: SnapSpace.s2),
@@ -65,5 +69,31 @@ class ProOfferCard extends StatelessWidget {
     );
     if (showButton) return card;
     return GestureDetector(key: buttonKey, onTap: onPress, child: card);
+  }
+}
+
+class _PlanMark extends StatelessWidget {
+  const _PlanMark({required this.selected, required this.color, required this.ink});
+
+  final bool selected;
+  final Color color;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      child: Container(
+        width: 22,
+        height: 22,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? color : color.withValues(alpha: 0),
+          border: Border.all(color: color, width: 2),
+        ),
+        child: selected ? Container(width: 8, height: 8, decoration: BoxDecoration(color: ink, shape: BoxShape.circle)) : null,
+      ),
+    );
   }
 }
