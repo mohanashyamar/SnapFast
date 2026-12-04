@@ -145,7 +145,7 @@ class _TimerLive extends ConsumerWidget {
       children: [
         Center(
           child: FastRing(
-            size: 220,
+            size: MediaQuery.sizeOf(context).height < 700 ? 168 : 220,
             progress: status.inEatingWindow ? 0 : status.progress,
             elapsedHours: elapsed,
             goalHours: status.targetHours,

@@ -22,6 +22,9 @@ class MealRows extends Table {
   TextColumn get source => text().withDefault(const Constant('manual'))();
   TextColumn get itemsJson => text().withDefault(const Constant(''))();
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+  RealColumn get fiberG => real().withDefault(const Constant(0))();
+  RealColumn get sugarG => real().withDefault(const Constant(0))();
+  RealColumn get sodiumMg => real().withDefault(const Constant(0))();
 }
 
 class FastRows extends Table {
@@ -85,6 +88,13 @@ class CheckIns extends Table {
   IntColumn get level => integer()();
 }
 
+class MeasureRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get timestamp => integer()();
+  TextColumn get kind => text()();
+  RealColumn get cm => real()();
+}
+
 class CustomFoodRows extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -93,17 +103,20 @@ class CustomFoodRows extends Table {
   RealColumn get proteinG => real()();
   RealColumn get carbsG => real()();
   RealColumn get fatG => real()();
+  RealColumn get fiberG => real().withDefault(const Constant(0))();
+  RealColumn get sugarG => real().withDefault(const Constant(0))();
+  RealColumn get sodiumMg => real().withDefault(const Constant(0))();
 }
 
-@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows, CheckIns, StageDiscoveries, Milestones, Cosmetics])
+@DriftDatabase(tables: [MealRows, FastRows, WaterRows, WeightRows, CustomFoodRows, CheckIns, StageDiscoveries, Milestones, Cosmetics, MeasureRows])
 class SnapFastDb extends _$SnapFastDb {
   SnapFastDb(super.e);
 
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
-  /// Schema 5 adds check-ins. Meal notes stay in `items_json`. Rest days stay in settings.
+  /// Schema 6 adds fiber, sugar, sodium, and body measurements.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -116,6 +129,7 @@ class SnapFastDb extends _$SnapFastDb {
           if (from < 3) await _rhythmTables(migrator);
           if (from < 4) await _phase6Columns(migrator);
           if (from < 5) await migrator.createTable(checkIns);
+          if (from < 6) await _nutrientColumns(migrator);
         },
       );
 
@@ -129,6 +143,28 @@ class SnapFastDb extends _$SnapFastDb {
     await migrator.addColumn(mealRows, mealRows.pinned);
     await migrator.addColumn(fastRows, fastRows.feel);
     await migrator.addColumn(fastRows, fastRows.note);
+  }
+
+  Future<void> _nutrientColumns(Migrator migrator) async {
+    if (await _hasTable('meal_rows')) {
+      await migrator.addColumn(mealRows, mealRows.fiberG);
+      await migrator.addColumn(mealRows, mealRows.sugarG);
+      await migrator.addColumn(mealRows, mealRows.sodiumMg);
+    }
+    if (await _hasTable('custom_food_rows')) {
+      await migrator.addColumn(customFoodRows, customFoodRows.fiberG);
+      await migrator.addColumn(customFoodRows, customFoodRows.sugarG);
+      await migrator.addColumn(customFoodRows, customFoodRows.sodiumMg);
+    }
+    await migrator.createTable(measureRows);
+  }
+
+  Future<bool> _hasTable(String name) async {
+    final rows = await customSelect(
+      'SELECT name FROM sqlite_master WHERE type = \'table\' AND name = ?',
+      variables: [Variable.withString(name)],
+    ).get();
+    return rows.isNotEmpty;
   }
 
   Future<void> _indexes() async {
@@ -192,6 +228,15 @@ class SnapFastDb extends _$SnapFastDb {
   Stream<List<CheckInRow>> watchCheckIns() => (select(checkIns)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
   Future<int> insertCustomFood(CustomFoodRowsCompanion row) => into(customFoodRows).insert(row);
+
+  Future<int> insertMeasure(int timestamp, String kind, double cm) =>
+      into(measureRows).insert(MeasureRowsCompanion.insert(timestamp: timestamp, kind: kind, cm: cm));
+
+  Future<int> deleteMeasure(int id) => (delete(measureRows)..where((t) => t.id.equals(id))).go();
+
+  Future<List<MeasureRow>> allMeasures() => (select(measureRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
+
+  Stream<List<MeasureRow>> watchMeasures() => (select(measureRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
   Future<List<CustomFoodRow>> allCustomFoods() => select(customFoodRows).get();
 
@@ -326,6 +371,9 @@ class SnapFastDb extends _$SnapFastDb {
           proteinG: (meal['p']! as num).toDouble(),
           carbsG: (meal['c']! as num).toDouble(),
           fatG: (meal['f']! as num).toDouble(),
+          fiberG: Value(((meal['fiber'] as num?) ?? 0).toDouble()),
+          sugarG: Value(((meal['sugar'] as num?) ?? 0).toDouble()),
+          sodiumMg: Value(((meal['sodium'] as num?) ?? 0).toDouble()),
           withinWindow: Value(meal['inWindow'] != false),
           source: Value(meal['src'] as String? ?? 'restore'),
           itemsJson: Value(meal['items'] as String? ?? ''),

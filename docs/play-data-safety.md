@@ -9,7 +9,7 @@ Match the form to `docs/privacy.md`. These are suggestions, not a completed cons
 | Photos | Yes, only after the in-app AI consent | Yes, with the vision model through the SnapFast proxy | App functionality. Not used for ads. The proxy does not store the photo. |
 | Voice or audio transcripts | Yes, only the words of a meal description, after consent | Yes, with the vision model | App functionality. The recording is recognized on the device. The transcript is sent only if the person asks for an estimate. |
 | Text (typed meal descriptions) | Yes, after consent | Yes, with the vision model | App functionality. |
-| Health info (meals, fasts, weight) | On device. In the cloud only inside an encrypted backup the person chooses | No, except a short fast-and-meal-name note sent with Pro coach only after a separate agreement | App functionality. SnapFast cannot read the backup. The coach note is not stored by the proxy. |
+| Health info (meals, fasts, weight, body measurements) | On device. In the cloud only inside an encrypted backup the person chooses. A progress PDF is made on the device and shared only if the person sends it. | No, except a short fast-and-meal-name note sent with Pro coach only after a separate agreement | App functionality. SnapFast cannot read the backup. The coach note is not stored by the proxy. |
 | Coach chat text | Yes, only if the person uses Pro coach | Yes, with the model through the SnapFast proxy | App functionality. History stays on the device. The proxy does not store it. |
 | Email address | Only if the person signs in | No | Account and backup. |
 | Purchase history | Google Play handles the purchase. The app stores whether Pro is on | No | App functionality. |

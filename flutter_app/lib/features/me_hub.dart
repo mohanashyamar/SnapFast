@@ -362,7 +362,7 @@ class MeHub extends ChangeNotifier {
     final doc = BackupDocument(
       meals: [
         for (final m in await db.allMeals())
-          {'t': m.timestamp, 'name': m.name, 'kcal': m.calories, 'p': m.proteinG, 'c': m.carbsG, 'f': m.fatG, 'inWindow': m.withinWindow, 'src': m.source, 'items': m.itemsJson, 'pinned': m.pinned},
+          {'t': m.timestamp, 'name': m.name, 'kcal': m.calories, 'p': m.proteinG, 'c': m.carbsG, 'f': m.fatG, 'fiber': m.fiberG, 'sugar': m.sugarG, 'sodium': m.sodiumMg, 'inWindow': m.withinWindow, 'src': m.source, 'items': m.itemsJson, 'pinned': m.pinned},
       ],
       fasts: [
         for (final f in await db.allFasts())

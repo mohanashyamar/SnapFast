@@ -142,6 +142,38 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _fiberGMeta = const VerificationMeta('fiberG');
+  @override
+  late final GeneratedColumn<double> fiberG = GeneratedColumn<double>(
+    'fiber_g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sugarGMeta = const VerificationMeta('sugarG');
+  @override
+  late final GeneratedColumn<double> sugarG = GeneratedColumn<double>(
+    'sugar_g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sodiumMgMeta = const VerificationMeta(
+    'sodiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> sodiumMg = GeneratedColumn<double>(
+    'sodium_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -156,6 +188,9 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
     source,
     itemsJson,
     pinned,
+    fiberG,
+    sugarG,
+    sodiumMg,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -253,6 +288,24 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
         pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
       );
     }
+    if (data.containsKey('fiber_g')) {
+      context.handle(
+        _fiberGMeta,
+        fiberG.isAcceptableOrUnknown(data['fiber_g']!, _fiberGMeta),
+      );
+    }
+    if (data.containsKey('sugar_g')) {
+      context.handle(
+        _sugarGMeta,
+        sugarG.isAcceptableOrUnknown(data['sugar_g']!, _sugarGMeta),
+      );
+    }
+    if (data.containsKey('sodium_mg')) {
+      context.handle(
+        _sodiumMgMeta,
+        sodiumMg.isAcceptableOrUnknown(data['sodium_mg']!, _sodiumMgMeta),
+      );
+    }
     return context;
   }
 
@@ -310,6 +363,18 @@ class $MealRowsTable extends MealRows with TableInfo<$MealRowsTable, MealRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}pinned'],
       )!,
+      fiberG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fiber_g'],
+      )!,
+      sugarG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugar_g'],
+      )!,
+      sodiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sodium_mg'],
+      )!,
     );
   }
 
@@ -332,6 +397,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
   final String source;
   final String itemsJson;
   final bool pinned;
+  final double fiberG;
+  final double sugarG;
+  final double sodiumMg;
   const MealRow({
     required this.id,
     required this.timestamp,
@@ -345,6 +413,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     required this.source,
     required this.itemsJson,
     this.pinned = false,
+    this.fiberG = 0,
+    this.sugarG = 0,
+    this.sodiumMg = 0,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -363,6 +434,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     map['source'] = Variable<String>(source);
     map['items_json'] = Variable<String>(itemsJson);
     map['pinned'] = Variable<bool>(pinned);
+    map['fiber_g'] = Variable<double>(fiberG);
+    map['sugar_g'] = Variable<double>(sugarG);
+    map['sodium_mg'] = Variable<double>(sodiumMg);
     return map;
   }
 
@@ -382,6 +456,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       source: Value(source),
       itemsJson: Value(itemsJson),
       pinned: Value(pinned),
+      fiberG: Value(fiberG),
+      sugarG: Value(sugarG),
+      sodiumMg: Value(sodiumMg),
     );
   }
 
@@ -402,7 +479,10 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       withinWindow: serializer.fromJson<bool>(json['withinWindow']),
       source: serializer.fromJson<String>(json['source']),
       itemsJson: serializer.fromJson<String>(json['itemsJson']),
-      pinned: json['pinned'] == null ? false : serializer.fromJson<bool>(json['pinned']),
+      pinned: serializer.fromJson<bool?>(json['pinned']) ?? false,
+      fiberG: serializer.fromJson<double?>(json['fiberG']) ?? 0,
+      sugarG: serializer.fromJson<double?>(json['sugarG']) ?? 0,
+      sodiumMg: serializer.fromJson<double?>(json['sodiumMg']) ?? 0,
     );
   }
   @override
@@ -421,6 +501,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       'source': serializer.toJson<String>(source),
       'itemsJson': serializer.toJson<String>(itemsJson),
       'pinned': serializer.toJson<bool>(pinned),
+      'fiberG': serializer.toJson<double>(fiberG),
+      'sugarG': serializer.toJson<double>(sugarG),
+      'sodiumMg': serializer.toJson<double>(sodiumMg),
     };
   }
 
@@ -437,6 +520,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     String? source,
     String? itemsJson,
     bool? pinned,
+    double? fiberG,
+    double? sugarG,
+    double? sodiumMg,
   }) => MealRow(
     id: id ?? this.id,
     timestamp: timestamp ?? this.timestamp,
@@ -450,6 +536,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     source: source ?? this.source,
     itemsJson: itemsJson ?? this.itemsJson,
     pinned: pinned ?? this.pinned,
+    fiberG: fiberG ?? this.fiberG,
+    sugarG: sugarG ?? this.sugarG,
+    sodiumMg: sodiumMg ?? this.sodiumMg,
   );
   MealRow copyWithCompanion(MealRowsCompanion data) {
     return MealRow(
@@ -467,6 +556,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
       source: data.source.present ? data.source.value : this.source,
       itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
+      fiberG: data.fiberG.present ? data.fiberG.value : this.fiberG,
+      sugarG: data.sugarG.present ? data.sugarG.value : this.sugarG,
+      sodiumMg: data.sodiumMg.present ? data.sodiumMg.value : this.sodiumMg,
     );
   }
 
@@ -484,7 +576,10 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           ..write('withinWindow: $withinWindow, ')
           ..write('source: $source, ')
           ..write('itemsJson: $itemsJson, ')
-          ..write('pinned: $pinned')
+          ..write('pinned: $pinned, ')
+          ..write('fiberG: $fiberG, ')
+          ..write('sugarG: $sugarG, ')
+          ..write('sodiumMg: $sodiumMg')
           ..write(')'))
         .toString();
   }
@@ -503,6 +598,9 @@ class MealRow extends DataClass implements Insertable<MealRow> {
     source,
     itemsJson,
     pinned,
+    fiberG,
+    sugarG,
+    sodiumMg,
   );
   @override
   bool operator ==(Object other) =>
@@ -519,7 +617,10 @@ class MealRow extends DataClass implements Insertable<MealRow> {
           other.withinWindow == this.withinWindow &&
           other.source == this.source &&
           other.itemsJson == this.itemsJson &&
-          other.pinned == this.pinned);
+          other.pinned == this.pinned &&
+          other.fiberG == this.fiberG &&
+          other.sugarG == this.sugarG &&
+          other.sodiumMg == this.sodiumMg);
 }
 
 class MealRowsCompanion extends UpdateCompanion<MealRow> {
@@ -535,6 +636,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
   final Value<String> source;
   final Value<String> itemsJson;
   final Value<bool> pinned;
+  final Value<double> fiberG;
+  final Value<double> sugarG;
+  final Value<double> sodiumMg;
   const MealRowsCompanion({
     this.id = const Value.absent(),
     this.timestamp = const Value.absent(),
@@ -548,6 +652,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     this.source = const Value.absent(),
     this.itemsJson = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.fiberG = const Value.absent(),
+    this.sugarG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
   });
   MealRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -562,6 +669,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     this.source = const Value.absent(),
     this.itemsJson = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.fiberG = const Value.absent(),
+    this.sugarG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
   }) : timestamp = Value(timestamp),
        name = Value(name),
        calories = Value(calories),
@@ -581,6 +691,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     Expression<String>? source,
     Expression<String>? itemsJson,
     Expression<bool>? pinned,
+    Expression<double>? fiberG,
+    Expression<double>? sugarG,
+    Expression<double>? sodiumMg,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -595,6 +708,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
       if (source != null) 'source': source,
       if (itemsJson != null) 'items_json': itemsJson,
       if (pinned != null) 'pinned': pinned,
+      if (fiberG != null) 'fiber_g': fiberG,
+      if (sugarG != null) 'sugar_g': sugarG,
+      if (sodiumMg != null) 'sodium_mg': sodiumMg,
     });
   }
 
@@ -611,6 +727,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     Value<String>? source,
     Value<String>? itemsJson,
     Value<bool>? pinned,
+    Value<double>? fiberG,
+    Value<double>? sugarG,
+    Value<double>? sodiumMg,
   }) {
     return MealRowsCompanion(
       id: id ?? this.id,
@@ -625,6 +744,9 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
       source: source ?? this.source,
       itemsJson: itemsJson ?? this.itemsJson,
       pinned: pinned ?? this.pinned,
+      fiberG: fiberG ?? this.fiberG,
+      sugarG: sugarG ?? this.sugarG,
+      sodiumMg: sodiumMg ?? this.sodiumMg,
     );
   }
 
@@ -667,6 +789,15 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
     if (pinned.present) {
       map['pinned'] = Variable<bool>(pinned.value);
     }
+    if (fiberG.present) {
+      map['fiber_g'] = Variable<double>(fiberG.value);
+    }
+    if (sugarG.present) {
+      map['sugar_g'] = Variable<double>(sugarG.value);
+    }
+    if (sodiumMg.present) {
+      map['sodium_mg'] = Variable<double>(sodiumMg.value);
+    }
     return map;
   }
 
@@ -684,7 +815,10 @@ class MealRowsCompanion extends UpdateCompanion<MealRow> {
           ..write('withinWindow: $withinWindow, ')
           ..write('source: $source, ')
           ..write('itemsJson: $itemsJson, ')
-          ..write('pinned: $pinned')
+          ..write('pinned: $pinned, ')
+          ..write('fiberG: $fiberG, ')
+          ..write('sugarG: $sugarG, ')
+          ..write('sodiumMg: $sodiumMg')
           ..write(')'))
         .toString();
   }
@@ -945,7 +1079,7 @@ class FastRow extends DataClass implements Insertable<FastRow> {
       targetHours: serializer.fromJson<int>(json['targetHours']),
       protocolId: serializer.fromJson<String>(json['protocolId']),
       feel: serializer.fromJson<String?>(json['feel']),
-      note: json['note'] == null ? '' : serializer.fromJson<String>(json['note']),
+      note: serializer.fromJson<String?>(json['note']) ?? '',
     );
   }
   @override
@@ -1738,6 +1872,38 @@ class $CustomFoodRowsTable extends CustomFoodRows
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _fiberGMeta = const VerificationMeta('fiberG');
+  @override
+  late final GeneratedColumn<double> fiberG = GeneratedColumn<double>(
+    'fiber_g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sugarGMeta = const VerificationMeta('sugarG');
+  @override
+  late final GeneratedColumn<double> sugarG = GeneratedColumn<double>(
+    'sugar_g',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sodiumMgMeta = const VerificationMeta(
+    'sodiumMg',
+  );
+  @override
+  late final GeneratedColumn<double> sodiumMg = GeneratedColumn<double>(
+    'sodium_mg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1747,6 +1913,9 @@ class $CustomFoodRowsTable extends CustomFoodRows
     proteinG,
     carbsG,
     fatG,
+    fiberG,
+    sugarG,
+    sodiumMg,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1811,6 +1980,24 @@ class $CustomFoodRowsTable extends CustomFoodRows
     } else if (isInserting) {
       context.missing(_fatGMeta);
     }
+    if (data.containsKey('fiber_g')) {
+      context.handle(
+        _fiberGMeta,
+        fiberG.isAcceptableOrUnknown(data['fiber_g']!, _fiberGMeta),
+      );
+    }
+    if (data.containsKey('sugar_g')) {
+      context.handle(
+        _sugarGMeta,
+        sugarG.isAcceptableOrUnknown(data['sugar_g']!, _sugarGMeta),
+      );
+    }
+    if (data.containsKey('sodium_mg')) {
+      context.handle(
+        _sodiumMgMeta,
+        sodiumMg.isAcceptableOrUnknown(data['sodium_mg']!, _sodiumMgMeta),
+      );
+    }
     return context;
   }
 
@@ -1848,6 +2035,18 @@ class $CustomFoodRowsTable extends CustomFoodRows
         DriftSqlType.double,
         data['${effectivePrefix}fat_g'],
       )!,
+      fiberG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fiber_g'],
+      )!,
+      sugarG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugar_g'],
+      )!,
+      sodiumMg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sodium_mg'],
+      )!,
     );
   }
 
@@ -1865,6 +2064,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
   final double proteinG;
   final double carbsG;
   final double fatG;
+  final double fiberG;
+  final double sugarG;
+  final double sodiumMg;
   const CustomFoodRow({
     required this.id,
     required this.name,
@@ -1873,6 +2075,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
     required this.proteinG,
     required this.carbsG,
     required this.fatG,
+    this.fiberG = 0,
+    this.sugarG = 0,
+    this.sodiumMg = 0,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1884,6 +2089,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
     map['protein_g'] = Variable<double>(proteinG);
     map['carbs_g'] = Variable<double>(carbsG);
     map['fat_g'] = Variable<double>(fatG);
+    map['fiber_g'] = Variable<double>(fiberG);
+    map['sugar_g'] = Variable<double>(sugarG);
+    map['sodium_mg'] = Variable<double>(sodiumMg);
     return map;
   }
 
@@ -1896,6 +2104,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
       proteinG: Value(proteinG),
       carbsG: Value(carbsG),
       fatG: Value(fatG),
+      fiberG: Value(fiberG),
+      sugarG: Value(sugarG),
+      sodiumMg: Value(sodiumMg),
     );
   }
 
@@ -1912,6 +2123,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
       proteinG: serializer.fromJson<double>(json['proteinG']),
       carbsG: serializer.fromJson<double>(json['carbsG']),
       fatG: serializer.fromJson<double>(json['fatG']),
+      fiberG: serializer.fromJson<double?>(json['fiberG']) ?? 0,
+      sugarG: serializer.fromJson<double?>(json['sugarG']) ?? 0,
+      sodiumMg: serializer.fromJson<double?>(json['sodiumMg']) ?? 0,
     );
   }
   @override
@@ -1925,6 +2139,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
       'proteinG': serializer.toJson<double>(proteinG),
       'carbsG': serializer.toJson<double>(carbsG),
       'fatG': serializer.toJson<double>(fatG),
+      'fiberG': serializer.toJson<double>(fiberG),
+      'sugarG': serializer.toJson<double>(sugarG),
+      'sodiumMg': serializer.toJson<double>(sodiumMg),
     };
   }
 
@@ -1936,6 +2153,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
     double? proteinG,
     double? carbsG,
     double? fatG,
+    double? fiberG,
+    double? sugarG,
+    double? sodiumMg,
   }) => CustomFoodRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1944,6 +2164,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
     proteinG: proteinG ?? this.proteinG,
     carbsG: carbsG ?? this.carbsG,
     fatG: fatG ?? this.fatG,
+    fiberG: fiberG ?? this.fiberG,
+    sugarG: sugarG ?? this.sugarG,
+    sodiumMg: sodiumMg ?? this.sodiumMg,
   );
   CustomFoodRow copyWithCompanion(CustomFoodRowsCompanion data) {
     return CustomFoodRow(
@@ -1954,6 +2177,9 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
       proteinG: data.proteinG.present ? data.proteinG.value : this.proteinG,
       carbsG: data.carbsG.present ? data.carbsG.value : this.carbsG,
       fatG: data.fatG.present ? data.fatG.value : this.fatG,
+      fiberG: data.fiberG.present ? data.fiberG.value : this.fiberG,
+      sugarG: data.sugarG.present ? data.sugarG.value : this.sugarG,
+      sodiumMg: data.sodiumMg.present ? data.sodiumMg.value : this.sodiumMg,
     );
   }
 
@@ -1966,14 +2192,27 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
           ..write('kcal: $kcal, ')
           ..write('proteinG: $proteinG, ')
           ..write('carbsG: $carbsG, ')
-          ..write('fatG: $fatG')
+          ..write('fatG: $fatG, ')
+          ..write('fiberG: $fiberG, ')
+          ..write('sugarG: $sugarG, ')
+          ..write('sodiumMg: $sodiumMg')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, grams, kcal, proteinG, carbsG, fatG);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    grams,
+    kcal,
+    proteinG,
+    carbsG,
+    fatG,
+    fiberG,
+    sugarG,
+    sodiumMg,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1984,7 +2223,10 @@ class CustomFoodRow extends DataClass implements Insertable<CustomFoodRow> {
           other.kcal == this.kcal &&
           other.proteinG == this.proteinG &&
           other.carbsG == this.carbsG &&
-          other.fatG == this.fatG);
+          other.fatG == this.fatG &&
+          other.fiberG == this.fiberG &&
+          other.sugarG == this.sugarG &&
+          other.sodiumMg == this.sodiumMg);
 }
 
 class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
@@ -1995,6 +2237,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
   final Value<double> proteinG;
   final Value<double> carbsG;
   final Value<double> fatG;
+  final Value<double> fiberG;
+  final Value<double> sugarG;
+  final Value<double> sodiumMg;
   const CustomFoodRowsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -2003,6 +2248,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
     this.proteinG = const Value.absent(),
     this.carbsG = const Value.absent(),
     this.fatG = const Value.absent(),
+    this.fiberG = const Value.absent(),
+    this.sugarG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
   });
   CustomFoodRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -2012,6 +2260,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
     required double proteinG,
     required double carbsG,
     required double fatG,
+    this.fiberG = const Value.absent(),
+    this.sugarG = const Value.absent(),
+    this.sodiumMg = const Value.absent(),
   }) : name = Value(name),
        grams = Value(grams),
        kcal = Value(kcal),
@@ -2026,6 +2277,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
     Expression<double>? proteinG,
     Expression<double>? carbsG,
     Expression<double>? fatG,
+    Expression<double>? fiberG,
+    Expression<double>? sugarG,
+    Expression<double>? sodiumMg,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2035,6 +2289,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
       if (proteinG != null) 'protein_g': proteinG,
       if (carbsG != null) 'carbs_g': carbsG,
       if (fatG != null) 'fat_g': fatG,
+      if (fiberG != null) 'fiber_g': fiberG,
+      if (sugarG != null) 'sugar_g': sugarG,
+      if (sodiumMg != null) 'sodium_mg': sodiumMg,
     });
   }
 
@@ -2046,6 +2303,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
     Value<double>? proteinG,
     Value<double>? carbsG,
     Value<double>? fatG,
+    Value<double>? fiberG,
+    Value<double>? sugarG,
+    Value<double>? sodiumMg,
   }) {
     return CustomFoodRowsCompanion(
       id: id ?? this.id,
@@ -2055,6 +2315,9 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
       proteinG: proteinG ?? this.proteinG,
       carbsG: carbsG ?? this.carbsG,
       fatG: fatG ?? this.fatG,
+      fiberG: fiberG ?? this.fiberG,
+      sugarG: sugarG ?? this.sugarG,
+      sodiumMg: sodiumMg ?? this.sodiumMg,
     );
   }
 
@@ -2082,6 +2345,15 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
     if (fatG.present) {
       map['fat_g'] = Variable<double>(fatG.value);
     }
+    if (fiberG.present) {
+      map['fiber_g'] = Variable<double>(fiberG.value);
+    }
+    if (sugarG.present) {
+      map['sugar_g'] = Variable<double>(sugarG.value);
+    }
+    if (sodiumMg.present) {
+      map['sodium_mg'] = Variable<double>(sodiumMg.value);
+    }
     return map;
   }
 
@@ -2094,7 +2366,10 @@ class CustomFoodRowsCompanion extends UpdateCompanion<CustomFoodRow> {
           ..write('kcal: $kcal, ')
           ..write('proteinG: $proteinG, ')
           ..write('carbsG: $carbsG, ')
-          ..write('fatG: $fatG')
+          ..write('fatG: $fatG, ')
+          ..write('fiberG: $fiberG, ')
+          ..write('sugarG: $sugarG, ')
+          ..write('sodiumMg: $sodiumMg')
           ..write(')'))
         .toString();
   }
@@ -3027,6 +3302,295 @@ class CosmeticsCompanion extends UpdateCompanion<Cosmetic> {
   }
 }
 
+class $MeasureRowsTable extends MeasureRows
+    with TableInfo<$MeasureRowsTable, MeasureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MeasureRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<int> timestamp = GeneratedColumn<int>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cmMeta = const VerificationMeta('cm');
+  @override
+  late final GeneratedColumn<double> cm = GeneratedColumn<double>(
+    'cm',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, timestamp, kind, cm];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'measure_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MeasureRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('cm')) {
+      context.handle(_cmMeta, cm.isAcceptableOrUnknown(data['cm']!, _cmMeta));
+    } else if (isInserting) {
+      context.missing(_cmMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MeasureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MeasureRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      cm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cm'],
+      )!,
+    );
+  }
+
+  @override
+  $MeasureRowsTable createAlias(String alias) {
+    return $MeasureRowsTable(attachedDatabase, alias);
+  }
+}
+
+class MeasureRow extends DataClass implements Insertable<MeasureRow> {
+  final int id;
+  final int timestamp;
+  final String kind;
+  final double cm;
+  const MeasureRow({
+    required this.id,
+    required this.timestamp,
+    required this.kind,
+    required this.cm,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['timestamp'] = Variable<int>(timestamp);
+    map['kind'] = Variable<String>(kind);
+    map['cm'] = Variable<double>(cm);
+    return map;
+  }
+
+  MeasureRowsCompanion toCompanion(bool nullToAbsent) {
+    return MeasureRowsCompanion(
+      id: Value(id),
+      timestamp: Value(timestamp),
+      kind: Value(kind),
+      cm: Value(cm),
+    );
+  }
+
+  factory MeasureRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MeasureRow(
+      id: serializer.fromJson<int>(json['id']),
+      timestamp: serializer.fromJson<int>(json['timestamp']),
+      kind: serializer.fromJson<String>(json['kind']),
+      cm: serializer.fromJson<double>(json['cm']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'timestamp': serializer.toJson<int>(timestamp),
+      'kind': serializer.toJson<String>(kind),
+      'cm': serializer.toJson<double>(cm),
+    };
+  }
+
+  MeasureRow copyWith({int? id, int? timestamp, String? kind, double? cm}) =>
+      MeasureRow(
+        id: id ?? this.id,
+        timestamp: timestamp ?? this.timestamp,
+        kind: kind ?? this.kind,
+        cm: cm ?? this.cm,
+      );
+  MeasureRow copyWithCompanion(MeasureRowsCompanion data) {
+    return MeasureRow(
+      id: data.id.present ? data.id.value : this.id,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      cm: data.cm.present ? data.cm.value : this.cm,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeasureRow(')
+          ..write('id: $id, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('kind: $kind, ')
+          ..write('cm: $cm')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, timestamp, kind, cm);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MeasureRow &&
+          other.id == this.id &&
+          other.timestamp == this.timestamp &&
+          other.kind == this.kind &&
+          other.cm == this.cm);
+}
+
+class MeasureRowsCompanion extends UpdateCompanion<MeasureRow> {
+  final Value<int> id;
+  final Value<int> timestamp;
+  final Value<String> kind;
+  final Value<double> cm;
+  const MeasureRowsCompanion({
+    this.id = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.cm = const Value.absent(),
+  });
+  MeasureRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required int timestamp,
+    required String kind,
+    required double cm,
+  }) : timestamp = Value(timestamp),
+       kind = Value(kind),
+       cm = Value(cm);
+  static Insertable<MeasureRow> custom({
+    Expression<int>? id,
+    Expression<int>? timestamp,
+    Expression<String>? kind,
+    Expression<double>? cm,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (kind != null) 'kind': kind,
+      if (cm != null) 'cm': cm,
+    });
+  }
+
+  MeasureRowsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? timestamp,
+    Value<String>? kind,
+    Value<double>? cm,
+  }) {
+    return MeasureRowsCompanion(
+      id: id ?? this.id,
+      timestamp: timestamp ?? this.timestamp,
+      kind: kind ?? this.kind,
+      cm: cm ?? this.cm,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<int>(timestamp.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (cm.present) {
+      map['cm'] = Variable<double>(cm.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeasureRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('kind: $kind, ')
+          ..write('cm: $cm')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SnapFastDb extends GeneratedDatabase {
   _$SnapFastDb(QueryExecutor e) : super(e);
   $SnapFastDbManager get managers => $SnapFastDbManager(this);
@@ -3041,6 +3605,7 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
   );
   late final $MilestonesTable milestones = $MilestonesTable(this);
   late final $CosmeticsTable cosmetics = $CosmeticsTable(this);
+  late final $MeasureRowsTable measureRows = $MeasureRowsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3055,6 +3620,7 @@ abstract class _$SnapFastDb extends GeneratedDatabase {
     stageDiscoveries,
     milestones,
     cosmetics,
+    measureRows,
   ];
 }
 
@@ -3071,6 +3637,9 @@ typedef $$MealRowsTableCreateCompanionBuilder = MealRowsCompanion Function({
   Value<String> source,
   Value<String> itemsJson,
   Value<bool> pinned,
+  Value<double> fiberG,
+  Value<double> sugarG,
+  Value<double> sodiumMg,
 });
 typedef $$MealRowsTableUpdateCompanionBuilder = MealRowsCompanion Function({
   Value<int> id,
@@ -3085,6 +3654,9 @@ typedef $$MealRowsTableUpdateCompanionBuilder = MealRowsCompanion Function({
   Value<String> source,
   Value<String> itemsJson,
   Value<bool> pinned,
+  Value<double> fiberG,
+  Value<double> sugarG,
+  Value<double> sodiumMg,
 });
 
 class $$MealRowsTableFilterComposer
@@ -3153,6 +3725,21 @@ class $$MealRowsTableFilterComposer
 
   ColumnFilters<bool> get pinned => $composableBuilder(
     column: $table.pinned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fiberG => $composableBuilder(
+    column: $table.fiberG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sugarG => $composableBuilder(
+    column: $table.sugarG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3225,6 +3812,21 @@ class $$MealRowsTableOrderingComposer
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get fiberG => $composableBuilder(
+    column: $table.fiberG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sugarG => $composableBuilder(
+    column: $table.sugarG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MealRowsTableAnnotationComposer
@@ -3273,6 +3875,15 @@ class $$MealRowsTableAnnotationComposer
 
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
+
+  GeneratedColumn<double> get fiberG =>
+      $composableBuilder(column: $table.fiberG, builder: (column) => column);
+
+  GeneratedColumn<double> get sugarG =>
+      $composableBuilder(column: $table.sugarG, builder: (column) => column);
+
+  GeneratedColumn<double> get sodiumMg =>
+      $composableBuilder(column: $table.sodiumMg, builder: (column) => column);
 }
 
 class $$MealRowsTableTableManager
@@ -3315,6 +3926,9 @@ class $$MealRowsTableTableManager
                 Value<String> source = const Value.absent(),
                 Value<String> itemsJson = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
+                Value<double> fiberG = const Value.absent(),
+                Value<double> sugarG = const Value.absent(),
+                Value<double> sodiumMg = const Value.absent(),
               }) => MealRowsCompanion(
                 id: id,
                 timestamp: timestamp,
@@ -3328,6 +3942,9 @@ class $$MealRowsTableTableManager
                 source: source,
                 itemsJson: itemsJson,
                 pinned: pinned,
+                fiberG: fiberG,
+                sugarG: sugarG,
+                sodiumMg: sodiumMg,
               ),
           createCompanionCallback:
               ({
@@ -3343,6 +3960,9 @@ class $$MealRowsTableTableManager
                 Value<String> source = const Value.absent(),
                 Value<String> itemsJson = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
+                Value<double> fiberG = const Value.absent(),
+                Value<double> sugarG = const Value.absent(),
+                Value<double> sodiumMg = const Value.absent(),
               }) => MealRowsCompanion.insert(
                 id: id,
                 timestamp: timestamp,
@@ -3356,6 +3976,9 @@ class $$MealRowsTableTableManager
                 source: source,
                 itemsJson: itemsJson,
                 pinned: pinned,
+                fiberG: fiberG,
+                sugarG: sugarG,
+                sodiumMg: sodiumMg,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3960,6 +4583,9 @@ typedef $$CustomFoodRowsTableCreateCompanionBuilder =
       required double proteinG,
       required double carbsG,
       required double fatG,
+      Value<double> fiberG,
+      Value<double> sugarG,
+      Value<double> sodiumMg,
     });
 typedef $$CustomFoodRowsTableUpdateCompanionBuilder =
     CustomFoodRowsCompanion Function({
@@ -3970,6 +4596,9 @@ typedef $$CustomFoodRowsTableUpdateCompanionBuilder =
       Value<double> proteinG,
       Value<double> carbsG,
       Value<double> fatG,
+      Value<double> fiberG,
+      Value<double> sugarG,
+      Value<double> sodiumMg,
     });
 
 class $$CustomFoodRowsTableFilterComposer
@@ -4013,6 +4642,21 @@ class $$CustomFoodRowsTableFilterComposer
 
   ColumnFilters<double> get fatG => $composableBuilder(
     column: $table.fatG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fiberG => $composableBuilder(
+    column: $table.fiberG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sugarG => $composableBuilder(
+    column: $table.sugarG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4060,6 +4704,21 @@ class $$CustomFoodRowsTableOrderingComposer
     column: $table.fatG,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get fiberG => $composableBuilder(
+    column: $table.fiberG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sugarG => $composableBuilder(
+    column: $table.sugarG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sodiumMg => $composableBuilder(
+    column: $table.sodiumMg,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CustomFoodRowsTableAnnotationComposer
@@ -4091,6 +4750,15 @@ class $$CustomFoodRowsTableAnnotationComposer
 
   GeneratedColumn<double> get fatG =>
       $composableBuilder(column: $table.fatG, builder: (column) => column);
+
+  GeneratedColumn<double> get fiberG =>
+      $composableBuilder(column: $table.fiberG, builder: (column) => column);
+
+  GeneratedColumn<double> get sugarG =>
+      $composableBuilder(column: $table.sugarG, builder: (column) => column);
+
+  GeneratedColumn<double> get sodiumMg =>
+      $composableBuilder(column: $table.sodiumMg, builder: (column) => column);
 }
 
 class $$CustomFoodRowsTableTableManager
@@ -4131,6 +4799,9 @@ class $$CustomFoodRowsTableTableManager
                 Value<double> proteinG = const Value.absent(),
                 Value<double> carbsG = const Value.absent(),
                 Value<double> fatG = const Value.absent(),
+                Value<double> fiberG = const Value.absent(),
+                Value<double> sugarG = const Value.absent(),
+                Value<double> sodiumMg = const Value.absent(),
               }) => CustomFoodRowsCompanion(
                 id: id,
                 name: name,
@@ -4139,6 +4810,9 @@ class $$CustomFoodRowsTableTableManager
                 proteinG: proteinG,
                 carbsG: carbsG,
                 fatG: fatG,
+                fiberG: fiberG,
+                sugarG: sugarG,
+                sodiumMg: sodiumMg,
               ),
           createCompanionCallback:
               ({
@@ -4149,6 +4823,9 @@ class $$CustomFoodRowsTableTableManager
                 required double proteinG,
                 required double carbsG,
                 required double fatG,
+                Value<double> fiberG = const Value.absent(),
+                Value<double> sugarG = const Value.absent(),
+                Value<double> sodiumMg = const Value.absent(),
               }) => CustomFoodRowsCompanion.insert(
                 id: id,
                 name: name,
@@ -4157,6 +4834,9 @@ class $$CustomFoodRowsTableTableManager
                 proteinG: proteinG,
                 carbsG: carbsG,
                 fatG: fatG,
+                fiberG: fiberG,
+                sugarG: sugarG,
+                sodiumMg: sodiumMg,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -4826,6 +5506,187 @@ typedef $$CosmeticsTableProcessedTableManager =
       Cosmetic,
       PrefetchHooks Function()
     >;
+typedef $$MeasureRowsTableCreateCompanionBuilder =
+    MeasureRowsCompanion Function({
+      Value<int> id,
+      required int timestamp,
+      required String kind,
+      required double cm,
+    });
+typedef $$MeasureRowsTableUpdateCompanionBuilder =
+    MeasureRowsCompanion Function({
+      Value<int> id,
+      Value<int> timestamp,
+      Value<String> kind,
+      Value<double> cm,
+    });
+
+class $$MeasureRowsTableFilterComposer
+    extends Composer<_$SnapFastDb, $MeasureRowsTable> {
+  $$MeasureRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cm => $composableBuilder(
+    column: $table.cm,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MeasureRowsTableOrderingComposer
+    extends Composer<_$SnapFastDb, $MeasureRowsTable> {
+  $$MeasureRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cm => $composableBuilder(
+    column: $table.cm,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MeasureRowsTableAnnotationComposer
+    extends Composer<_$SnapFastDb, $MeasureRowsTable> {
+  $$MeasureRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<double> get cm =>
+      $composableBuilder(column: $table.cm, builder: (column) => column);
+}
+
+class $$MeasureRowsTableTableManager
+    extends
+        RootTableManager<
+          _$SnapFastDb,
+          $MeasureRowsTable,
+          MeasureRow,
+          $$MeasureRowsTableFilterComposer,
+          $$MeasureRowsTableOrderingComposer,
+          $$MeasureRowsTableAnnotationComposer,
+          $$MeasureRowsTableCreateCompanionBuilder,
+          $$MeasureRowsTableUpdateCompanionBuilder,
+          (
+            MeasureRow,
+            BaseReferences<_$SnapFastDb, $MeasureRowsTable, MeasureRow>,
+          ),
+          MeasureRow,
+          PrefetchHooks Function()
+        > {
+  $$MeasureRowsTableTableManager(_$SnapFastDb db, $MeasureRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MeasureRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MeasureRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MeasureRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> timestamp = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<double> cm = const Value.absent(),
+              }) => MeasureRowsCompanion(
+                id: id,
+                timestamp: timestamp,
+                kind: kind,
+                cm: cm,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int timestamp,
+                required String kind,
+                required double cm,
+              }) => MeasureRowsCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                kind: kind,
+                cm: cm,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MeasureRowsTable, MeasureRow>(table),
+                  BaseReferences<_$SnapFastDb, $MeasureRowsTable, MeasureRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MeasureRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SnapFastDb,
+      $MeasureRowsTable,
+      MeasureRow,
+      $$MeasureRowsTableFilterComposer,
+      $$MeasureRowsTableOrderingComposer,
+      $$MeasureRowsTableAnnotationComposer,
+      $$MeasureRowsTableCreateCompanionBuilder,
+      $$MeasureRowsTableUpdateCompanionBuilder,
+      (MeasureRow, BaseReferences<_$SnapFastDb, $MeasureRowsTable, MeasureRow>),
+      MeasureRow,
+      PrefetchHooks Function()
+    >;
 
 class $SnapFastDbManager {
   final _$SnapFastDb _db;
@@ -4848,4 +5709,6 @@ class $SnapFastDbManager {
       $$MilestonesTableTableManager(_db, _db.milestones);
   $$CosmeticsTableTableManager get cosmetics =>
       $$CosmeticsTableTableManager(_db, _db.cosmetics);
+  $$MeasureRowsTableTableManager get measureRows =>
+      $$MeasureRowsTableTableManager(_db, _db.measureRows);
 }

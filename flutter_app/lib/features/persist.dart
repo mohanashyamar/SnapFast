@@ -12,6 +12,9 @@ MealRowsCompanion quickLogCompanion(MealRow meal, {required int timestamp, bool 
     proteinG: meal.proteinG,
     carbsG: meal.carbsG,
     fatG: meal.fatG,
+    fiberG: Value(meal.fiberG),
+    sugarG: Value(meal.sugarG),
+    sodiumMg: Value(meal.sodiumMg),
     withinWindow: Value(withinWindow),
     source: const Value('pin'),
     itemsJson: Value(meal.itemsJson),
@@ -29,6 +32,9 @@ MealRowsCompanion duplicateForToday(MealRow meal, {required DateTime now, requir
     proteinG: meal.proteinG,
     carbsG: meal.carbsG,
     fatG: meal.fatG,
+    fiberG: Value(meal.fiberG),
+    sugarG: Value(meal.sugarG),
+    sodiumMg: Value(meal.sodiumMg),
     withinWindow: Value(withinWindow),
     source: const Value('today'),
     itemsJson: Value(MealItems.carry(meal.itemsJson)),
@@ -45,6 +51,9 @@ MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, 
     proteinG: estimate.proteinG,
     carbsG: estimate.carbsG,
     fatG: estimate.fatG,
+    fiberG: Value(estimate.fiberG),
+    sugarG: Value(estimate.sugarG),
+    sodiumMg: Value(estimate.sodiumMg),
     withinWindow: Value(withinWindow),
     source: Value(source),
     itemsJson: Value(MealItems.encode(items, note: note)),
@@ -55,7 +64,7 @@ MealEstimate estimateFromMeal(MealRow row) {
   final items = MealItems.decode(row.itemsJson);
   return MealEstimate(
     items: items.isEmpty
-        ? [MealItem(name: row.name, grams: 0, kcal: row.calories, p: row.proteinG, c: row.carbsG, f: row.fatG)]
+        ? [MealItem(name: row.name, grams: 0, kcal: row.calories, p: row.proteinG, c: row.carbsG, f: row.fatG, fiber: row.fiberG, sugar: row.sugarG, sodium: row.sodiumMg)]
         : items,
     confidence: 1,
     source: row.source,

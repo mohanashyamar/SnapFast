@@ -27,8 +27,9 @@ Rules:
 - Drinks: treat millilitres as grams (1 ml = 1 g) and name the drink. A sauce, oil, or ghee
   that is visibly separate is its own item. Do not add oil the photo does not show.
 - Packaged food: when a nutrition facts label is readable, copy calories, protein,
-  carbohydrate, and fat from that label for the printed serving, and set grams to that
-  serving. Do not replace printed numbers with a visual guess.
+  carbohydrate, fat, fiber, sugar, and sodium from that label for the printed serving,
+  and set grams to that serving. Do not replace printed numbers with a visual guess.
+  Use 0 for fiber, sugar, or sodium when the label does not print them.
 - Estimates are approximate wellness figures, not medical advice.
 - Reply with JSON matching the schema only.`;
 
@@ -57,6 +58,9 @@ export const MEAL_SCHEMA = {
           protein_g: { type: "number" },
           carbs_g: { type: "number" },
           fat_g: { type: "number" },
+          fiber_g: { type: "number" },
+          sugar_g: { type: "number" },
+          sodium_mg: { type: "number" },
         },
       },
     },
@@ -93,6 +97,11 @@ function extractJson(raw) {
   const end = body.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("no json");
   return body.slice(start, end + 1);
+}
+
+function nonNegative(v) {
+  const n = num(v, 0);
+  return n < 0 ? 0 : n;
 }
 
 function num(v, fallback = 0) {
@@ -149,6 +158,9 @@ export function normalizeMeal(raw) {
     protein_g: num(it?.protein_g, -1),
     carbs_g: num(it?.carbs_g, -1),
     fat_g: num(it?.fat_g, -1),
+    fiber_g: nonNegative(it?.fiber_g),
+    sugar_g: nonNegative(it?.sugar_g),
+    sodium_mg: nonNegative(it?.sodium_mg),
   }));
   const unknown = items.length === 0 || items.some((it) => it.calories < 0 || it.protein_g < 0 || it.carbs_g < 0 || it.fat_g < 0);
   let confidence = Math.min(Math.max(num(o.confidence, 0.6), 0), 1);

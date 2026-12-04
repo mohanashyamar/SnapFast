@@ -180,6 +180,9 @@ class BackupDocument {
     'programHoldDay',
     'programEase',
     'coachConsent',
+    'showNutrients',
+    'measureUnit',
+    'recipePlan',
   };
 
   static const formatVersion = 2;

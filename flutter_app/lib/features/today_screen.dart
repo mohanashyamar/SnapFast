@@ -16,6 +16,7 @@ import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
 import '../domain/rhythm.dart';
+import 'nutrient_card.dart';
 import '../domain/rhythm_plan.dart';
 import '../domain/rhythm_share.dart';
 import '../platform/haptics.dart';
@@ -316,6 +317,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
           const SizedBox(height: 8),
           const RecentMealsQuickLog(maxItems: 3),
+          if (!settings.gentle && settings.showNutrients)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: NutrientQuiet(meals: todayMeals),
+            ),
           if (!settings.hideNumbers) ...[
             const SizedBox(height: 8),
             Align(

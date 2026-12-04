@@ -13,6 +13,9 @@ class PackagedFood {
     required this.p100,
     required this.c100,
     required this.f100,
+    this.fiber100 = 0,
+    this.sugar100 = 0,
+    this.sodiumMg100 = 0,
     this.servingG,
   });
 
@@ -23,6 +26,9 @@ class PackagedFood {
   final double p100;
   final double c100;
   final double f100;
+  final double fiber100;
+  final double sugar100;
+  final double sodiumMg100;
   final double? servingG;
 
   MealItem item([double? grams]) {
@@ -35,6 +41,9 @@ class PackagedFood {
       p: p100 * g / 100,
       c: c100 * g / 100,
       f: f100 * g / 100,
+      fiber: fiber100 * g / 100,
+      sugar: sugar100 * g / 100,
+      sodium: sodiumMg100 * g / 100,
     );
   }
 
@@ -61,6 +70,9 @@ class PackagedFood {
       p100: (n['proteins_100g'] as num?)?.toDouble() ?? 0,
       c100: (n['carbohydrates_100g'] as num?)?.toDouble() ?? 0,
       f100: (n['fat_100g'] as num?)?.toDouble() ?? 0,
+      fiber100: (n['fiber_100g'] as num?)?.toDouble() ?? 0,
+      sugar100: (n['sugars_100g'] as num?)?.toDouble() ?? 0,
+      sodiumMg100: ((n['sodium_100g'] as num?)?.toDouble() ?? 0) * 1000,
       servingG: serving is num && serving > 0 ? serving.toDouble() : null,
     );
   }

@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../config.dart';
 import '../domain/coach.dart';
+import '../domain/measures.dart';
+import '../domain/progress_report.dart';
+import '../domain/recipes.dart';
 import '../domain/cuisine.dart';
 import '../domain/surface_copy.dart';
 import '../domain/fasting.dart';
@@ -128,6 +131,24 @@ class MeScreen extends ConsumerWidget {
               title: 'Health & Wear OS',
               subtitle: settings.healthSync ? 'Health connected' : hub.wear.label,
               onTap: () => context.go('/me/devices'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.soup,
+              title: RecipeCopy.title,
+              subtitle: RecipeCopy.hub,
+              onTap: () => context.go('/me/recipes'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.ruler,
+              title: MeasureCopy.title,
+              subtitle: MeasureCopy.hub,
+              onTap: () => context.go('/me/measures'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.fileText,
+              title: ReportCopy.title,
+              subtitle: ReportCopy.hub,
+              onTap: () => context.go('/me/report'),
             ),
             SnapNavRow(
               icon: FLucideIcons.lock,

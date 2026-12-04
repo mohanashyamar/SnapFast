@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:forui/forui.dart';
 
 import '../data/db.dart';
 import '../domain/body_log.dart';
+import '../domain/trend.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/feel_insight.dart';
@@ -200,6 +203,20 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     metric == 3 ? weightUnit.name : '',
                   ),
                 ),
+                if (metric == 3) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    TrendLine.tone(TrendLine.ema(chosen), gentle: gentle),
+                    key: const Key('weight-trend'),
+                    style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    chosen.every((value) => value <= 0) ? ChartCopy.empty : (gentle ? ChartCopy.legendGentle : ChartCopy.legend),
+                    key: const Key('weight-legend'),
+                    style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 SnapButton(
                   variant: .outline,
@@ -210,6 +227,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   ),
                   label: '+ Log weight',
                 ),
+                if (metric == 3 && weights.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  SnapButton(
+                    key: const Key('weight-same'),
+                    variant: .outline,
+                    label: gentle ? ChartCopy.sameGentle : ChartCopy.same,
+                    onPress: () {
+                      final latest = weights.first;
+                      unawaited(ref.read(dbProvider).insertWeight(DateTime.now().millisecondsSinceEpoch, latest.kg));
+                    },
+                  ),
+                ],
               ],
             ),
           ),
@@ -355,6 +384,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final spots = [
       for (var i = 0; i < series.length; i++) FlSpot(i.toDouble(), hideNumbers ? (series[i] > 0 ? 1 : 0) : series[i].toDouble()),
     ];
+    final smoothed = TrendLine.ema(series);
+    final trendSpots = [
+      for (var i = 0; i < smoothed.length; i++)
+        if (smoothed[i] != null) FlSpot(i.toDouble(), hideNumbers ? 1.35 : smoothed[i]!),
+    ];
     return RepaintBoundary(
       child: LineChart(
       LineChartData(
@@ -414,6 +448,14 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ),
             ),
           ),
+          if (trendSpots.length >= 2)
+            LineChartBarData(
+              spots: trendSpots,
+              isCurved: true,
+              color: SnapPalette.of(context).fasting,
+              barWidth: 2,
+              dotData: const FlDotData(show: false),
+            ),
         ],
       ),
       ),
