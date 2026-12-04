@@ -115,6 +115,33 @@ class _PulsePainter extends CustomPainter {
   bool shouldRepaint(_PulsePainter oldDelegate) => oldDelegate.color != color;
 }
 
+/// A still placeholder. It does not animate, so a test can settle.
+class SnapSkeleton extends StatelessWidget {
+  const SnapSkeleton({super.key, this.lines = 3});
+
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = SnapColors.of(context).hairline;
+    return Semantics(
+      label: 'Loading',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < lines; i++)
+            Container(
+              height: 12,
+              width: i == lines - 1 ? 160 : double.infinity,
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Empty state with one clear next action.
 class SnapEmptyState extends StatelessWidget {
   const SnapEmptyState({

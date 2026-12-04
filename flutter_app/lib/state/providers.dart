@@ -111,6 +111,8 @@ final customFoodsProvider = StreamProvider<List<CustomFoodRow>>((ref) => ref.wat
 
 final checkInsProvider = StreamProvider<List<CheckInRow>>((ref) => ref.watch(dbProvider).watchCheckIns());
 
+final measuresProvider = StreamProvider<List<MeasureRow>>((ref) => ref.watch(dbProvider).watchMeasures());
+
 class CheckInOffer extends Notifier<String?> {
   @override
   String? build() => null;

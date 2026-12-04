@@ -213,6 +213,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ],
             ),
           ),
+          if (step == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: SnapButton(
+                key: const Key('ob-just-start'),
+                variant: .outline,
+                onPress: () => _go(3),
+                label: 'Just start',
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Row(
@@ -225,16 +235,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ],
             ),
           ),
-          if (step == 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: SnapButton(
-                key: const Key('ob-just-start'),
-                variant: .outline,
-                onPress: () => _go(3),
-                label: 'Just start',
-              ),
-            ),
         ],
       ),
     );

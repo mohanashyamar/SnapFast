@@ -351,6 +351,20 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     );
   }
 
+  Future<void> _logNow(MealEstimate estimate) async {
+    final settings = ref.read(settingsProvider);
+    final now = DateTime.now();
+    final status = FastingEngine.status(settings.fasting, now);
+    await ref.read(dbProvider).insertMeal(mealCompanion(
+          estimate,
+          timestamp: now.millisecondsSinceEpoch,
+          withinWindow: status.inEatingWindow || status.fastingOff,
+          source: estimate.source,
+        ));
+    ref.read(checkInOfferProvider.notifier).ask('meal');
+    if (mounted) setState(() => _message = 'Logged.');
+  }
+
   Future<void> _show(MealEstimate estimate, {String note = ''}) async {
     if (!mounted) return;
     await showSnapSheet<void>(
@@ -655,6 +669,15 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                         ],
                       ),
                     ),
+                    TapTarget(
+                      onTap: () => unawaited(_logNow(MealEstimate(
+                        items: [MealItem(name: dish.english, grams: dish.grams, kcal: dish.kcal, p: dish.p, c: dish.c, f: dish.f)],
+                        confidence: 1,
+                        source: 'dish',
+                        fatAnswered: true,
+                      ))),
+                      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Log it')),
+                    ),
                     FButton(
                       variant: .outline,
                       onPress: () => _show(MealEstimate(
@@ -676,6 +699,10 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 child: Row(
                   children: [
                     Expanded(child: Text(food.name)),
+                    TapTarget(
+                      onTap: () => unawaited(_logNow(MealEstimate(items: [food.item()], confidence: 0.9, source: 'off', fatAnswered: true))),
+                      child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('Log it')),
+                    ),
                     FButton(
                       variant: .outline,
                       onPress: () => _show(MealEstimate(items: [food.item()], confidence: 0.9, source: 'off')),

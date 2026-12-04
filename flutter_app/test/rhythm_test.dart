@@ -15,7 +15,7 @@ void main() {
   test('rhythm tables sit beside existing meals', () async {
     final db = SnapFastDb.memory();
     addTearDown(db.close);
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
     await db.insertMeal(MealRowsCompanion.insert(timestamp: 1, name: 'Rice', calories: 100, proteinG: 1, carbsG: 1, fatG: 1));
     await db.customStatement('DROP TABLE stage_discoveries');
     await db.customStatement('DROP TABLE milestones');

@@ -85,6 +85,9 @@ class Settings {
     this.programHoldDay = 0,
     this.programEase = 0,
     this.coachConsent = false,
+    this.showNutrients = true,
+    this.measureUnit = 'cm',
+    this.recipePlan = '',
   });
 
   final bool onboarded;
@@ -155,6 +158,9 @@ class Settings {
   final int programHoldDay;
   final int programEase;
   final bool coachConsent;
+  final bool showNutrients;
+  final String measureUnit;
+  final String recipePlan;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -264,6 +270,9 @@ class Settings {
     int? programHoldDay,
     int? programEase,
     bool? coachConsent,
+    bool? showNutrients,
+    String? measureUnit,
+    String? recipePlan,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -334,6 +343,9 @@ class Settings {
       programHoldDay: programHoldDay ?? this.programHoldDay,
       programEase: programEase ?? this.programEase,
       coachConsent: coachConsent ?? this.coachConsent,
+      showNutrients: showNutrients ?? this.showNutrients,
+      measureUnit: measureUnit ?? this.measureUnit,
+      recipePlan: recipePlan ?? this.recipePlan,
     );
   }
 
@@ -406,6 +418,9 @@ class Settings {
         'programHoldDay': programHoldDay,
         'programEase': programEase,
         'coachConsent': coachConsent,
+        'showNutrients': showNutrients,
+        'measureUnit': measureUnit,
+        'recipePlan': recipePlan,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -479,6 +494,9 @@ class Settings {
       programHoldDay: (o['programHoldDay'] as num?)?.toInt() ?? 0,
       programEase: (o['programEase'] as num?)?.toInt() ?? 0,
       coachConsent: o['coachConsent'] == true,
+      showNutrients: o['showNutrients'] != false,
+      measureUnit: o['measureUnit'] == 'in' ? 'in' : 'cm',
+      recipePlan: o['recipePlan'] as String? ?? '',
     );
   }
 }

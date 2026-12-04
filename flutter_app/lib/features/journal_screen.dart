@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -564,6 +565,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           proteinG: meal.proteinG,
           carbsG: meal.carbsG,
           fatG: meal.fatG,
+          fiberG: Value(meal.fiberG),
+          sugarG: Value(meal.sugarG),
+          sodiumMg: Value(meal.sodiumMg),
           withinWindow: const Value(true),
           source: const Value('relog'),
           itemsJson: Value(meal.itemsJson),
@@ -607,6 +611,9 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 proteinG: edit.estimate.proteinG,
                 carbsG: edit.estimate.carbsG,
                 fatG: edit.estimate.fatG,
+                fiberG: edit.estimate.fiberG,
+                sugarG: edit.estimate.sugarG,
+                sodiumMg: edit.estimate.sodiumMg,
                 timestamp: edit.loggedAt.millisecondsSinceEpoch,
                 withinWindow: status.inEatingWindow || status.fastingOff,
                 itemsJson: MealItems.encode(items, note: edit.note),
@@ -619,7 +626,17 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   Future<void> _addCustom(WidgetRef ref, CustomFoodRow food) async {
-    final item = MealItem(name: food.name, grams: food.grams, kcal: food.kcal, p: food.proteinG, c: food.carbsG, f: food.fatG);
+    final item = MealItem(
+      name: food.name,
+      grams: food.grams,
+      kcal: food.kcal,
+      p: food.proteinG,
+      c: food.carbsG,
+      f: food.fatG,
+      fiber: food.fiberG,
+      sugar: food.sugarG,
+      sodium: food.sodiumMg,
+    );
     final estimate = MealEstimate(items: [item], confidence: 1, source: 'custom', fatAnswered: true);
     await ref.read(dbProvider).insertMeal(mealCompanion(estimate, timestamp: DateTime.now().millisecondsSinceEpoch, withinWindow: true, source: 'custom'));
     ref.read(checkInOfferProvider.notifier).ask('meal');
@@ -659,6 +676,9 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
   final protein = TextEditingController();
   final carbs = TextEditingController();
   final fat = TextEditingController();
+  final fiber = TextEditingController();
+  final sugar = TextEditingController();
+  final sodium = TextEditingController();
 
   @override
   void dispose() {
@@ -668,7 +688,56 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
     protein.dispose();
     carbs.dispose();
     fat.dispose();
+    fiber.dispose();
+    sugar.dispose();
+    sodium.dispose();
     super.dispose();
+  }
+
+  void _store({required bool log}) {
+    final label = name.text.trim();
+    if (label.isEmpty) return;
+    final gramsN = int.tryParse(grams.text) ?? 100;
+    final kcalN = int.tryParse(kcal.text) ?? 0;
+    final proteinN = double.tryParse(protein.text) ?? 0;
+    final carbsN = double.tryParse(carbs.text) ?? 0;
+    final fatN = double.tryParse(fat.text) ?? 0;
+    final fiberN = double.tryParse(fiber.text) ?? 0;
+    final sugarN = double.tryParse(sugar.text) ?? 0;
+    final sodiumN = double.tryParse(sodium.text) ?? 0;
+    final db = ref.read(dbProvider);
+    unawaited(db.insertCustomFood(CustomFoodRowsCompanion.insert(
+          name: label,
+          grams: gramsN,
+          kcal: kcalN,
+          proteinG: proteinN,
+          carbsG: carbsN,
+          fatG: fatN,
+          fiberG: Value(fiberN),
+          sugarG: Value(sugarN),
+          sodiumMg: Value(sodiumN),
+        )));
+    if (log) {
+      final item = MealItem(
+        name: label,
+        grams: gramsN,
+        kcal: kcalN,
+        p: proteinN,
+        c: carbsN,
+        f: fatN,
+        fiber: fiberN,
+        sugar: sugarN,
+        sodium: sodiumN,
+      );
+      unawaited(db.insertMeal(mealCompanion(
+        MealEstimate(items: [item], confidence: 1, source: 'custom', fatAnswered: true),
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+        withinWindow: true,
+        source: 'custom',
+      )));
+      ref.read(checkInOfferProvider.notifier).ask('meal');
+    }
+    name.clear();
   }
 
   @override
@@ -689,21 +758,22 @@ class _CustomFoodFormState extends ConsumerState<_CustomFoodForm> {
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: fat), label: const Text('Fat, optional'), keyboardType: TextInputType.number),
           const SizedBox(height: 8),
+          FTextField(control: .managed(controller: fiber), label: const Text('Fiber, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
+          FTextField(control: .managed(controller: sugar), label: const Text('Sugar, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
+          FTextField(control: .managed(controller: sodium), label: const Text('Sodium, optional'), keyboardType: TextInputType.number),
+          const SizedBox(height: 8),
           FButton(
             variant: .outline,
-            onPress: () async {
-              if (name.text.trim().isEmpty) return;
-              await ref.read(dbProvider).insertCustomFood(CustomFoodRowsCompanion.insert(
-                    name: name.text.trim(),
-                    grams: int.tryParse(grams.text) ?? 100,
-                    kcal: int.tryParse(kcal.text) ?? 0,
-                    proteinG: double.tryParse(protein.text) ?? 0,
-                    carbsG: double.tryParse(carbs.text) ?? 0,
-                    fatG: double.tryParse(fat.text) ?? 0,
-                  ));
-              name.clear();
-            },
+            onPress: () => _store(log: false),
             child: const Text('Save custom food'),
+          ),
+          const SizedBox(height: 8),
+          SnapButton(
+            key: const Key('custom-save-log'),
+            label: 'Save and log',
+            onPress: () => _store(log: true),
           ),
         ],
       ),

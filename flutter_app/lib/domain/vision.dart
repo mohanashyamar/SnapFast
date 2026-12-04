@@ -13,6 +13,9 @@ class MealItem {
     required this.p,
     required this.c,
     required this.f,
+    this.fiber = 0,
+    this.sugar = 0,
+    this.sodium = 0,
     this.macrosKnown = true,
   });
 
@@ -22,11 +25,16 @@ class MealItem {
   final double p;
   final double c;
   final double f;
+  final double fiber;
+  final double sugar;
+  final double sodium;
   final bool macrosKnown;
 
   MealItem scaleTo(int nextGrams) {
     final g = nextGrams.clamp(1, 4000);
-    if (grams <= 0) return MealItem(name: name, grams: g, kcal: kcal, p: p, c: c, f: f, macrosKnown: macrosKnown);
+    if (grams <= 0) {
+      return MealItem(name: name, grams: g, kcal: kcal, p: p, c: c, f: f, fiber: fiber, sugar: sugar, sodium: sodium, macrosKnown: macrosKnown);
+    }
     final k = g / grams;
     return MealItem(
       name: name,
@@ -35,6 +43,9 @@ class MealItem {
       p: p * k,
       c: c * k,
       f: f * k,
+      fiber: fiber * k,
+      sugar: sugar * k,
+      sodium: sodium * k,
       macrosKnown: macrosKnown,
     );
   }
@@ -46,8 +57,13 @@ class MealItem {
         'p': p,
         'c': c,
         'f': f,
+        'fiber': fiber,
+        'sugar': sugar,
+        'sodium': sodium,
         'known': macrosKnown,
       };
+
+  static double _known(num? value) => value == null || value < 0 ? 0 : value.toDouble();
 
   static MealItem fromJson(Map<String, dynamic> o) => MealItem(
         name: (o['name'] as String?)?.trim().isNotEmpty == true ? o['name'] as String : 'Food',
@@ -56,6 +72,9 @@ class MealItem {
         p: (o['p'] as num?)?.toDouble() ?? 0,
         c: (o['c'] as num?)?.toDouble() ?? 0,
         f: (o['f'] as num?)?.toDouble() ?? 0,
+        fiber: _known(o['fiber'] as num?),
+        sugar: _known(o['sugar'] as num?),
+        sodium: _known(o['sodium'] as num?),
         macrosKnown: o['known'] as bool? ?? true,
       );
 }
@@ -140,6 +159,9 @@ class MealEstimate {
   double get proteinG => items.fold<double>(0, (a, e) => a + e.p) * portion;
   double get carbsG => items.fold<double>(0, (a, e) => a + e.c) * portion;
   double get fatG => items.fold<double>(0, (a, e) => a + e.f) * portion + addedFatG;
+  double get fiberG => items.fold<double>(0, (a, e) => a + e.fiber) * portion;
+  double get sugarG => items.fold<double>(0, (a, e) => a + e.sugar) * portion;
+  double get sodiumMg => items.fold<double>(0, (a, e) => a + e.sodium) * portion;
 
   MealVisionStatus get status {
     switch (errorCode) {
@@ -172,6 +194,9 @@ class MealEstimate {
               p: it.p * portion,
               c: it.c * portion,
               f: it.f * portion,
+              fiber: it.fiber * portion,
+              sugar: it.sugar * portion,
+              sodium: it.sodium * portion,
               macrosKnown: it.macrosKnown,
             ))
         .toList();
@@ -303,6 +328,9 @@ class VisionMealParser {
           p: known ? (it['protein_g'] as num).toDouble() : 0,
           c: known ? (it['carbs_g'] as num).toDouble() : 0,
           f: known ? (it['fat_g'] as num).toDouble() : 0,
+          fiber: _extra(it, 'fiber_g'),
+          sugar: _extra(it, 'sugar_g'),
+          sodium: _extra(it, 'sodium_mg'),
           macrosKnown: known,
         ));
       }
@@ -318,6 +346,12 @@ class VisionMealParser {
       isFood: true,
       needsUserReview: review,
     );
+  }
+
+  static double _extra(Map<String, dynamic> it, String key) {
+    final n = it[key];
+    if (n is! num || n < 0) return 0;
+    return n.toDouble();
   }
 
   static bool _silentFallback(Map<String, dynamic> it) {

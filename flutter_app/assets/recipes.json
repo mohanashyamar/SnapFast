@@ -1,0 +1,1130 @@
+[
+  {
+    "id": "cinnamon-oats",
+    "name": "Cinnamon oats",
+    "slot": "break",
+    "minutes": 8,
+    "serves": 1,
+    "tags": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "name": "Rolled oats",
+        "amount": "40 g"
+      },
+      {
+        "name": "Water",
+        "amount": "200 ml"
+      },
+      {
+        "name": "Cinnamon",
+        "amount": "a pinch"
+      }
+    ],
+    "steps": [
+      "Stir oats and water in a small pan until thick.",
+      "Finish with cinnamon."
+    ],
+    "icon": "wheat"
+  },
+  {
+    "id": "yogurt-berries",
+    "name": "Yogurt and berries",
+    "slot": "break",
+    "minutes": 5,
+    "serves": 1,
+    "tags": [
+      "dairy"
+    ],
+    "ingredients": [
+      {
+        "name": "Plain yogurt",
+        "amount": "150 g"
+      },
+      {
+        "name": "Mixed berries",
+        "amount": "80 g"
+      }
+    ],
+    "steps": [
+      "Spoon yogurt into a bowl.",
+      "Add berries on top."
+    ],
+    "icon": "milk"
+  },
+  {
+    "id": "egg-greens",
+    "name": "Egg and greens",
+    "slot": "break",
+    "minutes": 8,
+    "serves": 1,
+    "tags": [
+      "egg"
+    ],
+    "ingredients": [
+      {
+        "name": "Eggs",
+        "amount": "2"
+      },
+      {
+        "name": "Spinach",
+        "amount": "a handful"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Warm the oil and wilt the spinach.",
+      "Crack in the eggs and cook until just set."
+    ],
+    "icon": "egg"
+  },
+  {
+    "id": "banana-toast",
+    "name": "Banana toast",
+    "slot": "break",
+    "minutes": 6,
+    "serves": 1,
+    "tags": [
+      "gluten",
+      "nuts"
+    ],
+    "ingredients": [
+      {
+        "name": "Bread",
+        "amount": "1 slice"
+      },
+      {
+        "name": "Banana",
+        "amount": "1"
+      },
+      {
+        "name": "Peanut butter",
+        "amount": "1 tbsp"
+      }
+    ],
+    "steps": [
+      "Toast the bread.",
+      "Spread peanut butter and lay on banana slices."
+    ],
+    "icon": "sandwich"
+  },
+  {
+    "id": "lentil-bowl",
+    "name": "Lentil bowl",
+    "slot": "break",
+    "minutes": 20,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Red lentils",
+        "amount": "80 g"
+      },
+      {
+        "name": "Carrot",
+        "amount": "1"
+      },
+      {
+        "name": "Cumin",
+        "amount": "1/2 tsp"
+      }
+    ],
+    "steps": [
+      "Simmer lentils and chopped carrot in water until soft.",
+      "Stir in cumin and salt."
+    ],
+    "icon": "soup"
+  },
+  {
+    "id": "rice-dal",
+    "name": "Rice and dal",
+    "slot": "break",
+    "minutes": 25,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Rice",
+        "amount": "80 g"
+      },
+      {
+        "name": "Yellow dal",
+        "amount": "60 g"
+      },
+      {
+        "name": "Turmeric",
+        "amount": "a pinch"
+      }
+    ],
+    "steps": [
+      "Cook the rice.",
+      "Simmer dal with turmeric until it breaks down, then serve together."
+    ],
+    "icon": "soup"
+  },
+  {
+    "id": "cottage-bowl",
+    "name": "Cottage cheese bowl",
+    "slot": "break",
+    "minutes": 5,
+    "serves": 1,
+    "tags": [
+      "dairy"
+    ],
+    "ingredients": [
+      {
+        "name": "Cottage cheese",
+        "amount": "120 g"
+      },
+      {
+        "name": "Cucumber",
+        "amount": "1/2"
+      },
+      {
+        "name": "Black pepper",
+        "amount": "a pinch"
+      }
+    ],
+    "steps": [
+      "Chop the cucumber.",
+      "Fold it through the cottage cheese with pepper."
+    ],
+    "icon": "milk"
+  },
+  {
+    "id": "tofu-scramble",
+    "name": "Tofu scramble",
+    "slot": "break",
+    "minutes": 10,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Firm tofu",
+        "amount": "120 g"
+      },
+      {
+        "name": "Turmeric",
+        "amount": "a pinch"
+      },
+      {
+        "name": "Spinach",
+        "amount": "a handful"
+      }
+    ],
+    "steps": [
+      "Crumble the tofu into a warm pan.",
+      "Add turmeric and spinach and cook until hot."
+    ],
+    "icon": "flame"
+  },
+  {
+    "id": "apple-oats",
+    "name": "Apple oats",
+    "slot": "break",
+    "minutes": 10,
+    "serves": 1,
+    "tags": [
+      "gluten",
+      "nuts"
+    ],
+    "ingredients": [
+      {
+        "name": "Rolled oats",
+        "amount": "40 g"
+      },
+      {
+        "name": "Apple",
+        "amount": "1"
+      },
+      {
+        "name": "Walnuts",
+        "amount": "4 halves"
+      }
+    ],
+    "steps": [
+      "Cook the oats in water.",
+      "Fold in chopped apple and walnuts."
+    ],
+    "icon": "apple"
+  },
+  {
+    "id": "miso-rice",
+    "name": "Miso rice bowl",
+    "slot": "break",
+    "minutes": 12,
+    "serves": 1,
+    "tags": [
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked rice",
+        "amount": "150 g"
+      },
+      {
+        "name": "Miso",
+        "amount": "1 tsp"
+      },
+      {
+        "name": "Spring onion",
+        "amount": "1"
+      }
+    ],
+    "steps": [
+      "Warm the rice.",
+      "Stir miso into a splash of hot water and pour it over, then add spring onion."
+    ],
+    "icon": "soup"
+  },
+  {
+    "id": "chickpea-mash",
+    "name": "Chickpea mash",
+    "slot": "break",
+    "minutes": 10,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Chickpeas",
+        "amount": "150 g"
+      },
+      {
+        "name": "Lemon",
+        "amount": "1/2"
+      },
+      {
+        "name": "Parsley",
+        "amount": "a small bunch"
+      }
+    ],
+    "steps": [
+      "Mash the chickpeas with lemon.",
+      "Stir through chopped parsley."
+    ],
+    "icon": "bean"
+  },
+  {
+    "id": "salmon-cucumber",
+    "name": "Salmon and cucumber",
+    "slot": "break",
+    "minutes": 8,
+    "serves": 1,
+    "tags": [
+      "seafood"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked salmon",
+        "amount": "100 g"
+      },
+      {
+        "name": "Cucumber",
+        "amount": "1"
+      },
+      {
+        "name": "Dill",
+        "amount": "a few sprigs"
+      }
+    ],
+    "steps": [
+      "Flake the salmon.",
+      "Serve with sliced cucumber and dill."
+    ],
+    "icon": "fish"
+  },
+  {
+    "id": "chicken-rice",
+    "name": "Chicken rice bowl",
+    "slot": "break",
+    "minutes": 15,
+    "serves": 1,
+    "tags": [
+      "meat"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked chicken",
+        "amount": "100 g"
+      },
+      {
+        "name": "Rice",
+        "amount": "150 g"
+      },
+      {
+        "name": "Cucumber",
+        "amount": "1/2"
+      }
+    ],
+    "steps": [
+      "Warm the chicken and rice.",
+      "Add cucumber on the side."
+    ],
+    "icon": "utensils"
+  },
+  {
+    "id": "beef-greens",
+    "name": "Beef and greens",
+    "slot": "break",
+    "minutes": 12,
+    "serves": 1,
+    "tags": [
+      "meat",
+      "beef"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked beef",
+        "amount": "90 g"
+      },
+      {
+        "name": "Spinach",
+        "amount": "a handful"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Warm the beef in the oil.",
+      "Wilt the spinach beside it."
+    ],
+    "icon": "beef"
+  },
+  {
+    "id": "potato-herbs",
+    "name": "Potato and herbs",
+    "slot": "break",
+    "minutes": 18,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Potato",
+        "amount": "1 large"
+      },
+      {
+        "name": "Parsley",
+        "amount": "a small bunch"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Boil the potato until soft.",
+      "Crush it with oil and parsley."
+    ],
+    "icon": "carrot"
+  },
+  {
+    "id": "coconut-chia",
+    "name": "Coconut chia",
+    "slot": "break",
+    "minutes": 5,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Chia seeds",
+        "amount": "2 tbsp"
+      },
+      {
+        "name": "Coconut drink",
+        "amount": "150 ml"
+      }
+    ],
+    "steps": [
+      "Stir chia into the coconut drink.",
+      "Leave it until thick, then eat."
+    ],
+    "icon": "leaf"
+  },
+  {
+    "id": "tomato-eggs",
+    "name": "Tomato eggs",
+    "slot": "break",
+    "minutes": 8,
+    "serves": 1,
+    "tags": [
+      "egg"
+    ],
+    "ingredients": [
+      {
+        "name": "Eggs",
+        "amount": "2"
+      },
+      {
+        "name": "Tomato",
+        "amount": "1"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Cook chopped tomato until soft.",
+      "Add the eggs and stir until just set."
+    ],
+    "icon": "egg"
+  },
+  {
+    "id": "hummus-carrots",
+    "name": "Hummus and carrots",
+    "slot": "break",
+    "minutes": 6,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Chickpeas",
+        "amount": "150 g"
+      },
+      {
+        "name": "Tahini",
+        "amount": "1 tsp"
+      },
+      {
+        "name": "Carrot",
+        "amount": "1"
+      }
+    ],
+    "steps": [
+      "Blend chickpeas with tahini and lemon if you have it.",
+      "Serve with carrot sticks."
+    ],
+    "icon": "carrot"
+  },
+  {
+    "id": "paneer-spinach",
+    "name": "Paneer and spinach",
+    "slot": "break",
+    "minutes": 12,
+    "serves": 1,
+    "tags": [
+      "dairy"
+    ],
+    "ingredients": [
+      {
+        "name": "Paneer",
+        "amount": "80 g"
+      },
+      {
+        "name": "Spinach",
+        "amount": "a handful"
+      },
+      {
+        "name": "Cumin",
+        "amount": "a pinch"
+      }
+    ],
+    "steps": [
+      "Warm cumin in a little oil.",
+      "Add spinach and paneer cubes until the leaves wilt."
+    ],
+    "icon": "leaf"
+  },
+  {
+    "id": "pork-rice",
+    "name": "Pork and rice",
+    "slot": "break",
+    "minutes": 15,
+    "serves": 1,
+    "tags": [
+      "meat",
+      "pork"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked pork",
+        "amount": "90 g"
+      },
+      {
+        "name": "Rice",
+        "amount": "150 g"
+      },
+      {
+        "name": "Cabbage",
+        "amount": "a handful"
+      }
+    ],
+    "steps": [
+      "Warm the pork and rice.",
+      "Add shredded cabbage for crunch."
+    ],
+    "icon": "utensils"
+  },
+  {
+    "id": "veg-fried-rice",
+    "name": "Vegetable fried rice",
+    "slot": "window",
+    "minutes": 12,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Cooked rice",
+        "amount": "250 g"
+      },
+      {
+        "name": "Carrot",
+        "amount": "1"
+      },
+      {
+        "name": "Peas",
+        "amount": "a handful"
+      }
+    ],
+    "steps": [
+      "Stir-fry the vegetables.",
+      "Add rice and toss until hot."
+    ],
+    "icon": "utensils"
+  },
+  {
+    "id": "bean-chili",
+    "name": "Bean chili",
+    "slot": "window",
+    "minutes": 25,
+    "serves": 3,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Beans",
+        "amount": "240 g"
+      },
+      {
+        "name": "Tomato",
+        "amount": "2"
+      },
+      {
+        "name": "Cumin",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Simmer chopped tomato with cumin.",
+      "Add beans and cook until thick."
+    ],
+    "icon": "bean"
+  },
+  {
+    "id": "grilled-fish",
+    "name": "Grilled fish plate",
+    "slot": "window",
+    "minutes": 15,
+    "serves": 1,
+    "tags": [
+      "seafood"
+    ],
+    "ingredients": [
+      {
+        "name": "White fish",
+        "amount": "140 g"
+      },
+      {
+        "name": "Salad leaves",
+        "amount": "a handful"
+      },
+      {
+        "name": "Lemon",
+        "amount": "1/2"
+      }
+    ],
+    "steps": [
+      "Cook the fish until it flakes.",
+      "Serve with leaves and lemon."
+    ],
+    "icon": "fish"
+  },
+  {
+    "id": "chicken-stew",
+    "name": "Chicken vegetable stew",
+    "slot": "window",
+    "minutes": 30,
+    "serves": 3,
+    "tags": [
+      "meat"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken",
+        "amount": "250 g"
+      },
+      {
+        "name": "Carrot",
+        "amount": "2"
+      },
+      {
+        "name": "Potato",
+        "amount": "1"
+      }
+    ],
+    "steps": [
+      "Simmer chicken with chopped vegetables until tender.",
+      "Season with salt."
+    ],
+    "icon": "soup"
+  },
+  {
+    "id": "tomato-pasta",
+    "name": "Tomato pasta",
+    "slot": "window",
+    "minutes": 15,
+    "serves": 2,
+    "tags": [
+      "gluten",
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Pasta",
+        "amount": "160 g"
+      },
+      {
+        "name": "Tomato",
+        "amount": "2"
+      },
+      {
+        "name": "Garlic",
+        "amount": "1 clove"
+      }
+    ],
+    "steps": [
+      "Boil the pasta.",
+      "Cook garlic and tomato into a sauce and toss."
+    ],
+    "icon": "wheat"
+  },
+  {
+    "id": "cheese-toast",
+    "name": "Cheese toast",
+    "slot": "window",
+    "minutes": 6,
+    "serves": 1,
+    "tags": [
+      "gluten",
+      "dairy"
+    ],
+    "ingredients": [
+      {
+        "name": "Bread",
+        "amount": "2 slices"
+      },
+      {
+        "name": "Cheese",
+        "amount": "40 g"
+      }
+    ],
+    "steps": [
+      "Lay cheese on the bread.",
+      "Toast until melted."
+    ],
+    "icon": "sandwich"
+  },
+  {
+    "id": "shrimp-rice",
+    "name": "Shrimp and rice",
+    "slot": "window",
+    "minutes": 12,
+    "serves": 1,
+    "tags": [
+      "seafood"
+    ],
+    "ingredients": [
+      {
+        "name": "Shrimp",
+        "amount": "120 g"
+      },
+      {
+        "name": "Rice",
+        "amount": "150 g"
+      },
+      {
+        "name": "Lemon",
+        "amount": "1/2"
+      }
+    ],
+    "steps": [
+      "Cook the shrimp until pink.",
+      "Serve over rice with lemon."
+    ],
+    "icon": "fish"
+  },
+  {
+    "id": "lamb-carrots",
+    "name": "Lamb and carrots",
+    "slot": "window",
+    "minutes": 35,
+    "serves": 2,
+    "tags": [
+      "meat"
+    ],
+    "ingredients": [
+      {
+        "name": "Lamb",
+        "amount": "200 g"
+      },
+      {
+        "name": "Carrot",
+        "amount": "2"
+      },
+      {
+        "name": "Rosemary",
+        "amount": "1 sprig"
+      }
+    ],
+    "steps": [
+      "Brown the lamb.",
+      "Add carrots and a little water and simmer until soft."
+    ],
+    "icon": "beef"
+  },
+  {
+    "id": "tofu-noodles",
+    "name": "Tofu noodle bowl",
+    "slot": "window",
+    "minutes": 15,
+    "serves": 2,
+    "tags": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "name": "Noodles",
+        "amount": "140 g"
+      },
+      {
+        "name": "Firm tofu",
+        "amount": "120 g"
+      },
+      {
+        "name": "Greens",
+        "amount": "a handful"
+      }
+    ],
+    "steps": [
+      "Boil the noodles.",
+      "Pan-cook tofu and greens, then combine."
+    ],
+    "icon": "wheat"
+  },
+  {
+    "id": "stuffed-peppers",
+    "name": "Stuffed peppers",
+    "slot": "window",
+    "minutes": 25,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Bell pepper",
+        "amount": "2"
+      },
+      {
+        "name": "Cooked rice",
+        "amount": "150 g"
+      },
+      {
+        "name": "Tomato",
+        "amount": "1"
+      }
+    ],
+    "steps": [
+      "Mix rice with chopped tomato.",
+      "Fill the peppers and bake until soft."
+    ],
+    "icon": "carrot"
+  },
+  {
+    "id": "egg-fried-rice",
+    "name": "Egg fried rice",
+    "slot": "window",
+    "minutes": 12,
+    "serves": 2,
+    "tags": [
+      "egg",
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked rice",
+        "amount": "250 g"
+      },
+      {
+        "name": "Eggs",
+        "amount": "2"
+      },
+      {
+        "name": "Spring onion",
+        "amount": "2"
+      }
+    ],
+    "steps": [
+      "Scramble the eggs.",
+      "Toss with rice and spring onion."
+    ],
+    "icon": "egg"
+  },
+  {
+    "id": "cucumber-yogurt",
+    "name": "Cucumber yogurt",
+    "slot": "window",
+    "minutes": 6,
+    "serves": 2,
+    "tags": [
+      "dairy"
+    ],
+    "ingredients": [
+      {
+        "name": "Yogurt",
+        "amount": "200 g"
+      },
+      {
+        "name": "Cucumber",
+        "amount": "1"
+      },
+      {
+        "name": "Mint",
+        "amount": "a few leaves"
+      }
+    ],
+    "steps": [
+      "Grate the cucumber and squeeze out water.",
+      "Stir into yogurt with mint."
+    ],
+    "icon": "milk"
+  },
+  {
+    "id": "beef-stew",
+    "name": "Beef stew",
+    "slot": "window",
+    "minutes": 40,
+    "serves": 3,
+    "tags": [
+      "meat",
+      "beef",
+      "onion"
+    ],
+    "ingredients": [
+      {
+        "name": "Beef",
+        "amount": "300 g"
+      },
+      {
+        "name": "Onion",
+        "amount": "1"
+      },
+      {
+        "name": "Potato",
+        "amount": "2"
+      }
+    ],
+    "steps": [
+      "Brown the beef with onion.",
+      "Add potato and water and simmer until tender."
+    ],
+    "icon": "beef"
+  },
+  {
+    "id": "nut-banana",
+    "name": "Nut butter banana",
+    "slot": "window",
+    "minutes": 4,
+    "serves": 1,
+    "tags": [
+      "nuts"
+    ],
+    "ingredients": [
+      {
+        "name": "Banana",
+        "amount": "1"
+      },
+      {
+        "name": "Almond butter",
+        "amount": "1 tbsp"
+      }
+    ],
+    "steps": [
+      "Slice the banana.",
+      "Spoon almond butter over it."
+    ],
+    "icon": "apple"
+  },
+  {
+    "id": "roast-veg",
+    "name": "Roast vegetables",
+    "slot": "window",
+    "minutes": 30,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Courgette",
+        "amount": "1"
+      },
+      {
+        "name": "Pepper",
+        "amount": "1"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tbsp"
+      }
+    ],
+    "steps": [
+      "Toss the vegetables with oil.",
+      "Roast until the edges colour."
+    ],
+    "icon": "carrot"
+  },
+  {
+    "id": "fish-rice",
+    "name": "Fish and rice",
+    "slot": "window",
+    "minutes": 18,
+    "serves": 2,
+    "tags": [
+      "seafood"
+    ],
+    "ingredients": [
+      {
+        "name": "White fish",
+        "amount": "200 g"
+      },
+      {
+        "name": "Rice",
+        "amount": "160 g"
+      },
+      {
+        "name": "Tomato",
+        "amount": "1"
+      }
+    ],
+    "steps": [
+      "Cook the rice.",
+      "Simmer fish with chopped tomato until it flakes."
+    ],
+    "icon": "fish"
+  },
+  {
+    "id": "chicken-salad",
+    "name": "Chicken salad",
+    "slot": "window",
+    "minutes": 10,
+    "serves": 1,
+    "tags": [
+      "meat"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked chicken",
+        "amount": "120 g"
+      },
+      {
+        "name": "Salad leaves",
+        "amount": "a handful"
+      },
+      {
+        "name": "Olive oil",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Slice the chicken.",
+      "Toss with leaves and oil."
+    ],
+    "icon": "salad"
+  },
+  {
+    "id": "white-beans",
+    "name": "White beans and herbs",
+    "slot": "window",
+    "minutes": 12,
+    "serves": 2,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "White beans",
+        "amount": "240 g"
+      },
+      {
+        "name": "Parsley",
+        "amount": "a small bunch"
+      },
+      {
+        "name": "Lemon",
+        "amount": "1/2"
+      }
+    ],
+    "steps": [
+      "Warm the beans.",
+      "Finish with parsley and lemon."
+    ],
+    "icon": "bean"
+  },
+  {
+    "id": "pork-cabbage",
+    "name": "Pork and cabbage",
+    "slot": "window",
+    "minutes": 18,
+    "serves": 2,
+    "tags": [
+      "meat",
+      "pork"
+    ],
+    "ingredients": [
+      {
+        "name": "Pork",
+        "amount": "180 g"
+      },
+      {
+        "name": "Cabbage",
+        "amount": "1/4"
+      },
+      {
+        "name": "Soy sauce",
+        "amount": "1 tsp"
+      }
+    ],
+    "steps": [
+      "Slice and cook the pork.",
+      "Add cabbage and soy until just tender."
+    ],
+    "icon": "utensils"
+  },
+  {
+    "id": "fruit-seeds",
+    "name": "Fruit and seeds",
+    "slot": "window",
+    "minutes": 5,
+    "serves": 1,
+    "tags": [],
+    "ingredients": [
+      {
+        "name": "Apple",
+        "amount": "1"
+      },
+      {
+        "name": "Orange",
+        "amount": "1"
+      },
+      {
+        "name": "Pumpkin seeds",
+        "amount": "1 tbsp"
+      }
+    ],
+    "steps": [
+      "Chop the fruit.",
+      "Scatter the seeds on top."
+    ],
+    "icon": "apple"
+  }
+]

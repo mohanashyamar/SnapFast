@@ -156,6 +156,10 @@ class _RecentMealTileState extends ConsumerState<_RecentMealTile> {
       proteinG: widget.meal.proteinG,
       carbsG: widget.meal.carbsG,
       fatG: widget.meal.fatG,
+      fiberG: Value(widget.meal.fiberG),
+      sugarG: Value(widget.meal.sugarG),
+      sodiumMg: Value(widget.meal.sodiumMg),
+      itemsJson: Value(widget.meal.itemsJson),
       withinWindow: const Value(false),
     ));
 

@@ -1,0 +1,18 @@
+# UI benchmark, 2.10.0
+
+SnapFast was compared with public descriptions of Zero, Cal AI, Simple, and Fastic. Nothing was copied: no layouts, colors, icons, illustrations, or words. The changes keep SnapFast's own quiet timer, sage and obsidian palette, and the rule that a missed day stays a pause.
+
+Tap counts are the taps after the person is already on that screen, unless the row says otherwise. A scroll is noted when it was required before.
+
+| Screen | Competitor pattern | SnapFast's approach | Taps before | Taps after |
+| --- | --- | --- | --- | --- |
+| Today and timer | Zero keeps one large timer and puts start and end next to it. Fastic stacks the timer with several cards. | The ring stays the hero. On a screen shorter than 700 dp the ring is 168 dp instead of 220 dp, so Start fast and End fast sit in the thumb zone without a scroll. A repeat meal on Today is still one tap, and that tap now keeps fiber, sugar, and sodium. | Open Timer, then Start fast (2). On a 568 dp tall phone the button often needed a scroll first. Repeat meal: 1, without the new nutrients. | Start fast: 2, and the button is on screen. Repeat meal: 1, nutrients included. |
+| Meal logging | Cal AI is a photo, then one confirm. Simple puts the main action at the bottom. | A new photo is still Snap, shutter, then Add. That confirm stays, so a wrong estimate is not logged by itself. A dish or packaged food already on the search list can be logged without opening the editor. A custom food can be saved and logged together. | After a search result is visible: Use, then Add (2). Custom food: Save custom food, then Log (2). | Log it (1). Use still opens the editor. Save and log (1). |
+| Journal | Zero is a short timeline. Fastic is a dense history. | An empty day still says "Nothing logged this day." and offers one action, Snap a meal. Log again stays one tap and copies fiber, sugar, and sodium onto today. | Log again: 1. The copy did not include the new nutrients, so fixing them meant opening the meal. | Log again: 1, nutrients included. |
+| Progress | Zero and Fastic show a weight chart. Simple prefers a short sentence over a dashboard. | The weight chart keeps each weigh-in and adds a smoothed line. A sentence says whether that line is settling, easing, or lifting. Gentle hides the figures. When a weight already exists, Same as last writes it again. An empty chart says a first weigh-in starts the line. | Repeat a weight: open the sheet, type, save (3). | Same as last (1). A first weigh-in is still the sheet. |
+| Onboarding | Simple shows one idea and puts the primary button at the bottom of the thumb zone. | Six steps stay. Continue and Start are the bottom control. Just start sits above them, so the main action is the one the thumb reaches first. | Just start, then the health acknowledgement, then Continue through the rest. The primary button sat above Just start. Tap count for the short path: 5. | Same 5 taps. The primary button is the lowest control. |
+| Paywall | Simple and Fastic lead with one recommended plan instead of three equal cards. | Yearly was already the primary offer. It is now the first card. Monthly, lifetime, and restore stay, with the same labels. | Yearly was the second card, so a short phone needed a scroll, then 1 tap. | Yearly is first: 1 tap, no scroll. |
+
+Loading uses a still skeleton on Recipes, with no repeating motion, so the screen can settle. Empty states stay one sentence and, where an action exists, one button. Page changes in onboarding still ease over 280 ms unless reduce motion is on.
+
+Recipes, measurements, and the progress PDF are new screens. They use the same type, cards, and 48 dp targets. Gentle copy on those screens has no digits. None of this is medical advice.

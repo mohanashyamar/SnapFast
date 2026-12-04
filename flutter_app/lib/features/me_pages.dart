@@ -11,6 +11,7 @@ import '../config.dart';
 import '../credits.dart';
 import '../data/settings.dart';
 import '../domain/cuisine.dart';
+import '../domain/nutrients.dart';
 import '../data/db.dart';
 import '../domain/fasting.dart';
 import '../domain/presets.dart';
@@ -229,18 +230,6 @@ class ProPage extends ConsumerWidget {
           if (hub.plans.isEmpty) Text(SurfaceCopy.proWaiting, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           const SizedBox(height: SnapSpace.s2),
           ProOfferCard(
-            icon: FLucideIcons.calendar,
-            title: SurfaceCopy.proMonthly,
-            price: hub.planLabel(BillingLogic.monthly),
-            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.monthly),
-            buttonKey: const Key('pro-monthly'),
-            onPress: () {
-              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-              unawaited(hub.buy(BillingLogic.monthly));
-            },
-          ),
-          const SizedBox(height: SnapSpace.s3),
-          ProOfferCard(
             icon: FLucideIcons.sparkles,
             title: SurfaceCopy.proYearly,
             price: hub.planLabel(BillingLogic.yearly),
@@ -250,6 +239,18 @@ class ProPage extends ConsumerWidget {
             onPress: () {
               unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
               unawaited(hub.buy(BillingLogic.yearly));
+            },
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          ProOfferCard(
+            icon: FLucideIcons.calendar,
+            title: SurfaceCopy.proMonthly,
+            price: hub.planLabel(BillingLogic.monthly),
+            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.monthly),
+            buttonKey: const Key('pro-monthly'),
+            onPress: () {
+              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
+              unawaited(hub.buy(BillingLogic.monthly));
             },
           ),
           const SizedBox(height: SnapSpace.s3),
@@ -530,6 +531,17 @@ class FoodPage extends ConsumerWidget {
                 child: Text(pref.replaceAll('_', ' ')),
               ),
           ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Daily fiber, sugar, and sodium', style: SnapType.body),
+        const SizedBox(height: 4),
+        Text(NutrientCopy.quiet, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+        const SizedBox(height: 8),
+        FSwitch(
+          key: const Key('nutrient-toggle'),
+          value: settings.showNutrients,
+          semanticsLabel: 'Daily fiber, sugar, and sodium',
+          onChange: (value) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(showNutrients: value)),
         ),
       ],
     );

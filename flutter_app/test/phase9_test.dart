@@ -28,7 +28,7 @@ void main() {
   test('schema 5 stores a check-in and a v4 file gains the table', () async {
     final fresh = SnapFastDb.memory();
     addTearDown(fresh.close);
-    expect(fresh.schemaVersion, 5);
+    expect(fresh.schemaVersion, 6);
     await fresh.insertCheckIn(20, 'meal', 9);
     final row = (await fresh.allCheckIns()).single;
     expect(row.kind, 'meal');
