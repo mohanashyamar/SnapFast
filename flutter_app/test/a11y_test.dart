@@ -250,7 +250,7 @@ void main() {
     );
     final quiet = tester.getSemantics(
       find.bySemanticsLabel(
-        'Filled stones kept a rhythm. Slate stones are rest days.',
+        'Filled stones kept a rhythm. A bar is a rest day. An open circle is a missed day.',
       ),
     );
     expect(quiet.label, isNot(contains(RegExp(r'\d'))));
@@ -267,7 +267,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel('1 days with rhythm. 1 rest days.'),
+      find.bySemanticsLabel('1 days with rhythm. 0 rest days. 1 missed days.'),
       findsOneWidget,
     );
 

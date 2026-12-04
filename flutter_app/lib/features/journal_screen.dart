@@ -124,7 +124,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           if (segment == 0) ...[
             HairlineCard(
               child: Text(
-                gentle || tone.faith ? _gentleDay(dayMeals.length, dayFasts.length) : '$kcal kcal  ·  $ml ml  ·  ${dayMeals.length} meals',
+                gentle || tone.faith ? _gentleDay(dayMeals.length, dayFasts.length) : journalDayLine(kcal: kcal, ml: ml, meals: dayMeals.length),
                 style: gentle || tone.faith ? SnapType.body : SnapType.figures(SnapType.body),
               ),
             ),
@@ -879,6 +879,11 @@ class _JournalSearchField extends StatelessWidget {
       ],
     );
   }
+}
+
+String journalDayLine({required int kcal, required int ml, required int meals}) {
+  final mealsLabel = meals == 1 ? '1 meal' : '$meals meals';
+  return '$kcal kcal  ·  $ml ml  ·  $mealsLabel';
 }
 
 String _gentleDay(int meals, int fasts) {

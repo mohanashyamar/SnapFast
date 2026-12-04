@@ -12,6 +12,7 @@ import 'package:snapfast/features/today_screen.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
 import 'package:snapfast/widgets/chrome.dart';
+import 'package:snapfast/widgets/day_glyph.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -241,12 +242,11 @@ void main() {
     expect(slot, lessThan(48), reason: 'at 360 a weekday slot is under 48 dp, so it is not a TapTarget');
     expect(find.descendant(of: row, matching: find.byType(TapTarget)), findsNothing);
     _expectWeekVisible(tester, row, 360);
-    final ring = tester.widget<Container>(find.byKey(const Key('week-today')));
-    final ringPaint = ring.decoration! as BoxDecoration;
-    expect(ringPaint.shape, BoxShape.circle);
-    expect(ringPaint.border, isNotNull);
-    final mark = tester.widget<Container>(find.byKey(const Key('week-today-mark')));
-    expect((mark.decoration! as BoxDecoration).color, SnapTokens.pause);
+    final today = tester.widget<DayGlyph>(find.byKey(const Key('week-today')));
+    expect(today.today, isTrue);
+    expect(today.mark, DayMark.pause);
+    expect(DayGlyph.slate, SnapTokens.pause);
+    expect(DayGlyph.slate, isNot(SnapTokens.error));
     expect(
       find.descendant(
         of: row,

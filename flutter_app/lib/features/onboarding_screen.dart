@@ -276,15 +276,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         builder: (context, constraints) {
           final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
           final tall = constraints.maxHeight >= 520 && scale < 1.35;
+          final mark = tall ? 72.0 : 56.0;
+          final room = constraints.maxHeight - mark - 8 - (56 * scale) - 28;
+          final dial = room.clamp(148.0, 420.0);
           final body = Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
             child: Column(
-              mainAxisSize: tall ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                SnapMark(size: tall ? 84 : 56),
+                SnapMark(size: mark),
                 const SizedBox(height: 8),
                 const Text('A quiet fasting timer and a meal camera.', style: SnapType.body, textAlign: TextAlign.center),
-                if (tall) const Spacer() else const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 Center(
                   child: StageDial(
                     hours: 6,
@@ -293,7 +296,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     headline: 'Early',
                     center: '6:00',
                     onTap: _noop,
-                    size: tall ? 210 : 148,
+                    size: dial,
                   ),
                 ),
               ],

@@ -165,6 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('30D'));
     await tester.tap(find.text('30D'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('heat-strip')));
@@ -177,6 +178,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('30D'));
     await tester.tap(find.text('30D'));
     await tester.pumpAndSettle();
     await _reveal(tester, find.byKey(const Key('heat-29')));

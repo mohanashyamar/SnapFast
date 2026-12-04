@@ -2,6 +2,17 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/tokens.dart';
 
+/// One height per day, including quiet days, so a single meal keeps its neighbours.
+List<double> curveDayHeights(List<double> values) {
+  if (values.isEmpty) return const [];
+  var peak = 0.0;
+  for (final value in values) {
+    if (!value.isNaN && value > peak) peak = value;
+  }
+  final top = peak <= 0 ? 1.0 : peak;
+  return [for (final value in values) ((value.isNaN ? 0 : value) / top).clamp(0, 1)];
+}
+
 /// A smooth weight or intake curve with a soft fill. Gentle callers pass
 /// heights without raw figures, and this painter draws no numbers.
 class SnapCurve extends StatelessWidget {
@@ -47,9 +58,11 @@ class _CurvePainter extends CustomPainter {
     }
     _fill(canvas, chart, values, top, color);
     _stroke(canvas, chart, values, top, color, 3.6);
-    final last = _at(chart, values, top, values.length - 1);
-    canvas.drawCircle(last, 5, Paint()..color = color.withValues(alpha: 0.22));
-    canvas.drawCircle(last, 3.2, Paint()..color = color);
+    for (var i = 0; i < values.length; i++) {
+      final point = _at(chart, values, top, i);
+      canvas.drawCircle(point, 4.2, Paint()..color = color.withValues(alpha: 0.18));
+      canvas.drawCircle(point, 2.6, Paint()..color = color);
+    }
     final trendPath = Path();
     var started = false;
     for (var i = 0; i < trend.length; i++) {
@@ -114,13 +127,9 @@ class _CurvePainter extends CustomPainter {
   Path _path(Rect chart, List<double> series, double top) {
     final path = Path()..moveTo(_at(chart, series, top, 0).dx, _at(chart, series, top, 0).dy);
     for (var i = 1; i < series.length; i++) {
-      final previous = _at(chart, series, top, i - 1);
       final current = _at(chart, series, top, i);
-      final mid = Offset((previous.dx + current.dx) / 2, (previous.dy + current.dy) / 2);
-      path.quadraticBezierTo(previous.dx, previous.dy, mid.dx, mid.dy);
+      path.lineTo(current.dx, current.dy);
     }
-    final last = _at(chart, series, top, series.length - 1);
-    path.lineTo(last.dx, last.dy);
     return path;
   }
 

@@ -59,7 +59,7 @@ class MeScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const MicroLabel('You'),
+            const MicroLabel('Account', key: Key('me-account')),
             SnapNavRow(
               icon: FLucideIcons.user,
               title: 'Account & Backup',
@@ -72,13 +72,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
             ),
-            SnapNavRow(
-              icon: FLucideIcons.messageCircle,
-              title: CoachCopy.title,
-              subtitle: settings.premium ? CoachCopy.hubOn : CoachCopy.hubOff,
-              onTap: () => context.go('/me/coach'),
-            ),
-            const MicroLabel('Your rhythm'),
+            const MicroLabel('Body', key: Key('me-body')),
             SnapNavRow(
               icon: FLucideIcons.timer,
               title: 'Fasting & Eating Window',
@@ -98,6 +92,37 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/reminders'),
             ),
             SnapNavRow(
+              icon: FLucideIcons.shield,
+              title: 'Gentle & Safety',
+              subtitle: settings.gentle ? 'Gentle mode on' : 'Standard mode',
+              onTap: () => context.go('/me/gentle'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.watch,
+              title: 'Health & Wear OS',
+              subtitle: settings.healthSync ? 'Health connected' : hub.wear.label,
+              onTap: () => context.go('/me/devices'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.cupSoda,
+              title: SurfaceCopy.drinksTitle,
+              subtitle: SurfaceCopy.drinksBreak,
+              onTap: () => context.go('/me/drinks'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.ruler,
+              title: MeasureCopy.title,
+              subtitle: MeasureCopy.hub,
+              onTap: () => context.go('/me/measures'),
+            ),
+            const MicroLabel('Extras', key: Key('me-extras')),
+            SnapNavRow(
+              icon: FLucideIcons.messageCircle,
+              title: CoachCopy.title,
+              subtitle: settings.premium ? CoachCopy.hubOn : CoachCopy.hubOff,
+              onTap: () => context.go('/me/coach'),
+            ),
+            SnapNavRow(
               icon: FLucideIcons.bookOpen,
               title: SurfaceCopy.lessonsTitle,
               subtitle: 'A short read, one a day',
@@ -110,41 +135,16 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/program'),
             ),
             SnapNavRow(
-              icon: FLucideIcons.cupSoda,
-              title: SurfaceCopy.drinksTitle,
-              subtitle: SurfaceCopy.drinksBreak,
-              onTap: () => context.go('/me/drinks'),
-            ),
-            SnapNavRow(
-              icon: FLucideIcons.shield,
-              title: 'Gentle & Safety',
-              subtitle: settings.gentle ? 'Gentle mode on' : 'Standard mode',
-              onTap: () => context.go('/me/gentle'),
-            ),
-            const MicroLabel('App'),
-            SnapNavRow(
               icon: FLucideIcons.palette,
               title: 'Appearance',
               subtitle: '${switch (settings.theme) { 'light' => 'Light', 'system' => 'System', _ => 'Dark' }} · ${SnapPalettes.resolve(settings.palette, dark: true).label}',
               onTap: () => context.go('/me/appearance'),
             ),
             SnapNavRow(
-              icon: FLucideIcons.watch,
-              title: 'Health & Wear OS',
-              subtitle: settings.healthSync ? 'Health connected' : hub.wear.label,
-              onTap: () => context.go('/me/devices'),
-            ),
-            SnapNavRow(
               icon: FLucideIcons.soup,
               title: RecipeCopy.title,
               subtitle: RecipeCopy.hub,
               onTap: () => context.go('/me/recipes'),
-            ),
-            SnapNavRow(
-              icon: FLucideIcons.ruler,
-              title: MeasureCopy.title,
-              subtitle: MeasureCopy.hub,
-              onTap: () => context.go('/me/measures'),
             ),
             SnapNavRow(
               icon: FLucideIcons.fileText,

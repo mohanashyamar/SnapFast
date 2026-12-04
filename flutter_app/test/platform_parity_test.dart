@@ -169,6 +169,7 @@ void main() {
     await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
     await tester.pumpAndSettle();
 
+    await _reveal(tester, find.text('Reminders'));
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send test notification'));

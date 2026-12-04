@@ -381,6 +381,7 @@ void main() {
     final line = tester.widget<Text>(find.byKey(const Key('feel-insight'))).data!;
     expect(line, contains('At ease'));
     expect(FastTone.calm(line), isTrue);
+    await tester.scrollUntilVisible(find.text('Week'), 120, scrollable: find.byType(Scrollable).first);
     expect(find.text('Week'), findsOneWidget);
     expect(find.text('7D'), findsNothing);
     for (final widget in tester.widgetList<Text>(find.byType(Text))) {
@@ -391,6 +392,11 @@ void main() {
 
     await tester.pumpWidget(screen(const Settings(onboarded: true, healthAck: true, theme: 'light')));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Bright days lined up with a kept rhythm and with water that reached the goal.'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Bright days lined up with a kept rhythm and with water that reached the goal.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

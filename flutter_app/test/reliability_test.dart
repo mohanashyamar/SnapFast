@@ -211,6 +211,7 @@ void main() {
       ProgressScreen(now: DateTime(2026, 12, 3, 12)),
     ));
     await tester.pump();
+    await tester.scrollUntilVisible(find.text('No finished fast in this window.'), 160, scrollable: find.byType(Scrollable).first);
     expect(find.text('No finished fast in this window.'), findsOneWidget);
     expect(find.text('Water goal met on 0 of 7 days.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
