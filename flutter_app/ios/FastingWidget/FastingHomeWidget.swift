@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// Home-screen widget. Reads the same title and detail the Android widget uses.
-/// This file belongs in a Widget Extension target, which is not in the Xcode project yet.
+/// Built by the FastingWidget extension target.
 struct FastingEntry: TimelineEntry {
   let date: Date
   let title: String

@@ -7,6 +7,7 @@
  */
 
 import { INSTRUCTION, MEAL_SCHEMA, extractModelText, normalizeMeal, userText } from "./meal.js";
+import { verifyFirebaseAppCheck } from "./appcheck.js";
 import {
   GROK_MODELS,
   clampCuisine,
@@ -59,7 +60,7 @@ export async function handleRequest(request, env, deps = {}) {
     return respond("unavailable", cors.headers);
   }
 
-  const allowed = await authorized(request, env);
+  const allowed = await authorized(request, env, deps);
   if (!allowed) return respond("unauthorized", cors.headers);
 
   const read = await readBody(request);
@@ -169,17 +170,25 @@ async function readBody(request) {
 }
 
 /**
- * staged accepts the request and does not check a token. Use this until Firebase exists.
- * enforce requires a header of plausible length. It still does not verify the JWT.
- * Verification needs Firebase Admin (`server/appcheck.js`), which is not connected.
- * A dev key is accepted only outside production, and only when mode is enforce.
+ * staged accepts the request and does not check a token.
+ * enforce without APP_CHECK_VERIFY only checks that a header is present.
+ * APP_CHECK_VERIFY=true (default off) verifies the Firebase App Check JWT.
+ * A dev key is accepted only outside production, and only when verification is off.
  */
-async function authorized(request, env) {
+async function authorized(request, env, deps) {
   const mode = env.APP_CHECK_MODE || "off";
   if (mode === "off") return env.VISION_ENV !== "production";
   if (mode === "staged") return true;
   if (mode !== "enforce") return false;
   const token = request.headers.get("X-Firebase-AppCheck") || "";
+  if (env.APP_CHECK_VERIFY === "true") {
+    const verify = deps.verifyAppCheck || verifyFirebaseAppCheck;
+    try {
+      return await verify(token, env, deps.fetch || fetch);
+    } catch {
+      return false;
+    }
+  }
   if (token.length >= 20 && token.length <= 4096) return true;
   if (env.VISION_ENV === "production") return false;
   const dev = env.PROXY_DEV_KEY || "";

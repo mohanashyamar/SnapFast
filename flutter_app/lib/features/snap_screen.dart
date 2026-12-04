@@ -18,6 +18,7 @@ import '../domain/fasting.dart';
 import '../domain/label_food.dart';
 import '../domain/meal_jpeg.dart';
 import '../domain/photo_quality.dart';
+import '../domain/surface_copy.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
 import '../platform/speech_capture.dart';
@@ -25,6 +26,7 @@ import '../state/providers.dart';
 import '../widgets/check_in_banner.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
+import '../widgets/ai_consent.dart';
 import '../widgets/chrome.dart';
 import '../widgets/describe_meal_card.dart';
 import '../widgets/label_food_sheet.dart';
@@ -151,7 +153,24 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     }
   }
 
+  Future<bool> _ensureAiConsent() async {
+    if (ref.read(settingsProvider).visionConsent) return true;
+    final agreed = await showSnapSheet<bool>(
+      context: context,
+      title: SurfaceCopy.consentTitle,
+      expand: true,
+      child: const AiConsentCard(),
+    );
+    if (agreed == true) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(visionConsent: true));
+      return true;
+    }
+    if (mounted) setState(() => _message = 'Allow meal analysis in Me before snapping.');
+    return false;
+  }
+
   Future<void> _analyze(Uint8List jpeg) async {
+    if (!await _ensureAiConsent()) return;
     final settings = ref.read(settingsProvider);
     final used = settings.scansUsedOn(DateTime.now());
     if (!ScanAccounting.canSpend(premium: settings.premium, usedToday: used)) {
@@ -271,6 +290,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       setState(() => _message = DescribedMeal.emptyNote);
       return;
     }
+    if (!await _ensureAiConsent()) return;
     setState(() => _busy = true);
     final settings = ref.read(settingsProvider);
     final cuisine = ref.read(cuisineProvider).value;
@@ -302,6 +322,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   }
 
   Future<void> _readLabel(Uint8List jpeg) async {
+    if (!await _ensureAiConsent()) return;
     setState(() { _busy = true; _lastJpeg = jpeg; });
     final headers = await ref.read(accountProvider).visionHeaders();
     final client = widget.client ?? VisionClient(headers: headers);

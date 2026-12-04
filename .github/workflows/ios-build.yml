@@ -1,0 +1,31 @@
+name: iOS build
+
+on:
+  push:
+    branches: [v1.3-wip, main]
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/ios-build.yml'
+  pull_request:
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/ios-build.yml'
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build the iOS app without signing
+        run: flutter build ios --no-codesign --release
+      - name: Build the FastingWidget extension without signing
+        run: xcodebuild -project ios/Runner.xcodeproj -scheme FastingWidget -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO

@@ -3,7 +3,7 @@ import WidgetKit
 import SwiftUI
 
 /// Live Activity and Dynamic Island. The app writes the title and body.
-/// This file belongs in a Widget Extension target, which is not in the Xcode project yet.
+/// Built by the FastingWidget extension target.
 struct FastingActivityAttributes: ActivityAttributes {
   struct ContentState: Codable, Hashable {
     var title: String

@@ -29,6 +29,7 @@ Future<void> main() async {
     );
     await FirebaseAppCheck.instance.activate(
       providerAndroid: AppConfig.appCheckDebug ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+      providerApple: AppConfig.appCheckDebug ? const AppleDebugProvider() : const AppleAppAttestProvider(),
     );
   }
   runApp(ProviderScope(

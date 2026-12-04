@@ -207,11 +207,14 @@ void main() {
     await _reveal(tester, find.text('SnapFast Pro'));
     await tester.tap(find.text('SnapFast Pro'));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.byKey(const Key('pro-yearly')));
     await tester.tap(find.byKey(const Key('pro-yearly')));
     await tester.pumpAndSettle();
     expect(find.textContaining('snapfast_premium'), findsWidgets);
+    await _reveal(tester, find.byKey(const Key('pro-restore')));
     await tester.tap(find.byKey(const Key('pro-restore')));
     await tester.pumpAndSettle();
+    await _reveal(tester, find.text('No SnapFast Pro purchase was found.'));
     expect(find.text('No SnapFast Pro purchase was found.'), findsOneWidget);
     expect(kDebugMode, isTrue);
     await tester.pumpWidget(const SizedBox());

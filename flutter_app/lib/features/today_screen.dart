@@ -11,6 +11,7 @@ import '../data/db.dart';
 import '../data/settings.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
+import '../domain/ramadan_count.dart';
 import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
@@ -22,6 +23,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
+import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
@@ -131,6 +133,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final fat = todayMeals.fold<double>(0, (a, m) => a + m.fatG);
     final drunk = water.where((w) => DayKey.same(w.timestamp, clock)).fold<int>(0, (a, w) => a + w.ml);
     final ramadan = Hijri.isRamadan(clock, settings.ramadanMode);
+    final ramadanCount = RamadanCount.line(date: clock, faith: settings.faith, ramadanMode: settings.ramadanMode, gentle: settings.gentle);
     final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
     final rests = RhythmPlan.dates(settings.restDays);
     final yMark = FastingEngine.markDay(day: yesterday, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests);
@@ -189,6 +192,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ),
           const SizedBox(height: 8),
           const RhythmPlanCard(),
+          if (ramadanCount != null) ...[
+            const SizedBox(height: SnapSpace.s2),
+            RamadanChip(ramadanCount),
+          ],
           if (ramadan) ...[
             const SizedBox(height: 6),
             Text(

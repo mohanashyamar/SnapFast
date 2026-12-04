@@ -304,7 +304,7 @@ class PluginBillingGateway implements BillingGateway {
   @override
   Future<List<StorePlan>> load() async {
     if (!await _iap.isAvailable()) return const [];
-    final response = await _iap.queryProductDetails({BillingLogic.productId});
+    final response = await _iap.queryProductDetails({BillingLogic.productId, BillingLogic.lifetimeId});
     final offers = <StoreOffer>[];
     for (final details in response.productDetails) {
       if (details is GooglePlayProductDetails && details.subscriptionIndex != null) {
@@ -312,8 +312,8 @@ class PluginBillingGateway implements BillingGateway {
         final token = details.offerToken ?? offer.offerIdToken;
         offers.add(StoreOffer(basePlanId: offer.basePlanId, offerId: offer.offerId, price: details.price, offerToken: token));
         _details[token] = details;
-      } else {
-        offers.add(StoreOffer(basePlanId: BillingLogic.yearly, price: details.price));
+      } else if (details.id == BillingLogic.lifetimeId) {
+        offers.add(StoreOffer(basePlanId: BillingLogic.lifetime, price: details.price));
         _details[details.id] = details;
       }
     }
@@ -332,7 +332,7 @@ class PluginBillingGateway implements BillingGateway {
         message: 'The store has no SnapFast Pro plan for that choice. Product id snapfast_premium.',
       );
     }
-    final details = _details[plan.offerToken] ?? _details[BillingLogic.productId];
+    final details = _details[plan.offerToken] ?? _details[BillingLogic.lifetimeId];
     if (details == null) {
       return const BillingOutcome(premium: false, phase: 'error', message: 'Plans are not loaded yet.');
     }

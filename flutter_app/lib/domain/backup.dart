@@ -173,6 +173,12 @@ class BackupDocument {
     'weekPlan',
     'weekPlanOn',
     'stageAlerts',
+    'lessonsStartMs',
+    'programOn',
+    'programStartMs',
+    'programPaused',
+    'programHoldDay',
+    'programEase',
   };
 
   static const formatVersion = 2;

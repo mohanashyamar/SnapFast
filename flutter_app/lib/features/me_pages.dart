@@ -19,6 +19,9 @@ import '../platform/billing.dart';
 import '../platform/wallpaper.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
+import '../domain/surface_copy.dart';
+import '../platform/haptics.dart';
+import '../widgets/pro_offer.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
@@ -216,25 +219,59 @@ class ProPage extends ConsumerWidget {
           if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName))
             FSwitch(
               value: settings.premium,
-              label: const Text('Staging Pro preview'),
-              description: const Text('Staging and debug only. Unlocks 30-day charts and premium palettes. No charge and no ads.'),
+              label: const Text(SurfaceCopy.proPreview),
+              description: const Text(SurfaceCopy.proPreviewNote),
               onChange: settings.premiumSource == 'store'
                   ? null
                   : (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: v, premiumSource: v ? 'preview' : '')),
             ),
-          const SizedBox(height: 8),
-          Text(hub.planLabel('monthly'), style: const TextStyle(fontSize: 14)),
-          const SizedBox(height: 8),
-          FButton(key: const Key('pro-monthly'), variant: .outline, onPress: () => hub.buy(BillingLogic.monthly), child: const Text('Monthly')),
-          const SizedBox(height: 8),
-          Text(hub.planLabel('yearly'), style: const TextStyle(fontSize: 14)),
-          const SizedBox(height: 8),
-          FButton(key: const Key('pro-yearly'), onPress: () => hub.buy(BillingLogic.yearly), child: const Text('Yearly')),
-          const SizedBox(height: 8),
-          FButton(key: const Key('pro-restore'), variant: .outline, onPress: hub.restore, child: const Text('Restore purchases')),
+          const SizedBox(height: SnapSpace.s3),
+          if (hub.plans.isEmpty) Text(SurfaceCopy.proWaiting, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          const SizedBox(height: SnapSpace.s2),
+          ProOfferCard(
+            icon: FLucideIcons.calendar,
+            title: SurfaceCopy.proMonthly,
+            price: hub.planLabel(BillingLogic.monthly),
+            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.monthly),
+            buttonKey: const Key('pro-monthly'),
+            onPress: () {
+              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
+              unawaited(hub.buy(BillingLogic.monthly));
+            },
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          ProOfferCard(
+            icon: FLucideIcons.sparkles,
+            title: SurfaceCopy.proYearly,
+            price: hub.planLabel(BillingLogic.yearly),
+            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.yearly),
+            buttonKey: const Key('pro-yearly'),
+            primary: true,
+            onPress: () {
+              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
+              unawaited(hub.buy(BillingLogic.yearly));
+            },
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          ProOfferCard(
+            icon: FLucideIcons.infinity,
+            title: SurfaceCopy.proLifetime,
+            price: hub.planLabel(BillingLogic.lifetime),
+            waiting: hub.plans.every((plan) => plan.basePlanId != BillingLogic.lifetime),
+            buttonKey: const Key('pro-lifetime'),
+            onPress: () {
+              unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
+              unawaited(hub.buy(BillingLogic.lifetime));
+            },
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          SnapButton(key: const Key('pro-restore'), label: SurfaceCopy.proRestore, variant: .outline, onPress: () {
+            unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
+            unawaited(hub.restore());
+          }),
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text('Pro is the snapfast_premium subscription, with monthly and yearly plans. There are no ads.', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+            padding: const EdgeInsets.only(top: SnapSpace.s3),
+            child: Text(SurfaceCopy.proNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           ),
         ],
       ),
