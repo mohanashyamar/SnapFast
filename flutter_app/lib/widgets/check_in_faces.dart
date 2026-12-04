@@ -1,34 +1,47 @@
 import 'package:flutter/widgets.dart';
 
 import '../domain/week_insight.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
-import 'chrome.dart';
 
-/// Five original face marks. No emoji artwork.
+/// Five original face marks on one row. No emoji artwork.
 class CheckInFaces extends StatelessWidget {
-  const CheckInFaces({super.key, required this.onPick});
+  const CheckInFaces({super.key, required this.onPick, this.selected});
 
   final ValueChanged<int> onPick;
+  final int? selected;
 
   @override
   Widget build(BuildContext context) {
     final ink = SnapColors.of(context).text;
-    return Wrap(
-      spacing: 4,
-      runSpacing: 4,
+    final accent = SnapPalette.of(context).fasting;
+    return Row(
       children: [
         for (var level = 1; level <= 5; level++)
-          Semantics(
-            button: true,
-            label: CheckFaces.word(level),
-            child: TapTarget(
-              key: Key('check-face-$level'),
-              onTap: () => onPick(level),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CustomPaint(size: const Size(28, 28), painter: _FaceMark(level: level, ink: ink)),
-                ],
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: selected == level,
+              label: CheckFaces.word(level),
+              child: GestureDetector(
+                key: Key('check-face-$level'),
+                onTap: () => onPick(level),
+                behavior: HitTestBehavior.opaque,
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: selected == level ? Border.all(color: accent, width: 1.5) : null,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: CustomPaint(size: const Size(28, 28), painter: _FaceMark(level: level, ink: ink)),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

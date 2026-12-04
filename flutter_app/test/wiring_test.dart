@@ -53,8 +53,6 @@ void main() {
     await _top(tester);
     await tester.tap(find.byKey(const Key('protocol-open')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byKey(const Key('protocol-pills')), const Offset(-500, 0));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('OMAD'));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.protocolId, 'OMAD');

@@ -24,6 +24,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
+import '../widgets/check_in_faces.dart';
 import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
 import '../widgets/meal_editor.dart';
@@ -37,6 +38,15 @@ import '../widgets/water_vessel.dart';
 import 'quick_actions.dart';
 import 'rhythm_plan_card.dart';
 import 'today_enhancements.dart';
+
+/// A finished fast, as a duration. Calm modes stay free of digits.
+String keptFastLine(double hours, {bool calm = false}) {
+  if (calm) return 'You kept the fast.';
+  final nearest = hours.roundToDouble();
+  final shown = (hours - nearest).abs() < 0.05 ? nearest : (hours * 10).round() / 10;
+  final text = shown == shown.roundToDouble() ? shown.toStringAsFixed(0) : shown.toStringAsFixed(1);
+  return 'You kept a $text h fast.';
+}
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key, this.now});
@@ -60,30 +70,45 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   String? _toast;
   VoidCallback? _undo;
   Timer? _toastTimer;
+  final _scroll = ScrollController();
   var _goalNoted = false;
   var _syncKey = '';
 
   @override
   void dispose() {
     _toastTimer?.cancel();
+    _scroll.dispose();
     super.dispose();
   }
 
-  void _toastFor(String message, {VoidCallback? undo}) {
+  void _toastFor(String message, {VoidCallback? undo, Duration duration = const Duration(milliseconds: 1600), VoidCallback? after}) {
     _toastTimer?.cancel();
     setState(() {
       _toast = message;
       _undo = undo;
     });
     if (!HapticsService.motionAllowed(context)) return;
-    _toastTimer = Timer(const Duration(milliseconds: 1600), () {
-      if (mounted) {
-        setState(() {
-          _toast = null;
-          _undo = null;
-        });
-      }
+    _toastTimer = Timer(duration, () {
+      if (!mounted) return;
+      setState(() {
+        _toast = null;
+        _undo = null;
+      });
+      after?.call();
     });
+  }
+
+  void _clearToast() {
+    _toastTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _toast = null;
+      _undo = null;
+    });
+  }
+
+  void _home() {
+    if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
   Future<void> _sync(Settings settings, double hours, List<MealStamp> stamps, int meals, int waterDays, bool hadFast, int goodWeek) async {
@@ -224,6 +249,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           Center(
             child: Text(
               RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
+              key: const Key('fast-status-line'),
               style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
           ),
@@ -244,11 +270,16 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         ];
         return ListView(
         key: PageStorageKey<String>('today-${settings.faith}-${settings.gentle}'),
+        controller: _scroll,
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
+          if (_toast != null) ...[
+            const SizedBox(height: 8),
+            SnapToast(message: _toast!, onUndo: _undo),
+          ],
           _heroHead(context, settings, stage, clock),
           if (phone) ...hero,
           const RhythmPlanCard(),
@@ -262,10 +293,6 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               settings.hideScores ? 'Suhoor and iftar follow the city you set.' : PrayerCalc.day(clock, City.byId(settings.cityId)).label,
               style: settings.hideScores ? SnapType.caption.copyWith(color: SnapColors.of(context).label) : SnapType.figures(SnapType.caption.copyWith(color: SnapColors.of(context).label)),
             ),
-          ],
-          if (_toast != null) ...[
-            const SizedBox(height: 8),
-            SnapToast(message: _toast!, onUndo: _undo),
           ],
           if (!settings.faith && morning.isNotEmpty && settings.rhythmSeen != ymd) ...[
             const SizedBox(height: 8),
@@ -434,13 +461,23 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         onPress: () async {
           final now = LiveClock.read(context);
           final elapsed = FastingEngine.elapsedHours(status, now);
-          await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: settings.activeFastStartMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
-          ref.read(checkInOfferProvider.notifier).ask('fast');
+          final startMs = settings.activeFastStartMs;
+          final id = await ref.read(dbProvider).insertFast(FastRowsCompanion.insert(startMs: startMs, endMs: Value(now.millisecondsSinceEpoch), targetHours: status.targetHours, protocolId: settings.protocolId));
           if (!context.mounted) return;
           await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0));
           if (!context.mounted) return;
-          if (settings.faith) {
-            _toastFor('Fast complete');
+          var undone = false;
+          void undo() {
+            undone = true;
+            _clearToast();
+            unawaited(ref.read(dbProvider).deleteFast(id));
+            unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: startMs)));
+          }
+          void offerFeel() {
+            if (!undone && mounted) ref.read(checkInOfferProvider.notifier).ask('fast');
+          }
+          if (settings.faith || settings.gentle) {
+            _toastFor(keptFastLine(elapsed, calm: true), undo: undo, duration: const Duration(seconds: 6), after: offerFeel);
             return;
           }
           if (elapsed + 0.05 >= status.targetHours && status.targetHours > 0) {
@@ -448,8 +485,11 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             if (!context.mounted) return;
             await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
             if (!context.mounted) return;
-            await _done(context, elapsed, calm: settings.gentle);
+            _home();
+            await _done(context, elapsed, onUndo: undo);
+            return;
           }
+          _toastFor('Fast ended', undo: undo, duration: const Duration(seconds: 6), after: offerFeel);
         },
       );
     }
@@ -458,7 +498,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       label: 'Start fast',
       onPress: () {
         final now = LiveClock.read(context);
-        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: now.millisecondsSinceEpoch));
+        final since = now.millisecondsSinceEpoch;
+        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
+        _toastFor(
+          'Fast started',
+          undo: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0)),
+          duration: const Duration(seconds: 6),
+        );
       },
     );
   }
@@ -477,6 +523,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     Widget stone(int i) => _stone(
       letters[i],
       marks[i],
+      today: _sameDay(weekStart.add(Duration(days: i)), clock),
       onMend: canRepair && _sameDay(weekStart.add(Duration(days: i)), yesterday) && marks[i] == DayMark.miss
           ? () {
               final day = WeeklyRepair.ymd(yesterday);
@@ -548,22 +595,40 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
   }
 
-  Widget _stone(String letter, DayMark mark, {VoidCallback? onMend}) {
+  Widget _stone(String letter, DayMark mark, {required bool today, VoidCallback? onMend}) {
     final color = mark == DayMark.good ? SnapTokens.fasting : SnapTokens.pause;
     final quiet = SnapColors.of(context);
+    final day = mark == DayMark.good ? '$letter, rhythm day' : '$letter, rest day';
     final column = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
         const SizedBox(height: 4),
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          key: today ? const Key('week-today') : null,
+          width: 16,
+          height: 16,
+          alignment: Alignment.center,
+          decoration: today
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: quiet.text, width: 1.5),
+                )
+              : null,
+          child: Container(
+            key: today ? const Key('week-today-mark') : null,
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        ),
         if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
       ],
     );
     return Semantics(
       button: onMend != null,
-      label: onMend != null ? 'Mend yesterday' : (mark == DayMark.good ? '$letter, rhythm day' : '$letter, rest day'),
+      label: onMend != null ? 'Mend yesterday' : (today ? '$day, today' : day),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -587,35 +652,47 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     return const MealMark(size: 64);
   }
 
+  void _liftRhythmSentence() {
+    final host = context as Element;
+    Element? match;
+    void walk(Element element) {
+      if (match != null) return;
+      if (element.widget.key == const Key('rhythm-preview')) {
+        match = element;
+        return;
+      }
+      element.visitChildren(walk);
+    }
+    host.visitChildren(walk);
+    final target = match;
+    if (target == null || !target.mounted) return;
+    Scrollable.ensureVisible(target, alignment: 0, duration: Duration.zero);
+  }
+
   Future<void> _protocols(BuildContext context) {
+    _liftRhythmSentence();
     return showSnapSheet<void>(
       context: context,
       title: 'Protocol',
       child: Consumer(
         builder: (context, ref, _) {
           final settings = ref.watch(settingsProvider);
-          return SizedBox(
-            height: 56,
-            child: SingleChildScrollView(
-              key: const Key('protocol-pills'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final protocol in Protocol.all) ...[
-                    PillButton(
-                      label: protocol.label,
-                      selected: settings.protocolId == protocol.id,
-                      enabled: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport),
-                      onPress: () {
-                        ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id));
-                        Navigator.of(context).pop();
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
+          return Wrap(
+            key: const Key('protocol-pills'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final protocol in Protocol.all)
+                PillButton(
+                  label: protocol.label,
+                  selected: settings.protocolId == protocol.id,
+                  enabled: FastingEngine.protocolAllowed(protocol, gentleSupport: settings.gentleSupport),
+                  onPress: () {
+                    ref.read(settingsProvider.notifier).patch((s) => s.copyWith(protocolId: protocol.id));
+                    Navigator.of(context).pop();
+                  },
+                ),
+            ],
           );
         },
       ),
@@ -678,13 +755,57 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
   }
 
-  Future<void> _done(BuildContext context, double hours, {required bool calm}) {
+  Future<void> _done(BuildContext context, double hours, {required VoidCallback onUndo}) {
+    final picked = <int>[];
     return showSnapSheet<void>(
       context: context,
       title: 'Fast complete',
-      child: Text(
-        calm ? 'The fast is complete.' : 'You kept the fast for ${_elapsed(hours)}.',
-        style: SnapType.figures(SnapType.body),
+      child: Builder(
+        builder: (sheet) => StatefulBuilder(
+          builder: (context, setSheet) {
+            final level = picked.isEmpty ? null : picked.single;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(keptFastLine(hours), key: const Key('fast-complete-body'), style: SnapType.figures(SnapType.body)),
+                const SizedBox(height: SnapSpace.s4),
+                const Text('How did the fast feel?', style: SnapType.body),
+                const SizedBox(height: 4),
+                Text('Optional. It is not a score.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+                CheckInFaces(
+                  selected: level,
+                  onPick: (value) => setSheet(() {
+                    picked
+                      ..clear()
+                      ..add(value);
+                  }),
+                ),
+                const SizedBox(height: SnapSpace.s3),
+                FButton(
+                  key: const Key('fast-complete-done'),
+                  onPress: () async {
+                    if (level != null) {
+                      await ref.read(dbProvider).insertCheckIn(DateTime.now().millisecondsSinceEpoch, 'fast', level);
+                    }
+                    if (sheet.mounted) Navigator.of(sheet).pop();
+                  },
+                  child: const Text('Done'),
+                ),
+                Center(
+                  child: TapTarget(
+                    key: const Key('fast-undo'),
+                    onTap: () {
+                      onUndo();
+                      Navigator.of(sheet).pop();
+                    },
+                    child: Text('Undo', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting)),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

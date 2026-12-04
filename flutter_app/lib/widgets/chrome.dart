@@ -129,11 +129,12 @@ class SnapFade extends StatelessWidget {
 }
 
 class SnapSheet extends StatelessWidget {
-  const SnapSheet({super.key, required this.title, required this.child, this.expand = false});
+  const SnapSheet({super.key, required this.title, required this.child, this.expand = false, this.side = .btt});
 
   final String title;
   final Widget child;
   final bool expand;
+  final FLayout side;
 
   @override
   Widget build(BuildContext context) {
@@ -179,21 +180,35 @@ class SnapSheet extends StatelessWidget {
               ),
             ],
           );
+    final clearance = side == .btt && inset == 0 ? SnapInsets.bottom : inset;
     return MediaQuery.removeViewInsets(
       removeBottom: true,
       context: context,
-      child: Padding(padding: EdgeInsets.only(bottom: inset), child: body),
+      child: DecoratedBox(
+        key: const Key('sheet-surface'),
+        decoration: BoxDecoration(
+          color: colors.sheet,
+          borderRadius: BorderRadius.vertical(top: side == .btt ? const Radius.circular(SnapRadius.card) : Radius.zero),
+        ),
+        child: Padding(padding: EdgeInsets.only(bottom: clearance), child: body),
+      ),
     );
   }
 }
 
-Future<T?> showSnapSheet<T>({required BuildContext context, required String title, required Widget child, bool expand = false}) {
+Future<T?> showSnapSheet<T>({
+  required BuildContext context,
+  required String title,
+  required Widget child,
+  bool expand = false,
+  FLayout side = .btt,
+}) {
   return showFSheet<T>(
     context: context,
-    side: .btt,
+    side: side,
     mainAxisMaxRatio: expand ? 0.92 : null,
     avoidBottomInset: false,
-    builder: (sheet) => SnapSheet(title: title, expand: expand, child: child),
+    builder: (sheet) => SnapSheet(title: title, expand: expand, side: side, child: child),
   );
 }
 

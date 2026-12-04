@@ -165,12 +165,14 @@ void main() {
       of: row,
       matching: find.byWidgetPredicate((widget) {
         final decoration = widget is Container ? widget.decoration : null;
-        return decoration is BoxDecoration && decoration.shape == BoxShape.circle && decoration.borderRadius == null;
+        return decoration is BoxDecoration && decoration.shape == BoxShape.circle && decoration.color != null;
       }),
     );
     expect(letters, findsNWidgets(7));
     expect(dots, findsNWidgets(7));
-    for (final element in [...letters.evaluate(), ...dots.evaluate()]) {
+    final ring = find.descendant(of: row, matching: find.byKey(const Key('week-today')));
+    expect(ring, findsOneWidget);
+    for (final element in [...letters.evaluate(), ...dots.evaluate(), ...ring.evaluate()]) {
       final box = element.renderObject! as RenderBox;
       final rect = MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
       expect(rect.left, greaterThanOrEqualTo(0), reason: 'weekday mark starts off the left edge');

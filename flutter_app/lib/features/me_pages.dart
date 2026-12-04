@@ -49,9 +49,23 @@ class MePage extends StatelessWidget {
       child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(700),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s8),
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: children,
       ),
+    );
+  }
+}
+
+/// A button label that shrinks inside FButton's row instead of overflowing it.
+class _FitLabel extends StatelessWidget {
+  const _FitLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
     );
   }
 }
@@ -129,7 +143,7 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(account.configured ? 'Firebase is configured for this build.' : 'Account stays signed out until Firebase is configured for this build.', style: const TextStyle(fontSize: 14)),
           const SizedBox(height: 8),
-          FButton(key: const Key('google-sign-in'), variant: .outline, onPress: hub.google, child: const Text('Continue with Google')),
+          FButton(key: const Key('google-sign-in'), variant: .outline, onPress: hub.google, child: const _FitLabel('Continue with Google')),
           if (account.configured) ...[
             const SizedBox(height: 8),
             FTextField(control: .managed(controller: hub.email), label: const Text('Email'), keyboardType: TextInputType.emailAddress),
@@ -149,24 +163,34 @@ class AccountPage extends ConsumerWidget {
           const SizedBox(height: 8),
           FTextField(control: .managed(controller: hub.backupPassword), label: const Text('Backup password'), obscureText: true),
           const SizedBox(height: 8),
-          FButton(key: const Key('backup-upload'), variant: .outline, onPress: account.configured && !account.canBackup ? null : hub.upload, child: const Text('Back up')),
+          FButton(key: const Key('backup-upload'), variant: .outline, onPress: account.configured && !account.canBackup ? null : hub.upload, child: const _FitLabel('Back up')),
           const SizedBox(height: 8),
-          FButton(key: const Key('backup-restore'), variant: .outline, onPress: hub.download, child: const Text('Restore')),
+          FButton(key: const Key('backup-restore'), variant: .outline, onPress: hub.download, child: const _FitLabel('Restore')),
           const SizedBox(height: 8),
           const MicroLabel('Export'),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FButton(key: const Key('export-local'), variant: .outline, onPress: hub.exportLocal, child: const Text('Save JSON and CSV')),
-              FButton(key: const Key('export-share'), variant: .outline, onPress: hub.shareCsv, child: const Text('Share CSV')),
-            ],
+          FButton(
+            key: const Key('export-local'),
+            variant: .outline,
+            onPress: hub.exportLocal,
+            child: const _FitLabel('Save JSON and CSV'),
           ),
           const SizedBox(height: 8),
-          FButton(key: const Key('restore-local'), variant: .outline, onPress: hub.importLocal, child: const Text('Restore saved JSON')),
+          FButton(
+            key: const Key('export-share'),
+            variant: .outline,
+            onPress: hub.shareCsv,
+            child: const _FitLabel('Share CSV'),
+          ),
+          const SizedBox(height: 8),
+          FButton(
+            key: const Key('restore-local'),
+            variant: .outline,
+            onPress: hub.importLocal,
+            child: const _FitLabel('Restore saved JSON'),
+          ),
           const SizedBox(height: 12),
-          const MicroLabel('Import'),
+          const MicroLabel('Import', key: Key('import-heading')),
           const SizedBox(height: 8),
           Text('Bring fasts from a Zero or Fasty CSV. A preview comes first.', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           const SizedBox(height: 8),
@@ -197,7 +221,7 @@ class AccountPage extends ConsumerWidget {
                 ),
               );
             },
-            child: const Text('Import fast history'),
+            child: const _FitLabel('Import fast history'),
           ),
         ],
       ),
@@ -230,8 +254,8 @@ class ProPage extends ConsumerWidget {
               borderRadius: BorderRadius.circular(SnapRadius.card),
             ),
             child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(child: SnapMark(size: 96)),
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Center(child: SnapMark(size: 64)),
             ),
           ),
           const SizedBox(height: SnapSpace.s4),
@@ -243,7 +267,7 @@ class ProPage extends ConsumerWidget {
           _PlanPicker(hub: hub, haptics: settings.haptics),
           Padding(
             padding: const EdgeInsets.only(top: SnapSpace.s3),
-            child: Text(SurfaceCopy.proNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            child: Text(SurfaceCopy.proNote, key: const Key('pro-note'), style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           ),
           if (BillingLogic.stagingPreviewAllowed(debugMode: kDebugMode, packageName: hub.facts.packageName)) ...[
             const SizedBox(height: SnapSpace.s4),
