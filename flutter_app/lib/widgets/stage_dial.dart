@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
-import '../platform/haptics.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 
@@ -137,7 +137,16 @@ class StageDial extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (!quiet)
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(headline, textAlign: TextAlign.center, style: SnapType.caption.copyWith(color: SnapColors.of(context).label))),
+                  AnimatedSwitcher(
+                    duration: SnapMotion.span(context, SnapMotion.medium),
+                    switchInCurve: SnapMotion.enter,
+                    switchOutCurve: SnapMotion.exit,
+                    child: FittedBox(
+                      key: ValueKey<String>(headline),
+                      fit: BoxFit.scaleDown,
+                      child: Text(headline, textAlign: TextAlign.center, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+                    ),
+                  ),
                 if (!quiet) const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -199,7 +208,7 @@ class _SmoothArcState extends State<_SmoothArc> {
 
   @override
   Widget build(BuildContext context) {
-    if (HapticsService.reduceMotionOf(context)) {
+    if (SnapMotion.reduced(context)) {
       return CustomPaint(
         painter: _dialPainter(context, widget.hours),
         child: widget.child,
@@ -207,8 +216,8 @@ class _SmoothArcState extends State<_SmoothArc> {
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: from, end: widget.hours),
-      duration: const Duration(milliseconds: 720),
-      curve: Curves.easeOutCubic,
+      duration: SnapMotion.long,
+      curve: SnapMotion.hero,
       builder: (context, value, child) => CustomPaint(
         painter: _dialPainter(context, value),
         child: child,

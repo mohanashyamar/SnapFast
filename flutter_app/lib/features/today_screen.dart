@@ -23,6 +23,7 @@ import '../domain/rhythm_share.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
 import '../widgets/fast_complete_hero.dart';
@@ -125,7 +126,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       if (knownStages.add(stage.name)) {
         await db.unlockStage(stage.name, at);
         if (mounted) _toastFor(stage.label);
-        if (mounted) await HapticsService.play(context, SnapHaptic.medium, enabled: settings.haptics);
+        if (mounted) await SnapHaptics.light(context, enabled: settings.haptics);
       }
     }
     final owned = (await db.allMilestones()).map((row) => row.id).toSet();
@@ -517,13 +518,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             return;
           }
           if (elapsed + 0.05 >= status.targetHours && status.targetHours > 0) {
-            await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+            await SnapHaptics.success(context, enabled: settings.haptics);
             if (!context.mounted) return;
             _home();
             await _done(context, elapsed, onUndo: undo);
             return;
           }
-          await HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics);
+          await SnapHaptics.light(context, enabled: settings.haptics);
           if (!context.mounted) return;
           _toastFor('Fast ended', undo: undo, duration: const Duration(seconds: 6), after: offerFeel);
         },
@@ -536,7 +537,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         final now = LiveClock.read(context);
         final since = now.millisecondsSinceEpoch;
         ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
-        unawaited(HapticsService.play(context, SnapHaptic.light, enabled: settings.haptics));
+        unawaited(SnapHaptics.light(context, enabled: settings.haptics));
         _toastFor(
           'Fast started',
           undo: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0)),
@@ -801,7 +802,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                   }),
                 ),
                 const SizedBox(height: SnapSpace.s3),
-                FButton(
+                SnapPress(
+                  child: FButton(
                   key: const Key('fast-complete-done'),
                   onPress: () async {
                     if (level != null) {
@@ -810,6 +812,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     if (sheet.mounted) Navigator.of(sheet).pop();
                   },
                   child: const Text('Done'),
+                  ),
                 ),
                 Center(
                   child: TapTarget(

@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'snap_scene.dart';
 
@@ -66,11 +67,22 @@ class _PulseLoaderState extends State<_PulseLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
-    _animation = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+      duration: SnapMotion.long,
     );
+    _animation = Tween<double>(begin: 0.4, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: SnapMotion.standard),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (SnapMotion.reduced(context)) {
+      _controller.stop();
+      _controller.value = 1;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override

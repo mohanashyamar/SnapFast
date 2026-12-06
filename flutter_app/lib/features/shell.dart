@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../platform/haptics.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 
@@ -150,8 +151,8 @@ class _SnapButtonState extends State<_SnapButton> {
         onTap: widget.onSnap,
         child: AnimatedScale(
           scale: pressed ? 0.94 : 1,
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 120),
-          curve: Curves.easeOutCubic,
+          duration: reduce ? Duration.zero : SnapMotion.short,
+          curve: SnapMotion.hero,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: palette.fasting,

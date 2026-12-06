@@ -12,6 +12,7 @@ import '../domain/targets.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/snap_scene.dart';
@@ -78,7 +79,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       page.jumpToPage(next);
       return;
     }
-    page.animateToPage(next, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    page.animateToPage(next, duration: SnapMotion.medium, curve: SnapMotion.standard);
   }
 
   void _next() {

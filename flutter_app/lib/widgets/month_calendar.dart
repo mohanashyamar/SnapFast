@@ -9,6 +9,7 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../domain/fasting.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 import 'day_glyph.dart';
@@ -55,7 +56,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
-    final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduce = SnapMotion.reduced(context);
     final testing = Platform.environment['FLUTTER_TEST'] == 'true';
     const months = [
       'January',

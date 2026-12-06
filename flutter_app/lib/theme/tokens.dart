@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:forui/forui.dart';
 
+import 'snap_motion.dart';
+
 /// SnapFast surfaces in the roles used by a dark fitness dashboard.
 /// Saturated color is reserved for data. A missed day stays on [pause].
 class SnapTokens {
@@ -167,9 +169,9 @@ class SnapScroll {
 class SnapSprings {
   const SnapSprings._();
 
-  static const settle = SpringDescription(mass: 1, stiffness: 220, damping: 22);
-  static const slosh = SpringDescription(mass: 1, stiffness: 140, damping: 12);
-  static const reveal = SpringDescription(mass: 1, stiffness: 90, damping: 16);
+  static const settle = SnapMotion.settle;
+  static const slosh = SnapMotion.slosh;
+  static const reveal = SnapMotion.reveal;
 }
 
 class SnapCanvas extends InheritedWidget {

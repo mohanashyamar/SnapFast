@@ -8,6 +8,7 @@ import '../domain/fasting.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/enhanced_buttons.dart';
@@ -171,10 +172,9 @@ class HydrationProgress extends ConsumerWidget {
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final motion = HapticsService.motionAllowed(context);
                   return AnimatedContainer(
-                    duration: motion ? const Duration(milliseconds: 450) : Duration.zero,
-                    curve: Curves.easeOutCubic,
+                    duration: SnapMotion.span(context, SnapMotion.medium),
+                    curve: SnapMotion.hero,
                     width: constraints.maxWidth * progress,
                     height: 8,
                     decoration: BoxDecoration(

@@ -5,6 +5,7 @@ import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
 import 'day_glyph.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 
 bool snapDark(BuildContext context) => SnapCanvas.darkOf(context);
@@ -35,12 +36,14 @@ class SnapButton extends StatelessWidget {
         final raw = constraints.maxWidth;
         var max = raw.isFinite ? raw - 36 : 320.0;
         if (max < 48) max = 48;
-        return FButton(
+        final button = FButton(
           variant: variant,
           mainAxisSize: expand ? .max : .min,
           onPress: onPress,
           child: expand ? Text(label, textAlign: TextAlign.center) : ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
         );
+        if (variant != .primary) return button;
+        return SnapPress(enabled: onPress != null, child: button);
       },
     );
   }
@@ -320,7 +323,7 @@ class PillButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: slack),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: SnapMotion.span(context, SnapMotion.short),
             height: pill,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
@@ -380,8 +383,8 @@ class Meter extends StatelessWidget {
                   ColoredBox(color: colors.sheet, child: const SizedBox.expand()),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: value.clamp(0, 1)),
-                    duration: const Duration(milliseconds: 420),
-                    curve: Curves.easeOutCubic,
+                    duration: SnapMotion.span(context, SnapMotion.medium),
+                    curve: SnapMotion.hero,
                     builder: (context, t, _) => FractionallySizedBox(
                       widthFactor: t,
                       child: ColoredBox(color: color),
@@ -430,7 +433,7 @@ class StageTrack extends StatelessWidget {
                   child: Column(
                     children: [
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 280),
+                        duration: SnapMotion.span(context, SnapMotion.medium),
                         height: 4,
                         decoration: BoxDecoration(
                           color: stage.fromHours <= elapsed ? palette.fasting : colors.hairline,

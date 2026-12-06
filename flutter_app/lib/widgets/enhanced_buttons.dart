@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
 import '../platform/haptics.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 
@@ -40,10 +41,10 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 150),
+      duration: SnapMotion.short,
     );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+      CurvedAnimation(parent: _controller, curve: SnapMotion.standard),
     );
   }
 
@@ -102,7 +103,7 @@ class _EnhancedPillButtonState extends State<EnhancedPillButton>
             );
           },
           child: AnimatedContainer(
-            duration: motion ? const Duration(milliseconds: 200) : Duration.zero,
+            duration: motion ? SnapMotion.short : Duration.zero,
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
