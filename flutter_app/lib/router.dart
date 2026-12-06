@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:motor/motor.dart';
 
 import 'features/challenges_page.dart';
 import 'features/circles_page.dart';
@@ -93,9 +94,10 @@ CustomTransitionPage<void> _slide(GoRouterState state, Widget child) {
     reverseTransitionDuration: _motion,
     child: child,
     transitionsBuilder: (context, animation, secondary, child) {
-      if (MediaQuery.of(context).disableAnimations) return child;
-      final offset = Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
-      return SlideTransition(position: offset, child: FadeTransition(opacity: animation, child: child));
+      if (MediaQuery.of(context).disableAnimations || _motion == Duration.zero) return child;
+      final curved = CurvedAnimation(parent: animation, curve: MotionCurve(motion: Motion.smoothSpring(duration: _motion, snapToEnd: true)));
+      final offset = Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(curved);
+      return SlideTransition(position: offset, child: FadeTransition(opacity: curved, child: child));
     },
   );
 }
@@ -107,8 +109,8 @@ CustomTransitionPage<void> _fade(GoRouterState state, Widget child) {
     reverseTransitionDuration: _motion,
     child: child,
     transitionsBuilder: (context, animation, secondary, child) {
-      if (MediaQuery.of(context).disableAnimations) return child;
-      return FadeTransition(opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic), child: child);
+      if (MediaQuery.of(context).disableAnimations || _motion == Duration.zero) return child;
+      return FadeTransition(opacity: CurvedAnimation(parent: animation, curve: MotionCurve(motion: Motion.smoothSpring(duration: _motion, snapToEnd: true))), child: child);
     },
   );
 }

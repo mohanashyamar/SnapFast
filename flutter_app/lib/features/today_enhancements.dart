@@ -137,7 +137,7 @@ class HydrationProgress extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final calm = ref.watch(settingsProvider.select((s) => s.hideScores));
+    final calm = ref.watch(settingsProvider.select((s) => s.hideScores || s.restMode));
     if (target <= 0) return const SizedBox.shrink();
     final progress = (drunk / target).clamp(0.0, 1.0);
     final remaining = (target - drunk).clamp(0, target);

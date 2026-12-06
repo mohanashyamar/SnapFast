@@ -260,6 +260,7 @@ void main() {
     await tester.pumpWidget(_app(const Settings(onboarded: true, healthAck: true)));
     await tester.pumpAndSettle();
     final wide = find.byKey(const Key('week-dots'));
+    await tester.scrollUntilVisible(wide, 240, scrollable: find.byType(Scrollable).first);
     expect(tester.getSize(wide).width / 7, greaterThanOrEqualTo(48));
     final targets = find.descendant(of: wide, matching: find.byType(TapTarget));
     expect(targets, findsNWidgets(7));

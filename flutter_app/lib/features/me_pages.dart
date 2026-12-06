@@ -21,6 +21,7 @@ import '../platform/wallpaper.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
 import '../domain/surface_copy.dart';
+import '../platform/crash_report.dart';
 import '../platform/haptics.dart';
 import '../widgets/pro_offer.dart';
 import '../state/providers.dart';
@@ -784,17 +785,34 @@ class AppearancePage extends ConsumerWidget {
       builder: (context, _) => MePage(
         title: 'Appearance',
         children: [
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final mode in ['dark', 'light', 'system'])
-                FButton(
-                  key: Key('theme-$mode'),
-                  variant: settings.theme == mode ? .primary : .outline,
-                  onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(theme: mode)),
-                  child: Text(mode),
-                ),
-            ],
+          _ThemeSegment(
+            value: settings.theme,
+            onChanged: (mode) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(theme: mode)),
+          ),
+          const SizedBox(height: SnapSpace.s4),
+          _AlignedSwitch(
+            switchKey: const Key('haptics-on'),
+            value: settings.haptics,
+            label: 'Haptics',
+            description: 'A light tap when a fast starts, ends, or completes.',
+            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
+          ),
+          _AlignedSwitch(
+            switchKey: const Key('crash-reports'),
+            value: settings.crashReports && CrashReport.configured,
+            enabled: CrashReport.configured,
+            label: SurfaceCopy.crashReports,
+            description: CrashReport.configured ? SurfaceCopy.crashReportsOn : SurfaceCopy.crashReportsOff,
+            onChange: CrashReport.configured
+                ? (v) {
+                    unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(crashReports: v)));
+                    if (v) {
+                      unawaited(CrashReport.start());
+                    } else {
+                      unawaited(CrashReport.stop());
+                    }
+                  }
+                : null,
           ),
           const SizedBox(height: 10),
           for (final id in SnapPalettes.ids)
@@ -831,15 +849,165 @@ class AppearancePage extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(WallpaperAccent.available(hub.facts.sdkInt) ? WallpaperAccent.readyNote : WallpaperAccent.unavailableNote, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           ),
-          FSwitch(
-            value: settings.haptics,
-            label: const Text('Haptics'),
-            onChange: (v) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(haptics: v)),
-          ),
           const SizedBox(height: 10),
           Text('Dial finish', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
           const SizedBox(height: 8),
           _finishes(ref, settings),
+        ],
+      ),
+    );
+  }
+}
+
+/// Light, Dark, and System in one 48 dp control.
+class _ThemeSegment extends StatelessWidget {
+  const _ThemeSegment({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const _modes = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    return DecoratedBox(
+      key: const Key('theme-segment'),
+      decoration: BoxDecoration(
+        color: colors.recess,
+        borderRadius: BorderRadius.circular(SnapRadius.pill),
+      ),
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            for (final mode in _modes)
+              Expanded(
+                child: _ThemeSegmentButton(
+                  id: mode.$1,
+                  label: mode.$2,
+                  selected: value == mode.$1,
+                  fill: palette.fasting,
+                  ink: palette.ink,
+                  idle: colors.text,
+                  onTap: () => onChanged(mode.$1),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeSegmentButton extends StatelessWidget {
+  const _ThemeSegmentButton({
+    required this.id,
+    required this.label,
+    required this.selected,
+    required this.fill,
+    required this.ink,
+    required this.idle,
+    required this.onTap,
+  });
+
+  final String id;
+  final String label;
+  final bool selected;
+  final Color fill;
+  final Color ink;
+  final Color idle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        key: Key('theme-$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(SnapSpace.s1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected ? fill : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(SnapRadius.pill),
+            ),
+            child: Center(
+              child: Text(
+                label,
+                style: SnapType.body.copyWith(color: selected ? ink : idle, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The helper sits on the same left edge as its label.
+class _AlignedSwitch extends StatelessWidget {
+  const _AlignedSwitch({
+    required this.switchKey,
+    required this.value,
+    required this.label,
+    required this.description,
+    required this.onChange,
+    this.enabled = true,
+  });
+
+  final Key switchKey;
+  final bool value;
+  final bool enabled;
+  final String label;
+  final String description;
+  final ValueChanged<bool>? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final labelStyle = SnapType.body.copyWith(color: enabled ? colors.text : colors.label);
+    final helpStyle = SnapType.caption.copyWith(color: colors.label);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SnapSpace.s3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: enabled && onChange != null ? () => onChange!(!value) : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Center(
+                child: FSwitch(
+                  key: switchKey,
+                  value: value,
+                  enabled: enabled,
+                  semanticsLabel: '$label. $description',
+                  onChange: enabled ? onChange : null,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: SnapSpace.s3),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: SnapSpace.s2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: labelStyle),
+                  const SizedBox(height: 2),
+                  Text(description, style: helpStyle),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

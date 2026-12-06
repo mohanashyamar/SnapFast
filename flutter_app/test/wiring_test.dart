@@ -233,6 +233,11 @@ void main() {
     await _reveal(tester, find.text('Start'));
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('fast-center')),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.calorieTarget, greaterThan(1200));

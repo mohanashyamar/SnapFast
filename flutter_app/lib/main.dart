@@ -8,6 +8,7 @@ import 'app.dart';
 import 'config.dart';
 import 'data/db.dart';
 import 'data/settings.dart';
+import 'platform/crash_report.dart';
 import 'state/providers.dart';
 import 'widgets/snap_guard.dart';
 
@@ -32,6 +33,7 @@ Future<void> main() async {
       providerApple: AppConfig.appCheckDebug ? const AppleDebugProvider() : const AppleAppAttestProvider(),
     );
   }
+  if (settings.crashReports) await CrashReport.start();
   runApp(ProviderScope(
     overrides: [
       settingsSeedProvider.overrideWithValue(settings),

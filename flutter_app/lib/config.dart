@@ -2,8 +2,8 @@
 class AppRelease {
   const AppRelease._();
 
-  static const name = '2.16.0';
-  static const code = 41;
+  static const name = '2.17.0';
+  static const code = 42;
   static const label = '$name+$code';
 }
 
@@ -34,6 +34,9 @@ class AppConfig {
 
   /// Continue URL for circle email-link sign-in. Empty keeps that path off.
   static const emailLinkUrl = String.fromEnvironment('CIRCLE_EMAIL_LINK_URL');
+
+  /// Empty unless the build passes `--dart-define=SENTRY_DSN=...`. Never commit a DSN.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
   static const circleAndroidPackage = String.fromEnvironment('CIRCLE_ANDROID_PACKAGE', defaultValue: 'com.snapfast.app');
   static const circleIosBundle = String.fromEnvironment('CIRCLE_IOS_BUNDLE', defaultValue: 'com.snapfast.app');
 }

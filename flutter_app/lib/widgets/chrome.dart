@@ -130,12 +130,16 @@ class SnapFade extends StatelessWidget {
 }
 
 class SnapSheet extends StatelessWidget {
-  const SnapSheet({super.key, required this.title, required this.child, this.expand = false, this.side = .btt});
+  const SnapSheet({super.key, required this.title, required this.child, this.expand = false, this.side = .btt, this.hugContent = false});
 
   final String title;
   final Widget child;
   final bool expand;
   final FLayout side;
+
+  /// Sizes the sheet to its column. The tab-bar clearance stays off so a short
+  /// sheet does not leave an empty band under the last action.
+  final bool hugContent;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +185,7 @@ class SnapSheet extends StatelessWidget {
               ),
             ],
           );
-    final clearance = side == .btt && inset == 0 ? SnapInsets.bottom : inset;
+    final clearance = hugContent ? SnapSpace.s4 : (side == .btt && inset == 0 ? SnapInsets.bottom : inset);
     return MediaQuery.removeViewInsets(
       removeBottom: true,
       context: context,
@@ -202,6 +206,7 @@ Future<T?> showSnapSheet<T>({
   required String title,
   required Widget child,
   bool expand = false,
+  bool hugContent = false,
   FLayout side = .btt,
 }) {
   return showFSheet<T>(
@@ -209,7 +214,7 @@ Future<T?> showSnapSheet<T>({
     side: side,
     mainAxisMaxRatio: expand ? 0.92 : null,
     avoidBottomInset: false,
-    builder: (sheet) => SnapSheet(title: title, expand: expand, side: side, child: child),
+    builder: (sheet) => SnapSheet(title: title, expand: expand, side: side, hugContent: hugContent, child: child),
   );
 }
 

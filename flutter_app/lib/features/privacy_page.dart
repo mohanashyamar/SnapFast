@@ -19,6 +19,8 @@ class PrivacyPage extends StatelessWidget {
         SizedBox(height: SnapSpace.s3),
         PrivacyBlock(icon: FLucideIcons.cloud, title: SurfaceCopy.privacyLeavesTitle, body: SurfaceCopy.privacyLeavesBody),
         SizedBox(height: SnapSpace.s3),
+        PrivacyBlock(icon: FLucideIcons.activity, title: SurfaceCopy.privacyCrashTitle, body: SurfaceCopy.privacyCrashBody),
+        SizedBox(height: SnapSpace.s3),
         PrivacyBlock(icon: FLucideIcons.shield, title: SurfaceCopy.privacyNotTitle, body: SurfaceCopy.privacyNotBody),
       ],
     );

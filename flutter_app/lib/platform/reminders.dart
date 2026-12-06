@@ -39,8 +39,9 @@ class ReminderPlanner {
     int quietStartMinute = 22 * 60,
     int quietEndMinute = 7 * 60,
     int leadMinutes = 0,
+    bool restMode = false,
   }) {
-    if (!remindersOn) return const [];
+    if (!remindersOn || restMode) return const [];
     final eat = fastHours.clamp(0, 23);
     final window = (24 - eat) * 60;
     final lead = leadMinutes.clamp(0, 180);

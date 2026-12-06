@@ -138,7 +138,8 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       a.savedPresets == b.savedPresets &&
       a.gentle == b.gentle &&
       a.faith == b.faith &&
-      a.stageAlerts == b.stageAlerts;
+      a.stageAlerts == b.stageAlerts &&
+      a.restMode == b.restMode;
 
   Future<void> _refresh(Settings settings) async {
     final now = DateTime.now();
@@ -155,6 +156,7 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
     final plan = ReminderPlanner.plan(
       now: now,
       remindersOn: settings.remindersOn,
+      restMode: settings.restMode,
       eatingStartMinute: window.eatStart,
       fastHours: window.fastHours,
       activeFastStartMs: settings.activeFastStartMs,

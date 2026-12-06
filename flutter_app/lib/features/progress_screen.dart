@@ -20,6 +20,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
+import '../widgets/month_calendar.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'rhythm_card.dart';
 
@@ -165,6 +166,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ],
             ),
           ),
+          if (!calm) ...[
+            const SizedBox(height: 12),
+            MonthCalendar(
+              key: const Key('month-calendar'),
+              now: clock,
+              meals: stamps,
+              settings: fasting,
+              hideCalorieMiss: gentle,
+              restDays: rests,
+              repairedDays: repaired,
+            ),
+          ],
           const SizedBox(height: 12),
           RhythmCard(
             marks: weekMarks,
