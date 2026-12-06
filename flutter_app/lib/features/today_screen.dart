@@ -345,6 +345,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ],
+          if (!phone) ...hero,
           if (clock.weekday == DateTime.sunday && !settings.faith)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -356,7 +357,6 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 feels: RhythmShare.feelsFor(fasts, [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))]),
               ),
             ),
-          if (!phone) ...hero,
           const SizedBox(height: 12),
           WaterVessel(
             fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
@@ -778,6 +778,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     return showSnapSheet<void>(
       context: context,
       title: 'Fast complete',
+      hugContent: true,
       child: Builder(
         builder: (sheet) => StatefulBuilder(
           builder: (context, setSheet) {
@@ -786,7 +787,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                FastCompleteHero(line: keptFastLine(hours)),
+                FastCompleteHero(line: keptFastLine(hours), hours: hours),
                 const SizedBox(height: SnapSpace.s4),
                 const Text('How did the fast feel?', style: SnapType.body),
                 const SizedBox(height: 4),

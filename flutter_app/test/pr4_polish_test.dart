@@ -18,6 +18,7 @@ import 'package:snapfast/platform/reminders.dart';
 import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/palettes.dart';
 import 'package:snapfast/theme/tokens.dart';
+import 'package:snapfast/widgets/day_glyph.dart';
 import 'package:snapfast/widgets/fast_complete_hero.dart';
 
 void main() {
@@ -58,6 +59,11 @@ void main() {
     expect(fresh.restMode, isFalse);
     expect(fresh.crashReports, isFalse);
     expect(fresh.haptics, isTrue);
+    expect(fastCompleteDuration(20, gentle: false), '20 h');
+    expect(fastCompleteDuration(16.04, gentle: false), '16 h');
+    expect(fastCompleteDuration(20, gentle: true), isNull);
+    expect(DayGlyph.slate, const Color(0xFF6B7785));
+    expect(DayGlyph.slate, isNot(SnapTokens.error));
   });
 
   test('crash reports stay off without a DSN and scrub identity', () {
@@ -163,6 +169,32 @@ void main() {
     GoRouter.of(tester.element(find.byType(FScaffold).first)).go('/progress');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('month-calendar')), findsOneWidget);
+    expect(find.text('Show month'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('insights-lead'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('month-calendar'))).dy),
+    );
+    expect(_dayMarks(tester), 7);
+    _expectNumberAboveMark(tester, today, 'good', today: true);
+    final ring = tester.widget<DecoratedBox>(
+      find.byKey(ValueKey('day-number-${today.year}-${today.month}-${today.day}-today')),
+    );
+    final ringBox = ring.decoration as BoxDecoration;
+    expect(ringBox.shape, BoxShape.circle);
+    expect(ringBox.border, isNotNull);
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    if (monday.month != today.month || monday.year != today.year) {
+      expect(
+        find.byKey(ValueKey('day-muted-${monday.year}-${monday.month}-${monday.day}')),
+        findsOneWidget,
+      );
+      _expectNumberAboveMark(tester, monday, 'empty');
+    }
+    await tester.tap(find.byKey(const Key('month-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Show week'), findsOneWidget);
+    expect(_dayMarks(tester), greaterThan(7));
+    expect(find.byWidgetPredicate((widget) => widget.key is ValueKey<String> && (widget.key! as ValueKey<String>).value.startsWith('day-muted-')), findsWidgets);
     expect(
       find.byKey(
         ValueKey('day-${today.year}-${today.month}-${today.day}-good-today'),
@@ -177,6 +209,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      _expectNumberAboveMark(tester, missed, 'miss');
     }
     if (rest != null) {
       expect(
@@ -185,6 +218,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      _expectNumberAboveMark(tester, rest, 'pause');
     }
     final upcoming = today.add(const Duration(days: 1));
     if (upcoming.month == today.month) {
@@ -196,6 +230,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      _expectNumberAboveMark(tester, upcoming, 'upcoming');
     }
     await _drop(tester);
   });
@@ -208,21 +243,58 @@ void main() {
       HapticsService.debugReduceMotion = true;
     });
     await tester.pumpWidget(
-      _hero(const MediaQueryData(disableAnimations: true)),
+      _hero(const MediaQueryData(disableAnimations: true), hours: 16),
     );
     await tester.pump();
     expect(find.byKey(const Key('fast-complete-hero')), findsOneWidget);
     expect(find.byType(SingleMotionBuilder), findsNothing);
+    expect(find.text('16 h'), findsOneWidget);
+    expect(find.byKey(const Key('fast-complete-check')), findsNothing);
     expect(find.text('You kept a 16 h fast.'), findsOneWidget);
 
     await tester.pumpWidget(
-      _hero(const MediaQueryData(disableAnimations: false)),
+      _hero(const MediaQueryData(disableAnimations: true), hours: 20, gentle: true),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('fast-complete-check')), findsOneWidget);
+    expect(find.text('20 h'), findsNothing);
+    expect(find.textContaining(RegExp(r'\d')), findsNothing);
+
+    await tester.pumpWidget(
+      _hero(const MediaQueryData(disableAnimations: false), hours: 16),
     );
     await tester.pump();
     expect(find.byType(SingleMotionBuilder), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const Key('fast-complete-hero')), findsOneWidget);
+    expect(find.text('16 h'), findsOneWidget);
     HapticsService.debugReduceMotion = true;
+    await _drop(tester);
+  });
+
+  testWidgets('the complete sheet is only as tall as its content', (tester) async {
+    await _surface(tester, const Size(360, 800));
+    final now = DateTime.now();
+    await tester.pumpWidget(
+      _app(
+        Settings(
+          onboarded: true,
+          healthAck: true,
+          haptics: false,
+          activeFastStartMs: now.subtract(const Duration(hours: 20)).millisecondsSinceEpoch,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('End fast'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fast complete'), findsOneWidget);
+    expect(find.text('20 h'), findsOneWidget);
+    expect(find.byKey(const Key('fast-complete-check')), findsNothing);
+    final undo = tester.getRect(find.byKey(const Key('fast-undo')));
+    final sheet = tester.getRect(find.byKey(const Key('sheet-surface')));
+    expect(sheet.bottom - undo.bottom, lessThan(36));
+    expect(undo.top, greaterThan(sheet.top));
     await _drop(tester);
   });
 
@@ -238,12 +310,45 @@ void main() {
         .go('/me/appearance');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('haptics-on')), findsOneWidget);
+    expect(find.byKey(const Key('theme-segment')), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
+    expect(find.text('light'), findsNothing);
+    expect(find.text('dark'), findsNothing);
+    expect(tester.getSize(find.byKey(const Key('theme-segment'))).height, 48);
+    expect(tester.getSize(find.byKey(const Key('theme-light'))).height, greaterThanOrEqualTo(48));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byKey(const Key('theme-segment'))),
+    );
+    expect(container.read(settingsProvider).theme, 'dark');
+    await tester.tap(find.byKey(const Key('theme-light')));
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).theme, 'light');
+    await tester.tap(find.byKey(const Key('theme-system')));
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).theme, 'system');
+    final hapticsLabel = tester.getTopLeft(find.text('Haptics'));
+    final hapticsHelp = tester.getTopLeft(
+      find.text('A light tap when a fast starts, ends, or completes.'),
+    );
+    expect(hapticsHelp.dx, closeTo(hapticsLabel.dx, 0.5));
+    final crashLabel = tester.getTopLeft(find.text(SurfaceCopy.crashReports));
+    final crashHelp = tester.getTopLeft(find.text(SurfaceCopy.crashReportsOff));
+    expect(crashHelp.dx, closeTo(crashLabel.dx, 0.5));
     final crash = tester.widget<FSwitch>(
       find.byKey(const Key('crash-reports')),
     );
     expect(crash.enabled, isFalse);
     expect(crash.value, isFalse);
     expect(find.text(SurfaceCopy.crashReportsOff), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Dial finish'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Dial finish'), findsOneWidget);
+    expect(find.text('Obsidian'), findsOneWidget);
 
     GoRouter.of(tester.element(find.byType(FScaffold).first)).go('/me/privacy');
     await tester.pumpAndSettle();
@@ -269,7 +374,7 @@ Widget _app(Settings settings, [SnapFastDb? db]) {
   );
 }
 
-Widget _hero(MediaQueryData data) {
+Widget _hero(MediaQueryData data, {double? hours, bool gentle = false}) {
   return ProviderScope(
     overrides: [
       settingsSeedProvider.overrideWithValue(
@@ -286,14 +391,42 @@ Widget _hero(MediaQueryData data) {
           data: SnapThemes.dark,
           child: MediaQuery(
             data: data,
-            child: const Center(
-              child: FastCompleteHero(line: 'You kept a 16 h fast.'),
+            child: Center(
+              child: FastCompleteHero(
+                line: gentle ? 'You kept the fast.' : 'You kept a 16 h fast.',
+                hours: hours,
+                gentle: gentle,
+              ),
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+int _dayMarks(WidgetTester tester) {
+  final width = tester.view.physicalSize.width;
+  var count = 0;
+  final glyphs = find.descendant(
+    of: find.byKey(const Key('month-calendar')),
+    matching: find.byType(DayGlyph),
+  );
+  for (final element in glyphs.evaluate()) {
+    final box = element.renderObject;
+    if (box is! RenderBox || !box.attached || !box.hasSize || box.size.width < 1) continue;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    if (rect.left >= -1 && rect.right <= width + 1) count++;
+  }
+  return count;
+}
+
+void _expectNumberAboveMark(WidgetTester tester, DateTime day, String mark, {bool today = false}) {
+  final stamp = '${day.year}-${day.month}-${day.day}';
+  final number = tester.getRect(find.byKey(ValueKey('day-number-$stamp${today ? '-today' : ''}')));
+  final glyph = tester.getRect(find.byKey(ValueKey('day-$stamp-$mark${today ? '-today' : ''}')));
+  expect(number.bottom, lessThanOrEqualTo(glyph.top + 1));
+  expect((number.center.dx - glyph.center.dx).abs(), lessThan(2));
 }
 
 Future<void> _surface(WidgetTester tester, Size size) async {

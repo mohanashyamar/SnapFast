@@ -149,16 +149,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
           const CheckInBanner(),
-          MonthCalendar(
-            key: const Key('month-calendar'),
-            now: clock,
-            meals: stamps,
-            settings: fasting,
-            hideCalorieMiss: gentle,
-            restDays: rests,
-            repairedDays: repaired,
-          ),
-          const SizedBox(height: 12),
           HairlineCard(
             key: const Key('insights-lead'),
             child: Column(
@@ -176,6 +166,18 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ],
             ),
           ),
+          if (!calm) ...[
+            const SizedBox(height: 12),
+            MonthCalendar(
+              key: const Key('month-calendar'),
+              now: clock,
+              meals: stamps,
+              settings: fasting,
+              hideCalorieMiss: gentle,
+              restDays: rests,
+              repairedDays: repaired,
+            ),
+          ],
           const SizedBox(height: 12),
           RhythmCard(
             marks: weekMarks,
