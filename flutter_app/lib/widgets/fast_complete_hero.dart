@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:motor/motor.dart';
 
-import '../platform/haptics.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 
 /// Hours inside the completed dial. Gentle and faith stay free of digits.
@@ -33,7 +33,7 @@ class FastCompleteHero extends StatelessWidget {
   static bool? debugSpring;
 
   bool _springs(BuildContext context) {
-    final allowed = HapticsService.motionAllowed(context);
+    final allowed = !SnapMotion.reduced(context);
     final forced = debugSpring;
     if (forced != null) return forced && allowed;
     return allowed && Platform.environment['FLUTTER_TEST'] != 'true';
@@ -44,7 +44,7 @@ class FastCompleteHero extends StatelessWidget {
     if (!_springs(context)) return _frame(context, 1);
     return SingleMotionBuilder(
       motion: const Motion.smoothSpring(
-        duration: Duration(milliseconds: 640),
+        duration: SnapMotion.long,
         snapToEnd: true,
       ),
       from: 0,

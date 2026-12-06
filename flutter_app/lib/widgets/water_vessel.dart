@@ -4,6 +4,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 
@@ -41,13 +42,13 @@ class _WaterVesselState extends State<WaterVessel> with SingleTickerProviderStat
   void _armShimmer() {
     if (!widget.animate) return;
     _shimmer?.dispose();
-    _shimmer = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+    _shimmer = AnimationController(vsync: this, duration: SnapMotion.long)..forward();
   }
 
   void _kick() {
     if (!widget.animate) return;
     _slosh.value = 0;
-    _slosh.animateWith(SpringSimulation(SnapSprings.slosh, 0, 1, 6));
+    _slosh.animateWith(SpringSimulation(SnapMotion.slosh, 0, 1, 6));
   }
 
   @override

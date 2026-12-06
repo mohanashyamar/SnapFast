@@ -25,6 +25,7 @@ import '../platform/speech_capture.dart';
 import '../state/providers.dart';
 import '../widgets/check_in_banner.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/ai_consent.dart';
 import '../widgets/chrome.dart';
@@ -396,7 +397,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
           ));
           final host = this.context;
           if (host.mounted) {
-            await HapticsService.play(host, SnapHaptic.selection, enabled: settings.haptics);
+            await SnapHaptics.light(host, enabled: settings.haptics);
           }
           ref.read(checkInOfferProvider.notifier).ask('meal');
           if (context.mounted) Navigator.of(context).pop();
@@ -487,7 +488,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     return GestureDetector(
       onTap: () => setState(() => _tab = index),
       child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+        duration: SnapMotion.span(context, SnapMotion.short),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(color: on ? SnapTokens.text : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
         child: Text(label, style: TextStyle(color: on ? SnapTokens.canvas : SnapTokens.text, fontSize: 13, fontWeight: FontWeight.w600)),

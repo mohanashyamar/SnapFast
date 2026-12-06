@@ -787,7 +787,10 @@ class AppearancePage extends ConsumerWidget {
         children: [
           _ThemeSegment(
             value: settings.theme,
-            onChanged: (mode) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(theme: mode)),
+            onChanged: (mode) {
+              unawaited(SnapHaptics.selection(context, enabled: settings.haptics));
+              ref.read(settingsProvider.notifier).patch((s) => s.copyWith(theme: mode));
+            },
           ),
           const SizedBox(height: SnapSpace.s4),
           _AlignedSwitch(

@@ -24,6 +24,7 @@ import 'features/snap_screen.dart';
 import 'features/timer_screen.dart';
 import 'features/today_screen.dart';
 import 'state/providers.dart';
+import 'theme/snap_motion.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SettingsRefresh(ref);
@@ -85,7 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-Duration get _motion => Platform.environment['FLUTTER_TEST'] == 'true' ? Duration.zero : const Duration(milliseconds: 280);
+Duration get _motion => Platform.environment['FLUTTER_TEST'] == 'true' ? Duration.zero : SnapMotion.medium;
 
 CustomTransitionPage<void> _slide(GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
@@ -94,7 +95,7 @@ CustomTransitionPage<void> _slide(GoRouterState state, Widget child) {
     reverseTransitionDuration: _motion,
     child: child,
     transitionsBuilder: (context, animation, secondary, child) {
-      if (MediaQuery.of(context).disableAnimations || _motion == Duration.zero) return child;
+      if (SnapMotion.reduced(context) || _motion == Duration.zero) return child;
       final curved = CurvedAnimation(parent: animation, curve: MotionCurve(motion: Motion.smoothSpring(duration: _motion, snapToEnd: true)));
       final offset = Tween<Offset>(begin: const Offset(0.12, 0), end: Offset.zero).animate(curved);
       return SlideTransition(position: offset, child: FadeTransition(opacity: curved, child: child));
@@ -109,7 +110,7 @@ CustomTransitionPage<void> _fade(GoRouterState state, Widget child) {
     reverseTransitionDuration: _motion,
     child: child,
     transitionsBuilder: (context, animation, secondary, child) {
-      if (MediaQuery.of(context).disableAnimations || _motion == Duration.zero) return child;
+      if (SnapMotion.reduced(context) || _motion == Duration.zero) return child;
       return FadeTransition(opacity: CurvedAnimation(parent: animation, curve: MotionCurve(motion: Motion.smoothSpring(duration: _motion, snapToEnd: true))), child: child);
     },
   );

@@ -32,7 +32,7 @@ class _FrameTipState extends State<_FrameTip> {
   Widget build(BuildContext context) {
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
-      duration: HapticsService.reduceMotionOf(context) ? Duration.zero : const Duration(milliseconds: 280),
+      duration: SnapMotion.span(context, SnapMotion.medium),
       child: const Text('Fill the frame with the plate.', style: TextStyle(color: Color(0xFFF4F7F8), fontSize: 12)),
     );
   }
