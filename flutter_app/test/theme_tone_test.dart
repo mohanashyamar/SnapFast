@@ -46,6 +46,12 @@ void main() {
         expect(ratio(SnapTokens.pause, colors.card), greaterThanOrEqualTo(3), reason: 'pause on card dark=$dark');
       }
     }
+    expect(SnapColors.lightColors.brandPurple, const Color(0xFF6D4AFF));
+    expect(SnapColors.darkColors.brandPurple, const Color(0xFF8B6CFF));
+    expect(ratio(SnapColors.lightColors.brandPurple, SnapColors.lightColors.canvas), greaterThanOrEqualTo(4.5));
+    expect(ratio(SnapColors.lightColors.brandPurple, SnapColors.lightColors.card), greaterThanOrEqualTo(4.5));
+    expect(ratio(SnapColors.darkColors.brandPurple, SnapColors.darkColors.canvas), greaterThanOrEqualTo(4.5));
+    expect(ratio(SnapColors.darkColors.brandPurple, SnapColors.darkColors.card), greaterThanOrEqualTo(4.5));
     expect(ratio(SnapColors.lightColors.label, const Color(0xFFFFFFFF)), greaterThanOrEqualTo(4.5));
     expect(ratio(SnapColors.lightColors.label, SnapTokens.canvasLight), greaterThanOrEqualTo(4.5));
     for (final stage in Stage.values) {
