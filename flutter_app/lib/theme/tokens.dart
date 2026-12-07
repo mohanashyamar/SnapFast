@@ -21,6 +21,7 @@ class SnapTokens {
   static const fat = Color(0xFFE0A84A);
   static const pause = Color(0xFF6B7785);
   static const error = Color(0xFFE15D64);
+  static const brandPurple = Color(0xFF8B6CFF);
 
   static const canvasLight = Color(0xFFF3F5F7);
   static const cardLight = Color(0xFFFFFFFF);
@@ -33,6 +34,7 @@ class SnapTokens {
   static const fatLight = Color(0xFF8A5A10);
   static const pauseLight = Color(0xFF8B97A6);
   static const errorLight = Color(0xFFA33B42);
+  static const brandPurpleLight = Color(0xFF6D4AFF);
 
   static const litEdge = Color(0x33F2F5F7);
   static const litEdgeLight = Color(0xFFFFFFFF);
@@ -58,6 +60,7 @@ class SnapColors {
     required this.notice,
     required this.error,
     required this.lift,
+    required this.brandPurple,
   });
 
   final bool dark;
@@ -72,6 +75,7 @@ class SnapColors {
   final Color notice;
   final Color error;
   final Color lift;
+  final Color brandPurple;
 
   static const darkColors = SnapColors(
     dark: true,
@@ -86,6 +90,7 @@ class SnapColors {
     notice: SnapTokens.notice,
     error: SnapTokens.error,
     lift: SnapTokens.lift,
+    brandPurple: SnapTokens.brandPurple,
   );
 
   static const lightColors = SnapColors(
@@ -101,6 +106,7 @@ class SnapColors {
     notice: SnapTokens.noticeLight,
     error: SnapTokens.errorLight,
     lift: SnapTokens.liftLight,
+    brandPurple: SnapTokens.brandPurpleLight,
   );
 
   static SnapColors of(BuildContext context) => SnapCanvas.darkOf(context) ? darkColors : lightColors;
