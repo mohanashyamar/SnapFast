@@ -220,7 +220,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const SizedBox(height: 4),
           Center(
             child: StageAura(
-              color: status.inEatingWindow || status.fastingOff ? SnapColors.of(context).label : stageHue(stage, dark: SnapColors.of(context).dark),
+              color: status.inEatingWindow || status.fastingOff || settings.restMode
+                  ? SnapColors.of(context).label
+                  : Color(DialFinish.of(settings.dialFinish).bead),
               animate: animate,
               child: ClockBuilder(
                 builder: (context, now) {
@@ -235,10 +237,12 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                           ? (live.fastingOff || live.inEatingWindow ? 'Eating' : 'Fasting')
                           : (live.manualFast || !live.inEatingWindow ? _elapsed(liveHours) : '0:00'));
                   final resting = paused || live.inEatingWindow || live.fastingOff;
+                  final finish = DialFinish.of(settings.dialFinish);
                   return RepaintBoundary(child: StageDial(
+                    key: Key('today-dial-${finish.id}'),
                     hours: resting ? 0 : liveHours,
                     stages: stages,
-                    finish: DialFinish.of(settings.dialFinish),
+                    finish: finish,
                     headline: liveHeadline,
                     center: liveCenter,
                     gentle: settings.gentle || paused,
@@ -246,7 +250,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                     cap: settings.gentleSupport,
                     eating: resting,
                     size: ring,
-                    arc: resting ? SnapColors.of(context).label : stageHue(liveStage, dark: SnapColors.of(context).dark),
+                    arc: resting ? SnapColors.of(context).label : SnapPalette.of(context).fasting,
                     onTap: () => settings.faith ? context.push('/timer') : _guide(context, settings),
                   ));
                 },
@@ -788,7 +792,12 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                FastCompleteHero(line: keptFastLine(hours), hours: hours),
+                FastCompleteHero(
+                  line: keptFastLine(hours),
+                  hours: hours,
+                  gentle: ref.read(settingsProvider).hideScores,
+                  finish: DialFinish.of(ref.read(settingsProvider).dialFinish),
+                ),
                 const SizedBox(height: SnapSpace.s4),
                 const Text('How did the fast feel?', style: SnapType.body),
                 const SizedBox(height: 4),

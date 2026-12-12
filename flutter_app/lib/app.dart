@@ -35,7 +35,14 @@ class SnapFastApp extends ConsumerWidget {
       theme: ThemeData(brightness: Brightness.light, useMaterial3: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
       darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true, fontFamily: SnapType.bodyFace, fontFamilyFallback: SnapType.fallback),
       builder: (context, child) {
+        final platformDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+        final dark = switch (themeName) {
+          'light' => false,
+          'system' => platformDark,
+          _ => true,
+        };
         return _Wallpaper(
+          dark: dark,
           enabled: materialYou,
           paletteId: paletteId,
           child: PlatformHost(child: child ?? const SizedBox.shrink()),
@@ -46,8 +53,9 @@ class SnapFastApp extends ConsumerWidget {
 }
 
 class _Wallpaper extends StatefulWidget {
-  const _Wallpaper({required this.enabled, required this.paletteId, required this.child});
+  const _Wallpaper({required this.dark, required this.enabled, required this.paletteId, required this.child});
 
+  final bool dark;
   final bool enabled;
   final String paletteId;
   final Widget child;
@@ -82,7 +90,7 @@ class _WallpaperState extends State<_Wallpaper> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark = widget.dark;
     var palette = SnapPalettes.resolve(widget.paletteId, dark: dark);
     if (widget.enabled) {
       final scheme = dark ? _dark : _light;

@@ -13,6 +13,7 @@ class FastRing extends StatelessWidget {
     required this.center,
     required this.subtitle,
     required this.color,
+    this.trackColor,
     this.size = 240,
     this.centerSize = 40,
     this.ringKey = const Key('fast-ring'),
@@ -26,6 +27,7 @@ class FastRing extends StatelessWidget {
   final String center;
   final String subtitle;
   final Color color;
+  final Color? trackColor;
   final double size;
   final double centerSize;
   final Key? ringKey;
@@ -46,7 +48,7 @@ class FastRing extends StatelessWidget {
             elapsedHours: elapsedHours,
             goalHours: goalHours <= 0 ? 16 : goalHours,
             color: color,
-            track: color.withValues(alpha: 0.16),
+            track: trackColor ?? color.withValues(alpha: 0.16),
             marks: marks,
             tick: colors.label,
           ),
@@ -115,5 +117,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.marks != marks;
+      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.track != track || old.marks != marks;
 }

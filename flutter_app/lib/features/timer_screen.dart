@@ -184,7 +184,7 @@ class _TimerLive extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId)));
+    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId, dialFinish: s.dialFinish)));
     return ClockBuilder(builder: (context, clock) {
     final status = FastingEngine.status(settings.fasting, clock);
     final elapsed = FastingEngine.elapsedHours(status, clock);
@@ -204,6 +204,7 @@ class _TimerLive extends ConsumerWidget {
             elapsedHours: elapsed,
             goalHours: status.targetHours,
             color: SnapPalette.of(context).fasting,
+            trackColor: Color(DialFinish.of(settings.dialFinish).track),
             center: center,
             subtitle: quiet ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : shown.label,
             marks: settings.faith ? const [] : [4, 12, if (!settings.cap && !settings.gentle) ...const [18, 24]],

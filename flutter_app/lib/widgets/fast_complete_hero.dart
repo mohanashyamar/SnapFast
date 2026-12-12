@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:motor/motor.dart';
 
+import '../domain/rhythm.dart';
 import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
@@ -23,11 +24,12 @@ String? fastCompleteDuration(double? hours, {required bool gentle}) {
 /// A recessed dial, not a filled disc. The ring closes in one spring sweep
 /// unless motion is reduced, which paints the finished frame at once.
 class FastCompleteHero extends StatelessWidget {
-  const FastCompleteHero({super.key, required this.line, this.hours, this.gentle = false});
+  const FastCompleteHero({super.key, required this.line, this.hours, this.gentle = false, this.finish = DialFinish.obsidian});
 
   final String line;
   final double? hours;
   final bool gentle;
+  final DialFinish finish;
 
   /// Tests force the spring on or off. Reduced motion still wins.
   static bool? debugSpring;
@@ -76,7 +78,7 @@ class FastCompleteHero extends StatelessWidget {
                 glow: glow,
                 arc: palette.fasting,
                 disc: colors.card,
-                track: palette.fasting.withValues(alpha: colors.dark ? 0.28 : 0.22),
+                track: Color(finish.track),
               ),
               child: Center(child: _center(duration, colors, palette)),
             ),

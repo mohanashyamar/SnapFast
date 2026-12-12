@@ -821,18 +821,25 @@ class AppearancePage extends ConsumerWidget {
           for (final id in SnapPalettes.ids)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: GestureDetector(
+              child: TapTarget(
                 key: Key('palette-$id'),
                 onTap: SnapPalettes.resolve(id, dark: true).premium && !settings.premium
                     ? null
-                    : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(palette: id)),
+                    : () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(palette: id, materialYou: false)),
                 child: Row(
                   children: [
                     _swatch(SnapPalettes.resolve(id, dark: true).fasting),
                     const SizedBox(width: 6),
                     _swatch(SnapPalettes.resolve(id, dark: false).fasting),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(SnapPalettes.resolve(id, dark: true).label, style: SnapType.body.copyWith(color: settings.palette == id ? SnapPalette.of(context).fasting : null))),
+                    Expanded(
+                      child: Text(
+                        SnapPalettes.resolve(id, dark: true).premium && !settings.premium
+                            ? '${SnapPalettes.resolve(id, dark: true).label} · with Pro'
+                            : SnapPalettes.resolve(id, dark: true).label,
+                        style: SnapType.body.copyWith(color: settings.palette == id ? SnapPalette.of(context).fasting : null),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1024,44 +1031,40 @@ Widget _finishes(WidgetRef ref, Settings settings) {
       return Column(
         children: [
           for (final finish in DialFinish.all)
-            Opacity(
-              opacity: finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? 1 : 0.4,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    StageDial(
-                      hours: 8,
-                      stages: const [Stage.fed, Stage.early],
-                      finish: finish,
-                      headline: '',
-                      center: '8:00',
-                      onTap: _quiet,
-                      size: 72,
-                      arc: Color(finish.bead),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  StageDial(
+                    hours: 8,
+                    stages: const [Stage.fed, Stage.early],
+                    finish: finish,
+                    headline: '',
+                    center: '8:00',
+                    onTap: _quiet,
+                    size: 72,
+                    arc: Color(finish.bead),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(finish.label, style: SnapType.body),
+                        Text(
+                          owned.contains(finish.id) ? 'Earned. Ready on the dial.' : 'Ready on the dial.',
+                          style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(finish.label, style: SnapType.body),
-                          Text(
-                            finish.id == DialFinish.obsidian.id || owned.contains(finish.id) ? 'Ready on the dial.' : 'This finish waits quietly.',
-                            style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
-                          ),
-                        ],
-                      ),
-                    ),
-                    FButton(
-                      variant: settings.dialFinish == finish.id ? .primary : .outline,
-                      onPress: finish.id == DialFinish.obsidian.id || owned.contains(finish.id)
-                          ? () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(dialFinish: finish.id))
-                          : null,
-                      child: Text(settings.dialFinish == finish.id ? 'Using' : 'Use'),
-                    ),
-                  ],
-                ),
+                  ),
+                  FButton(
+                    key: Key('finish-${finish.id}'),
+                    variant: settings.dialFinish == finish.id ? .primary : .outline,
+                    onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(dialFinish: finish.id)),
+                    child: Text(settings.dialFinish == finish.id ? 'Using' : 'Use'),
+                  ),
+                ],
               ),
             ),
         ],

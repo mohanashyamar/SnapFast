@@ -347,6 +347,11 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.scrollUntilVisible(
+      find.text('Obsidian'),
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Dial finish'), findsOneWidget);
     expect(find.text('Obsidian'), findsOneWidget);
 
