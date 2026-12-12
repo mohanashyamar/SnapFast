@@ -50,6 +50,9 @@ class SnapHaptics {
   static Future<void> light(BuildContext context, {required bool enabled}) =>
       _play(context, SnapHaptic.light, enabled: enabled);
 
+  static Future<void> medium(BuildContext context, {required bool enabled}) =>
+      _play(context, SnapHaptic.medium, enabled: enabled);
+
   static Future<void> selection(BuildContext context, {required bool enabled}) =>
       _play(context, SnapHaptic.selection, enabled: enabled);
 

@@ -40,7 +40,7 @@ class MeScreen extends ConsumerWidget {
           children: [
             MeNotice(hub.notice),
             HairlineCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -163,6 +163,12 @@ class MeScreen extends ConsumerWidget {
               title: ChallengeCopy.title,
               subtitle: ChallengeCopy.hub,
               onTap: () => context.go('/me/challenges'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.sparkles,
+              title: 'Pebbles',
+              subtitle: settings.hideScores ? 'Quiet stones. They stay.' : 'Stones for steady days. They stay.',
+              onTap: () => context.go('/me/pebbles'),
             ),
             SnapNavRow(
               icon: FLucideIcons.lock,

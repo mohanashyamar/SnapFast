@@ -15,6 +15,7 @@ import '../domain/ramadan_count.dart';
 import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
+import '../domain/pebbles.dart';
 import '../domain/rhythm.dart';
 import '../domain/steady_days.dart';
 import 'nutrient_card.dart';
@@ -27,6 +28,7 @@ import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
+import '../widgets/pebble_badge.dart';
 import '../widgets/fast_complete_hero.dart';
 import '../widgets/check_in_faces.dart';
 import '../widgets/ramadan_chip.dart';
@@ -117,7 +119,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     if (_scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
-  Future<void> _sync(Settings settings, double hours, List<MealStamp> stamps, int meals, int waterDays, bool hadFast, int goodWeek) async {
+  Future<void> _sync(Settings settings, double hours, List<MealStamp> stamps, List<FastRow> fasts, int waterDays, bool hadFast, int goodWeek, int steadyTotal, DateTime clock) async {
     if (settings.faith) return;
     final db = ref.read(dbProvider);
     final at = DateTime.now().millisecondsSinceEpoch;
@@ -131,27 +133,45 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         if (mounted) await SnapHaptics.light(context, enabled: settings.haptics);
       }
     }
-    final owned = (await db.allMilestones()).map((row) => row.id).toSet();
-    final earned = RhythmRules.newlyEarned(
-      faith: settings.faith,
-      hadFast: hadFast,
-      goodThisWeek: goodWeek,
-      meals: meals,
-      waterGoalDays: waterDays,
-      already: owned,
+    final rests = RhythmPlan.dates(settings.restDays);
+    final history = SteadyDays.chronicle(
+      meals: stamps,
+      settings: settings.fasting,
+      hideCalorieMiss: settings.hideNumbers,
+      today: clock,
+      repairedDays: settings.repairedDays,
+      restDays: rests,
     );
+    final facts = PebbleFacts(
+      hadFast: hadFast,
+      meals: stamps.length,
+      steadyTotal: steadyTotal,
+      goodThisWeek: goodWeek,
+      waterGoalDays: waterDays,
+      rested: PebbleBook.rested(raw: history.raw, covered: history.covered, restMode: settings.restMode, markedRest: settings.restDays.isNotEmpty),
+      cameBack: PebbleBook.cameBack(history.covered),
+      plansKept: PebbleBook.plansKept([for (final fast in fasts) (startMs: fast.startMs, endMs: fast.endMs, targetHours: fast.targetHours)]),
+      reflected: settings.reflection.trim().isNotEmpty,
+      stretchDone: PebbleBook.stretchDone(settings.challengePlan, clock),
+      cheered: false,
+    );
+    final owned = (await db.allMilestones()).map((row) => row.id).toSet();
+    final earned = PebbleBook.newlyEarned(faith: settings.faith, facts: facts, already: owned);
     for (final id in earned) {
       await db.unlockMilestone(id, at);
       final finish = DialFinish.earnedBy(id);
       if (finish != null) await db.unlockFinish(finish, at);
     }
+    if (earned.isNotEmpty) PebbleSession.offer(earned);
   }
 
   @override
   Widget build(BuildContext context) {
     final clock = LiveClock.read(context);
     final settings = ref.watch(settingsProvider);
-    final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
+    final mealsAsync = ref.watch(mealsProvider);
+    final meals = mealsAsync.value ?? const <MealRow>[];
+    final mealsLoading = mealsAsync.isLoading && !mealsAsync.hasValue;
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final milestones = ref.watch(milestoneProvider).value ?? const <Milestone>[];
@@ -187,10 +207,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
-    final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}';
+    final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}|$steadyTotal|${settings.reflection.trim().isNotEmpty}|${settings.challengePlan.length}|${settings.restMode}|${settings.restDays.length}';
     if (syncKey != _syncKey) {
       _syncKey = syncKey;
-      unawaited(_sync(settings, status.inEatingWindow || status.fastingOff ? 0 : hours, stamps, meals.length, waterDays, fasts.isNotEmpty || settings.activeFastStartMs > 0, goodWeek));
+      unawaited(_sync(
+        settings,
+        status.inEatingWindow || status.fastingOff ? 0 : hours,
+        stamps,
+        fasts,
+        waterDays,
+        fasts.isNotEmpty || settings.activeFastStartMs > 0,
+        goodWeek,
+        steadyTotal,
+        clock,
+      ));
     }
     if (drunk >= settings.waterTarget && settings.waterTarget > 0 && !_goalNoted) {
       _goalNoted = true;
@@ -334,6 +364,27 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           _heroHead(context, settings, stage, clock),
           if (phone) ...hero,
           const RhythmPlanCard(),
+          if (PebbleSession.pending.isNotEmpty && !PebbleSession.presented)
+            Padding(
+              padding: const EdgeInsets.only(top: SnapSpace.s2),
+              child: Semantics(
+                button: true,
+                label: 'A pebble is ready',
+                excludeSemantics: true,
+                child: SnapPress(
+                  child: TapTarget(
+                    key: const Key('pebble-ready'),
+                    onTap: () {
+                      final id = PebbleSession.take();
+                      final pebble = id == null ? null : PebbleBook.byId(id);
+                      if (pebble == null) return;
+                      unawaited(PebbleUnlock.show(context, pebble, calm: settings.hideScores, enabled: settings.haptics));
+                    },
+                    child: Center(child: Text('A pebble is ready.', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting))),
+                  ),
+                ),
+              ),
+            ),
           if (ramadanCount != null) ...[
             const SizedBox(height: SnapSpace.s2),
             RamadanChip(ramadanCount),
@@ -422,7 +473,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           const Text('Today\'s meals', style: SnapType.sectionTitle),
           const SizedBox(height: 8),
           if (todayMeals.isEmpty)
-            RecessedBox(child: Text('Nothing logged yet. A photo is one tap away.', style: SnapType.body.copyWith(color: SnapColors.of(context).label))),
+            RecessedBox(
+              child: Text(
+                mealsLoading ? 'One moment.' : 'Nothing logged yet. A photo is one tap away.',
+                key: const Key('today-meals-empty'),
+                style: SnapType.body.copyWith(color: SnapColors.of(context).label),
+              ),
+            ),
           for (final meal in todayMeals)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -550,7 +607,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         final now = LiveClock.read(context);
         final since = now.millisecondsSinceEpoch;
         ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: since));
-        unawaited(SnapHaptics.light(context, enabled: settings.haptics));
+        unawaited(SnapHaptics.medium(context, enabled: settings.haptics));
         _toastFor(
           'Fast started',
           undo: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(activeFastStartMs: 0)),

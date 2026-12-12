@@ -103,6 +103,50 @@ class SteadyDays {
     return count;
   }
 
+  /// Raw and covered marks from the first log through today.
+  static ({List<DayMark> raw, List<DayMark> covered}) chronicle({
+    required List<MealStamp> meals,
+    required FastingInput settings,
+    required bool hideCalorieMiss,
+    required DateTime today,
+    required Set<int> repairedDays,
+    Set<DateTime> restDays = const {},
+  }) {
+    final end = DateTime(today.year, today.month, today.day);
+    DateTime? start;
+    void consider(DateTime day) {
+      final date = DateTime(day.year, day.month, day.day);
+      if (date.isAfter(end)) return;
+      if (start == null || date.isBefore(start!)) start = date;
+    }
+
+    for (final meal in meals) {
+      consider(DateTime.fromMillisecondsSinceEpoch(meal.timestampMs));
+    }
+    for (final ymd in repairedDays) {
+      consider(DateTime(ymd ~/ 10000, (ymd ~/ 100) % 100, ymd % 100));
+    }
+    final from = start;
+    if (from == null) return (raw: const <DayMark>[], covered: const <DayMark>[]);
+    final days = <DateTime>[];
+    for (var day = from; !day.isAfter(end); day = day.add(const Duration(days: 1))) {
+      days.add(day);
+    }
+    final raw = [
+      for (final day in days)
+        FastingEngine.markDay(
+          day: day,
+          meals: meals,
+          settings: settings,
+          hideCalorieMiss: hideCalorieMiss,
+          restDays: restDays,
+          repairedDays: repairedDays,
+          now: today,
+        ),
+    ];
+    return (raw: raw, covered: cover(days: days, marks: raw));
+  }
+
   /// Kept days in a row. One covered rest does not end it. A second miss does.
   /// [frozen] is rest mode: today neither adds nor ends the run.
   static int run({
