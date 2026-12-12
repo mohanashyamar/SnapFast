@@ -11,6 +11,7 @@ import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/feel_insight.dart';
 import '../domain/rhythm_plan.dart';
+import '../domain/steady_days.dart';
 import '../domain/rhythm_share.dart';
 import '../widgets/snap_curve.dart';
 import '../domain/week_insight.dart';
@@ -21,6 +22,7 @@ import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/month_calendar.dart';
+import '../widgets/steady_days_strip.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'rhythm_card.dart';
 
@@ -105,10 +107,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     };
     final chartSeries = days == 7 ? weekChosen : chosen;
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
-    final marks = [
-      for (var i = days - 1; i >= 0; i--)
+    final markDays = [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))];
+    final rawMarks = [
+      for (final day in markDays)
         FastingEngine.markDay(
-          day: DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i)),
+          day: day,
           meals: stamps,
           settings: fasting,
           hideCalorieMiss: gentle,
@@ -117,7 +120,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           now: clock,
         ),
     ];
-    final weekMarks = [
+    final marks = SteadyDays.cover(days: markDays, marks: rawMarks);
+    final rawWeek = [
       for (final day in weekDays)
         FastingEngine.markDay(
           day: day,
@@ -129,6 +133,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           now: clock,
         ),
     ];
+    final weekMarks = SteadyDays.cover(days: weekDays, marks: rawWeek);
+    final steadyTotal = SteadyDays.total(
+      meals: stamps,
+      settings: fasting,
+      hideCalorieMiss: gentle,
+      today: clock,
+      repairedDays: repaired,
+      restDays: rests,
+    );
     final curve = SizedBox(
       key: const Key('progress-curve'),
       height: 132,
@@ -178,6 +191,16 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               repairedDays: repaired,
             ),
           ],
+          const SizedBox(height: 12),
+          HairlineCard(
+            key: const Key('steady-days'),
+            child: SteadyDaysStrip(
+              total: steadyTotal,
+              week: weekMarks,
+              numbers: !calm,
+              restCovered: SteadyDays.coveredAny(rawWeek, weekMarks),
+            ),
+          ),
           const SizedBox(height: 12),
           RhythmCard(
             marks: weekMarks,

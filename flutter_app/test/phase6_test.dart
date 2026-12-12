@@ -277,8 +277,9 @@ void main() {
     final db = SnapFastDb.memory();
     final store = MemorySettingsStore();
     final nowMs = DateTime.now();
-    final start = nowMs.subtract(const Duration(hours: 4));
-    final end = nowMs.subtract(const Duration(hours: 1));
+    // Keep the fast on today's calendar day even when the clock is just after midnight.
+    final start = DateTime(nowMs.year, nowMs.month, nowMs.day);
+    final end = start.add(const Duration(minutes: 30));
     await db.insertMeal(MealRowsCompanion.insert(timestamp: nowMs.millisecondsSinceEpoch, name: 'Dates', calories: 60, proteinG: 0.4, carbsG: 16, fatG: 0));
     await db.insertFast(FastRowsCompanion.insert(startMs: start.millisecondsSinceEpoch, endMs: Value(end.millisecondsSinceEpoch), targetHours: 16, protocolId: '16:8'));
     await tester.pumpWidget(ProviderScope(
@@ -322,8 +323,10 @@ void main() {
     final store = MemorySettingsStore();
     final notes = MemoryNotificationGateway()..allowed = false;
     final health = MemoryHealthGateway()..installed = false;
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    await db.insertFast(FastRowsCompanion.insert(startMs: nowMs - const Duration(hours: 3).inMilliseconds, endMs: Value(nowMs - const Duration(hours: 1).inMilliseconds), targetHours: 16, protocolId: '16:8', feel: const Value('bright')));
+    final day = DateTime.now();
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(minutes: 30));
+    await db.insertFast(FastRowsCompanion.insert(startMs: start.millisecondsSinceEpoch, endMs: Value(end.millisecondsSinceEpoch), targetHours: 16, protocolId: '16:8', feel: const Value('bright')));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         settingsSeedProvider.overrideWithValue(const Settings(onboarded: true, healthAck: true, gentle: true)),

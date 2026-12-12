@@ -16,6 +16,7 @@ import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
 import '../domain/rhythm.dart';
+import '../domain/steady_days.dart';
 import 'nutrient_card.dart';
 import '../domain/rhythm_plan.dart';
 import '../domain/surface_copy.dart';
@@ -30,6 +31,7 @@ import '../widgets/fast_complete_hero.dart';
 import '../widgets/check_in_faces.dart';
 import '../widgets/ramadan_chip.dart';
 import '../widgets/chrome.dart';
+import '../widgets/steady_days_strip.dart';
 import '../widgets/day_glyph.dart';
 import '../widgets/meal_editor.dart';
 import '../widgets/snap_photo.dart';
@@ -170,10 +172,19 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     final animate = HapticsService.motionAllowed(context);
     final weekDays = FastingEngine.calendarWeek(clock);
     final weekStart = weekDays.first;
-    final weekMarks = [
+    final rawWeek = [
       for (final day in weekDays)
         FastingEngine.markDay(day: day, meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, repairedDays: settings.repairedDays, restDays: rests, now: clock),
     ];
+    final weekMarks = SteadyDays.cover(days: weekDays, marks: rawWeek);
+    final steadyTotal = SteadyDays.total(
+      meals: stamps,
+      settings: settings.fasting,
+      hideCalorieMiss: settings.hideNumbers,
+      today: clock,
+      repairedDays: settings.repairedDays,
+      restDays: rests,
+    );
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
     final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}';
@@ -400,15 +411,13 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ],
-          if (!settings.hideScores && !settings.restMode)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                '${HeatStrip.counted(RhythmRules.lifetimeGood(meals: stamps, settings: settings.fasting, hideCalorieMiss: settings.hideNumbers, today: clock, repairedDays: settings.repairedDays, restDays: rests), 'day', 'days')} with rhythm',
-                key: const Key('streak-count'),
-                style: SnapType.label.copyWith(color: SnapColors.of(context).label, fontFeatures: [const FontFeature.tabularFigures()]),
-              ),
-            ),
+          const SizedBox(height: 8),
+          SteadyDaysStrip(
+            total: steadyTotal,
+            week: weekMarks,
+            numbers: !settings.hideScores,
+            restCovered: SteadyDays.coveredAny(rawWeek, weekMarks),
+          ),
           const SizedBox(height: 16),
           const Text('Today\'s meals', style: SnapType.sectionTitle),
           const SizedBox(height: 8),

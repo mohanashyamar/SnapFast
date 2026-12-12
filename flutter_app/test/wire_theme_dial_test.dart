@@ -187,7 +187,7 @@ Future<int> _bead(WidgetTester tester, DialFinish finish) async {
   final image = await tester.runAsync(boundary.toImage);
   final bytes = await tester.runAsync(() => image!.toByteData(format: ui.ImageByteFormat.rawRgba));
   const sweep = (8 / 12) * math.pi * 2;
-  final angle = -math.pi / 2 + sweep;
+  const angle = -math.pi / 2 + sweep;
   const radius = 120 / 2 - 18;
   final x = (60 + math.cos(angle) * radius).round().clamp(0, 119);
   final y = (60 + math.sin(angle) * radius).round().clamp(0, 119);

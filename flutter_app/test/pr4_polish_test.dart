@@ -202,14 +202,15 @@ void main() {
       findsOneWidget,
     );
     if (today.day > 1) {
-      final missed = today.subtract(const Duration(days: 1));
+      // One miss in the week is covered as a quiet rest. It stays slate.
+      final covered = today.subtract(const Duration(days: 1));
       expect(
         find.byKey(
-          ValueKey('day-${missed.year}-${missed.month}-${missed.day}-miss'),
+          ValueKey('day-${covered.year}-${covered.month}-${covered.day}-pause'),
         ),
         findsOneWidget,
       );
-      _expectNumberAboveMark(tester, missed, 'miss');
+      _expectNumberAboveMark(tester, covered, 'pause');
     }
     if (rest != null) {
       expect(
