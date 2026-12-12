@@ -8,6 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../domain/fasting.dart';
+import '../domain/steady_days.dart';
 import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
@@ -150,7 +151,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
   }
 
   Widget _cell(BuildContext context, DateTime day, {bool outside = false}) {
-    final mark = FastingEngine.markDay(
+    final mark = SteadyDays.mark(
       day: day,
       meals: widget.meals,
       settings: widget.settings,
