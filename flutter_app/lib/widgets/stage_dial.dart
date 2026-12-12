@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/fasting.dart';
 import '../domain/rhythm.dart';
+import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
@@ -185,17 +186,19 @@ class _SmoothArcState extends State<_SmoothArc> {
 
   _DialPainter _dialPainter(BuildContext context, double hours) {
     final colors = SnapColors.of(context);
-    final track = colors.dark
-        ? Color.alphaBlend(widget.arc.withValues(alpha: 0.36), colors.card)
-        : Color.alphaBlend(widget.arc.withValues(alpha: 0.38), colors.canvas);
+    final accent = SnapPalette.of(context).fasting;
+    final progress = widget.eating ? widget.arc : accent;
+    final bead = widget.eating ? widget.arc : Color(widget.finish.bead);
+    final ring = widget.eating ? Color.alphaBlend(widget.arc.withValues(alpha: 0.28), colors.card) : Color(widget.finish.track);
     return _DialPainter(
       hours: hours,
       stages: widget.stages,
       finish: widget.finish,
       eating: widget.eating,
-      arc: widget.arc,
+      arc: progress,
+      bead: bead,
       disc: colors.card,
-      track: track,
+      track: ring,
       marker: colors.dark ? colors.label : const Color(0xFF1C2430),
     );
   }
@@ -235,13 +238,14 @@ String stageDialLabel({required double hours, required bool gentle, required boo
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc, required this.disc, required this.track, required this.marker});
+  _DialPainter({required this.hours, required this.stages, required this.finish, required this.eating, required this.arc, required this.bead, required this.disc, required this.track, required this.marker});
 
   final double hours;
   final List<Stage> stages;
   final DialFinish finish;
   final bool eating;
   final Color arc;
+  final Color bead;
   final Color disc;
   final Color track;
   final Color marker;
@@ -266,10 +270,10 @@ class _DialPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.alphaBlend(arc.withValues(alpha: 0.22), disc), disc],
+          colors: [Color.alphaBlend(bead.withValues(alpha: 0.22), disc), disc],
         ).createShader(Rect.fromCircle(center: center, radius: well)),
     );
-    canvas.drawCircle(center, well * 0.72, Paint()..color = arc.withValues(alpha: 0.08));
+    canvas.drawCircle(center, well * 0.72, Paint()..color = bead.withValues(alpha: 0.08));
     final total = stages.fold<int>(0, (sum, stage) => sum + spanOf(stage));
     final trackPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -308,14 +312,14 @@ class _DialPainter extends CustomPainter {
       cursor += (spanOf(stage) / total) * math.pi * 2;
     }
     final angle = -math.pi / 2 + sweep;
-    final bead = Offset(center.dx + math.cos(angle) * radius, center.dy + math.sin(angle) * radius);
-    canvas.drawCircle(bead, 11, Paint()..color = arc.withValues(alpha: 0.22));
-    canvas.drawCircle(bead, 6.5, Paint()..color = arc);
-    canvas.drawCircle(bead + const Offset(-1.6, -1.6), 2.1, Paint()..color = SnapTokens.text.withValues(alpha: 0.9));
+    final beadSpot = Offset(center.dx + math.cos(angle) * radius, center.dy + math.sin(angle) * radius);
+    canvas.drawCircle(beadSpot, 11, Paint()..color = bead.withValues(alpha: 0.22));
+    canvas.drawCircle(beadSpot, 6.5, Paint()..color = bead);
+    canvas.drawCircle(beadSpot + const Offset(-1.6, -1.6), 2.1, Paint()..color = SnapTokens.text.withValues(alpha: 0.9));
   }
 
   @override
-  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages || oldDelegate.eating != eating || oldDelegate.arc != arc || oldDelegate.disc != disc || oldDelegate.track != track || oldDelegate.marker != marker;
+  bool shouldRepaint(_DialPainter oldDelegate) => oldDelegate.hours != hours || oldDelegate.finish != finish || oldDelegate.stages != stages || oldDelegate.eating != eating || oldDelegate.arc != arc || oldDelegate.bead != bead || oldDelegate.disc != disc || oldDelegate.track != track || oldDelegate.marker != marker;
 }
 
 Color stageHue(Stage stage, {required bool dark}) {
