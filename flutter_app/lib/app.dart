@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'debug_log.dart';
 import 'platform/host.dart';
+import 'platform/ios_surface.dart';
 import 'platform/wallpaper.dart';
 import 'router.dart';
 import 'state/providers.dart';
@@ -41,11 +42,12 @@ class SnapFastApp extends ConsumerWidget {
           'system' => platformDark,
           _ => true,
         };
+        final home = child ?? const SizedBox.shrink();
         return _Wallpaper(
           dark: dark,
           enabled: materialYou,
           paletteId: paletteId,
-          child: PlatformHost(child: child ?? const SizedBox.shrink()),
+          child: PlatformHost(child: Platform.isIOS ? IosSurfaceSync(child: home) : home),
         );
       },
     );

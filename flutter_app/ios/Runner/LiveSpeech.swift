@@ -3,68 +3,20 @@ import Flutter
 import Foundation
 import Speech
 
-#if canImport(ActivityKit)
-import ActivityKit
-#endif
-#if canImport(Speech)
-import Speech
-#endif
-
-/// Starts the Live Activity from copy the Dart side already made Gentle and Faith safe.
+/// The iOS surface bridge owns the Live Activity. This channel stays so the
+/// existing Dart live call can return without starting a second activity.
 class LiveFastBridge {
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "com.snapfast.app/live", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
-      guard call.method == "update", let args = call.arguments as? [String: Any] else {
+      guard call.method == "update" else {
         result(FlutterMethodNotImplemented)
         return
       }
-      let title = args["title"] as? String ?? "Fasting"
-      let body = args["body"] as? String ?? ""
-      let progress = args["progress"] as? Int ?? 0
-      let defaults = UserDefaults(suiteName: "group.com.snapfast.app") ?? UserDefaults.standard
-      defaults.set(title, forKey: "title")
-      defaults.set(body, forKey: "detail")
-      defaults.set(progress, forKey: "progress")
-      #if canImport(ActivityKit)
-      if #available(iOS 16.2, *) {
-        FastingActivityHandle.update(title: title, body: body, progress: progress)
-      }
-      #endif
       result(nil)
     }
   }
 }
-
-#if canImport(ActivityKit)
-@available(iOS 16.2, *)
-struct FastingActivityAttributes: ActivityAttributes {
-  struct ContentState: Codable, Hashable {
-    var title: String
-    var body: String
-    var progress: Int
-  }
-}
-
-@available(iOS 16.2, *)
-enum FastingActivityHandle {
-  static func update(title: String, body: String, progress: Int) {
-    let state = FastingActivityAttributes.ContentState(title: title, body: body, progress: progress)
-    let content = ActivityContent(state: state, staleDate: nil)
-    if title == "Eating window" {
-      for activity in Activity<FastingActivityAttributes>.activities {
-        Task { await activity.end(content, dismissalPolicy: .immediate) }
-      }
-      return
-    }
-    if let current = Activity<FastingActivityAttributes>.activities.first {
-      Task { await current.update(content) }
-      return
-    }
-    _ = try? Activity.request(attributes: FastingActivityAttributes(), content: content, pushType: nil)
-  }
-}
-#endif
 
 /// On-device speech. A missing recognizer reports false so the field stays typed.
 class SpeechBridge: NSObject, SFSpeechRecognizerDelegate {

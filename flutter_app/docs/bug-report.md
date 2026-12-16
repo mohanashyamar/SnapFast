@@ -1,6 +1,6 @@
 # SnapFast bug report
 
-Confirmed defects in the Flutter app at `v1.3-wip`, version `2.31.0+69`. The product audit in `flutter_app/docs/product-audit.md` is a gap list. Nothing in that list is repeated here.
+Confirmed defects in the Flutter app at `v1.3-wip`, version `2.34.0+75`. The product audit in `flutter_app/docs/product-audit.md` is a gap list. Nothing in that list is repeated here.
 
 Daylight-saving cases were run with the process timezone set to `America/New_York` (spring-forward 8 March 2026, fall-back 1 November 2026). There is no Android emulator on this machine, so screens were not tapped at 1.3× and 2× text scale on a 360 dp device. Existing widget tests already cover some 320 dp and 2× layouts. `flutter analyze` and `flutter test` are the checks for this change.
 
