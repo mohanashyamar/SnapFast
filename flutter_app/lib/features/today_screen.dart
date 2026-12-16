@@ -698,7 +698,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           key: const Key('protocol-open'),
           onTap: () => _protocols(context),
         ),
-        if (!calm) chip(stage.label, onTap: () => _guide(context, settings), filled: true),
+        if (!calm) chip(stage.mark, onTap: () => _guide(context, settings), filled: true),
       ],
     );
   }
@@ -798,23 +798,35 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           final rows = ref.watch(stageDiscoveryProvider).value ?? const <StageDiscovery>[];
           final known = rows.map((row) => row.stage).toSet();
           final visible = [for (final stage in Stage.values) if (RhythmRules.stageVisible(stage, gentle: settings.gentle, cap: settings.gentleSupport, faith: false)) stage];
+          final colors = SnapColors.of(context);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            key: const Key('journey-guide'),
+            padding: const EdgeInsets.fromLTRB(SnapSpace.s4, 0, SnapSpace.s4, SnapSpace.s6),
             children: [
-              Text(FastingEngine.stageNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+              HairlineCard(
+                key: const Key('journey-learn'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('About these names', style: SnapType.sectionTitle),
+                    const SizedBox(height: SnapSpace.s2),
+                    Text(FastingEngine.stageNote, style: SnapType.body.copyWith(color: colors.label, height: 1.4)),
+                  ],
+                ),
+              ),
               for (final stage in visible)
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.only(top: SnapSpace.s3),
                   child: HairlineCard(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(SnapSpace.s4),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(stage.label, style: SnapType.body),
-                        const SizedBox(height: 4),
+                        Text(stage.label, style: SnapType.sectionTitle),
+                        const SizedBox(height: SnapSpace.s2),
                         Text(
                           known.contains(stage.name) ? (settings.gentle ? FastingEngine.stageNoteFor(stage) : '${stage.fromHours} h  ·  ${FastingEngine.stageNoteFor(stage)}') : 'Not crossed yet.',
-                          style: SnapType.label.copyWith(color: SnapColors.of(context).label),
+                          style: SnapType.body.copyWith(color: known.contains(stage.name) ? colors.label : SnapTokens.pause, height: 1.35),
                         ),
                       ],
                     ),

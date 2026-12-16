@@ -1,0 +1,62 @@
+# SnapFast UI standards
+
+Use these rules on every screen. Later work, and any new app that borrows this system, should follow the same tokens.
+
+## Color
+
+- Canvas, card, sheet, hairline, text, and label come from `SnapColors`. Do not invent a one-off gray.
+- Data color comes from the active palette (`SnapPalette`): fasting, meal, and the finish bead. Sage, Rose, and Sand must all stay readable in Light and Dark.
+- A missed day, a locked pebble, and a stage not yet crossed use slate `#6B7785` (`SnapTokens.pause`). Never red.
+- Red (`SnapTokens.error`) is only for a real failure, and even then the sentence stays calm.
+- Brand purple stays on the mark. Do not recolor the logo.
+
+## Space
+
+- The rhythm is 4 / 8 / 12 / 16 / 20 / 24 / 32, named `SnapSpace.s1` through `SnapSpace.s8`.
+- Page padding is `s4` on the sides. Related lines sit on `s1` or `s2`. A new group starts at `s4` or `s6`.
+- Do not leave a control orphaned with a gap that is not on this scale.
+- The tab bar clearance is `SnapInsets.bottom` (120). Content must clear it.
+
+## Type
+
+- Body is Outfit. Display and the timer are Fraunces. Both are the bundled faces in `SnapType`.
+- Hierarchy, largest first: `displayTimer`, `stageTitle`, `sectionTitle`, `body`, `value`, `caption` / `label` / `micro`.
+- One section has one title. Supporting lines use `body` or `caption` in `SnapColors.label`.
+- Numbers that can change width use `SnapType.figures` so columns do not jump.
+
+## Shape and elevation
+
+- Cards use `SnapRadius.card` (26) and `HairlineCard`: one hairline, a soft lift shadow, no stacked borders.
+- Inset groups use `SnapRadius.recess` (16) and `RecessedBox`.
+- Pills and the tab control use `SnapRadius.pill`.
+- Icons are Lucide (`FLucideIcons`) at `SnapIcon.row` (18), `tab` (22), or `header` (24). Do not mix a second icon family.
+
+## Motion
+
+- Durations are `SnapMotion.short` (160), `medium` (300), and `long` (720).
+- Arrivals use `SnapMotion.enter`. Departures use `exit`. The timer ring uses `hero`.
+- Every duration goes through `SnapMotion.span`, which is zero when Reduce Motion is on or `SnapMotion.debugReduce` is set.
+- A press uses `SnapPress` (scale 0.97, skipped when motion is reduced).
+- A stage change is one soft scale on the current shore bead plus a toast. It is not a badge and not a success haptic.
+- Haptics: selection for a choice, light for a quiet confirmation, medium for starting a fast. A miss stays silent. Reduced motion does not turn haptics off.
+
+## States
+
+- Loading is a `SnapSkeleton` or the still pulse in `SnapLoading`. Do not add a spinner on a main screen.
+- Empty states name what is missing and one next step, in humble English. No guilt words: lost, broke, failed, streak at risk.
+- Offline and unavailable features say so in the existing copy (`SurfaceCopy`, circle offline, coach offline). Do not fake a working account, price, or backup.
+- Gentle hides digits. Faith hides stages and has no religious imagery. Stage names mark time. They do not claim a change in the body.
+
+## Accessibility
+
+- Tap targets are at least 48 dp (`TapTarget`, `SnapButton`).
+- Body text aims for AAA against the canvas. Labels aim for AA. Check Light and Dark, and Sage, Rose, and Sand.
+- Every control has a semantic label. The dial uses `stageDialLabel`. The shore uses the stage names.
+- Layouts hold a 200% text scale without clipping. The timer face may clamp (`SnapScale.clamp`) so the clock stays one line.
+- Focus and TalkBack order follow the visual order: title, time, shore, note, actions.
+- Check 360 dp width, a tall phone, and the gesture-bar inset.
+
+## Copy
+
+- English only. Short sentences. No medical claims, no invented citations, no "should" or "must" about the body.
+- A learn note says the names mark time, hours vary, and this is not medical advice.
