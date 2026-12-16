@@ -93,7 +93,7 @@ class _VividPressState extends State<_VividPress> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(_down ? 28 : 16),
           boxShadow: [
-            BoxShadow(color: widget.glow.withValues(alpha: 0.42), blurRadius: _down ? 8 : 20, offset: const Offset(0, 8)),
+            BoxShadow(color: widget.glow.withValues(alpha: 0.42), blurRadius: _down ? 8 : 20),
           ],
         ),
         child: widget.child,
@@ -415,7 +415,7 @@ class HairlineCard extends StatelessWidget {
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
         boxShadow: [
-          BoxShadow(color: palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20), blurRadius: 28, offset: const Offset(0, 12)),
+          BoxShadow(color: palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20), blurRadius: 28),
         ],
       ),
       child: ClipRRect(

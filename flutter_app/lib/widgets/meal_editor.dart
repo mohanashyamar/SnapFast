@@ -226,8 +226,8 @@ class _MealEditorState extends State<MealEditor> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _pill('${range.low}–${range.high}', SnapTokens.meal),
-                _pill('P ${estimate.proteinG.round()}', SnapTokens.meal),
+                _pill('${range.low}–${range.high}', SnapPalette.of(context).fasting),
+                _pill('P ${estimate.proteinG.round()}', SnapPalette.of(context).fasting),
                 _pill('C ${estimate.carbsG.round()}', SnapColors.of(context).text),
                 _pill('F ${estimate.fatG.round()}', SnapTokens.fat),
               ],

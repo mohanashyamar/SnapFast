@@ -172,7 +172,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             for (final meal in visibleMeals) _mealCard(context, meal, gentle, tone.faith),
             for (final fast in dayFasts) _fastCard(fast, tone.gentle, tone.faith),
             const SizedBox(height: SnapSpace.s2),
-            SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
+            ),
             for (final drop in dayWater)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -390,17 +393,19 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               spacing: SnapSpace.s2,
               runSpacing: SnapSpace.s2,
               children: [
-                FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle, faith), child: const Text('Edit items')),
+                FButton(variant: .outline, mainAxisSize: .min, onPress: () => _edit(context, ref, meal, gentle, faith), child: const Text('Edit items')),
                 if (past)
                   FButton(
                     key: Key('log-today-${meal.id}'),
                     variant: .outline,
+                    mainAxisSize: .min,
                     onPress: () => _logToday(meal),
                     child: const Text('Log for today'),
                   ),
                 FButton(
                   key: Key('pin-${meal.id}'),
                   variant: meal.pinned ? .primary : .outline,
+                  mainAxisSize: .min,
                   onPress: () => _pin(meal),
                   child: Text(meal.pinned ? 'Pinned' : 'Pin'),
                 ),
@@ -453,8 +458,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 runSpacing: SnapSpace.s2,
                 children: [
                   if (fast.endMs != null)
-                    FButton(key: Key('fast-adjust-${fast.id}'), variant: .outline, onPress: () => _adjust(fast), child: const Text('Adjust')),
-                  FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                    FButton(key: Key('fast-adjust-${fast.id}'), variant: .outline, mainAxisSize: .min, onPress: () => _adjust(fast), child: const Text('Adjust')),
+                  FButton(variant: .ghost, mainAxisSize: .min, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
                 ],
               ),
             ],
