@@ -200,7 +200,7 @@ void main() {
       stage: Stage.fatBurn,
       elapsed: HomeStatus.clock(12.5),
     );
-    expect(open.title, 'Fat burn');
+    expect(open.title, 'Steady');
     expect(open.detail, '12:30');
   });
 

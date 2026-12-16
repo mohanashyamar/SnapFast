@@ -421,40 +421,109 @@ class StageTrack extends StatelessWidget {
     return Semantics(
       label: hideNumbers ? 'Stages: $names' : 'Stages: $names. Now ${shown.label}.',
       child: Column(
-      key: const Key('stage-track'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            for (final stage in stages)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Column(
-                    children: [
-                      AnimatedContainer(
-                        duration: SnapMotion.span(context, SnapMotion.medium),
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: stage.fromHours <= elapsed ? palette.fasting : colors.hairline,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        hideNumbers ? stage.label : '${stage.fromHours}',
-                        style: SnapType.figures(SnapType.caption.copyWith(color: stage == current ? palette.fasting : colors.label)),
-                      ),
-                    ],
+        key: const Key('stage-track'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 48,
+            child: CustomPaint(
+              painter: _ShorePainter(
+                ink: palette.fasting,
+                slate: SnapTokens.pause,
+                progress: stages.isEmpty ? 0 : (stages.indexOf(shown) + 0.5) / stages.length,
+              ),
+              child: Row(
+                children: [
+                  for (final stage in stages)
+                    Expanded(child: Center(child: _ShoreBead(reached: stage.fromHours <= elapsed, here: stage == shown, ink: palette.fasting, paper: colors.canvas))),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: SnapSpace.s1),
+          Row(
+            children: [
+              for (final stage in stages)
+                Expanded(
+                  child: Text(
+                    hideNumbers ? stage.mark : '${stage.fromHours}',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SnapType.figures(SnapType.caption.copyWith(color: stage == shown ? palette.fasting : (stage.fromHours <= elapsed ? colors.text : SnapTokens.pause))),
                   ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
       ),
     );
   }
+}
+
+class _ShoreBead extends StatelessWidget {
+  const _ShoreBead({required this.reached, required this.here, required this.ink, required this.paper});
+
+  final bool reached;
+  final bool here;
+  final Color ink;
+  final Color paper;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = reached ? ink : SnapTokens.pause;
+    final size = here ? 16.0 : 10.0;
+    final bead = AnimatedContainer(
+      duration: SnapMotion.span(context, SnapMotion.medium),
+      curve: SnapMotion.standard,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: reached ? color : paper,
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: reached ? 0 : 2),
+      ),
+    );
+    if (!here || SnapMotion.reduced(context)) return bead;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.86, end: 1),
+      duration: SnapMotion.medium,
+      curve: SnapMotion.enter,
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: bead,
+    );
+  }
+}
+
+class _ShorePainter extends CustomPainter {
+  const _ShorePainter({required this.ink, required this.slate, required this.progress});
+
+  final Color ink;
+  final Color slate;
+  final double progress;
+
+  Path _curve(Size size) {
+    final y = size.height / 2;
+    return Path()
+      ..moveTo(8, y + 4)
+      ..quadraticBezierTo(size.width * 0.5, y - 8, size.width - 8, y + 4);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _curve(size);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(path, stroke..color = slate);
+    final metric = path.computeMetrics().first;
+    final walked = metric.extractPath(0, metric.length * progress.clamp(0, 1));
+    canvas.drawPath(walked, stroke..color = ink);
+  }
+
+  @override
+  bool shouldRepaint(_ShorePainter oldDelegate) => oldDelegate.ink != ink || oldDelegate.slate != slate || oldDelegate.progress != progress;
 }
 
 class SnapToast extends StatelessWidget {

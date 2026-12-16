@@ -136,10 +136,10 @@ void main() {
     expect(faithNotes, isEmpty);
     final capped = StageAlerts.plan(enabled: true, gentle: true, faith: false, cap: true, activeFastStartMs: start.millisecondsSinceEpoch, now: now);
     expect(capped.map((note) => note.body).join(' '), isNot(contains(RegExp(r'Ketosis|Autophagy'))));
-    expect(capped.map((note) => note.body).join(' '), contains('Early'));
+    expect(capped.map((note) => note.body).join(' '), contains('Settling in'));
     expect(capped.every((note) => note.body.contains('not advice')), isTrue);
     final open = StageAlerts.plan(enabled: true, gentle: false, faith: false, cap: false, activeFastStartMs: start.millisecondsSinceEpoch, now: now);
-    expect(open.map((note) => note.body).join(' '), contains('Ketosis'));
+    expect(open.map((note) => note.body).join(' '), contains('Deep in your fast'));
   });
 
   test('Zero and Fasty exports preview and skip fasts already here', () {

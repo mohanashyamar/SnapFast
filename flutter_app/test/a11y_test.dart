@@ -80,7 +80,7 @@ void main() {
         cap: false,
         eating: false,
       ),
-      'Fasting, Early stage',
+      'Fasting, Settling in stage',
     );
     expect(
       stageDialLabel(
@@ -90,7 +90,7 @@ void main() {
         cap: false,
         eating: true,
       ),
-      'Eating, Fed stage',
+      'Eating, Starting out stage',
     );
     expect(
       stageDialLabel(
@@ -146,10 +146,10 @@ void main() {
       eating: false,
     );
     final standard = tester.getSemantics(
-      find.bySemanticsLabel('Fasting, Early stage'),
+      find.bySemanticsLabel('Fasting, Settling in stage'),
     );
     expect(standard.flagsCollection.isButton, isTrue);
-    expect(standard.label, 'Fasting, Early stage');
+    expect(standard.label, 'Fasting, Settling in stage');
 
     await dial(
       tester,

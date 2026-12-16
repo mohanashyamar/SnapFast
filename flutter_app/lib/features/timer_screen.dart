@@ -276,18 +276,19 @@ class _TimerLive extends ConsumerWidget {
             label: 'Start fast',
           ),
         if (!settings.faith) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: SnapSpace.s4),
           StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle, gentle: settings.gentle, cap: settings.cap, faith: settings.faith),
-          const SizedBox(height: 16),
+          const SizedBox(height: SnapSpace.s4),
           HairlineCard(
+            key: const Key('journey-card'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MicroLabel(shown.label),
-                const SizedBox(height: 8),
-                Text(FastingEngine.stageNoteFor(shown), style: SnapType.body),
-                const SizedBox(height: 8),
-                Text(FastingEngine.stageNote, style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.4)),
+                Text(shown.label, style: SnapType.sectionTitle),
+                const SizedBox(height: SnapSpace.s2),
+                Text(FastingEngine.stageNoteFor(shown), style: SnapType.body.copyWith(height: 1.4)),
+                const SizedBox(height: SnapSpace.s3),
+                Text(FastingEngine.stageNote, key: const Key('journey-learn'), style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.4)),
               ],
             ),
           ),

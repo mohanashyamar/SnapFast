@@ -97,11 +97,20 @@ enum Stage { fed, early, fatBurn, ketosis, autophagy }
 
 extension StageLabel on Stage {
   String get label => switch (this) {
-        Stage.fed => 'Fed',
-        Stage.early => 'Early',
-        Stage.fatBurn => 'Fat burn',
-        Stage.ketosis => 'Ketosis',
-        Stage.autophagy => 'Autophagy',
+        Stage.fed => 'Starting out',
+        Stage.early => 'Settling in',
+        Stage.fatBurn => 'Steady',
+        Stage.ketosis => 'Deep in your fast',
+        Stage.autophagy => 'A long stretch',
+      };
+
+  /// A short mark for the shoreline, where the full name would wrap.
+  String get mark => switch (this) {
+        Stage.fed => 'Start',
+        Stage.early => 'Settling',
+        Stage.fatBurn => 'Steady',
+        Stage.ketosis => 'Deep',
+        Stage.autophagy => 'Long',
       };
 
   int get fromHours => switch (this) {
@@ -127,7 +136,7 @@ class FastingEngine {
 
   static const gentleCapHours = 14;
   static const stageNote =
-      'General information only, not medical advice. Timings are rough averages. Long fasts are not right for everyone.';
+      'These names mark time on the clock. They do not describe a change in the body. Hours are approximate and vary by person. This is not medical advice.';
 
   static int fastHours(FastingInput s) {
     final p = Protocol.of(s.protocolId);
@@ -244,11 +253,11 @@ class FastingEngine {
   }
 
   static String stageNoteFor(Stage stage) => switch (stage) {
-        Stage.fed => 'You just ate. Digestion is still underway.',
-        Stage.early => 'Stored carbohydrate is still the main fuel.',
-        Stage.fatBurn => 'The body starts drawing more on stored fat.',
-        Stage.ketosis => 'Ketone production often rises after a long fast.',
-        Stage.autophagy => 'Cellular recycling is discussed around a full day. Rough averages only.',
+        Stage.fed => 'The first hours. The clock has just started.',
+        Stage.early => 'A few hours in. The fast is underway.',
+        Stage.fatBurn => 'People often describe this stretch as the middle of a fast. The hours are approximate.',
+        Stage.ketosis => 'Further along. This name marks time, not a change in the body.',
+        Stage.autophagy => 'A day or more on the clock. People differ. This is not a claim about the body.',
       };
 
   static Stage stageAt(double hours) {
