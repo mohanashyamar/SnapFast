@@ -16,6 +16,7 @@ import 'features/journal_screen.dart';
 import 'features/learn_pages.dart';
 import 'features/pebbles_page.dart';
 import 'features/privacy_page.dart';
+import 'features/reflection_pages.dart';
 import 'features/me_pages.dart';
 import 'features/me_screen.dart';
 import 'features/onboarding_screen.dart';
@@ -75,6 +76,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'circles', pageBuilder: (context, state) => _slide(state, const CirclesPage())),
                 GoRoute(path: 'challenges', pageBuilder: (context, state) => _slide(state, const ChallengesPage())),
                 GoRoute(path: 'pebbles', pageBuilder: (context, state) => _slide(state, const PebblesPage())),
+                GoRoute(
+                  path: 'reflection',
+                  pageBuilder: (context, state) => _slide(state, const ReflectionPage()),
+                  routes: [
+                    GoRoute(
+                      path: 'write',
+                      pageBuilder: (context, state) => _slide(state, ReflectionWritePage(weekKey: state.uri.queryParameters['week'])),
+                    ),
+                  ],
+                ),
               ],
             ),
           ]),
