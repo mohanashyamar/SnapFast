@@ -20,6 +20,7 @@ class WeekInsight {
     if (notes.isEmpty) {
       return 'A check-in after a fast or a meal can show a quiet pattern here, when you want one.';
     }
+    // Civil midnight from the reliability walk. The last hour of a fall-back day stays inside.
     final start = DayKey.shiftDate(clock, -27);
     final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) {
