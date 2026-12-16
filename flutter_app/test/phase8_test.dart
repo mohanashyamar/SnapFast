@@ -42,7 +42,7 @@ void main() {
     expect(db.schemaVersion, 6);
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('version: ${AppRelease.name}+${AppRelease.code}'));
-    expect(AppRelease.label, '2.22.2+53');
+    expect(AppRelease.label, '2.27.1+62');
     final pages = File('lib/features/me_pages.dart').readAsStringSync();
     final screen = File('lib/features/me_screen.dart').readAsStringSync();
     expect(pages, contains('AppRelease.label'));
