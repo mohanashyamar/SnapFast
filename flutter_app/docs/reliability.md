@@ -1,6 +1,6 @@
 # Reliability
 
-This note lists the failure modes the 2.34.0 pass handles, the code that handles them, and the test that locks the behavior. Numbers below were measured in `flutter test` on a Linux agent with no phone attached. They are not a device cold start and not a Play Store trace.
+This note lists the failure modes the 2.35.0 pass handles, the code that handles them, and the test that locks the behavior. Numbers below were measured in `flutter test` on a Linux agent with no phone attached. They are not a device cold start and not a Play Store trace.
 
 ## Measured on this agent
 
@@ -30,7 +30,7 @@ The first frame is a short “Opening your log.” note. Preferences are read fi
 | Prod release with no keystore | Gradle throws. Staging can still use the debug key | `audit_fixes_test.dart` |
 | Android auto backup | `allowBackup` is false. Extraction rules exclude `snapfast.db` and `app_flutter`, where meal photos live | `audit_fixes_test.dart` |
 | Onboarding skip | Weight, height, and age are omitted. Targets are not computed from 70 kg, 170 cm, and age 30 | `audit_fixes_test.dart`, `wiring_test.dart` |
-| Privacy text behind the app | `docs/privacy.md`, `docs/privacy-policy.md`, and `docs/PRIVACY_POLICY.md` say 2.34.0 and describe the backup rule | `audit_fixes_test.dart` |
+| Privacy text behind the app | `docs/privacy.md`, `docs/privacy-policy.md`, and `docs/PRIVACY_POLICY.md` say 2.35.0 and describe the backup rule | `audit_fixes_test.dart` |
 
 ## Fast timer
 

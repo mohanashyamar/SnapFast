@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The log and meal photos stay on this phone. Matches the 2.34.0 privacy text. -->
+<!-- The log and meal photos stay on this phone. Matches the 2.35.0 privacy text. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="database" path="snapfast.db" />

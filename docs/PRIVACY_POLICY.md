@@ -1,6 +1,6 @@
 # SnapFast Privacy Policy (DRAFT — review with legal counsel before publishing)
 
-_Last updated: 2.34.0_ · Contact: [YOUR SUPPORT EMAIL]
+_Last updated: 2.35.0_ · Contact: [YOUR SUPPORT EMAIL]
 
 ## What SnapFast stores
 - Meal photos you take, meal names, calorie/macro estimates and timestamps.
@@ -11,7 +11,7 @@ _Last updated: 2.34.0_ · Contact: [YOUR SUPPORT EMAIL]
 - Health conditions you choose to tell us (e.g. diabetes, pregnancy, medication), used only to show a reminder to consult your doctor. Optional, on-device only, never shared.
 - Cycle data (period start dates) only if you turn on cycle-aware fasting. You enter it yourself. Since 0.9.0 SnapFast does **not** read menstruation data from Health Connect and does not request that permission.
 
-Your meal log, settings, and health notes stay **on your device** (app-private storage and a local database). As of 2.34.0, Android automatic backup is off, and the local database and meal photos are excluded from cloud backup and from device-transfer rules. A meal photo is uploaded only when you agree and ask for an estimate. SnapFast does not keep that photo. See "How photos are analyzed".
+Your meal log, settings, and health notes stay **on your device** (app-private storage and a local database). As of 2.35.0, Android automatic backup is off, and the local database and meal photos are excluded from cloud backup and from device-transfer rules. A meal photo is uploaded only when you agree and ask for an estimate. SnapFast does not keep that photo. See "How photos are analyzed".
 
 ## How photos are analyzed
 Meal photo analysis is online. The photo is sent to SnapFast's vision service, which forwards it to xAI (Grok) for that request. SnapFast does not store the photo. xAI may keep the request for a limited time (about 30 days unless zero data retention is enabled for the SnapFast account). If you choose Gemini in Settings, the photo is sent to Google instead. Barcode reading stays on the device with ML Kit. The app does not invent nutrition numbers when a photo is not food.
