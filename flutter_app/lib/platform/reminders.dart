@@ -1,3 +1,5 @@
+import 'package:timezone/timezone.dart' as tz;
+
 import '../domain/widget_board.dart';
 
 /// Local notification copy and schedule. Channel id matches the Kotlin app.
@@ -116,16 +118,16 @@ class ReminderPlanner {
   /// Next Sunday at 17:00, or later the same Sunday when that hour is still ahead.
   static DateTime nextWeekly(DateTime now) {
     final days = (DateTime.sunday - now.weekday) % 7;
-    var at = DateTime(now.year, now.month, now.day, 17).add(Duration(days: days));
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 7));
+    var at = _onClock(now, now.year, now.month, now.day + days, 17, 0);
+    if (!at.isAfter(now)) at = _calendarDaysAfter(at, 7);
     return at;
   }
 
   /// First quiet-end after [when]. Used so a chosen weekly note still arrives.
   static DateTime afterQuiet(DateTime when, int endMinute) {
     final end = endMinute % 1440;
-    var at = DateTime(when.year, when.month, when.day, end ~/ 60, end % 60);
-    if (!at.isAfter(when)) at = at.add(const Duration(days: 1));
+    var at = _onClock(when, when.year, when.month, when.day, end ~/ 60, end % 60);
+    if (!at.isAfter(when)) at = _calendarDaysAfter(at, 1);
     return at;
   }
 
@@ -141,13 +143,28 @@ class ReminderPlanner {
 
   static DateTime _next(DateTime now, int minuteOfDay) {
     final minute = minuteOfDay % 1440;
-    var at = DateTime(now.year, now.month, now.day, minute ~/ 60, minute % 60);
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+    var at = _onClock(now, now.year, now.month, now.day, minute ~/ 60, minute % 60);
+    if (!at.isAfter(now)) at = _calendarDaysAfter(at, 1);
     return at;
   }
 
   static DateTime _ahead(DateTime now, DateTime at) {
     if (at.isAfter(now)) return at;
-    return at.add(const Duration(days: 1));
+    return _calendarDaysAfter(at, 1);
+  }
+
+  /// Wall time in the same zone as [basis]. A [tz.TZDateTime] keeps its location,
+  /// so autumn fall-back and spring-forward follow that zone's rules.
+  static DateTime _onClock(DateTime basis, int year, int month, int day, int hour, int minute) {
+    if (basis is tz.TZDateTime) {
+      return tz.TZDateTime(basis.location, year, month, day, hour, minute);
+    }
+    return DateTime(year, month, day, hour, minute);
+  }
+
+  /// The same clock time [days] calendar days later. Not 24 hours times [days]:
+  /// on the autumn fall-back, 24 hours after 00:30 is 23:30 the same night.
+  static DateTime _calendarDaysAfter(DateTime at, int days) {
+    return _onClock(at, at.year, at.month, at.day + days, at.hour, at.minute);
   }
 }

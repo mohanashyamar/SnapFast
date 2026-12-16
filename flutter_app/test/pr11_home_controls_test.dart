@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -183,6 +185,41 @@ void main() {
     final moved = hushed.singleWhere((item) => item.id == ReminderPlanner.weeklyNote);
     expect(ReminderPlanner.inQuiet(moved.when, 16 * 60, 18 * 60), isFalse);
     expect(moved.when.hour, 18);
+  });
+
+  test('autumn fall-back schedules the next calendar morning, not 23:30 the same night', () {
+    tzdata.initializeTimeZones();
+    final ny = tz.getLocation('America/New_York');
+    // 1 Nov 2026 is the US fall-back. Noon is after the clocks have gone back.
+    final now = tz.TZDateTime(ny, 2026, 11, 1, 12);
+    final plan = ReminderPlanner.plan(
+      now: now,
+      remindersOn: true,
+      eatingStartMinute: 30,
+      fastHours: 16,
+      activeFastStartMs: 0,
+      targetHours: 16,
+      hydration: false,
+      ramadan: true,
+      suhoorAt: tz.TZDateTime(ny, 2026, 11, 1, 0, 30),
+      iftarAt: tz.TZDateTime(ny, 2026, 11, 1, 17, 30),
+      fastStart: false,
+      fastEnd: true,
+    );
+    final open = plan.singleWhere((item) => item.id == ReminderPlanner.windowOpen);
+    final suhoor = plan.singleWhere((item) => item.id == ReminderPlanner.suhoor);
+    final iftar = plan.singleWhere((item) => item.id == ReminderPlanner.iftar);
+    // 00:30 plus 24 hours is 23:30 on 1 Nov. The next 00:30 is the morning of 2 Nov.
+    for (final when in [open.when, suhoor.when]) {
+      expect(when.year, 2026);
+      expect(when.month, 11);
+      expect(when.day, 2);
+      expect(when.hour, 0);
+      expect(when.minute, 30);
+    }
+    expect(iftar.when.day, 1);
+    expect(iftar.when.hour, 17);
+    expect(iftar.when.minute, 30);
   });
 
   test('reminder choices survive a settings round trip and stay compatible', () {
