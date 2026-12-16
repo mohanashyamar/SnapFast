@@ -27,12 +27,15 @@ void main() {
   test('an anchor meal sits inside the eating window', () {
     const dinner = 20 * 60;
     const eat = 8 * 60;
-    final start = AnchorWindow.wrap(anchorMinute: dinner, eatMinutes: eat);
+    final start = AnchorWindow.wrap(meal: 'dinner', anchorMinute: dinner, eatMinutes: eat);
+    final end = AnchorWindow.endMinute(meal: 'dinner', anchorMinute: dinner, eatMinutes: eat);
+    expect(start, 12 * 60 + 30);
+    expect(end, 20 * 60 + 30);
+    expect(end, lessThan(24 * 60));
     expect(AnchorWindow.covers(windowStart: start, eatMinutes: eat, anchorMinute: dinner), isTrue);
-    expect(start, 17 * 60 + 20);
-    final shifted = AnchorWindow.wrap(anchorMinute: dinner, eatMinutes: eat, shiftMinutes: 60);
-    expect(AnchorWindow.covers(windowStart: shifted, eatMinutes: eat, anchorMinute: dinner + 60), isTrue);
+    final shifted = AnchorWindow.wrap(meal: 'dinner', anchorMinute: dinner, eatMinutes: eat, shiftMinutes: 60);
     expect(shifted, isNot(start));
+    expect(AnchorWindow.endMinute(meal: 'dinner', anchorMinute: dinner, eatMinutes: eat, shiftMinutes: 60), lessThan(24 * 60));
 
     const settings = Settings(anchorMeal: 'dinner', anchorMinute: dinner, protocolId: '16:8');
     final today = DateTime(2026, 12, 16, 21);
@@ -41,10 +44,38 @@ void main() {
     expect(moved.eatingStartFor(today), shifted);
     expect(moved.eatingStartFor(DateTime(2026, 12, 17, 21)), start);
 
-    expect(AnchorWindow.line(meal: 'dinner', minute: dinner, gentle: false), 'Dinner stays at 20:00. The window wraps around it.');
+    expect(AnchorWindow.line(meal: 'dinner', minute: dinner, gentle: false), 'Dinner closes the window at 20:00.');
     final quiet = AnchorWindow.line(meal: 'dinner', minute: dinner, gentle: true);
-    expect(quiet, 'The evening meal stays put. The window wraps around it.');
+    expect(quiet, 'The evening meal closes the window.');
     expect(RegExp(r'\d').hasMatch(quiet), isFalse);
+  });
+
+  test('breakfast opens, lunch is centred, and a shift may cross midnight', () {
+    const protocols = {'14:10': 10 * 60, '16:8': 8 * 60, '18:6': 6 * 60, 'OMAD': 60};
+    const meals = {'breakfast': 8 * 60, 'lunch': 13 * 60, 'dinner': 20 * 60, 'shift': 2 * 60};
+    for (final protocol in protocols.entries) {
+      for (final meal in meals.entries) {
+        final start = AnchorWindow.wrap(meal: meal.key, anchorMinute: meal.value, eatMinutes: protocol.value);
+        final end = AnchorWindow.endMinute(meal: meal.key, anchorMinute: meal.value, eatMinutes: protocol.value);
+        expect(AnchorWindow.mod(end - start), protocol.value, reason: '${meal.key} ${protocol.key}');
+        expect(AnchorWindow.covers(windowStart: start, eatMinutes: protocol.value, anchorMinute: meal.value), isTrue, reason: '${meal.key} ${protocol.key}');
+        if (meal.key == 'breakfast') expect(start, meal.value, reason: protocol.key);
+        if (meal.key == 'dinner') {
+          expect(end, lessThan(24 * 60), reason: protocol.key);
+          expect(end, meal.value + AnchorWindow.finishBuffer, reason: protocol.key);
+        }
+        if (meal.key == 'lunch') expect(start, AnchorWindow.mod(meal.value - protocol.value ~/ 2), reason: protocol.key);
+      }
+    }
+    const night = 2 * 60;
+    const eat = 8 * 60;
+    final nightStart = AnchorWindow.wrap(meal: 'shift', anchorMinute: night, eatMinutes: eat);
+    expect(nightStart, 22 * 60);
+    expect(AnchorWindow.endMinute(meal: 'shift', anchorMinute: night, eatMinutes: eat), 6 * 60);
+    final late = AnchorWindow.wrap(meal: 'shift', anchorMinute: 23 * 60, eatMinutes: 6 * 60);
+    expect(late, 20 * 60);
+    expect(AnchorWindow.endMinute(meal: 'shift', anchorMinute: 23 * 60, eatMinutes: 6 * 60), 2 * 60);
+    expect(AnchorWindow.closeMinute(23 * 60 + 50), 23 * 60 + 50);
   });
 
   test('patterns stay off until chosen, and names stay plain', () {
@@ -157,9 +188,9 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('anchor-dinner')), 400);
     await tester.tap(find.byKey(const Key('anchor-dinner')));
     await tester.pumpAndSettle();
-    expect(find.text('Dinner stays at 20:00. The window wraps around it.'), findsOneWidget);
+    expect(find.text('Dinner closes the window at 20:00.'), findsOneWidget);
     expect(store.saved?.anchorMeal, 'dinner');
-    expect(store.saved?.eatingStartFor(DateTime(2026, 6, 1, 12)), 17 * 60 + 20);
+    expect(store.saved?.eatingStartFor(DateTime(2026, 6, 1, 12)), 12 * 60 + 30);
     await tester.tap(find.byKey(const Key('anchor-earlier')));
     await tester.pumpAndSettle();
     expect(store.saved?.anchorMinute, 19 * 60 + 30);
@@ -169,7 +200,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('anchor-dinner')), 200);
     await tester.tap(find.byKey(const Key('anchor-dinner')));
     await tester.pumpAndSettle();
-    expect(find.text('The evening meal stays put. The window wraps around it.'), findsOneWidget);
+    expect(find.text('The evening meal closes the window.'), findsOneWidget);
     expect(find.textContaining('20:00'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));

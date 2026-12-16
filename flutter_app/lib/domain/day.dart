@@ -9,6 +9,28 @@ class DayKey {
 
   static bool same(int ms, DateTime day) => fromMs(ms) == of(day);
 
+  /// Civil days, with the clock time kept. A 24-hour [Duration] is not a
+  /// calendar day when daylight saving starts or ends.
+  static DateTime shift(DateTime time, int days) {
+    return DateTime(
+      time.year,
+      time.month,
+      time.day + days,
+      time.hour,
+      time.minute,
+      time.second,
+      time.millisecond,
+      time.microsecond,
+    );
+  }
+
+  /// Civil days from [from] to [to]. Positive when [to] is later.
+  static int between(DateTime from, DateTime to) {
+    final start = DateTime.utc(from.year, from.month, from.day);
+    final end = DateTime.utc(to.year, to.month, to.day);
+    return end.difference(start).inDays;
+  }
+
   static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
     final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
     final totals = <int, int>{};

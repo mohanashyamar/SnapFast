@@ -199,7 +199,7 @@ class Settings {
     final eat = (24 - hours) * 60;
     if (eat <= 0 || eat >= 1440) return eatingStartMinute;
     final shift = anchorShiftDay == AnchorWindow.dayKey(now) ? anchorShiftMinutes : 0;
-    return AnchorWindow.wrap(anchorMinute: anchorMinute, eatMinutes: eat, shiftMinutes: shift);
+    return AnchorWindow.wrap(meal: anchorMeal, anchorMinute: anchorMinute, eatMinutes: eat, shiftMinutes: shift);
   }
 
   FastingInput get fasting => FastingInput(

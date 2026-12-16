@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// Saved fasting windows and an optional weekday plan for reminders.
 class FastPreset {
   const FastPreset({required this.id, required this.label, required this.fastHours, required this.eatStartMinute});
@@ -65,8 +67,13 @@ class PresetBook {
   }
 
   static FastPreset capture({required String raw, required int fastHours, required int eatStartMinute}) {
-    final next = saved(raw).length + 1;
-    return FastPreset(id: 's$next', label: 'Saved', fastHours: fastHours.clamp(1, 23), eatStartMinute: eatStartMinute % 1440);
+    var highest = 0;
+    for (final item in saved(raw)) {
+      if (!item.id.startsWith('s')) continue;
+      final suffix = int.tryParse(item.id.substring(1)) ?? 0;
+      if (suffix > highest) highest = suffix;
+    }
+    return FastPreset(id: 's${highest + 1}', label: 'Saved', fastHours: fastHours.clamp(1, 23), eatStartMinute: eatStartMinute % 1440);
   }
 
   static String addSaved(String raw, {required int fastHours, required int eatStartMinute}) {
@@ -130,7 +137,8 @@ class ReminderWindow {
     final today = PresetBook.forWeekday(weekPlan, savedPresets, now.weekday, fallback: fallback);
     final eat = today.eatStartMinute >= 0 ? today.eatStartMinute : eatingStartMinute;
     final open = DateTime(now.year, now.month, now.day, (eat ~/ 60) % 24, eat % 60);
-    final preset = open.isAfter(now) ? today : PresetBook.forWeekday(weekPlan, savedPresets, now.add(const Duration(days: 1)).weekday, fallback: fallback);
+    final tomorrow = DayKey.shift(now, 1);
+    final preset = open.isAfter(now) ? today : PresetBook.forWeekday(weekPlan, savedPresets, tomorrow.weekday, fallback: fallback);
     final hours = preset.fastHours > 0 ? preset.fastHours : fastHours;
     final start = preset.eatStartMinute >= 0 ? preset.eatStartMinute : eatingStartMinute;
     return (eatStart: start, fastHours: hours.clamp(0, 23), lead: leadMinutes);

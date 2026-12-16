@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
+import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/lessons.dart';
 import '../domain/starter_program.dart';
@@ -331,7 +332,7 @@ class ProgramPage extends ConsumerWidget {
               variant: .outline,
               onPress: () {
                 unawaited(HapticsService.play(context, SnapHaptic.confirm, enabled: settings.haptics));
-                final restart = today.subtract(Duration(days: settings.programHoldDay));
+                final restart = DayKey.shift(today, -settings.programHoldDay);
                 unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(programPaused: false, programStartMs: restart.millisecondsSinceEpoch)));
               },
             ),
@@ -354,7 +355,7 @@ class ProgramPage extends ConsumerWidget {
     required bool paused,
     required bool gentle,
   }) {
-    final at = start.add(Duration(days: i));
+    final at = DayKey.shift(DateTime(start.year, start.month, start.day), i);
     final stamp = at.year * 10000 + at.month * 100 + at.day;
     final past = at.isBefore(today) && !paused;
     final missed = StarterProgram.missed(past: past, logged: logged.contains(stamp));

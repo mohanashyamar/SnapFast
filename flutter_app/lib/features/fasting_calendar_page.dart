@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../domain/cuisine.dart';
@@ -10,7 +10,6 @@ import '../domain/prayer.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
-import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import 'me_pages.dart';
@@ -146,28 +145,16 @@ class _PatternSwitch extends StatelessWidget {
           ),
         ),
         const SizedBox(width: SnapSpace.s3),
-        Semantics(
-          label: pattern.name,
-          toggled: on,
-          child: TapTarget(
+        Material(
+          type: MaterialType.transparency,
+          child: Switch(
             key: Key('pattern-${pattern.id}'),
-            onTap: () => onChange(!on),
-            child: AnimatedContainer(
-              duration: SnapMotion.span(context, SnapMotion.short),
-              width: 48,
-              height: 28,
-              alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: on ? SnapPalette.of(context).fasting : colors.hairline,
-                borderRadius: BorderRadius.circular(SnapRadius.pill),
-              ),
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(color: colors.card, shape: BoxShape.circle),
-              ),
-            ),
+            value: on,
+            onChanged: onChange,
+            activeTrackColor: SnapPalette.of(context).fasting,
+            activeThumbColor: colors.card,
+            inactiveThumbColor: colors.card,
+            inactiveTrackColor: colors.hairline,
           ),
         ),
       ],

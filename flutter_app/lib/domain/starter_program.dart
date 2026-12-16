@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// An optional 14-day walk from a 12-hour window toward the goal.
 class StarterProgram {
   const StarterProgram._();
@@ -11,7 +13,7 @@ class StarterProgram {
       if (holdDay >= length) return length - 1;
       return holdDay;
     }
-    final days = DateTime(now.year, now.month, now.day).difference(DateTime(start.year, start.month, start.day)).inDays;
+    final days = DayKey.between(start, now);
     if (days < 0) return 0;
     if (days >= length) return length - 1;
     return days;

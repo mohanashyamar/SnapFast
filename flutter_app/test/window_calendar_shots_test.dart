@@ -16,6 +16,8 @@ import 'package:snapfast/data/db.dart';
 import 'package:snapfast/data/settings.dart';
 import 'package:snapfast/features/fasting_calendar_page.dart';
 import 'package:snapfast/state/providers.dart';
+import 'package:image/image.dart' as img;
+
 import 'package:snapfast/theme/palettes.dart';
 import 'package:snapfast/theme/tokens.dart';
 
@@ -44,19 +46,22 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    for (final dark in [false, true]) {
-      final tone = dark ? 'dark' : 'light';
-      await _onboarding(tester, dark: dark, dir: dir, tone: tone);
-      await _window(tester, dark: dark, dir: dir, tone: tone);
-      await _calendar(tester, dark: dark, dir: dir, tone: tone);
+    for (final palette in const ['sage', 'rose', 'sand']) {
+      for (final dark in [false, true]) {
+        final tone = '$palette-${dark ? 'dark' : 'light'}';
+        await _onboarding(tester, dark: dark, palette: palette, dir: dir, tone: tone);
+        await _window(tester, dark: dark, palette: palette, dir: dir, tone: tone);
+        await _calendar(tester, dark: dark, palette: palette, dir: dir, tone: tone);
+      }
     }
+    if (dir != null && dir.isNotEmpty) _grid(dir);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 400));
   });
 }
 
-Future<void> _onboarding(WidgetTester tester, {required bool dark, required String? dir, required String tone}) async {
-  await tester.pumpWidget(_app(Settings(onboarded: false, theme: dark ? 'dark' : 'light'), SnapFastDb.memory()));
+Future<void> _onboarding(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
+  await tester.pumpWidget(_app(Settings(onboarded: false, theme: dark ? 'dark' : 'light', palette: palette), SnapFastDb.memory()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
   expect(find.text('Welcome'), findsWidgets);
@@ -78,11 +83,12 @@ Future<void> _onboarding(WidgetTester tester, {required bool dark, required Stri
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _window(WidgetTester tester, {required bool dark, required String? dir, required String tone}) async {
+Future<void> _window(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
   final settings = Settings(
     onboarded: true,
     healthAck: true,
     theme: dark ? 'dark' : 'light',
+    palette: palette,
     anchorMeal: 'dinner',
     anchorMinute: 20 * 60,
     protocolId: '16:8',
@@ -96,17 +102,18 @@ Future<void> _window(WidgetTester tester, {required bool dark, required String? 
   final scrollable = find.byType(Scrollable).last;
   await tester.scrollUntilVisible(find.text('Which meal should stay put?'), 160, scrollable: scrollable);
   await tester.pump();
-  expect(find.text('Dinner stays at 20:00. The window wraps around it.'), findsOneWidget);
+  expect(find.text('Dinner closes the window at 20:00.'), findsOneWidget);
   await _shoot(tester, dir, 'window-$tone');
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _calendar(WidgetTester tester, {required bool dark, required String? dir, required String tone}) async {
+Future<void> _calendar(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
   final settings = Settings(
     onboarded: true,
     healthAck: true,
     theme: dark ? 'dark' : 'light',
+    palette: palette,
     observances: const {'nine-night'},
   );
   await tester.pumpWidget(_page(
@@ -149,7 +156,7 @@ Widget _page(Settings settings, Widget child) {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
         home: SnapPaletteScope(
-          palette: SnapPalette.sage,
+          palette: SnapPalettes.resolve(settings.palette, dark: dark),
           child: SnapCanvas(
             dark: dark,
             child: FTheme(
@@ -177,4 +184,28 @@ Future<void> _shoot(WidgetTester tester, String? dir, String name) async {
   final file = File('$dir/$name.png');
   file.parent.createSync(recursive: true);
   file.writeAsBytesSync(bytes.buffer.asUint8List());
+}
+
+void _grid(String dir) {
+  const rows = ['onboarding-welcome', 'window', 'calendar'];
+  const palettes = ['sage', 'rose', 'sand'];
+  const tones = ['light', 'dark'];
+  const cellWidth = 180;
+  final sample = img.decodePng(File('$dir/onboarding-welcome-sage-light.png').readAsBytesSync());
+  if (sample == null) return;
+  final cellHeight = (sample.height * cellWidth / sample.width).round();
+  final sheet = img.Image(width: cellWidth * palettes.length * tones.length, height: cellHeight * rows.length);
+  for (var row = 0; row < rows.length; row++) {
+    var column = 0;
+    for (final palette in palettes) {
+      for (final tone in tones) {
+        final shot = img.decodePng(File('$dir/${rows[row]}-$palette-$tone.png').readAsBytesSync());
+        if (shot == null) continue;
+        final scaled = img.copyResize(shot, width: cellWidth, height: cellHeight);
+        img.compositeImage(sheet, scaled, dstX: column * cellWidth, dstY: row * cellHeight);
+        column++;
+      }
+    }
+  }
+  File('$dir/grid.png').writeAsBytesSync(img.encodePng(sheet));
 }

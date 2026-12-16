@@ -5,17 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../domain/fasting.dart';
 import '../domain/platform_guidance.dart';
-import '../domain/rhythm.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
-import '../widgets/snap_scene.dart';
-import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
 
 /// First run is welcome, an optional quiet-mode screen, and the acknowledgement.
@@ -157,14 +153,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ],
             ),
           ),
-          if (step == 0)
-            Center(
-              child: TapTarget(
-                key: const Key('ob-just-start'),
-                onTap: () => _go(2),
-                child: const Center(child: Text('Just start', style: SnapType.label)),
-              ),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s2, SnapSpace.s5, SnapSpace.s4),
             child: Row(
@@ -208,57 +196,42 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _welcome() {
-    final ink = SnapPalette.of(context).fasting;
-    final paper = SnapColors.of(context).canvas;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [ink.withValues(alpha: 0.30), paper],
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-          final tall = constraints.maxHeight >= 520 && scale < 1.35;
-          final mark = tall ? 72.0 : 56.0;
-          // Two sentences can wrap. The ring stays one step under the first line.
-          final below = (56 * scale) + 56 + SnapSpace.s2 + SnapSpace.s3;
-          final above = mark + SnapSpace.s2 + (56 * scale) + SnapSpace.s4;
-          final room = constraints.maxHeight - above - below - 16;
-          final dial = room.clamp(96.0, 260.0);
-          final body = Padding(
-            padding: const EdgeInsets.fromLTRB(SnapSpace.s6, SnapSpace.s2, SnapSpace.s6, SnapSpace.s1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SnapMark(size: mark),
-                const SizedBox(height: SnapSpace.s2),
-                const Text('A quiet fasting timer and a meal camera.', style: SnapType.body, textAlign: TextAlign.center),
-                const SizedBox(height: SnapSpace.s4),
-                Center(
-                  child: StageDial(
-                    hours: 6,
-                    stages: Stage.values,
-                    finish: DialFinish.obsidian,
-                    headline: Stage.early.label,
-                    center: '6:00',
-                    onTap: _noop,
-                    size: dial,
-                  ),
-                ),
-                const SizedBox(height: SnapSpace.s2),
-                const Text('The window, a fixed meal, and body details can wait.', style: SnapType.body, textAlign: TextAlign.center),
-                const SizedBox(height: SnapSpace.s3),
-                SnapButton(variant: .ghost, onPress: _signIn, label: 'Already have an account? Sign in'),
-              ],
-            ),
-          );
-          if (tall) return SizedBox(height: constraints.maxHeight, child: body);
-          return SingleChildScrollView(child: body);
-        },
-      ),
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final ring = (constraints.maxHeight * 0.34).clamp(140.0, 240.0);
+        final body = Padding(
+          padding: const EdgeInsets.fromLTRB(SnapSpace.s6, SnapSpace.s4, SnapSpace.s6, SnapSpace.s2),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              WelcomeRing(size: ring),
+              const SizedBox(height: SnapSpace.s6),
+              const Text('A quiet fasting timer and a meal camera.', style: SnapType.stageTitle, textAlign: TextAlign.center),
+              const SizedBox(height: SnapSpace.s3),
+              Text(
+                'The window, a fixed meal, and body details can wait.',
+                style: SnapType.body.copyWith(color: colors.label),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: SnapSpace.s4),
+              TapTarget(
+                key: const Key('ob-just-start'),
+                onTap: () => _go(2),
+                child: Center(child: Text('Just start', style: SnapType.body.copyWith(color: palette.fasting, fontWeight: FontWeight.w600))),
+              ),
+              TapTarget(
+                key: const Key('ob-sign-in'),
+                onTap: _signIn,
+                child: Center(child: Text('Sign in', style: SnapType.body.copyWith(color: colors.label))),
+              ),
+            ],
+          ),
+        );
+        if (constraints.maxHeight < 520) return SingleChildScrollView(child: body);
+        return SizedBox(height: constraints.maxHeight, child: body);
+      },
     );
   }
 
@@ -270,21 +243,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       FSwitch(value: faith, label: const Text('Faith fasting'), description: const Text('A plain fast. No points, levels, or imagery.'), onChange: (v) => setState(() => faith = v)),
       FSwitch(value: gentleSupport, label: const Text('14 hour cap'), description: const Text('Keeps the fast inside a shorter day.'), onChange: (v) => setState(() => gentleSupport = v)),
       FSwitch(value: pregnant, label: const Text('Pregnancy'), description: const Text('Turns fasting targets off.'), onChange: (v) => setState(() => pregnant = v)),
-      const SizedBox(height: SnapSpace.s3),
-      Center(
-        child: StageDial(
-          hours: 6,
-          stages: RhythmRules.dialStages(gentle: gentle, cap: gentleSupport, faith: faith),
-          finish: DialFinish.obsidian,
-          headline: gentle || faith ? 'Fasting' : Stage.early.label,
-          center: gentle || faith ? 'Fasting' : '6:00',
-          gentle: gentle,
-          faith: faith,
-          cap: gentleSupport,
-          onTap: _noop,
-          size: 140,
-        ),
-      ),
     ]);
   }
 
@@ -304,4 +262,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-void _noop() {}
+/// A palette ring with no clock and no stage names.
+class WelcomeRing extends StatelessWidget {
+  const WelcomeRing({super.key, required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        key: const Key('ob-hero'),
+        painter: _WelcomeRingPainter(fasting: palette.fasting, meal: palette.meal),
+      ),
+    );
+  }
+}
+
+class _WelcomeRingPainter extends CustomPainter {
+  _WelcomeRingPainter({required this.fasting, required this.meal});
+
+  final Color fasting;
+  final Color meal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.08;
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = SweepGradient(
+        colors: [fasting, meal, fasting],
+      ).createShader(rect);
+    canvas.drawArc(rect.deflate(stroke), -1.2, 5.2, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(_WelcomeRingPainter oldDelegate) => oldDelegate.fasting != fasting || oldDelegate.meal != meal;
+}

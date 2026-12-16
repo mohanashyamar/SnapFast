@@ -28,26 +28,26 @@ class RhythmPlan {
     final status = FastingEngine.status(input, now);
     if (status.fastingOff) {
       final start = DateTime(now.year, now.month, now.day);
-      return PlannedWindow(open: true, opens: start, closes: start.add(const Duration(days: 1)), off: true, lowDay: false);
+      return PlannedWindow(open: true, opens: start, closes: DayKey.shift(start, 1), off: true, lowDay: false);
     }
     if (Protocol.of(input.protocolId) == Protocol.fiveTwo) {
       final start = DateTime(now.year, now.month, now.day);
-      return PlannedWindow(open: true, opens: start, closes: start.add(const Duration(days: 1)), off: false, lowDay: status.isLowDay);
+      return PlannedWindow(open: true, opens: start, closes: DayKey.shift(start, 1), off: false, lowDay: status.isLowDay);
     }
     final eatMinutes = (24 - FastingEngine.fastHours(input)) * 60;
     var start = DateTime(now.year, now.month, now.day).add(Duration(minutes: input.eatingStartMinute));
-    if (start.isAfter(now)) start = start.subtract(const Duration(days: 1));
+    if (start.isAfter(now)) start = DayKey.shift(start, -1);
     final end = start.add(Duration(minutes: eatMinutes));
     if (now.isBefore(end)) {
       return PlannedWindow(open: true, opens: start, closes: end, off: false, lowDay: false);
     }
-    final next = start.add(const Duration(days: 1));
+    final next = DayKey.shift(start, 1);
     return PlannedWindow(open: false, opens: next, closes: next.add(Duration(minutes: eatMinutes)), off: false, lowDay: false);
   }
 
   static FaithSpan faithSpan(DateTime now, SunTimes today, SunTimes tomorrow) {
     if (now.isBefore(today.suhoorEnds)) {
-      return FaithSpan(open: true, opens: today.iftar.subtract(const Duration(days: 1)), closes: today.suhoorEnds);
+      return FaithSpan(open: true, opens: DayKey.shift(today.iftar, -1), closes: today.suhoorEnds);
     }
     if (now.isBefore(today.iftar)) {
       return FaithSpan(open: false, opens: today.iftar, closes: tomorrow.suhoorEnds);

@@ -90,8 +90,8 @@ void main() {
     await _reveal(tester, find.text('Fasting & Eating Window'));
     await tester.tap(find.text('Fasting & Eating Window'));
     await tester.pumpAndSettle();
-    await _reveal(tester, find.text('+1 h'));
-    await tester.tap(find.text('+1 h'));
+    await _reveal(tester, find.byKey(const Key('window-later')));
+    await tester.tap(find.byKey(const Key('window-later')));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.eatingStartMinute, 13 * 60);
     await tester.tap(find.byIcon(FLucideIcons.chevronLeft));

@@ -13,7 +13,6 @@ import '../data/settings.dart';
 import '../domain/cuisine.dart';
 import '../domain/nutrients.dart';
 import '../data/db.dart';
-import '../domain/anchor_window.dart';
 import '../domain/fasting.dart';
 import '../domain/presets.dart';
 import '../domain/prayer.dart';
@@ -614,64 +613,17 @@ class FastingSettingsPage extends ConsumerWidget {
         const SizedBox(height: 8),
         const AnchorMealCard(),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) {
-                if (s.anchorMeal.isEmpty) {
-                  return s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440);
-                }
-                return s.copyWith(anchorMinute: AnchorWindow.nudge(s.anchorMinute, -2), anchorShiftMinutes: 0, anchorShiftDay: 0);
-              }),
-              child: Text(calm ? 'Earlier' : '-1 h'),
-            ),
-            Text(calm ? 'Window start' : 'Window starts ${meClock(settings.fasting.eatingStartMinute)}', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) {
-                if (s.anchorMeal.isEmpty) {
-                  return s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440);
-                }
-                return s.copyWith(anchorMinute: AnchorWindow.nudge(s.anchorMinute, 2), anchorShiftMinutes: 0, anchorShiftDay: 0);
-              }),
-              child: Text(calm ? 'Later' : '+1 h'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget - 250).clamp(250, 5000))),
-              child: const Text('Goal −'),
-            ),
-            Text(calm ? 'Water goal' : '${settings.waterTarget} ml', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget + 250).clamp(250, 5000))),
-              child: const Text('Goal +'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
         Text(
           settings.faith
               ? 'The window follows suhoor and iftar. A pause is not a miss.'
               : settings.gentle
                   ? 'Shift the window gently. Numbers stay tucked away.'
-                  : 'Each step moves the window by an hour, or the water goal by 250 ml.',
+                  : 'The bar is the day. Drag the pin, or nudge it by half an hour.',
           style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.35),
         ),
         const SizedBox(height: 8),
         const RhythmPlanCard(showShift: false),
+        const SizedBox(height: 72),
         const SizedBox(height: 8),
         Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
         Wrap(
