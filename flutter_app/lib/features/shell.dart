@@ -43,7 +43,7 @@ class _Bar extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(32),
-        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 22, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: colors.lift.withValues(alpha: colors.dark ? 0.28 : 0.14), blurRadius: 22)],
       ),
       child: SafeArea(
         top: false,
@@ -166,7 +166,7 @@ class _SnapButtonState extends State<_SnapButton> {
               color: palette.fasting,
               shape: BoxShape.circle,
               border: Border.all(color: SnapColors.of(context).canvas, width: 4),
-              boxShadow: [BoxShadow(color: palette.fasting.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 8))],
+              boxShadow: [BoxShadow(color: palette.fasting.withValues(alpha: 0.28), blurRadius: 18)],
             ),
             child: SizedBox(
               width: 58,

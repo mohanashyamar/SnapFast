@@ -46,12 +46,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    for (final palette in const ['sage', 'rose', 'sand']) {
-      for (final dark in [false, true]) {
-        final tone = '$palette-${dark ? 'dark' : 'light'}';
-        await _onboarding(tester, dark: dark, palette: palette, dir: dir, tone: tone);
-        await _window(tester, dark: dark, palette: palette, dir: dir, tone: tone);
-        await _calendar(tester, dark: dark, palette: palette, dir: dir, tone: tone);
+    for (final gentle in [false, true]) {
+      for (final palette in const ['sage', 'rose', 'sand']) {
+        for (final dark in [false, true]) {
+          final tone = '${gentle ? 'gentle-' : ''}$palette-${dark ? 'dark' : 'light'}';
+          await _onboarding(tester, dark: dark, palette: palette, gentle: gentle, dir: dir, tone: tone);
+          await _window(tester, dark: dark, palette: palette, gentle: gentle, dir: dir, tone: tone);
+          await _calendar(tester, dark: dark, palette: palette, gentle: gentle, dir: dir, tone: tone);
+        }
       }
     }
     if (dir != null && dir.isNotEmpty) _grid(dir);
@@ -60,8 +62,8 @@ void main() {
   });
 }
 
-Future<void> _onboarding(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
-  await tester.pumpWidget(_app(Settings(onboarded: false, theme: dark ? 'dark' : 'light', palette: palette), SnapFastDb.memory()));
+Future<void> _onboarding(WidgetTester tester, {required bool dark, required String palette, required bool gentle, required String? dir, required String tone}) async {
+  await tester.pumpWidget(_app(Settings(onboarded: false, theme: dark ? 'dark' : 'light', palette: palette, gentle: gentle), SnapFastDb.memory()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
   expect(find.text('Welcome'), findsWidgets);
@@ -83,12 +85,13 @@ Future<void> _onboarding(WidgetTester tester, {required bool dark, required Stri
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _window(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
+Future<void> _window(WidgetTester tester, {required bool dark, required String palette, required bool gentle, required String? dir, required String tone}) async {
   final settings = Settings(
     onboarded: true,
     healthAck: true,
     theme: dark ? 'dark' : 'light',
     palette: palette,
+    gentle: gentle,
     anchorMeal: 'dinner',
     anchorMinute: 20 * 60,
     protocolId: '16:8',
@@ -100,20 +103,23 @@ Future<void> _window(WidgetTester tester, {required bool dark, required String p
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 200));
   final scrollable = find.byType(Scrollable).last;
-  await tester.scrollUntilVisible(find.text('Which meal should stay put?'), 160, scrollable: scrollable);
+  await tester.scrollUntilVisible(find.byKey(const Key('window-timeline')), 160, scrollable: scrollable);
   await tester.pump();
-  expect(find.text('Dinner closes the window at 20:00.'), findsOneWidget);
+  expect(find.text(gentle ? 'The evening meal closes the window.' : 'Dinner closes the window at 20:00.'), findsOneWidget);
+  if (gentle) expect(find.textContaining('20:00'), findsNothing);
+  expect(find.text('DEBUG'), findsNothing);
   await _shoot(tester, dir, 'window-$tone');
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _calendar(WidgetTester tester, {required bool dark, required String palette, required String? dir, required String tone}) async {
+Future<void> _calendar(WidgetTester tester, {required bool dark, required String palette, required bool gentle, required String? dir, required String tone}) async {
   final settings = Settings(
     onboarded: true,
     healthAck: true,
     theme: dark ? 'dark' : 'light',
     palette: palette,
+    gentle: gentle,
     observances: const {'nine-night'},
   );
   await tester.pumpWidget(_page(
@@ -187,24 +193,29 @@ Future<void> _shoot(WidgetTester tester, String? dir, String name) async {
 }
 
 void _grid(String dir) {
-  const rows = ['onboarding-welcome', 'window', 'calendar'];
+  const screens = ['onboarding-welcome', 'onboarding-modes', 'onboarding-acknowledgement', 'window', 'calendar'];
+  const moods = ['', 'gentle-'];
   const palettes = ['sage', 'rose', 'sand'];
-  const tones = ['light', 'dark'];
+  const themes = ['light', 'dark'];
   const cellWidth = 180;
   final sample = img.decodePng(File('$dir/onboarding-welcome-sage-light.png').readAsBytesSync());
   if (sample == null) return;
   final cellHeight = (sample.height * cellWidth / sample.width).round();
-  final sheet = img.Image(width: cellWidth * palettes.length * tones.length, height: cellHeight * rows.length);
-  for (var row = 0; row < rows.length; row++) {
-    var column = 0;
-    for (final palette in palettes) {
-      for (final tone in tones) {
-        final shot = img.decodePng(File('$dir/${rows[row]}-$palette-$tone.png').readAsBytesSync());
-        if (shot == null) continue;
-        final scaled = img.copyResize(shot, width: cellWidth, height: cellHeight);
-        img.compositeImage(sheet, scaled, dstX: column * cellWidth, dstY: row * cellHeight);
-        column++;
+  final sheet = img.Image(width: cellWidth * palettes.length * themes.length, height: cellHeight * screens.length * moods.length);
+  var row = 0;
+  for (final screen in screens) {
+    for (final mood in moods) {
+      var column = 0;
+      for (final palette in palettes) {
+        for (final theme in themes) {
+          final shot = img.decodePng(File('$dir/$screen-$mood$palette-$theme.png').readAsBytesSync());
+          if (shot == null) continue;
+          final scaled = img.copyResize(shot, width: cellWidth, height: cellHeight);
+          img.compositeImage(sheet, scaled, dstX: column * cellWidth, dstY: row * cellHeight);
+          column++;
+        }
       }
+      row++;
     }
   }
   File('$dir/grid.png').writeAsBytesSync(img.encodePng(sheet));

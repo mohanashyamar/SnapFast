@@ -37,6 +37,7 @@ class RhythmPlanCard extends ConsumerWidget {
       tomorrowSun: tomorrowSun,
     );
     return HairlineCard(
+      soft: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

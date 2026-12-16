@@ -35,6 +35,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final page = PageController();
 
   @override
+  void initState() {
+    super.initState();
+    final settings = ref.read(settingsProvider);
+    gentle = settings.gentle;
+    faith = settings.faith;
+    gentleSupport = settings.gentleSupport;
+    pregnant = settings.pregnant;
+  }
+
+  @override
   void dispose() {
     page.dispose();
     super.dispose();

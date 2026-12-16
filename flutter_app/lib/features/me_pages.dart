@@ -618,7 +618,7 @@ class FastingSettingsPage extends ConsumerWidget {
               ? 'The window follows suhoor and iftar. A pause is not a miss.'
               : settings.gentle
                   ? 'Shift the window gently. Numbers stay tucked away.'
-                  : 'The bar is the day. Drag the pin, or nudge it by half an hour.',
+                  : 'The dial is the day. Drag the pin, or nudge it by half an hour.',
           style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.35),
         ),
         const SizedBox(height: 8),

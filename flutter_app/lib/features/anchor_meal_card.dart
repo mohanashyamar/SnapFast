@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,7 +196,7 @@ class _Step extends StatelessWidget {
   }
 }
 
-/// A day as one bar. Fasting and eating use the palette. The pin is the meal.
+/// A 24-hour dial. Fasting and eating use the palette. The pin is the meal.
 class WindowTimeline extends StatelessWidget {
   const WindowTimeline({super.key, required this.start, required this.eatMinutes, required this.pin, required this.onPin});
 
@@ -213,24 +214,26 @@ class WindowTimeline extends StatelessWidget {
       label: 'Eating window',
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          return GestureDetector(
-            key: const Key('window-timeline'),
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (details) => onPin(_minute(details.localPosition.dx, width)),
-            onHorizontalDragUpdate: (details) => onPin(_minute(details.localPosition.dx, width)),
-            child: SizedBox(
-              height: 56,
-              width: width,
-              child: CustomPaint(
-                painter: _TimelinePainter(
-                  start: start,
-                  eat: eatMinutes,
-                  pin: pin,
-                  fasting: palette.fasting,
-                  meal: palette.meal,
-                  ink: palette.ink,
-                  card: colors.card,
+          final side = math.min(constraints.maxWidth, 220.0);
+          return Center(
+            child: GestureDetector(
+              key: const Key('window-timeline'),
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (details) => onPin(_minute(details.localPosition, side)),
+              onPanUpdate: (details) => onPin(_minute(details.localPosition, side)),
+              child: SizedBox(
+                width: side,
+                height: side,
+                child: CustomPaint(
+                  painter: _DialPainter(
+                    start: start,
+                    eat: eatMinutes,
+                    pin: pin,
+                    fasting: palette.fasting,
+                    meal: palette.meal,
+                    ink: palette.ink,
+                    card: colors.card,
+                  ),
                 ),
               ),
             ),
@@ -240,15 +243,17 @@ class WindowTimeline extends StatelessWidget {
     );
   }
 
-  int _minute(double dx, double width) {
-    if (width <= 0) return 0;
-    final raw = dx.clamp(0, width) / width * 1440;
+  int _minute(Offset local, double side) {
+    final delta = local - Offset(side / 2, side / 2);
+    var angle = math.atan2(delta.dx, -delta.dy);
+    if (angle < 0) angle += math.pi * 2;
+    final raw = angle / (math.pi * 2) * 1440;
     return AnchorWindow.mod((raw / 30).round() * 30);
   }
 }
 
-class _TimelinePainter extends CustomPainter {
-  _TimelinePainter({
+class _DialPainter extends CustomPainter {
+  _DialPainter({
     required this.start,
     required this.eat,
     required this.pin,
@@ -268,38 +273,40 @@ class _TimelinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bar = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, (size.height - 16) / 2, size.width, 16),
-      const Radius.circular(8),
+    final stroke = size.width * 0.08;
+    final arc = (Offset.zero & size).deflate(stroke);
+    canvas.drawArc(
+      arc,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = fasting.withValues(alpha: 0.45),
     );
-    canvas.drawRRect(bar, Paint()..color = fasting.withValues(alpha: 0.45));
     if (eat > 0 && eat < 1440) {
-      final paint = Paint()..color = meal;
-      final end = start + eat;
-      if (end <= 1440) {
-        canvas.drawRRect(_span(size, start, end), paint);
-      } else {
-        canvas.drawRRect(_span(size, start, 1440), paint);
-        canvas.drawRRect(_span(size, 0, end - 1440), paint);
-      }
+      canvas.drawArc(
+        arc,
+        -math.pi / 2 + (AnchorWindow.mod(start) / 1440) * math.pi * 2,
+        (eat / 1440) * math.pi * 2,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..strokeCap = StrokeCap.round
+          ..color = meal,
+      );
     }
-    final cx = (AnchorWindow.mod(pin) / 1440) * size.width;
-    final center = Offset(cx.clamp(10, size.width - 10), size.height / 2);
-    canvas.drawCircle(center, 11, Paint()..color = ink);
-    canvas.drawCircle(center, 6, Paint()..color = card);
-  }
-
-  RRect _span(Size size, int from, int to) {
-    final left = from / 1440 * size.width;
-    final right = to / 1440 * size.width;
-    return RRect.fromRectAndRadius(
-      Rect.fromLTRB(left, (size.height - 16) / 2, right, (size.height + 16) / 2),
-      const Radius.circular(8),
-    );
+    final pinAngle = -math.pi / 2 + (AnchorWindow.mod(pin) / 1440) * math.pi * 2;
+    final radius = (size.width - stroke) / 2;
+    final pinCenter = size.center(Offset.zero) + Offset(math.cos(pinAngle), math.sin(pinAngle)) * radius;
+    canvas.drawCircle(pinCenter, stroke * 0.7, Paint()..color = ink);
+    canvas.drawCircle(pinCenter, stroke * 0.36, Paint()..color = card);
   }
 
   @override
-  bool shouldRepaint(_TimelinePainter oldDelegate) =>
+  bool shouldRepaint(_DialPainter oldDelegate) =>
       oldDelegate.start != start || oldDelegate.eat != eat || oldDelegate.pin != pin || oldDelegate.fasting != fasting || oldDelegate.meal != meal;
 }
 

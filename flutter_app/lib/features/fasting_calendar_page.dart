@@ -76,6 +76,7 @@ class _FastingCalendarPageState extends ConsumerState<FastingCalendarPage> {
         ],
         HairlineCard(
           key: const Key('calendar-today'),
+          soft: true,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
