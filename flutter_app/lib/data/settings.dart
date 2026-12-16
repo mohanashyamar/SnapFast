@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../debug_log.dart';
 import '../domain/anchor_window.dart';
+import '../domain/fast_clock.dart';
+import '../domain/fast_resume.dart';
 import '../domain/fasting.dart';
 import '../domain/targets.dart';
 
@@ -11,9 +14,28 @@ Set<String> _stringSet(Object? raw) {
   return const {};
 }
 
+int? _asInt(Object? raw) {
+  if (raw is num) return raw.toInt();
+  if (raw is String) return int.tryParse(raw.trim());
+  return null;
+}
+
+double? _asDouble(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  if (raw is String) return double.tryParse(raw.trim());
+  return null;
+}
+
+String _asText(Object? raw, String fallback) => raw is String ? raw : fallback;
+
 Set<int> _intSet(Object? raw) {
-  if (raw is List) return raw.whereType<num>().map((e) => e.toInt()).toSet();
+  if (raw is List) return raw.map(_asInt).whereType<int>().toSet();
   return const {};
+}
+
+Set<int> _lowDays(Object? raw) {
+  if (raw is! List) return const {1, 4};
+  return raw.map(_asInt).whereType<int>().toSet();
 }
 
 class Settings {
@@ -41,9 +63,9 @@ class Settings {
     this.ramadanMode = 'auto',
     this.cityId = 'Dubai',
     this.pregnant = false,
-    this.weightKg = 70,
-    this.heightCm = 170,
-    this.age = 30,
+    this.weightKg,
+    this.heightCm,
+    this.age,
     this.bodyKnown = false,
     this.sex = 'male',
     this.goal = 'maintain',
@@ -123,9 +145,9 @@ class Settings {
   final String ramadanMode;
   final String cityId;
   final bool pregnant;
-  final double weightKg;
-  final double heightCm;
-  final int age;
+  final double? weightKg;
+  final double? heightCm;
+  final int? age;
   final bool bodyKnown;
   final String sex;
   final String goal;
@@ -184,9 +206,6 @@ class Settings {
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
 
-  /// True only after someone saves weight, height, and age. A skipped first run stays false.
-  bool get hasBody => bodyKnown && weightKg >= 30 && heightCm >= 120 && age >= 16;
-
   /// Window open minute. An anchor meal wraps the window. A shift applies on its day only.
   int eatingStartFor(DateTime now) {
     if (anchorMeal.isEmpty) return eatingStartMinute;
@@ -214,10 +233,16 @@ class Settings {
         pregnant: pregnant,
       );
 
-  Profile get profile => Profile(
-        weightKg: weightKg,
-        heightCm: heightCm,
-        age: age,
+  /// Null when the person skipped body, so targets are not invented from 70 kg, 170 cm, and age 30.
+  Profile? get profile {
+    final weight = weightKg;
+    final height = heightCm;
+    final years = age;
+    if (weight == null || height == null || years == null) return null;
+    return Profile(
+        weightKg: weight,
+        heightCm: height,
+        age: years,
         sex: sex == 'female' ? Sex.female : Sex.male,
         goal: switch (goal) {
           'lose' => Goal.lose,
@@ -232,6 +257,13 @@ class Settings {
           _ => Activity.light,
         },
       );
+  }
+
+  /// True only after a real body is stored. A skipped first run stays empty.
+  bool get hasBody {
+    final known = profile;
+    return known != null && known.valid;
+  }
 
   int scansUsedOn(DateTime day) {
     final key = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -319,6 +351,7 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    bool clearBody = false,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -344,10 +377,10 @@ class Settings {
       ramadanMode: ramadanMode ?? this.ramadanMode,
       cityId: cityId ?? this.cityId,
       pregnant: pregnant ?? this.pregnant,
-      weightKg: weightKg ?? this.weightKg,
-      heightCm: heightCm ?? this.heightCm,
-      age: age ?? this.age,
-      bodyKnown: bodyKnown ?? this.bodyKnown,
+      weightKg: clearBody ? null : weightKg ?? this.weightKg,
+      heightCm: clearBody ? null : heightCm ?? this.heightCm,
+      age: clearBody ? null : age ?? this.age,
+      bodyKnown: clearBody ? false : bodyKnown ?? this.bodyKnown,
       sex: sex ?? this.sex,
       goal: goal ?? this.goal,
       activity: activity ?? this.activity,
@@ -404,7 +437,8 @@ class Settings {
     );
   }
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() {
+    final map = <String, Object?>{
         'onboarded': onboarded,
         'healthAck': healthAck,
         'gentle': gentle,
@@ -486,88 +520,93 @@ class Settings {
         'restMode': restMode,
         'crashReports': crashReports,
       };
+    if (weightKg == null) map.remove('wKg');
+    if (heightCm == null) map.remove('hCm');
+    if (age == null) map.remove('age');
+    return map;
+  }
 
   static Settings fromJson(Map<String, Object?> o) {
-    final days = o['lowDays'];
+    final share = o['circleShare'];
     return Settings(
       onboarded: o['onboarded'] == true,
       healthAck: o['healthAck'] == true,
       gentle: o['gentle'] == true,
       gentleSupport: o['gentleSupport'] == true,
       faith: o['faith'] == true,
-      protocolId: o['protocol'] as String? ?? '16:8',
-      customFastHours: (o['customFast'] as num?)?.toInt() ?? 16,
-      eatingStartMinute: (o['eatStart'] as num?)?.toInt() ?? 12 * 60,
-      anchorMeal: o['anchorMeal'] as String? ?? '',
-      anchorMinute: (o['anchorMinute'] as num?)?.toInt() ?? 20 * 60,
-      anchorShiftMinutes: (o['anchorShiftMinutes'] as num?)?.toInt() ?? 0,
-      anchorShiftDay: (o['anchorShiftDay'] as num?)?.toInt() ?? 0,
-      calorieTarget: (o['kcal'] as num?)?.toInt() ?? 2000,
-      proteinTarget: (o['p'] as num?)?.toInt() ?? 120,
-      carbTarget: (o['c'] as num?)?.toInt() ?? 200,
-      fatTarget: (o['f'] as num?)?.toInt() ?? 60,
-      lowDayCalories: (o['lowKcal'] as num?)?.toInt() ?? 500,
-      lowDays: days is List ? days.map((e) => (e as num).toInt()).toSet() : const {1, 4},
-      waterTarget: (o['waterTarget'] as num?)?.toInt() ?? 2500,
-      theme: o['theme'] as String? ?? 'dark',
-      ramadanMode: o['ramadan'] as String? ?? 'auto',
-      cityId: o['city'] as String? ?? 'Dubai',
+      protocolId: _asText(o['protocol'], '16:8'),
+      customFastHours: _asInt(o['customFast']) ?? 16,
+      eatingStartMinute: _asInt(o['eatStart']) ?? 12 * 60,
+      anchorMeal: _asText(o['anchorMeal'], ''),
+      anchorMinute: _asInt(o['anchorMinute']) ?? 20 * 60,
+      anchorShiftMinutes: _asInt(o['anchorShiftMinutes']) ?? 0,
+      anchorShiftDay: _asInt(o['anchorShiftDay']) ?? 0,
+      calorieTarget: _asInt(o['kcal']) ?? 2000,
+      proteinTarget: _asInt(o['p']) ?? 120,
+      carbTarget: _asInt(o['c']) ?? 200,
+      fatTarget: _asInt(o['f']) ?? 60,
+      lowDayCalories: _asInt(o['lowKcal']) ?? 500,
+      lowDays: _lowDays(o['lowDays']),
+      waterTarget: _asInt(o['waterTarget']) ?? 2500,
+      theme: _asText(o['theme'], 'dark'),
+      ramadanMode: _asText(o['ramadan'], 'auto'),
+      cityId: _asText(o['city'], 'Dubai'),
       pregnant: o['pregBf'] == true,
-      weightKg: (o['wKg'] as num?)?.toDouble() ?? 70,
-      heightCm: (o['hCm'] as num?)?.toDouble() ?? 170,
-      age: (o['age'] as num?)?.toInt() ?? 30,
+      weightKg: o.containsKey('wKg') ? _asDouble(o['wKg']) : null,
+      heightCm: o.containsKey('hCm') ? _asDouble(o['hCm']) : null,
+      age: o.containsKey('age') ? _asInt(o['age']) : null,
       bodyKnown: o.containsKey('bodyKnown') ? o['bodyKnown'] == true : o.containsKey('wKg'),
-      sex: o['sex'] as String? ?? 'male',
-      goal: o['goal'] as String? ?? 'maintain',
-      activity: o['act'] as String? ?? 'light',
-      activeFastStartMs: (o['activeFastStartMs'] as num?)?.toInt() ?? 0,
-      scansToday: (o['scansToday'] as num?)?.toInt() ?? 0,
-      scansDay: o['scansDay'] as String? ?? '',
+      sex: _asText(o['sex'], 'male'),
+      goal: _asText(o['goal'], 'maintain'),
+      activity: _asText(o['act'], 'light'),
+      activeFastStartMs: _asInt(o['activeFastStartMs']) ?? 0,
+      scansToday: _asInt(o['scansToday']) ?? 0,
+      scansDay: _asText(o['scansDay'], ''),
       premium: o['premium'] == true,
       visionConsent: o['visionConsent'] == true,
-      reflection: o['reflection'] as String? ?? '',
-      palette: o['palette'] as String? ?? 'sage',
-      cuisineId: o['cuisine'] as String? ?? '',
+      reflection: _asText(o['reflection'], ''),
+      palette: _asText(o['palette'], 'sage'),
+      cuisineId: _asText(o['cuisine'], ''),
       regions: _stringSet(o['regions']),
       foodPrefs: _stringSet(o['foodPrefs']),
       observances: _stringSet(o['observances']),
-      quizWake: (o['quizWake'] as num?)?.toInt() ?? 7 * 60,
-      quizExp: o['quizExp'] as String? ?? 'new',
-      quizMain: o['quizMain'] as String? ?? 'lunch',
-      repairWeek: (o['repairWeek'] as num?)?.toInt() ?? 0,
-      repairsUsed: (o['repairsUsed'] as num?)?.toInt() ?? 0,
+      quizWake: _asInt(o['quizWake']) ?? 7 * 60,
+      quizExp: _asText(o['quizExp'], 'new'),
+      quizMain: _asText(o['quizMain'], 'lunch'),
+      repairWeek: _asInt(o['repairWeek']) ?? 0,
+      repairsUsed: _asInt(o['repairsUsed']) ?? 0,
       repairedDays: _intSet(o['repairedDays']),
       remindersOn: o['reminders'] == true,
       hydrationReminders: o['hydrationReminders'] == true,
       quietHoursOn: o['quietHoursOn'] == true,
-      quietStartMinute: (o['quietStartMinute'] as num?)?.toInt() ?? 22 * 60,
-      quietEndMinute: (o['quietEndMinute'] as num?)?.toInt() ?? 7 * 60,
+      quietStartMinute: _asInt(o['quietStartMinute']) ?? 22 * 60,
+      quietEndMinute: _asInt(o['quietEndMinute']) ?? 7 * 60,
       materialYou: o['materialYou'] == true,
       healthSync: o['healthSync'] == true,
-      healthLastSyncMs: (o['healthLastSyncMs'] as num?)?.toInt() ?? 0,
-      wearLastSyncMs: (o['wearLastSyncMs'] as num?)?.toInt() ?? 0,
-      premiumSource: o['premiumSource'] as String? ?? '',
+      healthLastSyncMs: _asInt(o['healthLastSyncMs']) ?? 0,
+      wearLastSyncMs: _asInt(o['wearLastSyncMs']) ?? 0,
+      premiumSource: _asText(o['premiumSource'], ''),
       haptics: o['haptics'] != false,
-      dialFinish: o['dialFinish'] as String? ?? 'obsidian',
-      rhythmSeen: (o['rhythmSeen'] as num?)?.toInt() ?? 0,
+      dialFinish: _asText(o['dialFinish'], 'obsidian'),
+      rhythmSeen: _asInt(o['rhythmSeen']) ?? 0,
       weightUnit: o['weightUnit'] == 'lb' ? 'lb' : 'kg',
       restDays: _intSet(o['restDays']),
-      savedPresets: o['savedPresets'] as String? ?? '',
-      weekPlan: o['weekPlan'] as String? ?? '',
+      savedPresets: _asText(o['savedPresets'], ''),
+      weekPlan: _asText(o['weekPlan'], ''),
       weekPlanOn: o['weekPlanOn'] == true,
       stageAlerts: o['stageAlerts'] == true,
-      lessonsStartMs: (o['lessonsStartMs'] as num?)?.toInt() ?? 0,
+      lessonsStartMs: _asInt(o['lessonsStartMs']) ?? 0,
       programOn: o['programOn'] == true,
-      programStartMs: (o['programStartMs'] as num?)?.toInt() ?? 0,
+      programStartMs: _asInt(o['programStartMs']) ?? 0,
       programPaused: o['programPaused'] == true,
-      programHoldDay: (o['programHoldDay'] as num?)?.toInt() ?? 0,
-      programEase: (o['programEase'] as num?)?.toInt() ?? 0,
+      programHoldDay: _asInt(o['programHoldDay']) ?? 0,
+      programEase: _asInt(o['programEase']) ?? 0,
       coachConsent: o['coachConsent'] == true,
       showNutrients: o['showNutrients'] != false,
       measureUnit: o['measureUnit'] == 'in' ? 'in' : 'cm',
-      recipePlan: o['recipePlan'] as String? ?? '',
-      challengePlan: o['challengePlan'] as String? ?? '',
-      circleShare: const {'off', 'fasting', 'finished', 'both'}.contains(o['circleShare']) ? o['circleShare'] as String : 'off',
+      recipePlan: _asText(o['recipePlan'], ''),
+      challengePlan: _asText(o['challengePlan'], ''),
+      circleShare: share is String && const {'off', 'fasting', 'finished', 'both'}.contains(share) ? share : 'off',
       restMode: o['restMode'] == true,
       crashReports: o['crashReports'] == true,
     );
@@ -588,15 +627,42 @@ class PrefsSettingsStore implements SettingsStore {
   PrefsSettingsStore(this.prefs);
   final SharedPreferences prefs;
   static const key = 'snapfast.settings';
+  static const fastKey = 'snapfast.fast';
 
   Settings load() {
+    final mark = FastMark.decode(prefs.getString(fastKey));
+    final settings = _readBlob();
+    final start = FastMark.apply(settings.activeFastStartMs, mark);
+    FastClock.remember(startUtcMs: start, elapsedAtStart: mark.elapsedAtStart);
+    if (start == settings.activeFastStartMs) return settings;
+    return settings.copyWith(activeFastStartMs: start);
+  }
+
+  Settings _readBlob() {
     final raw = prefs.getString(key);
     if (raw == null || raw.isEmpty) return const Settings();
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map) return const Settings();
-    return Settings.fromJson(Map<String, Object?>.from(decoded));
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const Settings();
+      return Settings.fromJson(Map<String, Object?>.from(decoded));
+    } catch (error) {
+      debugNote('settings', error);
+      return const Settings();
+    }
   }
 
   @override
-  Future<void> save(Settings settings) => prefs.setString(key, jsonEncode(settings.toJson()));
+  Future<void> save(Settings settings) async {
+    // The small fast mark is written first. A kill between the two writes
+    // still knows whether a fast is open.
+    final FastMark mark;
+    if (settings.activeFastStartMs > 0) {
+      mark = FastMark.open(settings.activeFastStartMs, elapsedAtStart: FastClock.capture(settings.activeFastStartMs));
+    } else {
+      FastClock.remember(startUtcMs: 0, elapsedAtStart: null);
+      mark = const FastMark.closed();
+    }
+    await prefs.setString(fastKey, mark.encode());
+    await prefs.setString(key, jsonEncode(settings.toJson()));
+  }
 }

@@ -70,10 +70,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           gentle: gentle,
           gentleSupport: gentleSupport,
           pregnant: pregnant,
+          clearBody: true,
           bodyKnown: false,
-          weightKg: 0,
-          heightCm: 0,
-          age: 0,
         ));
     if (mounted) context.go('/today');
   }

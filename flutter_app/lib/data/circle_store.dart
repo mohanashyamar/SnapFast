@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../debug_log.dart';
 import '../domain/circles.dart';
+import '../domain/sync_outbox.dart';
 import 'account.dart';
 
 abstract class CircleStore {
@@ -174,10 +175,11 @@ class MemoryCircleStore implements CircleStore {
 }
 
 class FirestoreCircleStore implements CircleStore {
-  FirestoreCircleStore(this.accounts, {this._firestore, Random? random}) : _random = random ?? Random.secure();
+  FirestoreCircleStore(this.accounts, {this._firestore, this.queue, Random? random}) : _random = random ?? Random.secure();
 
   final AccountService accounts;
   final FirebaseFirestore? _firestore;
+  final SyncQueue? queue;
   final Random _random;
 
   @override
@@ -238,22 +240,38 @@ class FirestoreCircleStore implements CircleStore {
       });
 
   @override
-  Future<CircleView> publish(CirclePulse pulse) => _guard(() async {
-        final uid = _uid;
+  Future<CircleView> publish(CirclePulse pulse) {
+    final uid = _uid;
+    return _durable(
+      id: 'pulse:${uid ?? 'signed-out'}',
+      kind: 'pulse',
+      body: Map<String, Object?>.from(pulse.toMap()),
+      send: () async {
         final circleId = uid == null ? null : await _membership(uid);
         if (uid == null || circleId == null) return CircleView.offlineView;
         await _db.collection('circles').doc(circleId).collection('pulses').doc(uid).set(pulse.toMap());
         return _read(circleId);
-      });
+      },
+    );
+  }
 
   @override
-  Future<CircleView> cheer(String toUid) => _guard(() async {
-        final uid = _uid;
+  Future<CircleView> cheer(String toUid) {
+    final uid = _uid;
+    final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final id = 'cheer:${uid ?? 'signed-out'}:$toUid:$stamp';
+    return _durable(
+      id: id,
+      kind: 'cheer',
+      body: {'fromUid': uid ?? '', 'toUid': toUid, 'kind': 'cheer'},
+      send: () async {
         final circleId = uid == null ? null : await _membership(uid);
         if (uid == null || circleId == null || uid == toUid) return CircleView.offlineView;
-        await _db.collection('circles').doc(circleId).collection('cheers').add({'fromUid': uid, 'toUid': toUid, 'kind': 'cheer'});
+        await _db.collection('circles').doc(circleId).collection('cheers').doc(id).set({'fromUid': uid, 'toUid': toUid, 'kind': 'cheer'});
         return _read(circleId);
-      });
+      },
+    );
+  }
 
   @override
   Future<CircleView> block(String other) => _guard(() async {
@@ -360,6 +378,26 @@ class FirestoreCircleStore implements CircleStore {
             CircleCheer(fromUid: cheer.data()['fromUid'] as String, toUid: cheer.data()['toUid'] as String),
       ],
     );
+  }
+
+  Future<CircleView> _durable({
+    required String id,
+    required String kind,
+    required Map<String, Object?> body,
+    required Future<CircleView> Function() send,
+  }) async {
+    final pending = queue;
+    if (pending != null && _uid != null) {
+      await pending.enqueue(SyncOp(
+        id: id,
+        kind: kind,
+        body: body,
+        updatedUtcMs: DateTime.now().toUtc().millisecondsSinceEpoch,
+      ));
+    }
+    final view = await _guard(send);
+    if (pending != null && view.mode != 'offline') await pending.ack(id);
+    return view;
   }
 
   Future<CircleView> _guard(Future<CircleView> Function() body) async {
