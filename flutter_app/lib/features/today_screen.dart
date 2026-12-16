@@ -246,24 +246,25 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
         ),
       ),
-      child: LayoutBuilder(builder: (context, box) {
+      child: PageWash(child: LayoutBuilder(builder: (context, box) {
         final phone = box.maxWidth < 480;
-        final ring = phone ? (box.maxWidth >= 360 ? 204.0 : 188.0) : 204.0;
+        final inner = box.maxWidth - SnapSpace.s4 * 2;
+        // Outer stroke lands near 60% of the screen. The painter insets the arc by 18.
+        final ring = (box.maxWidth * 0.60 + 20).clamp(232.0, inner);
         final hero = <Widget>[
           if (!settings.faith) ...[
-            const SizedBox(height: 8),
             SizedBox(
               height: _stoneBand(context),
               child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
             ),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           HeroWash(
             child: Center(
             child: StageAura(
               color: status.inEatingWindow || status.fastingOff || settings.restMode
                   ? SnapColors.of(context).label
-                  : Color(DialFinish.of(settings.dialFinish).bead),
+                  : SnapPalette.of(context).fasting,
               animate: animate,
               child: ClockBuilder(
                 builder: (context, now) {
@@ -299,7 +300,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             ),
           ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Center(
             child: Text(
               settings.restMode ? 'The day can wait.' : RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
@@ -307,19 +308,23 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
           ),
-          const SizedBox(height: SnapSpace.s3),
+          const SizedBox(height: SnapSpace.s2),
           _cta(context, ref, settings, status, clock),
-          const SizedBox(height: SnapSpace.s3),
+          const SizedBox(height: SnapSpace.s2),
           _secondaryActions(context, ref, settings),
-          const SizedBox(height: SnapSpace.s3),
+          const SizedBox(height: SnapSpace.s2),
         ];
         final list = ListView(
         key: PageStorageKey<String>('today-${settings.faith}-${settings.gentle}'),
         controller: _scroll,
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
+          if (_toast != null) ...[
+            SnapToast(message: _toast!, onUndo: _undo),
+            const SizedBox(height: SnapSpace.s1),
+          ],
           const CheckInBanner(),
           if (settings.restMode)
             Padding(
@@ -466,7 +471,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               child: GestureDetector(
                 onTap: () => _editMeal(context, ref, meal, settings.gentle),
                 child: HairlineCard(
-                  wash: meal.withinWindow ? SnapTokens.meal.withValues(alpha: 0.08) : null,
+                  wash: meal.withinWindow ? SnapPalette.of(context).fasting.withValues(alpha: 0.08) : null,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
@@ -481,19 +486,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             ),
         ],
       );
-        return Stack(
-          children: [
-            list,
-            if (_toast != null)
-              Positioned(
-                left: SnapSpace.s4,
-                right: SnapSpace.s4,
-                bottom: SnapSpace.s3,
-                child: SnapToast(message: _toast!, onUndo: _undo),
-              ),
-          ],
-        );
-      }),
+        return list;
+      })),
     );
   }
 
@@ -663,9 +657,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   double _stoneBand(BuildContext context) {
-    final line = MediaQuery.textScalerOf(context).scale(SnapType.micro.fontSize!);
-    final band = line * 2 + 44;
-    return band < 72 ? 72 : band;
+    final line = MediaQuery.textScalerOf(context).scale(SnapType.micro.fontSize ?? 12);
+    final band = line * 1.25 + 36;
+    return band < 52 ? 52 : band;
   }
 
   Widget _stones(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, DateTime weekStart, List<DayMark> marks) {

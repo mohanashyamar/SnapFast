@@ -70,8 +70,8 @@ class DayMarkPainter extends CustomPainter {
         radius - 0.8,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = todayInk,
+        ..strokeWidth = 2.2
+        ..color = fasted,
       );
     }
     final inner = radius - (today ? 3.4 : 1.2);

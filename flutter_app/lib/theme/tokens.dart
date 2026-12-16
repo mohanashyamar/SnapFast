@@ -162,8 +162,18 @@ class SnapIcon {
 class SnapInsets {
   const SnapInsets._();
 
+  /// Raised camera overlap (22) plus the tab row (64).
+  static const nav = 86.0;
+
   /// Clears the raised Snap control and the tab bar on every main tab.
-  static const bottom = 120.0;
+  static const bottom = 128.0;
+
+  /// Nav height plus the system gesture inset, so the last card can scroll clear.
+  static double scrollBottom(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context).bottom;
+    final pad = nav + safe + SnapSpace.s6;
+    return pad > bottom ? pad : bottom.toDouble();
+  }
 }
 
 class SnapScroll {

@@ -9,6 +9,7 @@ import '../domain/meal_timing.dart';
 import '../domain/portion.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 import 'snap_photo.dart';
@@ -174,10 +175,10 @@ class _MealEditorState extends State<MealEditor> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: status == MealVisionStatus.review ? SnapTokens.fat.withValues(alpha: 0.16) : SnapTokens.fasting.withValues(alpha: 0.16),
+                        color: status == MealVisionStatus.review ? SnapTokens.fat.withValues(alpha: 0.16) : SnapPalette.of(context).fasting.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: Text(status == MealVisionStatus.review ? 'Check this' : 'Ready', style: TextStyle(color: status == MealVisionStatus.review ? SnapTokens.fat : SnapTokens.fasting, fontSize: 12)),
+                      child: Text(status == MealVisionStatus.review ? 'Check this' : 'Ready', style: TextStyle(color: status == MealVisionStatus.review ? SnapTokens.fat : SnapPalette.of(context).fasting, fontSize: 12)),
                     ),
                 ],
               ),

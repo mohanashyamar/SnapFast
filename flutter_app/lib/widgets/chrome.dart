@@ -138,33 +138,72 @@ class _HeroWashState extends State<HeroWash> with SingleTickerProviderStateMixin
     final palette = SnapPalette.of(context);
     final drift = _drift;
     if (drift == null) {
-      return CustomPaint(painter: _WashPainter(fasting: palette.fasting, meal: palette.meal, t: 0.35), child: widget.child);
+      return CustomPaint(painter: _WashPainter(fasting: palette.fasting, glow: palette.glow, t: 0.35), child: widget.child);
     }
     return AnimatedBuilder(
       animation: drift,
-      builder: (context, child) => CustomPaint(painter: _WashPainter(fasting: palette.fasting, meal: palette.meal, t: drift.value), child: child),
+      builder: (context, child) => CustomPaint(painter: _WashPainter(fasting: palette.fasting, glow: palette.glow, t: drift.value), child: child),
       child: widget.child,
     );
   }
 }
 
 class _WashPainter extends CustomPainter {
-  const _WashPainter({required this.fasting, required this.meal, required this.t});
+  const _WashPainter({required this.fasting, required this.glow, required this.t});
 
   final Color fasting;
-  final Color meal;
+  final Color glow;
   final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final a = Offset(size.width * (0.25 + 0.08 * t), size.height * 0.35);
-    final b = Offset(size.width * (0.75 - 0.06 * t), size.height * 0.62);
-    canvas.drawCircle(a, size.shortestSide * 0.42, Paint()..color = fasting.withValues(alpha: 0.22)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28));
-    canvas.drawCircle(b, size.shortestSide * 0.34, Paint()..color = meal.withValues(alpha: 0.16)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 32));
+    // Locked on the ring. The child is centered, so the box center is the dial.
+    final c = Offset(size.width / 2, size.height / 2);
+    final pulse = 0.94 + 0.06 * t;
+    canvas.drawCircle(
+      c,
+      size.shortestSide * 0.46 * pulse,
+      Paint()
+        ..color = fasting.withValues(alpha: 0.26)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36),
+    );
+    canvas.drawCircle(
+      c,
+      size.shortestSide * 0.28 * pulse,
+      Paint()
+        ..color = glow.withValues(alpha: 0.30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20),
+    );
   }
 
   @override
-  bool shouldRepaint(_WashPainter oldDelegate) => oldDelegate.t != t || oldDelegate.fasting != fasting || oldDelegate.meal != meal;
+  bool shouldRepaint(_WashPainter oldDelegate) => oldDelegate.t != t || oldDelegate.fasting != fasting || oldDelegate.glow != glow;
+}
+
+/// A quiet palette wash on the page. Strongest at the top, canvas by the fold.
+class PageWash extends StatelessWidget {
+  const PageWash({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final top = Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.12 : 0.16), colors.canvas);
+    final mid = Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.05 : 0.07), colors.canvas);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, mid, colors.canvas],
+          stops: const [0, 0.45, 1],
+        ),
+      ),
+      child: child,
+    );
+  }
 }
 
 class TapTarget extends StatelessWidget {
@@ -401,7 +440,7 @@ class HairlineCard extends StatelessWidget {
               height: 3,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [palette.glow, palette.fasting, palette.meal]),
+                  gradient: LinearGradient(colors: [palette.glow, palette.fasting, palette.depth]),
                 ),
               ),
             ),
@@ -670,19 +709,35 @@ class SnapToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
     return Semantics(
       liveRegion: true,
-      child: HairlineCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(message, style: SnapType.body)),
-            if (onUndo != null)
-              TapTarget(
-                onTap: onUndo,
-                child: Text('Undo', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting)),
-              ),
-          ],
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.28 : 0.16), colors.card),
+            borderRadius: BorderRadius.circular(SnapRadius.pill),
+            border: Border.all(color: palette.fasting.withValues(alpha: 0.55)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(left: 14, right: onUndo == null ? 14 : 4, top: 4, bottom: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(message, style: SnapType.body.copyWith(color: colors.text))),
+                if (onUndo != null)
+                  TapTarget(
+                    onTap: onUndo,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text('Undo', style: SnapType.body.copyWith(color: palette.fasting, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

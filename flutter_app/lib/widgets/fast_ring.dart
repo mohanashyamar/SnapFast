@@ -39,6 +39,11 @@ class FastRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
+    final track = trackColor ??
+        Color.alphaBlend(
+          color.withValues(alpha: colors.dark ? 0.40 : 0.50),
+          colors.dark ? colors.card : const Color(0xFFFFFFFF),
+        );
     return SizedBox(
       key: ringKey,
       width: size,
@@ -51,8 +56,8 @@ class FastRing extends StatelessWidget {
             goalHours: goalHours <= 0 ? 16 : goalHours,
             color: color,
             glow: palette.glow,
-            meal: palette.meal,
-            track: trackColor ?? color.withValues(alpha: 0.18),
+            depth: palette.depth,
+            track: track,
             marks: marks,
             tick: colors.label,
           ),
@@ -80,14 +85,14 @@ class FastRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.glow, required this.meal, required this.track, required this.marks, required this.tick});
+  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.glow, required this.depth, required this.track, required this.marks, required this.tick});
 
   final double progress;
   final double elapsedHours;
   final int goalHours;
   final Color color;
   final Color glow;
-  final Color meal;
+  final Color depth;
   final Color track;
   final List<int> marks;
   final Color tick;
@@ -95,21 +100,21 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 14;
+    final radius = size.width / 2 - 18;
     final rect = Rect.fromCircle(center: c, radius: radius);
     canvas.drawCircle(
       c,
       radius * 0.72,
       Paint()
         ..shader = RadialGradient(
-          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+          colors: [color.withValues(alpha: 0.42), color.withValues(alpha: 0.08)],
         ).createShader(Rect.fromCircle(center: c, radius: radius * 0.9)),
     );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(c, radius, stroke..color = track.withValues(alpha: track.a < 0.4 ? track.a : 0.22));
+    canvas.drawCircle(c, radius, stroke..color = track);
     final sweep = 2 * math.pi * progress.clamp(0, 1);
     if (sweep > 0.02) {
       canvas.drawArc(
@@ -119,10 +124,10 @@ class _RingPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 18
+          ..strokeWidth = 26
           ..strokeCap = StrokeCap.round
-          ..color = color.withValues(alpha: 0.28)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+          ..color = color.withValues(alpha: 0.32)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
       );
       canvas.drawArc(
         rect,
@@ -130,11 +135,11 @@ class _RingPainter extends CustomPainter {
         sweep,
         false,
         stroke
-          ..strokeWidth = 12
+          ..strokeWidth = 18
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [glow, color, meal],
+            colors: [glow, color, depth],
           ).createShader(rect),
       );
       final angle = -math.pi / 2 + sweep;
@@ -156,5 +161,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.glow != glow || old.meal != meal || old.track != track || old.marks != marks;
+      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.glow != glow || old.depth != depth || old.track != track || old.marks != marks;
 }

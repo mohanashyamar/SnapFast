@@ -23,6 +23,9 @@ class SnapPalette {
   /// A lighter stop for rings, buttons, and the hero wash. Not a new surface token.
   Color get glow => Color.lerp(fasting, const Color(0xFFFFFFFF), 0.42)!;
 
+  /// A deeper stop in the same family. Keeps stripes and arcs off a second hue.
+  Color get depth => Color.lerp(fasting, ink, 0.35)!;
+
   static const sage = SnapPalette(id: 'sage', label: 'Sage', premium: false, fasting: Color(0xFF9FD3BE), ink: Color(0xFF0B3A2D), meal: Color(0xFF7EC8E3));
 
   static SnapPalette of(BuildContext context) {

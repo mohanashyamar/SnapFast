@@ -56,7 +56,7 @@ class _TimerBody extends ConsumerWidget {
           FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop()),
         ],
       ),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(700),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
@@ -126,7 +126,7 @@ class _TimerBody extends ConsumerWidget {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -195,13 +195,17 @@ class _TimerLive extends ConsumerWidget {
         ? (status.inEatingWindow ? 'Eating' : 'Fasting')
         : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
     final shown = _visibleStage(stage, gentle: settings.gentle, cap: settings.cap, faith: settings.faith);
+    final box = MediaQuery.sizeOf(context);
+    final floor = box.height < 700 ? 240.0 : 280.0;
+    final share = box.width * 0.64;
+    final ring = share > floor ? share : floor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HeroWash(
           child: Center(
           child: FastRing(
-            size: MediaQuery.sizeOf(context).height < 700 ? 200 : 280,
+            size: ring,
             centerSize: MediaQuery.sizeOf(context).height < 700 ? 56 : 76,
             progress: status.inEatingWindow ? 0 : status.progress,
             elapsedHours: elapsed,

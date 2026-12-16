@@ -33,10 +33,10 @@ class MeScreen extends ConsumerWidget {
       listenable: hub,
       builder: (context, _) => FScaffold(
         header: const FHeader(title: Text('Me')),
-        child: ListView(
+        child: PageWash(child: ListView(
           physics: SnapScroll.physics,
           scrollCacheExtent: const ScrollCacheExtent.pixels(700),
-          padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
+          padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.scrollBottom(context)),
           children: [
             MeNotice(hub.notice),
             HairlineCard(
@@ -185,7 +185,7 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/credits'),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

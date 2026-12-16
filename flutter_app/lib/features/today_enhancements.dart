@@ -157,7 +157,7 @@ class HydrationProgress extends ConsumerWidget {
                   Text(
                     '${(progress * 100).round()}%',
                     style: SnapType.figures(SnapType.body).copyWith(
-                      color: met ? SnapTokens.fasting : SnapColors.of(context).label,
+                      color: met ? SnapPalette.of(context).fasting : SnapColors.of(context).label,
                     ),
                   ),
               ],
@@ -178,7 +178,7 @@ class HydrationProgress extends ConsumerWidget {
                     width: constraints.maxWidth * progress,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: met ? SnapTokens.fasting : SnapPalette.of(context).fasting.withValues(alpha: 0.7),
+                      color: SnapPalette.of(context).fasting.withValues(alpha: met ? 1 : 0.7),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   );

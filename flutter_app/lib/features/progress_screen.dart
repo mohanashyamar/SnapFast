@@ -176,10 +176,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
     return FScaffold(
       header: const FHeader(title: Text('Progress')),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
           if (looking)
             Padding(
@@ -394,7 +394,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -435,12 +435,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final values = [for (var i = 0; i < series.length; i++) hideNumbers ? (series[i] > 0 ? 1.0 : 0.0) : series[i].toDouble()];
     final smoothed = TrendLine.ema(series);
     final trend = weight ? [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)] : const <double?>[];
-    final meal = weight ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal;
+    final accent = SnapPalette.of(context).fasting;
     return SnapCurve(
       values: values,
       trend: trend,
-      color: meal,
-      trendColor: suffix.isEmpty ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal,
+      color: accent,
+      trendColor: accent,
       quiet: hideNumbers,
       ahead: ahead,
     );

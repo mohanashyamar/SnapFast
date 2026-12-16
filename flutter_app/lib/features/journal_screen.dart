@@ -66,10 +66,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final ml = dayWater.fold<int>(0, (a, w) => a + w.ml);
     return FScaffold(
       header: const FHeader(title: Text('Journal')),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
           const CheckInBanner(),
           Row(
@@ -94,7 +94,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                           child: Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
                         ),
                         if (_logged(i, meals, fasts, water))
-                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: SnapTokens.fasting, shape: BoxShape.circle)),
+                          Container(width: 6, height: 6, decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle)),
                       ],
                     ),
                   ),
@@ -217,7 +217,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           if (segment == 1) _album(meals),
           if (segment == 2) const _ReflectionCard(),
         ],
-      ),
+      )),
     );
   }
 
