@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-Android 12 backup. The database and meal photos under app_flutter are excluded. -->
+<full-backup-content>
+    <exclude domain="database" path="snapfast.db" />
+    <exclude domain="file" path="app_flutter" />
+    <exclude domain="root" path="app_flutter" />
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>

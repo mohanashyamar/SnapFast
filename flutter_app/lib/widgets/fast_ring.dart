@@ -37,7 +37,12 @@ class FastRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
-    return SizedBox(
+    final goal = goalHours <= 0 ? 16 : goalHours;
+    return Semantics(
+      container: true,
+      label: fastRingLabel(center: center, subtitle: subtitle, goalHours: goal),
+      excludeSemantics: true,
+      child: SizedBox(
       key: ringKey,
       width: size,
       height: size,
@@ -67,8 +72,17 @@ class FastRing extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
+}
+
+/// Spoken name for the timer ring. The painter itself has no text.
+String fastRingLabel({required String center, required String subtitle, required int goalHours}) {
+  final goal = goalHours <= 0 ? 16 : goalHours;
+  if (center.contains(':')) return '$subtitle. $center remaining of $goal hours.';
+  if (center == 'Eating' || center == 'Fasting') return '$center. $subtitle';
+  return '$subtitle. $center';
 }
 
 class _RingPainter extends CustomPainter {

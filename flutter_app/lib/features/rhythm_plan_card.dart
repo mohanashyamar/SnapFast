@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
+import '../domain/day.dart';
 import '../domain/prayer.dart';
 import '../domain/rhythm_plan.dart';
 import '../state/providers.dart';
@@ -24,7 +25,7 @@ class RhythmPlanCard extends ConsumerWidget {
     final gentle = settings.gentle;
     final city = City.byId(settings.cityId);
     final todaySun = faith ? PrayerCalc.day(now, city) : null;
-    final tomorrowSun = faith ? PrayerCalc.day(now.add(const Duration(days: 1)), city) : null;
+    final tomorrowSun = faith ? PrayerCalc.day(DayKey.shift(now, 1), city) : null;
     final resting = RhythmPlan.isRest(settings.restDays, now);
     final line = RhythmPlan.preview(
       input: settings.fasting,

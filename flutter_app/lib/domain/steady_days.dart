@@ -1,3 +1,4 @@
+import 'day.dart';
 import 'fasting.dart';
 
 /// Kept days that never drop, plus one quiet rest day each week.
@@ -11,15 +12,24 @@ class SteadyDays {
 
   static int weekId(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    final monday = date.subtract(Duration(days: date.weekday - 1));
+    final monday = DayKey.shift(date, 1 - date.weekday);
     return monday.year * 10000 + monday.month * 100 + monday.day;
   }
 
   /// The first miss in each week becomes a rest. Later misses stay misses.
-  static List<DayMark> cover({required List<DateTime> days, required List<DayMark> marks}) {
+  static List<DayMark> cover({
+    required List<DateTime> days,
+    required List<DayMark> marks,
+  }) {
     final result = List<DayMark>.from(marks);
     final order = [for (var i = 0; i < days.length && i < marks.length; i++) i]
-      ..sort((a, b) => DateTime(days[a].year, days[a].month, days[a].day).compareTo(DateTime(days[b].year, days[b].month, days[b].day)));
+      ..sort(
+        (a, b) => DateTime(
+          days[a].year,
+          days[a].month,
+          days[a].day,
+        ).compareTo(DateTime(days[b].year, days[b].month, days[b].day)),
+      );
     final used = <int>{};
     for (final i in order) {
       if (marks[i] != DayMark.miss) continue;
@@ -45,8 +55,8 @@ class SteadyDays {
     DateTime? now,
   }) {
     final date = DateTime(day.year, day.month, day.day);
-    final monday = date.subtract(Duration(days: date.weekday - 1));
-    final days = [for (var i = 0; i < 7; i++) monday.add(Duration(days: i))];
+    final monday = DayKey.shift(date, 1 - date.weekday);
+    final days = [for (var i = 0; i < 7; i++) DayKey.shift(monday, i)];
     final raw = [
       for (final d in days)
         FastingEngine.markDay(
@@ -88,7 +98,7 @@ class SteadyDays {
     final from = start;
     if (from == null) return 0;
     var count = 0;
-    for (var day = from; !day.isAfter(end); day = day.add(const Duration(days: 1))) {
+    for (var day = from; !day.isAfter(end); day = DayKey.shift(day, 1)) {
       final mark = FastingEngine.markDay(
         day: day,
         meals: meals,
@@ -127,9 +137,11 @@ class SteadyDays {
       consider(DateTime(ymd ~/ 10000, (ymd ~/ 100) % 100, ymd % 100));
     }
     final from = start;
-    if (from == null) return (raw: const <DayMark>[], covered: const <DayMark>[]);
+    if (from == null) {
+      return (raw: const <DayMark>[], covered: const <DayMark>[]);
+    }
     final days = <DateTime>[];
-    for (var day = from; !day.isAfter(end); day = day.add(const Duration(days: 1))) {
+    for (var day = from; !day.isAfter(end); day = DayKey.shift(day, 1)) {
       days.add(day);
     }
     final raw = [
@@ -159,7 +171,7 @@ class SteadyDays {
     bool frozen = false,
   }) {
     final end = DateTime(today.year, today.month, today.day);
-    final days = [for (var i = 120; i >= 0; i--) end.subtract(Duration(days: i))];
+    final days = [for (var i = 120; i >= 0; i--) DayKey.shift(end, -i)];
     final raw = [
       for (final day in days)
         FastingEngine.markDay(
@@ -174,7 +186,9 @@ class SteadyDays {
     ];
     final covered = cover(days: days, marks: raw);
     var index = covered.length - 1;
-    if (frozen || covered[index] == DayMark.empty || covered[index] == DayMark.upcoming) index--;
+    if (frozen || covered[index] == DayMark.empty || covered[index] == DayMark.upcoming) {
+      index--;
+    }
     var count = 0;
     for (; index >= 0; index--) {
       switch (covered[index]) {

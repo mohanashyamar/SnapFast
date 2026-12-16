@@ -3,9 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
-/// Provides the current time. [ClockBuilder] is the only widget that rebuilds
-/// each second. Ancestors stay still because the tick updates a notifier,
-/// not this element.
+/// Provides the current time. [ClockBuilder] is the only widget that rebuilds.
+/// The clock on screen is minute resolution, so a production tick waits for
+/// the next minute instead of waking the ring sixty times. Ancestors stay
+/// still because the tick updates a notifier, not this element.
 class LiveClock extends StatefulWidget {
   const LiveClock({super.key, required this.child, this.now, this.forceTick = false});
 
@@ -20,6 +21,15 @@ class LiveClock extends StatefulWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<_ClockScope>();
     assert(scope != null, 'LiveClock is missing above this widget');
     return scope!.now;
+  }
+
+  /// Delay until the next wall-clock minute. A tick inside the last moment
+  /// waits a full minute so two frames do not land on the same minute.
+  static Duration untilNextMinute(DateTime now) {
+    final next = DateTime(now.year, now.month, now.day, now.hour, now.minute + 1);
+    final delay = next.difference(now);
+    if (delay < const Duration(milliseconds: 250)) return const Duration(minutes: 1);
+    return delay;
   }
 
   /// Current time without subscribing. Safe inside button callbacks.
@@ -75,8 +85,20 @@ class _LiveClockState extends State<LiveClock> {
     _timer?.cancel();
     _timer = null;
     if (!_ticks) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+    if (widget.forceTick) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _now.value = DateTime.now();
+      });
+      return;
+    }
+    _armMinute();
+  }
+
+  void _armMinute() {
+    _timer = Timer(LiveClock.untilNextMinute(DateTime.now()), () {
+      if (!mounted) return;
       _now.value = DateTime.now();
+      _armMinute();
     });
   }
 

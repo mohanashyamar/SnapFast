@@ -9,6 +9,7 @@ import '../domain/diet.dart';
 import '../domain/fasting.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
+import '../domain/body_entry.dart';
 import '../domain/targets.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
@@ -39,6 +40,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   var activity = 'light';
   var pregnant = false;
   var protocolId = '16:8';
+  var bodySkipped = false;
   var eatingStartMinute = 12 * 60;
   var experience = 'new';
   var diet = '';
@@ -59,6 +61,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _bodyChanged() {
+    bodySkipped = false;
     if (mounted) setState(() {});
   }
 
@@ -96,10 +99,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
-    final profile = Profile(
-      weightKg: double.tryParse(weight.text) ?? 70,
-      heightCm: double.tryParse(height.text) ?? 170,
-      age: int.tryParse(age.text) ?? 30,
+    final body = BodyEntry.read(skipped: bodySkipped, weight: weight.text, height: height.text, age: age.text);
+    final profile = body.known
+        ? Profile(
+      weightKg: body.weightKg!,
+      heightCm: body.heightCm!,
+      age: body.age!,
       sex: sex == 'female' ? Sex.female : Sex.male,
       goal: switch (goal) {
         'lose' => Goal.lose,
@@ -113,8 +118,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'very' => Activity.veryActive,
         _ => Activity.light,
       },
-    );
-    final targets = profile.valid ? TargetCalculator.compute(profile) : null;
+    )
+        : null;
+    final targets = profile != null && profile.valid ? TargetCalculator.compute(profile) : null;
     final current = ref.read(settingsProvider);
     await ref.read(settingsProvider.notifier).update(current.copyWith(
           onboarded: true,
@@ -125,9 +131,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           sex: sex,
           goal: goal,
           activity: activity,
-          weightKg: profile.weightKg,
-          heightCm: profile.heightCm,
-          age: profile.age,
+          clearBody: profile == null,
+          weightKg: profile?.weightKg,
+          heightCm: profile?.heightCm,
+          age: profile?.age,
           calorieTarget: targets?.calories ?? current.calorieTarget,
           proteinTarget: targets?.proteinG ?? current.proteinTarget,
           carbTarget: targets?.carbsG ?? current.carbTarget,
@@ -412,7 +419,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       Text('Days', style: SnapType.label.copyWith(color: SnapColors.of(context).label)),
       _days(),
       const SizedBox(height: 8),
-      SnapButton(variant: .outline, onPress: () => _go(5), label: 'Skip'),
+      SnapButton(variant: .outline, onPress: () {
+        setState(() => bodySkipped = true);
+        _go(5);
+      }, label: 'Skip'),
     ]);
   }
 

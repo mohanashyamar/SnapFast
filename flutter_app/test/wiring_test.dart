@@ -243,6 +243,33 @@ void main() {
     expect(harness.store.saved?.calorieTarget, greaterThan(1200));
     await _finish(tester);
   });
+
+  testWidgets('skipping the body step stores no placeholder weight, height, or age', (tester) async {
+    final harness = _Harness(const Settings());
+    await tester.pumpWidget(harness.app);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ob-just-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ob-ack')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('ob-next')));
+    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Skip'));
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Start'));
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    final saved = harness.store.saved;
+    expect(saved?.onboarded, isTrue);
+    expect(saved?.weightKg, null);
+    expect(saved?.heightCm, null);
+    expect(saved?.age, null);
+    expect(saved?.hasBody, isFalse);
+    expect(saved?.toJson().containsKey('wKg'), isFalse);
+    expect(saved?.calorieTarget, 2000);
+    await _finish(tester);
+  });
 }
 
 class _Harness {

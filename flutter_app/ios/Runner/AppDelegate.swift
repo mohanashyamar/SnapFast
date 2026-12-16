@@ -14,6 +14,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SnapFastLiveSpeech")!
     LiveFastBridge.register(messenger: registrar.messenger())
+    IosSurfaceBridge.register(messenger: registrar.messenger())
     SpeechBridge.register(messenger: registrar.messenger())
     WatchBridge.register(messenger: registrar.messenger())
   }

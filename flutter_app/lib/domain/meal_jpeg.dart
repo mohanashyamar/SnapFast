@@ -1,11 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+/// Decoded meal photos stay in a small cache. The capture path already
+/// shrinks the file; this caps what the UI keeps in memory.
+class PhotoBudget {
+  const PhotoBudget._();
+
+  static const images = 48;
+  static const bytes = 24 * 1024 * 1024;
+}
+
 class MealJpeg {
   const MealJpeg._();
 
   static const maxEdge = 1024;
   static const maxBytes = 900000;
+
+  /// Decoded bitmaps above this are refused before the pixel buffer is built.
+  static const maxPixels = 12 * 1000 * 1000;
 
   static bool swapsAxes(int orientation) => orientation == 5 || orientation == 6 || orientation == 7 || orientation == 8;
 
@@ -20,9 +32,47 @@ class MealJpeg {
     return (nw, nh);
   }
 
+  /// Width and height from a JPEG header. Null when the file is not a JPEG.
+  static (int, int)? jpegSize(Uint8List raw) {
+    if (raw.length < 4 || raw[0] != 0xFF || raw[1] != 0xD8) return null;
+    var i = 2;
+    while (i + 8 < raw.length) {
+      if (raw[i] != 0xFF) {
+        i++;
+        continue;
+      }
+      final marker = raw[i + 1];
+      if (marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+        i += 2;
+        continue;
+      }
+      if (marker == 0xD9 || marker == 0xDA) return null;
+      if (i + 3 >= raw.length) return null;
+      final length = (raw[i + 2] << 8) | raw[i + 3];
+      if (length < 2 || i + 2 + length > raw.length) return null;
+      if (marker == 0xC0 || marker == 0xC1 || marker == 0xC2) {
+        if (i + 8 >= raw.length) return null;
+        final height = (raw[i + 5] << 8) | raw[i + 6];
+        final width = (raw[i + 7] << 8) | raw[i + 8];
+        if (width <= 0 || height <= 0) return null;
+        return (width, height);
+      }
+      i += 2 + length;
+    }
+    return null;
+  }
+
+  static bool withinPixelBudget(Uint8List raw) {
+    final size = jpegSize(raw);
+    if (size == null) return raw.length <= 8 * 1024 * 1024;
+    return size.$1 * size.$2 <= maxPixels;
+  }
+
   /// Bakes EXIF orientation, caps the long edge, and keeps the JPEG under [maxBytes].
   /// The result is a fresh JPEG, so location EXIF is not carried forward.
   static Uint8List encode(Uint8List raw, {int edge = maxEdge, int quality = 80, int limit = maxBytes}) {
+    final size = jpegSize(raw);
+    if (size != null && size.$1 * size.$2 > maxPixels) throw const FormatException('too large');
     final decoded = img.decodeImage(raw);
     if (decoded == null) throw const FormatException('unreadable photo');
     final upright = img.bakeOrientation(decoded);

@@ -66,17 +66,23 @@ class MealItem {
 
   static double _known(num? value) => value == null || value < 0 ? 0 : value.toDouble();
 
+  static num? _num(Object? raw) {
+    if (raw is num) return raw;
+    if (raw is String) return num.tryParse(raw.trim());
+    return null;
+  }
+
   static MealItem fromJson(Map<String, dynamic> o) => MealItem(
-        name: (o['name'] as String?)?.trim().isNotEmpty == true ? o['name'] as String : 'Food',
-        grams: (o['grams'] as num?)?.toInt() ?? 0,
-        kcal: (o['kcal'] as num?)?.toInt() ?? 0,
-        p: (o['p'] as num?)?.toDouble() ?? 0,
-        c: (o['c'] as num?)?.toDouble() ?? 0,
-        f: (o['f'] as num?)?.toDouble() ?? 0,
-        fiber: _known(o['fiber'] as num?),
-        sugar: _known(o['sugar'] as num?),
-        sodium: _known(o['sodium'] as num?),
-        macrosKnown: o['known'] as bool? ?? true,
+        name: o['name'] is String && (o['name'] as String).trim().isNotEmpty ? (o['name'] as String).trim() : 'Food',
+        grams: _num(o['grams'])?.toInt() ?? 0,
+        kcal: _num(o['kcal'])?.toInt() ?? 0,
+        p: _num(o['p'])?.toDouble() ?? 0,
+        c: _num(o['c'])?.toDouble() ?? 0,
+        f: _num(o['f'])?.toDouble() ?? 0,
+        fiber: _known(_num(o['fiber'])),
+        sugar: _known(_num(o['sugar'])),
+        sodium: _known(_num(o['sodium'])),
+        macrosKnown: o['known'] == true || o['known'] == null,
       );
 }
 
@@ -258,7 +264,12 @@ class VisionMealParser {
   static const reviewBelow = 0.45;
 
   static MealEstimate parse(String raw, {CuisineDb? dishes, String? cuisine, String source = 'grok'}) {
-    final decoded = jsonDecode(extractJson(raw));
+    Object? decoded;
+    try {
+      decoded = jsonDecode(extractJson(raw));
+    } catch (error) {
+      return MealEstimate.problem('failed', source);
+    }
     if (decoded is! Map) return MealEstimate.problem('failed', source);
     final o = Map<String, dynamic>.from(decoded);
     if (o.containsKey('error') && !o.containsKey('is_food') && !o.containsKey('items')) {

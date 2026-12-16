@@ -416,11 +416,22 @@ class BackupIntake {
     return PlatformGuidance.backupRestored;
   }
 
+  /// A weekday written as text would vanish in a lenient read and change the plan.
+  static bool _prefsKeepTheirMeaning(Map<String, Object?> prefs) {
+    const intLists = {'lowDays', 'restDays', 'repairedDays'};
+    for (final key in intLists) {
+      final raw = prefs[key];
+      if (raw is List && raw.any((entry) => entry is! num)) return false;
+    }
+    return true;
+  }
+
   static BackupIntake parse(String raw, Settings current) {
     final read = BackupDocument.read(raw);
     final document = read.document;
     if (document == null) return BackupIntake._(fault: read.fault);
     if (document.prefs.isEmpty) return BackupIntake._(document: document, settings: current);
+    if (!_prefsKeepTheirMeaning(document.prefs)) return const BackupIntake._(fault: BackupFault.corrupt);
     try {
       final merged = Settings.fromJson({...current.toJson(), ...document.prefs});
       return BackupIntake._(document: document, settings: merged);

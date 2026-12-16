@@ -23,6 +23,7 @@ import '../domain/food_match.dart';
 import '../domain/food_recall.dart';
 import '../domain/local_plate.dart';
 import '../domain/label_food.dart';
+import '../domain/camera_gate.dart';
 import '../domain/meal_jpeg.dart';
 import '../domain/photo_quality.dart';
 import '../domain/surface_copy.dart';
@@ -100,7 +101,11 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
   Future<void> _openCamera() async {
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty || !mounted) return;
+      if (!mounted) return;
+      if (cameras.isEmpty) {
+        setState(() => _message = CameraGate.missingMessage);
+        return;
+      }
       final controller = CameraController(cameras.first, ResolutionPreset.medium, enableAudio: false);
       await controller.initialize();
       if (!mounted) {
@@ -110,7 +115,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       setState(() => _camera = controller);
     } catch (error) {
       debugNote('camera', error);
-      if (mounted) setState(() => _message = 'Camera unavailable. You can still pick a photo.');
+      if (mounted) setState(() => _message = CameraGate.message(CameraGate.classify(error, hadCamera: false, camerasFound: _camera != null)));
     }
   }
 
@@ -128,10 +133,24 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
     await HapticsService.play(context, SnapHaptic.light, enabled: ref.read(settingsProvider).haptics);
     if (!mounted) return;
     final camera = _camera;
-    if (camera == null || !camera.value.isInitialized) return;
+    if (camera == null || !camera.value.isInitialized) {
+      if (mounted) setState(() => _message = CameraGate.missingMessage);
+      return;
+    }
+    try {
       final file = await camera.takePicture();
-    if (!mounted) return;
-    await _prepare(await file.readAsBytes());
+      if (!mounted) return;
+      await _prepare(await file.readAsBytes());
+    } catch (error) {
+      debugNote('camera', error);
+      if (!mounted) return;
+      final fault = CameraGate.classify(error, hadCamera: true);
+      setState(() => _message = CameraGate.message(fault));
+      if (fault == CameraFault.revoked) {
+        await _camera?.dispose();
+        _camera = null;
+      }
+    }
   }
 
   Future<void> _gallery() async {
@@ -163,7 +182,13 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       }
     } catch (error) {
       debugNote('photo prepare', error);
-      if (mounted) setState(() { _busy = false; _message = 'Could not read that photo.'; });
+      if (mounted) {
+        final tooLarge = error is FormatException && error.message == 'too large';
+        setState(() {
+          _busy = false;
+          _message = tooLarge ? 'That photo is too large to keep. You can try a smaller one.' : 'Could not read that photo.';
+        });
+      }
     }
   }
 
@@ -496,7 +521,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       childPad: false,
       header: FHeader.nested(
         title: const Text('Snap'),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -666,11 +691,11 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FButton.icon(onPress: _busy ? null : _gallery, child: const Icon(FLucideIcons.image, size: SnapIcon.header)),
+                    FButton.icon(onPress: _busy ? null : _gallery, child: const Icon(FLucideIcons.image, size: SnapIcon.header, semanticLabel: 'Choose a photo')),
                     const SizedBox(width: 20),
                     Semantics(
                       button: true,
-                      label: 'Take photo',
+                      label: 'Take a photo',
                       child: GestureDetector(
                         onTap: _busy ? null : _take,
                         child: Container(
@@ -688,17 +713,21 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                     ),
                     const SizedBox(width: 20),
                     if (_camera != null)
-                      TapTarget(
-                        onTap: () async {
-                          final next = !_torch;
-                          try {
-                            await _camera!.setFlashMode(next ? FlashMode.torch : FlashMode.off);
-                            if (mounted) setState(() => _torch = next);
-                          } catch (error) {
-                            debugNote('torch', error);
-                          }
-                        },
-                        child: Icon(_torch ? FLucideIcons.flashlight : FLucideIcons.flashlightOff, color: const Color(0xFFF4F7F8), size: SnapIcon.header),
+                      Semantics(
+                        button: true,
+                        label: _torch ? 'Turn the light off' : 'Turn the light on',
+                        child: TapTarget(
+                          onTap: () async {
+                            final next = !_torch;
+                            try {
+                              await _camera!.setFlashMode(next ? FlashMode.torch : FlashMode.off);
+                              if (mounted) setState(() => _torch = next);
+                            } catch (error) {
+                              debugNote('torch', error);
+                            }
+                          },
+                          child: Icon(_torch ? FLucideIcons.flashlight : FLucideIcons.flashlightOff, color: const Color(0xFFF4F7F8), size: SnapIcon.header),
+                        ),
                       )
                     else
                       const SizedBox(width: 24),
