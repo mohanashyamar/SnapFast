@@ -1,4 +1,5 @@
 import '../data/db.dart';
+import 'day.dart';
 
 /// Standard-mode weekly figures. Gentle and faith never render these lines.
 class WeekDigest {
@@ -14,8 +15,9 @@ class WeekDigest {
   }) {
     final span = days < 1 ? 1 : days;
     // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
-    final start = DateTime(clock.year, clock.month, clock.day - (span - 1));
-    final end = DateTime(clock.year, clock.month, clock.day + 1);
+    final midnight = DateTime(clock.year, clock.month, clock.day);
+    final start = DayKey.shift(midnight, 1 - span);
+    final end = DayKey.shift(midnight, 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final finished = [

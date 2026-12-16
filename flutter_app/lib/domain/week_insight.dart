@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// One humble observation from the person's own check-ins and meal times.
 /// It describes a pattern. It does not give medical advice.
 class WeekInsight {
@@ -19,8 +21,9 @@ class WeekInsight {
       return 'A check-in after a fast or a meal can show a quiet pattern here, when you want one.';
     }
     // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
-    final start = DateTime(clock.year, clock.month, clock.day - 27);
-    final end = DateTime(clock.year, clock.month, clock.day + 1);
+    final midnight = DateTime(clock.year, clock.month, clock.day);
+    final start = DayKey.shift(midnight, -27);
+    final end = DayKey.shift(midnight, 1);
     bool inside(int ms) {
       final at = DateTime.fromMillisecondsSinceEpoch(ms);
       return !at.isBefore(start) && at.isBefore(end);

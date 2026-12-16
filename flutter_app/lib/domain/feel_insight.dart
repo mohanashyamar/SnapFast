@@ -24,8 +24,9 @@ class FeelInsight {
     final brightWord = faith ? 'At ease' : 'Bright';
     final span = windowDays < 1 ? 1 : windowDays;
     // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
-    final start = DateTime(clock.year, clock.month, clock.day - (span - 1));
-    final end = DateTime(clock.year, clock.month, clock.day + 1);
+    final midnight = DateTime(clock.year, clock.month, clock.day);
+    final start = DayKey.shift(midnight, 1 - span);
+    final end = DayKey.shift(midnight, 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final notedAt = <int, int>{};

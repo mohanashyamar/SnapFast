@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'day.dart';
 import 'export.dart';
 import 'fasting.dart';
 import 'pebbles.dart';
@@ -124,7 +125,7 @@ class WeekGlance {
       if (covered[i] == DayMark.pause) rest++;
     }
     final startMs = days.first.millisecondsSinceEpoch;
-    final endMs = DateTime(today.year, today.month, today.day + 1).millisecondsSinceEpoch;
+    final endMs = DayKey.shift(today, 1).millisecondsSinceEpoch;
     bool inside(int ms) => ms >= startMs && ms < endMs;
     final byDay = <int, int>{};
     for (final drop in water) {
