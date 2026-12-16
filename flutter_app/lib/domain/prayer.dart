@@ -48,13 +48,21 @@ class City {
     City('New York', 40.7128, -74.0060, 'America/New_York', CalcMethod.isna),
     City('Toronto', 43.6532, -79.3832, 'America/Toronto', CalcMethod.isna),
     City('Sao Paulo', -23.5505, -46.6333, 'America/Sao_Paulo', CalcMethod.mwl),
-    City('Mexico City', 19.4326, -99.1332, 'America/Mexico_City', CalcMethod.isna),
+    City(
+      'Mexico City',
+      19.4326,
+      -99.1332,
+      'America/Mexico_City',
+      CalcMethod.isna,
+    ),
     City('Tokyo', 35.6762, 139.6503, 'Asia/Tokyo', CalcMethod.mwl),
   ];
 
-  static City byId(String id) => all.firstWhere((c) => c.id == id, orElse: () => all.first);
+  static City byId(String id) =>
+      all.firstWhere((c) => c.id == id, orElse: () => all.first);
 
-  static City forZone(String zone) => all.firstWhere((c) => c.zone == zone, orElse: () => all.first);
+  static City forZone(String zone) =>
+      all.firstWhere((c) => c.zone == zone, orElse: () => all.first);
 }
 
 class SunTimes {
@@ -63,7 +71,8 @@ class SunTimes {
   final DateTime iftar;
 
   String get label {
-    String hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    String hm(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
     return 'Suhoor ${hm(suhoorEnds)}  -  Iftar ${hm(iftar)}';
   }
 }
@@ -75,10 +84,20 @@ class PrayerCalc {
 
   static SunTimes day(DateTime date, City city) {
     final local = DateTime(date.year, date.month, date.day);
-    final fajrUtc = _angleTimeUtc(local, city.lat, city.lng, city.method.fajrAngle, true);
+    final fajrUtc = _angleTimeUtc(
+      local,
+      city.lat,
+      city.lng,
+      city.method.fajrAngle,
+      true,
+    );
     final maghribUtc = _angleTimeUtc(local, city.lat, city.lng, 0.833, false);
     final fajr = _at(local, fajrUtc, city);
-    final maghrib = _at(local, maghribUtc, city).add(Duration(minutes: city.method.maghribExtraMinutes));
+    final maghrib = _at(
+      local,
+      maghribUtc,
+      city,
+    ).add(Duration(minutes: city.method.maghribExtraMinutes));
     return SunTimes(suhoorEnds: fajr, iftar: maghrib);
   }
 
@@ -96,7 +115,10 @@ class PrayerCalc {
     final q = _fix(280.459 + 0.98564736 * d, 360);
     final l = _fix(q + 1.915 * _dsin(g) + 0.020 * _dsin(2 * g), 360);
     final e = 23.439 - 0.00000036 * d;
-    final ra = _fix(math.atan2(_dcos(e) * _dsin(l), _dcos(l)) * 180 / math.pi / 15, 24);
+    final ra = _fix(
+      math.atan2(_dcos(e) * _dsin(l), _dcos(l)) * 180 / math.pi / 15,
+      24,
+    );
     final eqt = q / 15 - ra;
     final decl = math.asin(_dsin(e) * _dsin(l)) * 180 / math.pi;
     return (decl, eqt);
@@ -112,16 +134,28 @@ class PrayerCalc {
     }
     final a = (y / 100).floorToDouble();
     final b = 2 - a + (a / 4).floorToDouble();
-    return (365.25 * (y + 4716)).floorToDouble() + (30.6001 * (m + 1)).floorToDouble() + d + b - 1524.5;
+    return (365.25 * (y + 4716)).floorToDouble() +
+        (30.6001 * (m + 1)).floorToDouble() +
+        d +
+        b -
+        1524.5;
   }
 
-  static double _angleTimeUtc(DateTime date, double lat, double lng, double angle, bool morning) {
+  static double _angleTimeUtc(
+    DateTime date,
+    double lat,
+    double lng,
+    double angle,
+    bool morning,
+  ) {
     final jd0 = _julian(date) - lng / (15 * 24);
     var t = morning ? 5.0 : 18.0;
     for (var i = 0; i < 3; i++) {
       final sun = _sun(jd0 + t / 24);
       final noon = _fix(12 - sun.$2, 24);
-      final cosT = (-_dsin(angle) - _dsin(sun.$1) * _dsin(lat)) / (_dcos(sun.$1) * _dcos(lat));
+      final cosT =
+          (-_dsin(angle) - _dsin(sun.$1) * _dsin(lat)) /
+          (_dcos(sun.$1) * _dcos(lat));
       final clamped = cosT.clamp(-1.0, 1.0);
       final tt = math.acos(clamped) * 180 / math.pi / 15;
       t = noon + (morning ? -tt : tt);
@@ -132,7 +166,9 @@ class PrayerCalc {
   static DateTime _at(DateTime date, double utcHours, City city) {
     final localHours = utcHours + _offsetMinutes(city.zone, date) / 60;
     final seconds = (localHours * 3600).round();
-    return DateTime(date.year, date.month, date.day).add(Duration(seconds: seconds));
+    // Clock fields, not a duration from midnight. A duration crosses the
+    // device's daylight-saving jump and shows the wrong hour.
+    return DateTime(date.year, date.month, date.day, 0, 0, seconds);
   }
 
   static var _zonesReady = false;
@@ -159,25 +195,45 @@ class PrayerCalc {
 class Hijri {
   const Hijri._();
 
+  /// Julian day of the local civil date, so a morning east of UTC stays on today.
+  static int _jd(DateTime date) {
+    final civil = DateTime.utc(date.year, date.month, date.day);
+    return (civil.difference(DateTime.utc(1970, 1, 1)).inSeconds / 86400 +
+            2440587.5)
+        .floor();
+  }
+
   static int month(DateTime date) {
-    final jd = (date.toUtc().difference(DateTime.utc(1970, 1, 1)).inSeconds / 86400 + 2440587.5).floor();
+    final jd = _jd(date);
     final l = jd - 1948440 + 10632;
     final n = ((l - 1) / 10631).floor();
     final l2 = l - 10631 * n + 354;
-    final j = (((10985 - l2) / 5316).floor()) * (((50 * l2) / 17719).floor()) + ((l2 / 5670).floor()) * (((43 * l2) / 15238).floor());
-    final l3 = l2 - (((30 - j) / 15).floor()) * (((17719 * j) / 50).floor()) - ((j / 16).floor()) * (((15238 * j) / 43).floor()) + 29;
+    final j =
+        (((10985 - l2) / 5316).floor()) * (((50 * l2) / 17719).floor()) +
+        ((l2 / 5670).floor()) * (((43 * l2) / 15238).floor());
+    final l3 =
+        l2 -
+        (((30 - j) / 15).floor()) * (((17719 * j) / 50).floor()) -
+        ((j / 16).floor()) * (((15238 * j) / 43).floor()) +
+        29;
     final month = ((24 * l3) / 709).floor();
     return month;
   }
 
   /// Day of the civil Hijri month, from the same Kuwaiti steps as [month].
   static int day(DateTime date) {
-    final jd = (date.toUtc().difference(DateTime.utc(1970, 1, 1)).inSeconds / 86400 + 2440587.5).floor();
+    final jd = _jd(date);
     final l = jd - 1948440 + 10632;
     final n = ((l - 1) / 10631).floor();
     final l2 = l - 10631 * n + 354;
-    final j = (((10985 - l2) / 5316).floor()) * (((50 * l2) / 17719).floor()) + ((l2 / 5670).floor()) * (((43 * l2) / 15238).floor());
-    final l3 = l2 - (((30 - j) / 15).floor()) * (((17719 * j) / 50).floor()) - ((j / 16).floor()) * (((15238 * j) / 43).floor()) + 29;
+    final j =
+        (((10985 - l2) / 5316).floor()) * (((50 * l2) / 17719).floor()) +
+        ((l2 / 5670).floor()) * (((43 * l2) / 15238).floor());
+    final l3 =
+        l2 -
+        (((30 - j) / 15).floor()) * (((17719 * j) / 50).floor()) -
+        ((j / 16).floor()) * (((15238 * j) / 43).floor()) +
+        29;
     final month = ((24 * l3) / 709).floor();
     final day = l3 - ((709 * month) / 24).floor();
     if (day < 1) return 1;
