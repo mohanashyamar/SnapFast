@@ -11,6 +11,7 @@ import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/feel_insight.dart';
 import '../domain/rhythm_plan.dart';
+import '../domain/pebbles.dart';
 import '../domain/steady_days.dart';
 import '../domain/rhythm_share.dart';
 import '../widgets/snap_curve.dart';
@@ -22,6 +23,7 @@ import '../theme/tokens.dart';
 import '../widgets/check_in_banner.dart';
 import '../widgets/chrome.dart';
 import '../widgets/month_calendar.dart';
+import '../widgets/pebble_badge.dart';
 import '../widgets/steady_days_strip.dart';
 import '../widgets/weight_log_sheet.dart';
 import 'rhythm_card.dart';
@@ -38,6 +40,19 @@ class ProgressScreen extends ConsumerStatefulWidget {
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   var want30 = false;
   var metric = 0;
+  var _asked = false;
+
+  void _offerReveal({required bool calm, required bool haptics}) {
+    if (_asked || pebbleRevealInTests() || PebbleSession.presented || PebbleSession.pending.isEmpty) return;
+    _asked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final id = PebbleSession.take();
+      final pebble = id == null ? null : PebbleBook.byId(id);
+      if (pebble == null) return;
+      unawaited(PebbleUnlock.show(context, pebble, calm: calm, enabled: haptics));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +65,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final waterTarget = ref.watch(settingsProvider.select((s) => s.waterTarget));
     final weightUnit = BodyLog.parse(ref.watch(settingsProvider.select((s) => s.weightUnit)));
     final calm = gentle || faith;
-    final meals = ref.watch(mealsProvider).value ?? const <MealRow>[];
+    final mealsAsync = ref.watch(mealsProvider);
+    final meals = mealsAsync.value ?? const <MealRow>[];
+    final looking = mealsAsync.isLoading && !mealsAsync.hasValue;
+    final earned = {for (final row in ref.watch(milestoneProvider).value ?? const <Milestone>[]) row.id};
+    final haptics = ref.watch(settingsProvider.select((s) => s.haptics));
+    _offerReveal(calm: calm, haptics: haptics);
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final weights = ref.watch(weightsProvider).value ?? const <WeightRow>[];
@@ -161,6 +181,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
         children: [
+          if (looking)
+            Padding(
+              key: const Key('progress-loading'),
+              padding: const EdgeInsets.only(bottom: SnapSpace.s3),
+              child: Text('Looking back.', style: SnapType.body.copyWith(color: SnapColors.of(context).label)),
+            ),
           const CheckInBanner(),
           HairlineCard(
             key: const Key('insights-lead'),
@@ -350,6 +376,23 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           const SizedBox(height: 12),
           Text(insight, key: const Key('week-insight'), style: SnapType.body.copyWith(color: SnapColors.of(context).text)),
           ],
+          const SizedBox(height: SnapSpace.s4),
+          HairlineCard(
+            key: const Key('pebble-shelf'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const MicroLabel('Pebbles'),
+                const SizedBox(height: SnapSpace.s2),
+                Text(
+                  calm ? 'Quiet stones. They stay.' : 'They stay. A quiet day does not take one back.',
+                  style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+                ),
+                const SizedBox(height: SnapSpace.s3),
+                BadgeShelf(earned: earned, calm: calm, haptics: haptics),
+              ],
+            ),
+          ),
         ],
       ),
     );

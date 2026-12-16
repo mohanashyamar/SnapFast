@@ -14,6 +14,7 @@ import 'features/report_page.dart';
 import 'features/drinks_page.dart';
 import 'features/journal_screen.dart';
 import 'features/learn_pages.dart';
+import 'features/pebbles_page.dart';
 import 'features/privacy_page.dart';
 import 'features/me_pages.dart';
 import 'features/me_screen.dart';
@@ -73,6 +74,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'report', pageBuilder: (context, state) => _slide(state, const ReportPage())),
                 GoRoute(path: 'circles', pageBuilder: (context, state) => _slide(state, const CirclesPage())),
                 GoRoute(path: 'challenges', pageBuilder: (context, state) => _slide(state, const ChallengesPage())),
+                GoRoute(path: 'pebbles', pageBuilder: (context, state) => _slide(state, const PebblesPage())),
               ],
             ),
           ]),

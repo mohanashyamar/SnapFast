@@ -144,6 +144,7 @@ Future<void> _gallery(WidgetTester tester, {required bool dark, required String?
       ('/me/pro', 'paywall'),
       ('/me/circles', 'circles'),
       ('/me/challenges', 'challenges'),
+      ('/me/pebbles', 'pebbles'),
     ]) {
       GoRouter.of(tester.element(find.byType(FScaffold).first)).go(route.$1);
       await tester.pump();

@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../domain/circles.dart';
+import '../domain/pebbles.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
@@ -30,6 +31,20 @@ class _CirclesPageState extends ConsumerState<CirclesPage> {
     final view = await ref.read(circleStoreProvider).load();
     if (!mounted) return;
     setState(() => _view = view);
+  }
+
+  Future<void> _cheer(String uid) async {
+    final view = await ref.read(circleStoreProvider).cheer(uid);
+    if (PebbleBook.cheerCounts(offline: view.offline)) {
+      final at = DateTime.now().millisecondsSinceEpoch;
+      await ref.read(dbProvider).unlockMilestone('circle_friend', at);
+      PebbleSession.offer(const ['circle_friend']);
+    }
+    if (!mounted) return;
+    setState(() {
+      _view = view;
+      _notice = view.notice.isEmpty ? null : view.notice;
+    });
   }
 
   Future<void> _run(Future<CircleView> next) async {
@@ -147,7 +162,7 @@ class _CirclesPageState extends ConsumerState<CirclesPage> {
                 SnapButton(
                   key: Key('circle-cheer-${person.uid}'),
                   label: gentle ? CircleCopy.cheerGentle : CircleCopy.cheer,
-                  onPress: () => _run(ref.read(circleStoreProvider).cheer(person.uid)),
+                  onPress: () => _cheer(person.uid),
                 ),
                 const SizedBox(height: 8),
                 SnapButton(

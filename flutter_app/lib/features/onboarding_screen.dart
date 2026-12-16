@@ -74,6 +74,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _go(int next) {
+    unawaited(SnapHaptics.selection(context, enabled: ref.read(settingsProvider).haptics));
     setState(() => step = next);
     if (HapticsService.reduceMotionOf(context)) {
       page.jumpToPage(next);
@@ -179,7 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s2, SnapSpace.s5, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -193,7 +194,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Container(
                       height: 4,
                       margin: const EdgeInsets.only(right: 4),
-                      color: i <= step ? SnapTokens.fasting : SnapColors.of(context).hairline,
+                      color: i <= step ? SnapPalette.of(context).fasting : SnapColors.of(context).hairline,
                     ),
                   ),
               ],
@@ -224,7 +225,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s2, SnapSpace.s5, SnapSpace.s4),
             child: Row(
               children: [
                 if (step > 0) ...[
@@ -253,7 +254,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _pad(int scene, List<Widget> children) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+      padding: const EdgeInsets.fromLTRB(SnapSpace.s6, SnapSpace.s2, SnapSpace.s6, SnapSpace.s6),
       children: [
         Center(child: SnapScene(seed: scene, size: 120)),
         const SizedBox(height: 12),
