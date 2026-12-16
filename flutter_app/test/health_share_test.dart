@@ -136,6 +136,20 @@ void main() {
     expect(HealthShareCopy.notAdvice, contains('not medical advice'));
     expect(HealthShareCopy.fastBody, contains('no fasting record'));
     expect(HealthShareCopy.settingsIntro, contains('reads weight only'));
+    final now = DateTime(2026, 6, 15, 15);
+    final phrases = [
+      HealthShareCopy.relativeSync(now.millisecondsSinceEpoch, now, gentle: false),
+      HealthShareCopy.relativeSync(now.subtract(const Duration(minutes: 5)).millisecondsSinceEpoch, now, gentle: false),
+      HealthShareCopy.relativeSync(now.subtract(const Duration(hours: 3)).millisecondsSinceEpoch, now, gentle: false),
+      HealthShareCopy.relativeSync(now.subtract(const Duration(hours: 30)).millisecondsSinceEpoch, now, gentle: false),
+    ];
+    expect(phrases, ['Just now', '5 minutes ago', '3 hours ago', 'Yesterday']);
+    for (final phrase in phrases) {
+      expect(phrase, isNot(contains(banned)), reason: phrase);
+    }
+    final quiet = HealthShareCopy.relativeSync(now.subtract(const Duration(hours: 3)).millisecondsSinceEpoch, now, gentle: true);
+    expect(quiet, 'Synced');
+    expect(RegExp(r'\d').hasMatch(quiet), isFalse);
   });
 
   test('platform files declare the narrow permission set', () {
@@ -167,9 +181,9 @@ void main() {
     expect(onboarding, isNot(contains('health-share')));
     expect(onboarding, isNot(contains('HealthSharePage')));
     expect(onboarding, isNot(contains('connectHealth')));
-    expect(AppRelease.name, '2.30.1');
-    expect(AppRelease.code, 67);
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 2.30.1+68'));
+    expect(AppRelease.name, '2.34.1');
+    expect(AppRelease.code, 76);
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 2.34.1+76'));
   });
 
   test('connect stays off when permission is denied or Health Connect is missing', () async {

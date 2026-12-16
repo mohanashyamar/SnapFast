@@ -89,6 +89,44 @@ class HealthShareCopy {
   static const deleteHint = 'Removes meals, water, and weight SnapFast wrote. The log on this phone stays.';
   static const install = 'Get Health Connect';
   static const offSwitch = 'Turning a kind off stops new shares. It leaves what is already shared until you delete it.';
+  static const whyTitle = "What's shared and why";
+  static const whyBody = 'SnapFast writes meals, water, and weight you leave on. It reads weight only. Fasting stays on this phone. Turning a kind off stops new shares. This is a log, not medical advice.';
+  static const connected = 'Connected';
+  static const manage = 'Manage';
+  static const disconnect = 'Disconnect';
+  static const syncNow = 'Sync now';
+  static const deleteAsk = 'Delete shared data?';
+  static const syncedQuiet = 'Synced';
+  static const justNow = 'Just now';
+  static const yesterday = 'Yesterday';
+  static const aWhileAgo = 'A while ago';
+  static const watchSync = 'Sync watch now';
+
+  /// Last sync, as a short phrase. Gentle mode hides the clock.
+  static String relativeSync(int atMs, DateTime now, {required bool gentle}) {
+    if (atMs <= 0) return '';
+    if (gentle) return syncedQuiet;
+    final delta = now.difference(DateTime.fromMillisecondsSinceEpoch(atMs));
+    if (delta.inSeconds < 60) return justNow;
+    if (delta.inMinutes < 60) {
+      final n = delta.inMinutes;
+      return n == 1 ? '1 minute ago' : '$n minutes ago';
+    }
+    if (delta.inHours < 24) {
+      final n = delta.inHours;
+      return n == 1 ? '1 hour ago' : '$n hours ago';
+    }
+    if (delta.inDays < 2) return yesterday;
+    if (delta.inDays < 14) return '${delta.inDays} days ago';
+    return aWhileAgo;
+  }
+
+  static List<String> sharedChips(HealthShareChoice choice) => [
+        if (choice.meals) mealsTitle,
+        if (choice.water) waterTitle,
+        if (choice.weightWrite) weightWriteTitle,
+        if (choice.weightRead) weightReadTitle,
+      ];
 
   static const lines = <String>[
     title,
@@ -121,6 +159,18 @@ class HealthShareCopy {
     deleteHint,
     install,
     offSwitch,
+    whyTitle,
+    whyBody,
+    connected,
+    manage,
+    disconnect,
+    syncNow,
+    deleteAsk,
+    syncedQuiet,
+    justNow,
+    yesterday,
+    aWhileAgo,
+    watchSync,
   ];
 
   static const gentleLines = <String>[
@@ -132,6 +182,9 @@ class HealthShareCopy {
     weightReadBody,
     fastBody,
     notAdvice,
+    whyBody,
+    connected,
+    syncedQuiet,
   ];
 }
 

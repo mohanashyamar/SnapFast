@@ -19,7 +19,6 @@ import '../domain/prayer.dart';
 import '../platform/billing.dart';
 import '../platform/wallpaper.dart';
 import '../domain/platform_guidance.dart';
-import '../platform/health_share.dart';
 import '../domain/rhythm.dart';
 import '../domain/surface_copy.dart';
 import '../platform/crash_report.dart';
@@ -32,6 +31,7 @@ import '../widgets/chrome.dart';
 import '../widgets/fast_import_sheet.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
+import 'health_devices_body.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
 
@@ -1206,86 +1206,16 @@ class DevicesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(meHubProvider);
-    final settings = ref.watch(settingsProvider);
-    final colors = SnapColors.of(context);
     return ListenableBuilder(
       listenable: hub,
       builder: (context, _) => RepaintBoundary(
         key: const Key('health-settings-shot'),
         child: MePage(
-        title: 'Health & Wear OS',
-        children: [
-          MeNotice(hub.notice),
-          Text(settings.healthSync ? PlatformGuidance.healthReady : PlatformGuidance.healthDisconnected, style: SnapType.body),
-          if (!settings.gentle && settings.healthLastSyncMs > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: SnapSpace.s2),
-              child: Text('Last synced ${meClockMs(settings.healthLastSyncMs)}', style: SnapType.caption.copyWith(color: colors.label)),
-            ),
-          const SizedBox(height: SnapSpace.s4),
-          const Text(HealthShareCopy.settingsIntro, style: SnapType.body),
-          const SizedBox(height: SnapSpace.s2),
-          Text(HealthShareCopy.fastBody, style: SnapType.caption.copyWith(color: colors.label)),
-          const SizedBox(height: SnapSpace.s2),
-          Text(HealthShareCopy.notAdvice, style: SnapType.caption.copyWith(color: colors.label)),
-          const SizedBox(height: SnapSpace.s4),
-          SizedBox(
-            height: 48,
-            child: FButton(
-              key: const Key('health-connect'),
-              variant: .outline,
-              onPress: () async {
-                final ready = await hub.openHealthConnect();
-                if (!context.mounted || !ready) return;
-                unawaited(context.push('/me/health-share'));
-              },
-              child: const Text('Connect'),
-            ),
-          ),
-          const SizedBox(height: SnapSpace.s2),
-          SizedBox(
-            height: 48,
-            child: FButton(
-              key: const Key('health-review'),
-              variant: .outline,
-              onPress: () => context.push('/me/health-share'),
-              child: const Text(HealthShareCopy.review),
-            ),
-          ),
-          if (hub.healthCanInstall) ...[
-            const SizedBox(height: SnapSpace.s2),
-            SizedBox(
-              height: 48,
-              child: FButton(key: const Key('health-install'), variant: .outline, onPress: hub.installHealth, child: const Text(HealthShareCopy.install)),
-            ),
+          title: 'Health & Wear OS',
+          children: [
+            MeNotice(hub.notice),
+            const HealthDevicesBody(),
           ],
-          const SizedBox(height: SnapSpace.s2),
-          SizedBox(
-            height: 48,
-            child: FButton(key: const Key('health-disconnect'), variant: .outline, onPress: hub.disconnectHealth, child: const Text('Disconnect')),
-          ),
-          const SizedBox(height: SnapSpace.s2),
-          SizedBox(
-            height: 48,
-            child: FButton(key: const Key('health-sync'), onPress: hub.syncHealth, child: const Text('Sync now')),
-          ),
-          const SizedBox(height: SnapSpace.s2),
-          Text(HealthShareCopy.deleteHint, style: SnapType.caption.copyWith(color: colors.label)),
-          const SizedBox(height: SnapSpace.s2),
-          SizedBox(
-            height: 48,
-            child: FButton(key: const Key('health-delete'), variant: .outline, onPress: hub.deleteSharedHealth, child: const Text(HealthShareCopy.deleteData)),
-          ),
-          const SizedBox(height: SnapSpace.s4),
-          Text(hub.wear.label, style: SnapType.body),
-          if (settings.wearLastSyncMs > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('Last synced ${meClockMs(settings.wearLastSyncMs)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-            ),
-          const SizedBox(height: 8),
-          FButton(key: const Key('wear-sync'), variant: .outline, onPress: hub.syncWear, child: const Text('Sync watch now')),
-        ],
         ),
       ),
     );

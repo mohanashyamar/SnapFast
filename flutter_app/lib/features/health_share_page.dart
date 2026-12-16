@@ -1,7 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../platform/health_share.dart';
 import '../platform/health_share_store.dart';
@@ -9,6 +9,7 @@ import '../platform/health_sync_service.dart';
 import '../state/providers.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import 'health_chrome.dart';
 import 'me_hub.dart';
 import 'me_pages.dart';
 
@@ -63,51 +64,55 @@ class _HealthSharePageState extends ConsumerState<HealthSharePage> {
       child: MePage(
         title: HealthShareCopy.title,
         children: [
-          const Text(HealthShareCopy.intro, style: SnapType.body),
+          Text(HealthShareCopy.intro, style: SnapType.body.copyWith(color: colors.text)),
           const SizedBox(height: SnapSpace.s4),
-          HairlineCard(
+          HealthGlowCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _kind(
-                  keyName: 'health-toggle-meal',
+                HealthKindRow(
+                  key: const Key('health-toggle-meal'),
+                  icon: FLucideIcons.utensils,
                   title: HealthShareCopy.mealsTitle,
                   body: gentle ? HealthShareCopy.mealsGentle : HealthShareCopy.mealsBody,
                   value: choice.meals,
-                  onChange: (value) {
+                  onChanged: (value) {
                     if (!ready) return;
                     setState(() => choice = choice.copyWith(meals: value));
                   },
                 ),
                 const SizedBox(height: SnapSpace.s3),
-                _kind(
-                  keyName: 'health-toggle-water',
+                HealthKindRow(
+                  key: const Key('health-toggle-water'),
+                  icon: FLucideIcons.droplet,
                   title: HealthShareCopy.waterTitle,
                   body: HealthShareCopy.waterBody,
                   value: choice.water,
-                  onChange: (value) {
+                  onChanged: (value) {
                     if (!ready) return;
                     setState(() => choice = choice.copyWith(water: value));
                   },
                 ),
                 const SizedBox(height: SnapSpace.s3),
-                _kind(
-                  keyName: 'health-toggle-weight-write',
+                HealthKindRow(
+                  key: const Key('health-toggle-weight-write'),
+                  icon: FLucideIcons.scale,
                   title: HealthShareCopy.weightWriteTitle,
                   body: HealthShareCopy.weightWriteBody,
                   value: choice.weightWrite,
-                  onChange: (value) {
+                  onChanged: (value) {
                     if (!ready) return;
                     setState(() => choice = choice.copyWith(weightWrite: value));
                   },
                 ),
                 const SizedBox(height: SnapSpace.s3),
-                _kind(
-                  keyName: 'health-toggle-weight-read',
+                HealthKindRow(
+                  key: const Key('health-toggle-weight-read'),
+                  icon: FLucideIcons.scale,
                   title: HealthShareCopy.weightReadTitle,
                   body: HealthShareCopy.weightReadBody,
                   value: choice.weightRead,
-                  onChange: (value) {
+                  onChanged: (value) {
                     if (!ready) return;
                     setState(() => choice = choice.copyWith(weightRead: value));
                   },
@@ -116,23 +121,12 @@ class _HealthSharePageState extends ConsumerState<HealthSharePage> {
             ),
           ),
           const SizedBox(height: SnapSpace.s4),
-          RecessedBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(HealthShareCopy.fastTitle, style: SnapType.body.copyWith(color: SnapTokens.pause)),
-                const SizedBox(height: SnapSpace.s1),
-                Text(HealthShareCopy.fastBody, style: SnapType.caption.copyWith(color: colors.label)),
-              ],
-            ),
-          ),
-          const SizedBox(height: SnapSpace.s4),
-          Text(HealthShareCopy.notAdvice, style: SnapType.caption.copyWith(color: colors.label)),
+          const HealthFastNote(),
           const SizedBox(height: SnapSpace.s2),
-          Text(HealthShareCopy.offSwitch, style: SnapType.caption.copyWith(color: colors.label)),
+          const HealthWhyRow(),
           if (note != null) ...[
             const SizedBox(height: SnapSpace.s4),
-            Text(note!, key: const Key('health-share-note'), style: SnapType.body),
+            Text(note!, key: const Key('health-share-note'), style: SnapType.body.copyWith(color: colors.text)),
           ],
           const SizedBox(height: SnapSpace.s4),
           SizedBox(
@@ -159,31 +153,6 @@ class _HealthSharePageState extends ConsumerState<HealthSharePage> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _kind({
-    required String keyName,
-    required String title,
-    required String body,
-    required bool value,
-    required ValueChanged<bool> onChange,
-  }) {
-    final colors = SnapColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: FSwitch(
-            key: Key(keyName),
-            value: value,
-            label: Text(title),
-            onChange: onChange,
-          ),
-        ),
-        Text(body, style: SnapType.caption.copyWith(color: colors.label)),
-      ],
     );
   }
 }
