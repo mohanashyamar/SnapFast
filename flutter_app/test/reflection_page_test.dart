@@ -281,6 +281,31 @@ void main() {
     expect(tester.takeException(), isNull);
     await _clear(tester);
   });
+
+  testWidgets('a sand rest day uses the sand tone', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final dark in [false, true]) {
+      final sand = SnapPalettes.resolve('sand', dark: dark);
+      await tester.pumpWidget(_host(
+        ReflectionPage(now: DateTime.parse(sundayEvening)),
+        settings: const Settings(onboarded: true, healthAck: true, restDays: {20261211}, palette: 'sand'),
+        dark: dark,
+        palette: 'sand',
+      ));
+      await tester.pump();
+      final dot = find.byKey(const Key('week-dot-5'));
+      expect(dot, findsOneWidget);
+      final box = tester.widget<DecoratedBox>(find.descendant(of: dot, matching: find.byType(DecoratedBox)));
+      final decoration = box.decoration as BoxDecoration;
+      final border = decoration.border! as Border;
+      expect(border.top.color, sand.fasting);
+      expect(border.top.color, isNot(sand.meal));
+      expect(decoration.color, isNot(sand.meal));
+    }
+    expect(tester.takeException(), isNull);
+    await _clear(tester);
+  });
 }
 
 Widget _host(Widget child, {required Settings settings, bool dark = true, String palette = 'sage', SnapFastDb? db}) {

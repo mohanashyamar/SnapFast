@@ -513,7 +513,8 @@ class _DayDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (state) {
       WeekDot.kept => palette.fasting,
-      WeekDot.rest => palette.meal,
+      // Sand's meal stop is teal. A rest day stays in the sand tone.
+      WeekDot.rest => palette.id == 'sand' ? palette.fasting : palette.meal,
       WeekDot.open => SnapTokens.pause,
     };
     return DecoratedBox(

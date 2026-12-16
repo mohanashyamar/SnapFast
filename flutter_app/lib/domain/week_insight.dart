@@ -18,8 +18,9 @@ class WeekInsight {
     if (notes.isEmpty) {
       return 'A check-in after a fast or a meal can show a quiet pattern here, when you want one.';
     }
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 27));
-    final end = DateTime(clock.year, clock.month, clock.day).add(const Duration(days: 1));
+    // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
+    final start = DateTime(clock.year, clock.month, clock.day - 27);
+    final end = DateTime(clock.year, clock.month, clock.day + 1);
     bool inside(int ms) {
       final at = DateTime.fromMillisecondsSinceEpoch(ms);
       return !at.isBefore(start) && at.isBefore(end);

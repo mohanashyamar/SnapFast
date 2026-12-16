@@ -13,8 +13,9 @@ class WeekDigest {
     required int waterTarget,
   }) {
     final span = days < 1 ? 1 : days;
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: span - 1));
-    final end = DateTime(clock.year, clock.month, clock.day).add(const Duration(days: 1));
+    // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
+    final start = DateTime(clock.year, clock.month, clock.day - (span - 1));
+    final end = DateTime(clock.year, clock.month, clock.day + 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final finished = [
