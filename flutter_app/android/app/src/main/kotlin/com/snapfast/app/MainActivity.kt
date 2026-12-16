@@ -42,6 +42,7 @@ class MainActivity : FlutterActivity() {
         platform.setMethodCallHandler { call, result ->
             when (call.method) {
                 "sdkInt" -> result.success(Build.VERSION.SDK_INT)
+                "elapsedRealtime" -> result.success(android.os.SystemClock.elapsedRealtime())
                 "packageName" -> result.success(packageName)
                 "webClientId" -> {
                     val id = resources.getIdentifier("default_web_client_id", "string", packageName)

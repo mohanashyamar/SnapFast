@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:image/image.dart' as img;
 
+import '../domain/meal_jpeg.dart';
 import '../theme/palettes.dart';
 
 /// Remembers photo paths that exist so lists do not stat the disk on every frame.
@@ -38,6 +39,7 @@ class SnapPhoto extends StatefulWidget {
 class _SnapPhotoState extends State<SnapPhoto> {
   img.Image? _pixels;
   Uint8List? _bytes;
+  var _generation = 0;
 
   @override
   void initState() {
@@ -52,26 +54,37 @@ class _SnapPhotoState extends State<SnapPhoto> {
   }
 
   void _load() {
+    final generation = ++_generation;
     _pixels = null;
     _bytes = null;
-    try {
-      final data = widget.bytes ?? _readSmall(widget.file);
-      if (data == null) return;
-      final logical = widget.size;
-      if (logical == null || logical > 160) {
-        _bytes = data;
-        return;
+    final bytes = widget.bytes;
+    final file = widget.file;
+    final logical = widget.size;
+    Future<void>(() {
+      if (!mounted || generation != _generation) return;
+      try {
+        final data = bytes ?? _readSmall(file);
+        if (data == null || !mounted || generation != _generation) return;
+        if (!MealJpeg.withinPixelBudget(data)) return;
+        img.Image? pixels;
+        Uint8List? shown = data;
+        if (logical != null && logical <= 160) {
+          final decoded = img.decodeImage(data);
+          if (decoded != null) {
+            final target = logical.round().clamp(1, 128);
+            pixels = decoded.width == target ? decoded : img.copyResize(decoded, width: target);
+            shown = null;
+          }
+        }
+        if (!mounted || generation != _generation) return;
+        setState(() {
+          _pixels = pixels;
+          _bytes = shown;
+        });
+      } on Object {
+        // A missing file or a bad decode keeps the meal wash.
       }
-      final decoded = img.decodeImage(data);
-      if (decoded == null) {
-        _bytes = data;
-        return;
-      }
-      final target = logical.round().clamp(1, 128);
-      _pixels = decoded.width == target ? decoded : img.copyResize(decoded, width: target);
-    } on Object {
-      // A missing file or a bad decode keeps the meal wash.
-    }
+    });
   }
 
   Uint8List? _readSmall(File? file) {
@@ -83,17 +96,27 @@ class _SnapPhotoState extends State<SnapPhoto> {
   @override
   Widget build(BuildContext context) {
     final pixels = _pixels;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = widget.size == null ? MealJpeg.maxEdge : (widget.size! * dpr).round().clamp(1, MealJpeg.maxEdge);
     final child = pixels != null
         ? CustomPaint(painter: _PixelPainter(pixels), child: SizedBox(width: widget.size, height: widget.size))
         : _bytes == null
             ? const SizedBox.shrink()
-            : Image.memory(_bytes!, fit: BoxFit.cover, gaplessPlayback: true, filterQuality: FilterQuality.medium);
-    return ClipRRect(
+            : Image.memory(
+                _bytes!,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
+                cacheWidth: cacheWidth,
+              );
+    return RepaintBoundary(
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
       child: SizedBox(
         width: widget.size,
         height: widget.size,
         child: ColoredBox(color: SnapPalette.of(context).meal.withValues(alpha: 0.2), child: child),
+      ),
       ),
     );
   }

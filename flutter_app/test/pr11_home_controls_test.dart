@@ -209,13 +209,17 @@ void main() {
     final open = plan.singleWhere((item) => item.id == ReminderPlanner.windowOpen);
     final suhoor = plan.singleWhere((item) => item.id == ReminderPlanner.suhoor);
     final iftar = plan.singleWhere((item) => item.id == ReminderPlanner.iftar);
-    // 00:30 plus 24 hours is 23:30 on 1 Nov. The next 00:30 is the morning of 2 Nov.
+    // 00:30 plus 24 hours is 23:30 on 1 Nov. The next 00:30 is the morning of 2 Nov,
+    // still in New York, after the clocks have gone back (UTC-5).
     for (final when in [open.when, suhoor.when]) {
+      expect(when, isA<tz.TZDateTime>());
+      expect((when as tz.TZDateTime).location, ny);
       expect(when.year, 2026);
       expect(when.month, 11);
       expect(when.day, 2);
       expect(when.hour, 0);
       expect(when.minute, 30);
+      expect(when.timeZoneOffset, const Duration(hours: -5));
     }
     expect(iftar.when.day, 1);
     expect(iftar.when.hour, 17);

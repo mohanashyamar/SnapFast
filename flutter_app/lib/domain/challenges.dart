@@ -47,8 +47,7 @@ class GentleChallenge {
 
   bool inRange(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    return !date.isBefore(startDay) &&
-        date.isBefore(DayKey.shift(startDay, days));
+    return !date.isBefore(startDay) && date.isBefore(DayKey.shift(startDay, days));
   }
 
   GentleChallenge mark(DateTime day) {

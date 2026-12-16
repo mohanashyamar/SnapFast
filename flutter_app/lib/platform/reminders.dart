@@ -1,5 +1,6 @@
 import 'package:timezone/timezone.dart' as tz;
 
+import '../domain/day.dart';
 import '../domain/widget_board.dart';
 
 /// Local notification copy and schedule. Channel id matches the Kotlin app.
@@ -155,16 +156,31 @@ class ReminderPlanner {
 
   /// Wall time in the same zone as [basis]. A [tz.TZDateTime] keeps its location,
   /// so autumn fall-back and spring-forward follow that zone's rules.
+  /// A plain [DateTime] uses [DayKey.atMinute], the civil wall clock.
   static DateTime _onClock(DateTime basis, int year, int month, int day, int hour, int minute) {
     if (basis is tz.TZDateTime) {
       return tz.TZDateTime(basis.location, year, month, day, hour, minute);
     }
-    return DateTime(year, month, day, hour, minute);
+    return DayKey.atMinute(DateTime(year, month, day), hour * 60 + minute);
   }
 
   /// The same clock time [days] calendar days later. Not 24 hours times [days]:
   /// on the autumn fall-back, 24 hours after 00:30 is 23:30 the same night.
+  /// Plain values go through [DayKey.shift]. A zoned value stays in that location.
   static DateTime _calendarDaysAfter(DateTime at, int days) {
-    return _onClock(at, at.year, at.month, at.day + days, at.hour, at.minute);
+    if (at is tz.TZDateTime) {
+      return tz.TZDateTime(
+        at.location,
+        at.year,
+        at.month,
+        at.day + days,
+        at.hour,
+        at.minute,
+        at.second,
+        at.millisecond,
+        at.microsecond,
+      );
+    }
+    return DayKey.shift(at, days);
   }
 }

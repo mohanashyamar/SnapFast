@@ -31,7 +31,7 @@ void main() {
     addTearDown(db.close);
     final names = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index'").get();
     final indexes = names.map((row) => row.read<String>('name')).toSet();
-    expect(indexes, containsAll(['idx_meal_timestamp', 'idx_fast_start', 'idx_water_timestamp', 'idx_weight_timestamp']));
+    expect(indexes, containsAll(['idx_meal_timestamp', 'idx_fast_start', 'idx_fast_end', 'idx_water_timestamp', 'idx_weight_timestamp']));
   });
 
   testWidgets('a one second tick rebuilds only the clock face', (tester) async {
