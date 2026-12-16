@@ -101,11 +101,13 @@ class MeHub extends ChangeNotifier {
       _note(PlatformGuidance.remindersOff);
       return;
     }
-    final allowed = await ref.read(notificationGatewayProvider).requestPermission();
+    final gateway = ref.read(notificationGatewayProvider);
+    final allowed = await gateway.requestPermission();
     if (!allowed) {
       _note(PlatformGuidance.remindersDenied);
       return;
     }
+    await gateway.requestExactAlarm();
     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: true));
     _note(PlatformGuidance.remindersOn);
   }

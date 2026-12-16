@@ -1,3 +1,6 @@
+import 'day.dart';
+import 'fast_clock.dart';
+
 class Protocol {
   const Protocol(this.id, this.label, this.fastHours);
   final String id;
@@ -13,7 +16,8 @@ class Protocol {
   static const custom = Protocol('custom', 'Custom', -1);
   static const all = [p12, p14, p16, p18, omad, fiveTwo, custom];
 
-  static Protocol of(String id) => all.firstWhere((p) => p.id == id, orElse: () => p16);
+  static Protocol of(String id) =>
+      all.firstWhere((p) => p.id == id, orElse: () => p16);
 }
 
 class FastingInput {
@@ -55,19 +59,20 @@ class FastingInput {
 
   @override
   int get hashCode => Object.hash(
-        protocolId,
-        customFastHours,
-        eatingStartMinute,
-        calorieTarget,
-        lowDayCalories,
-        activeFastStartMs,
-        gentleSupport,
-        pregnant,
-        Object.hashAllUnordered(lowDays),
-      );
+    protocolId,
+    customFastHours,
+    eatingStartMinute,
+    calorieTarget,
+    lowDayCalories,
+    activeFastStartMs,
+    gentleSupport,
+    pregnant,
+    Object.hashAllUnordered(lowDays),
+  );
 }
 
-bool _sameInts(Set<int> a, Set<int> b) => identical(a, b) || (a.length == b.length && a.containsAll(b));
+bool _sameInts(Set<int> a, Set<int> b) =>
+    identical(a, b) || (a.length == b.length && a.containsAll(b));
 
 class FastingStatus {
   const FastingStatus({
@@ -97,33 +102,37 @@ enum Stage { fed, early, fatBurn, ketosis, autophagy }
 
 extension StageLabel on Stage {
   String get label => switch (this) {
-        Stage.fed => 'Starting out',
-        Stage.early => 'Settling in',
-        Stage.fatBurn => 'Steady',
-        Stage.ketosis => 'Deep in your fast',
-        Stage.autophagy => 'A long stretch',
-      };
+    Stage.fed => 'Starting out',
+    Stage.early => 'Settling in',
+    Stage.fatBurn => 'Steady',
+    Stage.ketosis => 'Deep in your fast',
+    Stage.autophagy => 'A long stretch',
+  };
 
   /// A short mark for the shoreline, where the full name would wrap.
   String get mark => switch (this) {
-        Stage.fed => 'Start',
-        Stage.early => 'Settling',
-        Stage.fatBurn => 'Steady',
-        Stage.ketosis => 'Deep',
-        Stage.autophagy => 'Long',
-      };
+    Stage.fed => 'Start',
+    Stage.early => 'Settling',
+    Stage.fatBurn => 'Steady',
+    Stage.ketosis => 'Deep',
+    Stage.autophagy => 'Long',
+  };
 
   int get fromHours => switch (this) {
-        Stage.fed => 0,
-        Stage.early => 4,
-        Stage.fatBurn => 12,
-        Stage.ketosis => 18,
-        Stage.autophagy => 24,
-      };
+    Stage.fed => 0,
+    Stage.early => 4,
+    Stage.fatBurn => 12,
+    Stage.ketosis => 18,
+    Stage.autophagy => 24,
+  };
 }
 
 class MealStamp {
-  const MealStamp({required this.timestampMs, required this.calories, required this.withinWindow});
+  const MealStamp({
+    required this.timestampMs,
+    required this.calories,
+    required this.withinWindow,
+  });
   final int timestampMs;
   final int calories;
   final bool withinWindow;
@@ -140,7 +149,9 @@ class FastingEngine {
 
   static int fastHours(FastingInput s) {
     final p = Protocol.of(s.protocolId);
-    final raw = p == Protocol.custom ? s.customFastHours.clamp(12, 23) : p.fastHours;
+    final raw = p == Protocol.custom
+        ? s.customFastHours.clamp(12, 23)
+        : p.fastHours;
     return _cap(raw, s.gentleSupport);
   }
 
@@ -149,11 +160,14 @@ class FastingEngine {
     return _cap(h > 0 ? h : 16, s.gentleSupport);
   }
 
-  static int _cap(int hours, bool on) => on && hours > gentleCapHours ? gentleCapHours : hours;
+  static int _cap(int hours, bool on) =>
+      on && hours > gentleCapHours ? gentleCapHours : hours;
 
   static bool protocolAllowed(Protocol p, {required bool gentleSupport}) {
     if (!gentleSupport) return true;
-    if (p == Protocol.fiveTwo || p == Protocol.p18 || p == Protocol.omad) return false;
+    if (p == Protocol.fiveTwo || p == Protocol.p18 || p == Protocol.omad) {
+      return false;
+    }
     return true;
   }
 
@@ -192,11 +206,11 @@ class FastingEngine {
     }
     if (protocol == Protocol.fiveTwo) {
       final low = s.lowDays.contains(n.weekday);
-      final dayStart = DateTime(n.year, n.month, n.day);
+      final dayStart = DayKey.date(n);
       final frac = n.difference(dayStart).inMinutes / 1440;
       return FastingStatus(
         inEatingWindow: true,
-        nextChange: dayStart.add(const Duration(days: 1)),
+        nextChange: DayKey.shift(dayStart, 1),
         progress: frac,
         isLowDay: low,
         calorieTarget: low ? s.lowDayCalories : s.calorieTarget,
@@ -206,15 +220,13 @@ class FastingEngine {
       );
     }
     final hours = fastHours(s);
+    final window = eatingWindow(s, n);
     final eatMinutes = (24 - hours) * 60;
-    var start = DateTime(n.year, n.month, n.day).add(Duration(minutes: s.eatingStartMinute));
-    if (start.isAfter(n)) start = start.subtract(const Duration(days: 1));
-    final end = start.add(Duration(minutes: eatMinutes));
-    if (n.isBefore(end)) {
+    if (n.isBefore(window.end)) {
       return FastingStatus(
         inEatingWindow: true,
-        nextChange: end,
-        progress: n.difference(start).inMinutes / eatMinutes,
+        nextChange: window.end,
+        progress: eatMinutes == 0 ? 0 : n.difference(window.start).inMinutes / eatMinutes,
         isLowDay: false,
         calorieTarget: s.calorieTarget,
         manualFast: false,
@@ -222,12 +234,12 @@ class FastingEngine {
         targetHours: hours,
       );
     }
-    final nextStart = start.add(const Duration(days: 1));
-    final fastMin = nextStart.difference(end).inMinutes;
+    final nextStart = window.nextStart;
+    final fastMin = nextStart.difference(window.end).inMinutes;
     return FastingStatus(
       inEatingWindow: false,
       nextChange: nextStart,
-      progress: fastMin == 0 ? 0 : n.difference(end).inMinutes / fastMin,
+        progress: fastMin == 0 ? 0 : n.difference(window.end).inMinutes / fastMin,
       isLowDay: false,
       calorieTarget: s.calorieTarget,
       manualFast: false,
@@ -236,10 +248,26 @@ class FastingEngine {
     );
   }
 
+  /// Eating window anchored to the chosen wall clock, not a 24-hour step.
+  static ({DateTime start, DateTime end, DateTime nextStart}) eatingWindow(FastingInput s, DateTime n) {
+    final eatMinutes = (24 - fastHours(s)) * 60;
+    var start = DayKey.atMinute(n, s.eatingStartMinute);
+    if (start.isAfter(n)) start = DayKey.shift(start, -1);
+    final end = DayKey.addMinutes(start, eatMinutes);
+    return (start: start, end: end, nextStart: DayKey.shift(start, 1));
+  }
+
   static double elapsedHours(FastingStatus st, DateTime now) {
     if (st.fastingOff) return 0;
     if (st.manualFast && st.fastStartedAt != null) {
-      return now.difference(st.fastStartedAt!).inSeconds / 3600;
+      final startUtc = st.fastStartedAt!.toUtc().millisecondsSinceEpoch;
+      final elapsed = FastClock.elapsed(
+        startUtcMs: startUtc,
+        nowUtcMs: now.toUtc().millisecondsSinceEpoch,
+        elapsedAtStart: FastClock.elapsedAtStartFor(startUtc),
+        elapsedNow: FastClock.elapsedNow(),
+      );
+      return elapsed.inMilliseconds / 3600000;
     }
     if (!st.inEatingWindow) return st.progress * st.targetHours;
     return 0;
@@ -253,12 +281,13 @@ class FastingEngine {
   }
 
   static String stageNoteFor(Stage stage) => switch (stage) {
-        Stage.fed => 'The first hours. The clock has just started.',
-        Stage.early => 'A few hours in. The fast is underway.',
-        Stage.fatBurn => 'People often describe this stretch as the middle of a fast. The hours are approximate.',
-        Stage.ketosis => 'Further along. This name marks time, not a change in the body.',
-        Stage.autophagy => 'A day or more on the clock. People differ. This is not a claim about the body.',
-      };
+    Stage.fed => 'The first hours. The clock has just started.',
+    Stage.early => 'A few hours in. The fast is underway.',
+    Stage.fatBurn => 'People often describe this stretch as the middle of a fast. The hours are approximate.',
+    Stage.ketosis =>
+      'Further along. This name marks time, not a change in the body.',
+    Stage.autophagy => 'A day or more on the clock. People differ. This is not a claim about the body.',
+  };
 
   static Stage stageAt(double hours) {
     if (hours >= 24) return Stage.autophagy;
@@ -275,8 +304,9 @@ class FastingEngine {
 
   /// Monday-start week that Today and Progress share.
   static List<DateTime> calendarWeek(DateTime clock) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
-    return [for (var i = 0; i < 7; i++) start.add(Duration(days: i))];
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final start = DayKey.shift(today, 1 - clock.weekday);
+    return [for (var i = 0; i < 7; i++) DayKey.shift(start, i)];
   }
 
   /// Empty days and rest days pause the streak. They do not add a day and they
@@ -298,7 +328,9 @@ class FastingEngine {
     if (date.isAfter(todayDate)) return DayMark.upcoming;
     final ymd = date.year * 10000 + date.month * 100 + date.day;
     if (repairedDays.contains(ymd)) return DayMark.good;
-    if (restDays.any((d) => d.year == date.year && d.month == date.month && d.day == date.day)) {
+    if (restDays.any(
+      (d) => d.year == date.year && d.month == date.month && d.day == date.day,
+    )) {
       return DayMark.pause;
     }
     final dayMeals = meals.where((m) {
@@ -320,14 +352,15 @@ class FastingEngine {
     required bool hideCalorieMiss,
     DateTime? today,
     Set<DateTime> restDays = const {},
+    Set<int> repairedDays = const {},
   }) {
     final now = today ?? DateTime.now();
-    var day = DateTime(now.year, now.month, now.day);
+    var day = DayKey.date(now);
     final hasToday = meals.any((m) {
       final t = DateTime.fromMillisecondsSinceEpoch(m.timestampMs);
       return t.year == day.year && t.month == day.month && t.day == day.day;
     });
-    if (!hasToday) day = day.subtract(const Duration(days: 1));
+    if (!hasToday) day = DayKey.shift(day, -1);
     var count = 0;
     for (var i = 0; i < 60; i++) {
       final mark = markDay(
@@ -336,10 +369,12 @@ class FastingEngine {
         settings: settings,
         hideCalorieMiss: hideCalorieMiss,
         restDays: restDays,
+        repairedDays: repairedDays,
+        now: now,
       );
       if (mark == DayMark.miss) break;
       if (mark == DayMark.good) count++;
-      day = day.subtract(const Duration(days: 1));
+      day = DayKey.shift(day, -1);
     }
     return count;
   }

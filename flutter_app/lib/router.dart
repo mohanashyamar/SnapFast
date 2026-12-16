@@ -16,6 +16,7 @@ import 'features/journal_screen.dart';
 import 'features/learn_pages.dart';
 import 'features/pebbles_page.dart';
 import 'features/privacy_page.dart';
+import 'features/reflection_pages.dart';
 import 'features/me_pages.dart';
 import 'features/me_screen.dart';
 import 'features/onboarding_screen.dart';
@@ -24,8 +25,10 @@ import 'features/shell.dart';
 import 'features/snap_screen.dart';
 import 'features/timer_screen.dart';
 import 'features/today_screen.dart';
+import 'domain/route_gate.dart';
 import 'state/providers.dart';
 import 'theme/snap_motion.dart';
+import 'widgets/snap_guard.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SettingsRefresh(ref);
@@ -33,14 +36,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: refresh,
     initialLocation: ref.read(settingsProvider).onboarded ? '/today' : '/onboarding',
+    errorBuilder: (context, state) {
+      RouteLog.missing(state.uri.path);
+      return const SnapErrorFallback(note: RouteGate.missing);
+    },
     redirect: (context, state) {
       final onboarded = ref.read(settingsProvider).onboarded;
-      final loc = state.matchedLocation;
-      final goingHome = loc == '/today' || loc == '/journal' || loc == '/progress' || loc == '/me' || loc.startsWith('/me/') || loc == '/timer' || loc == '/snap';
-      if (!onboarded && loc != '/onboarding') return '/onboarding';
-      if (onboarded && loc == '/onboarding') return '/today';
-      if (onboarded && !goingHome && loc != '/onboarding') return '/today';
-      return null;
+      final loc = state.uri.path.isEmpty ? state.matchedLocation : state.uri.path;
+      return RouteGate.redirect(onboarded: onboarded, location: loc);
     },
     routes: [
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
@@ -75,6 +78,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'circles', pageBuilder: (context, state) => _slide(state, const CirclesPage())),
                 GoRoute(path: 'challenges', pageBuilder: (context, state) => _slide(state, const ChallengesPage())),
                 GoRoute(path: 'pebbles', pageBuilder: (context, state) => _slide(state, const PebblesPage())),
+                GoRoute(
+                  path: 'reflection',
+                  pageBuilder: (context, state) => _slide(state, const ReflectionPage()),
+                  routes: [
+                    GoRoute(
+                      path: 'write',
+                      pageBuilder: (context, state) => _slide(state, ReflectionWritePage(weekKey: state.uri.queryParameters['week'])),
+                    ),
+                  ],
+                ),
               ],
             ),
           ]),

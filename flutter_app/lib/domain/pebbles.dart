@@ -1,4 +1,5 @@
 import 'challenges.dart';
+import 'day.dart';
 import 'fasting.dart';
 import 'steady_days.dart';
 
@@ -60,20 +61,104 @@ class PebbleBook {
   const PebbleBook._();
 
   static const all = <Pebble>[
-    Pebble(id: 'first_fast', title: 'First Light', gentle: 'A first fast', line: 'A first fast, kept.', waiting: 'Still ahead.'),
-    Pebble(id: 'first_plate', title: 'First Plate', gentle: 'A first snap', line: 'A first meal, snapped.', waiting: 'Still ahead.'),
-    Pebble(id: 'three_days', title: 'Three Days', gentle: 'A few days', line: 'Three kept days. They stay.', waiting: 'Still ahead.'),
-    Pebble(id: 'rhythm_week', title: 'Rhythm Week', gentle: 'A steady week', line: 'Seven kept days in a week.', waiting: 'Still ahead.'),
-    Pebble(id: 'water_7', title: 'Water Week', gentle: 'Water, kept', line: 'Water, kept for a week.', waiting: 'Still ahead.'),
-    Pebble(id: 'meals_10', title: 'Ten Snaps', gentle: 'A good handful', line: 'Ten meals, snapped.', waiting: 'Still ahead.'),
-    Pebble(id: 'rested_well', title: 'Rested Well', gentle: 'Rest is progress', line: 'Rest is part of the rhythm.', waiting: 'Still ahead.'),
-    Pebble(id: 'came_back', title: 'Came Back', gentle: 'Welcome back', line: 'You came back. The days stayed.', waiting: 'Still ahead.'),
-    Pebble(id: 'plan_kept', title: 'Plan Kept', gentle: 'As planned', line: 'Four fasts, each as you planned.', waiting: 'Still ahead.'),
-    Pebble(id: 'steady_month', title: 'Steady Month', gentle: 'A steady month', line: 'Thirty kept days. They stay.', waiting: 'Still ahead.'),
-    Pebble(id: 'reflected', title: 'Reflected', gentle: 'A look back', line: 'A look back at the week.', waiting: 'Still ahead.'),
-    Pebble(id: 'gentle_stretch', title: 'Gentle Stretch', gentle: 'A gentle stretch', line: 'A stretch you finished.', waiting: 'Still ahead.'),
-    Pebble(id: 'circle_friend', title: 'Circle Friend', gentle: 'A kind word', line: 'A kind word, sent.', waiting: 'A kind word, when a circle is here.'),
-    Pebble(id: 'season', title: 'Season', gentle: 'A long season', line: 'A hundred kept days. They stay.', waiting: 'Still ahead.'),
+    Pebble(
+      id: 'first_fast',
+      title: 'First Light',
+      gentle: 'A first fast',
+      line: 'A first fast, kept.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'first_plate',
+      title: 'First Plate',
+      gentle: 'A first snap',
+      line: 'A first meal, snapped.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'three_days',
+      title: 'Three Days',
+      gentle: 'A few days',
+      line: 'Three kept days. They stay.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'rhythm_week',
+      title: 'Rhythm Week',
+      gentle: 'A steady week',
+      line: 'Seven kept days in a week.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'water_7',
+      title: 'Water Week',
+      gentle: 'Water, kept',
+      line: 'Water, kept for a week.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'meals_10',
+      title: 'Ten Snaps',
+      gentle: 'A good handful',
+      line: 'Ten meals, snapped.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'rested_well',
+      title: 'Rested Well',
+      gentle: 'Rest is progress',
+      line: 'Rest is part of the rhythm.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'came_back',
+      title: 'Came Back',
+      gentle: 'Welcome back',
+      line: 'You came back. The days stayed.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'plan_kept',
+      title: 'Plan Kept',
+      gentle: 'As planned',
+      line: 'Four fasts, each as you planned.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'steady_month',
+      title: 'Steady Month',
+      gentle: 'A steady month',
+      line: 'Thirty kept days. They stay.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'reflected',
+      title: 'Reflected',
+      gentle: 'A look back',
+      line: 'A look back at the week.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'gentle_stretch',
+      title: 'Gentle Stretch',
+      gentle: 'A gentle stretch',
+      line: 'A stretch you finished.',
+      waiting: 'Still ahead.',
+    ),
+    Pebble(
+      id: 'circle_friend',
+      title: 'Circle Friend',
+      gentle: 'A kind word',
+      line: 'A kind word, sent.',
+      waiting: 'A kind word, when a circle is here.',
+    ),
+    Pebble(
+      id: 'season',
+      title: 'Season',
+      gentle: 'A long season',
+      line: 'A hundred kept days. They stay.',
+      waiting: 'Still ahead.',
+    ),
   ];
 
   static Pebble? byId(String id) {
@@ -84,7 +169,9 @@ class PebbleBook {
   }
 
   /// A fast counts when it meets the plan. A longer fast is not a separate pebble.
-  static int plansKept(Iterable<({int startMs, int? endMs, int targetHours})> fasts) {
+  static int plansKept(
+    Iterable<({int startMs, int? endMs, int targetHours})> fasts,
+  ) {
     var count = 0;
     for (final fast in fasts) {
       final end = fast.endMs;
@@ -130,7 +217,7 @@ class PebbleBook {
     try {
       final challenge = GentleChallenge.decode(plan);
       if (challenge == null) return false;
-      final last = challenge.startDay.add(Duration(days: challenge.days - 1));
+      final last = DayKey.shift(challenge.startDay, challenge.days - 1);
       final now = DateTime(today.year, today.month, today.day);
       return !now.isBefore(last);
     } catch (_) {

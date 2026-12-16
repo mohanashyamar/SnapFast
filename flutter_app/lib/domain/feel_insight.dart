@@ -23,8 +23,9 @@ class FeelInsight {
   }) {
     final brightWord = faith ? 'At ease' : 'Bright';
     final span = windowDays < 1 ? 1 : windowDays;
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: span - 1));
-    final end = DateTime(clock.year, clock.month, clock.day).add(const Duration(days: 1));
+    // Civil midnight from the reliability walk. The last hour of a fall-back day stays inside.
+    final start = DayKey.shiftDate(clock, -(span - 1));
+    final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final notedAt = <int, int>{};

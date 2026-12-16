@@ -1,4 +1,5 @@
 import '../data/db.dart';
+import 'day.dart';
 
 /// Standard-mode weekly figures. Gentle and faith never render these lines.
 class WeekDigest {
@@ -13,8 +14,9 @@ class WeekDigest {
     required int waterTarget,
   }) {
     final span = days < 1 ? 1 : days;
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: span - 1));
-    final end = DateTime(clock.year, clock.month, clock.day).add(const Duration(days: 1));
+    // Civil midnight from the reliability walk. The last hour of a fall-back day stays inside.
+    final start = DayKey.shiftDate(clock, -(span - 1));
+    final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final finished = [
