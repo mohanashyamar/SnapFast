@@ -12,9 +12,19 @@ class HomeBridge {
   static const smallWidget = 'com.snapfast.app.FastingWidget';
   static const mediumWidget = 'com.snapfast.app.FastingWidgetMedium';
 
-  static Future<void> push(WidgetFace face) async {
+  static Future<void> push(
+    WidgetFace face, {
+    int accentLight = 0,
+    int inkLight = 0,
+    int accentDark = 0,
+    int inkDark = 0,
+  }) async {
     try {
       if (Platform.isIOS) await HomeWidget.setAppGroupId('group.com.snapfast.app');
+      await HomeWidget.saveWidgetData<int>('accentLight', accentLight);
+      await HomeWidget.saveWidgetData<int>('inkLight', inkLight);
+      await HomeWidget.saveWidgetData<int>('accentDark', accentDark);
+      await HomeWidget.saveWidgetData<int>('inkDark', inkDark);
       await HomeWidget.saveWidgetData<String>('state', face.state);
       await HomeWidget.saveWidgetData<String>('stage', face.stage);
       await HomeWidget.saveWidgetData<String>('clock', face.clock);

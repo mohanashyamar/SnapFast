@@ -18,6 +18,7 @@ import '../domain/prayer.dart';
 import '../domain/rhythm_plan.dart';
 import '../domain/widget_board.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import 'home_bridge.dart';
 import 'live_bridge.dart';
 import 'reminders.dart';
@@ -219,7 +220,15 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       missed: missed,
       locked: settings.pregnant || status.fastingOff,
     );
-    await HomeBridge.push(face);
+    final day = SnapPalettes.resolve(settings.palette, dark: false);
+    final night = SnapPalettes.resolve(settings.palette, dark: true);
+    await HomeBridge.push(
+      face,
+      accentLight: day.fasting.toARGB32(),
+      inkLight: day.ink.toARGB32(),
+      accentDark: night.fasting.toARGB32(),
+      inkDark: night.ink.toARGB32(),
+    );
     final alerts = StageAlerts.plan(
       enabled: settings.stageAlerts,
       gentle: settings.gentle,

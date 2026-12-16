@@ -7,8 +7,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -79,6 +81,9 @@ private object WidgetRender {
         views.setTextViewText(R.id.widget_action, label)
         views.setContentDescription(R.id.widget_root, spoken)
 
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val accent = prefs.color(if (night) "accentDark" else "accentLight")
+        val accentInk = prefs.color(if (night) "inkDark" else "inkLight")
         if (slateTone) {
             views.setTextColor(R.id.widget_state, slate)
             views.setTextColor(R.id.widget_stage, slate)
@@ -88,8 +93,11 @@ private object WidgetRender {
             val ink = ink(context)
             views.setTextColor(R.id.widget_state, ink)
             views.setTextColor(R.id.widget_stage, ink)
-            views.setTextColor(R.id.widget_action, ink)
             views.setTextColor(R.id.widget_clock, ink)
+            views.setTextColor(R.id.widget_action, if (accentInk != 0) accentInk else ink)
+            if (accent != 0 && Build.VERSION.SDK_INT >= 31) {
+                views.setColorStateList(R.id.widget_action, "setBackgroundTintList", ColorStateList.valueOf(accent))
+            }
         }
 
         if (showClock && anchor > 0L) {
@@ -177,6 +185,19 @@ private fun SharedPreferences.flag(key: String): Boolean {
         getBoolean(key, false)
     } catch (_: ClassCastException) {
         getString(key, "false") == "true"
+    }
+}
+
+private fun SharedPreferences.color(key: String): Int {
+    if (!contains(key)) return 0
+    return try {
+        getInt(key, 0)
+    } catch (_: ClassCastException) {
+        try {
+            getLong(key, 0L).toInt()
+        } catch (_: ClassCastException) {
+            getString(key, "0")?.toLongOrNull()?.toInt() ?: 0
+        }
     }
 }
 
