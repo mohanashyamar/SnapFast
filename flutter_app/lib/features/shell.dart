@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
@@ -86,6 +87,12 @@ class _Bar extends StatelessWidget {
         button: true,
         selected: selected,
         label: label,
+        sortKey: OrdinalSortKey(switch (i) {
+          0 => 0,
+          1 => 1,
+          2 => 3,
+          _ => 4,
+        }),
         excludeSemantics: true,
         child: GestureDetector(
         onTap: () => onTab(i),
@@ -137,6 +144,7 @@ class _SnapButtonState extends State<_SnapButton> {
     return Semantics(
       button: true,
       label: 'Snap a meal',
+      sortKey: const OrdinalSortKey(2),
       excludeSemantics: true,
       child: GestureDetector(
         key: const Key('snap-tab'),

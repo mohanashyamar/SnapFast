@@ -670,8 +670,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     Widget stone(int i) => _stone(
       letters[i],
       marks[i],
-      today: _sameDay(DayKey.shift(weekStart, i), clock),
-      onMend: canRepair && _sameDay(DayKey.shift(weekStart, i), yesterday) && marks[i] == DayMark.miss
+      today: _sameDay(DayKey.shiftDate(weekStart, i), clock),
+      onMend: canRepair && _sameDay(DayKey.shiftDate(weekStart, i), yesterday) && marks[i] == DayMark.miss
           ? () {
               final day = WeeklyRepair.ymd(yesterday);
               final week = WeeklyRepair.weekStart(clock);

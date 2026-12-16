@@ -1,3 +1,5 @@
+import '../domain/day.dart';
+
 /// Local notification copy and schedule. Channel id matches the Kotlin app.
 class PlannedNotice {
   const PlannedNotice({required this.id, required this.title, required this.body, required this.when});
@@ -113,12 +115,12 @@ class ReminderPlanner {
   static DateTime _next(DateTime now, int minuteOfDay) {
     final minute = minuteOfDay % 1440;
     var at = DateTime(now.year, now.month, now.day, minute ~/ 60, minute % 60);
-    if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+    if (!at.isAfter(now)) at = DayKey.shift(at, 1);
     return at;
   }
 
   static DateTime _ahead(DateTime now, DateTime at) {
     if (at.isAfter(now)) return at;
-    return at.add(const Duration(days: 1));
+    return DayKey.shift(at, 1);
   }
 }

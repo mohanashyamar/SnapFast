@@ -53,7 +53,7 @@ class _TimerBody extends ConsumerWidget {
       header: FHeader.nested(
         title: const Text('Timer'),
         prefixes: [
-          FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft), onPress: () => context.pop()),
+          FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, semanticLabel: 'Back'), onPress: () => context.pop()),
         ],
       ),
       child: PageWash(child: ListView(

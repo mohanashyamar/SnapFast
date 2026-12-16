@@ -35,7 +35,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     return FScaffold(
       header: FHeader.nested(
         title: const Text(ChallengeCopy.title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: Column(
         children: [
@@ -109,7 +109,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   }
 
   Widget _day(BuildContext context, GentleChallenge plan, int index) {
-    final day = DayKey.shift(plan.startDay, index);
+    final day = DayKey.shiftDate(plan.startDay, index);
     final mark = plan.markFor(day, _now);
     final color = switch (mark) {
       ChallengeMark.marked => SnapPalette.of(context).fasting,

@@ -141,7 +141,7 @@ void main() {
     expect(meal.sodiumMg, 0);
     await db.insertMeasure(2, 'waist', 80);
     expect((await db.allMeasures()).single.cm, 80);
-    expect(db.schemaVersion, 6);
+    expect(db.schemaVersion, 7);
   });
 
   testWidgets('weight trend stays quiet and same-as-last is one tap', (tester) async {

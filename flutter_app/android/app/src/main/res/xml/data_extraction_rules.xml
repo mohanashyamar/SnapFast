@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The log and meal photos stay on this phone. Matches the 2.34.0 privacy text. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="snapfast.db" />
+        <exclude domain="file" path="app_flutter" />
+        <exclude domain="root" path="app_flutter" />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="snapfast.db" />
+        <exclude domain="file" path="app_flutter" />
+        <exclude domain="root" path="app_flutter" />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

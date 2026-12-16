@@ -91,7 +91,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   }
 
   ProgressReport _draft(DateTime now, bool gentle) {
-    final start = DayKey.shiftDate(now, 1 - days);
+    final start = DayKey.shiftDate(now, -(days - 1));
     bool inRange(int ms) => !DateTime.fromMillisecondsSinceEpoch(ms).isBefore(start);
     final fasts = ref.watch(fastsProvider).asData?.value ?? const <FastRow>[];
     final meals = ref.watch(mealsProvider).asData?.value ?? const <MealRow>[];

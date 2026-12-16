@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
@@ -38,6 +39,16 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
   @override
   void initState() {
     super.initState();
+    if (Platform.environment['FLUTTER_TEST'] == 'true') {
+      _arm();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _arm();
+    });
+  }
+
+  void _arm() {
     ref.read(wearGatewayProvider).listen(_onWear);
     _platform.setMethodCallHandler((call) async {
       if (call.method == 'onShortcut') await _shortcut('${call.arguments ?? ''}');

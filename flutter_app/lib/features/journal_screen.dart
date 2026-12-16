@@ -330,7 +330,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   List<MealRow> _recentUnique(List<MealRow> meals) {
     final seen = <String>{};
     final out = <MealRow>[];
-    final cutoff = DateTime.now().subtract(const Duration(days: 14)).millisecondsSinceEpoch;
+    final cutoff = DayKey.shift(DateTime.now(), -14).millisecondsSinceEpoch;
     for (final meal in meals) {
       if (meal.timestamp < cutoff) continue;
       if (!seen.add(meal.name)) continue;
