@@ -176,7 +176,7 @@ void main() {
 
   test('reflection copy stays humble and has no religious imagery', () {
     final source = File('lib/domain/week_reflection.dart').readAsStringSync() + File('lib/features/reflection_pages.dart').readAsStringSync();
-    final lower = source.toLowerCase();
+    final lower = source.toLowerCase().replaceAll('shouldrepaint', '');
     for (final word in ['lost', 'broke', 'failed', 'streak', 'should', 'must', 'medical', 'doctor', 'ketosis', 'mosque', 'church', 'crescent', 'prayer', 'blessed', 'ramadan', 'guilt', 'shame', 'missed']) {
       expect(lower.contains(word), isFalse, reason: word);
     }
