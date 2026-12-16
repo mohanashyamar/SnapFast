@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/diet.dart';
 import '../domain/fasting.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/rhythm.dart';
@@ -15,6 +16,7 @@ import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/diet_picker.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
 import 'me_hub.dart';
@@ -39,6 +41,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   var protocolId = '16:8';
   var eatingStartMinute = 12 * 60;
   var experience = 'new';
+  var diet = '';
   var wakeHour = 7;
   var mainMeal = 'lunch';
   final weight = TextEditingController(text: '70');
@@ -135,6 +138,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           quizWake: wakeHour * 60,
           quizExp: experience,
           quizMain: mainMeal,
+          diet: diet,
         ));
     if (mounted) context.go('/today');
   }
@@ -350,6 +354,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       FSwitch(value: faith, label: const Text('Faith fasting'), description: const Text('A plain fast. No points, levels, or imagery.'), onChange: (v) => setState(() => faith = v)),
       FSwitch(value: gentleSupport, label: const Text('14 hour cap'), description: const Text('Keeps the fast inside a shorter day.'), onChange: (v) => setState(() => gentleSupport = v)),
       FSwitch(value: pregnant, label: const Text('Pregnancy'), description: const Text('Turns fasting targets off.'), onChange: (v) => setState(() => pregnant = v)),
+      const SizedBox(height: 16),
+      DietPicker(
+        selected: DietKindCodec.parse(diet),
+        onChanged: (kind) => setState(() => diet = DietKindCodec.id(kind)),
+        caption: 'Optional. Suggestions follow it. You can change this in Settings.',
+      ),
       const SizedBox(height: 12),
       Center(
         child: StageDial(

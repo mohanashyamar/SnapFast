@@ -93,6 +93,7 @@ flutter:
   assets:
     - assets/dishes.json
     - assets/regional_dishes.json
+    - assets/household_dishes.json
     - assets/lessons.json
     - assets/recipes.json
   fonts:

@@ -29,7 +29,8 @@ final accountProvider = Provider<AccountService>((ref) => AccountService());
 final cuisineProvider = FutureProvider<CuisineDb>((ref) async {
   final raw = await rootBundle.loadString('assets/dishes.json');
   final regional = await rootBundle.loadString('assets/regional_dishes.json');
-  return CuisineDb.parse(raw, regional);
+  final household = await rootBundle.loadString('assets/household_dishes.json');
+  return CuisineDb.merge(CuisineDb.parse(raw, regional), household);
 });
 
 class SettingsController extends Notifier<Settings> {

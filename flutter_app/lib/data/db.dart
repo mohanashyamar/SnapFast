@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/backup.dart';
+import 'meal_photos.dart';
 
 part 'db.g.dart';
 
@@ -189,7 +190,14 @@ class SnapFastDb extends _$SnapFastDb {
 
   Future<bool> replaceMeal(MealRow row) => update(mealRows).replace(row);
 
-  Future<int> deleteMeal(int id) => (delete(mealRows)..where((t) => t.id.equals(id))).go();
+  /// Deletes the row. The photo file goes with it unless [keepPhoto] is set
+  /// so an undo can put the same path back.
+  Future<int> deleteMeal(int id, {bool keepPhoto = false}) async {
+    final row = keepPhoto ? null : await (select(mealRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final removed = await (delete(mealRows)..where((t) => t.id.equals(id))).go();
+    if (!keepPhoto) await MealPhotos.deleteIfOwned(row?.photoPath);
+    return removed;
+  }
 
   Future<bool> replaceFast(FastRow row) => update(fastRows).replace(row);
 

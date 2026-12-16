@@ -129,6 +129,8 @@ class BackupDocument {
     'arAddress',
     'foodPrefs',
     'foodPrefsSet',
+    'diet',
+    'dishFixes',
     'regions',
     'customFoods',
     'quizDone',

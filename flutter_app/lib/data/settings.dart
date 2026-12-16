@@ -92,6 +92,8 @@ class Settings {
     this.circleShare = 'off',
     this.restMode = false,
     this.crashReports = false,
+    this.diet = '',
+    this.dishFixes = '',
   });
 
   final bool onboarded;
@@ -169,6 +171,8 @@ class Settings {
   final String circleShare;
   final bool restMode;
   final bool crashReports;
+  final String diet;
+  final String dishFixes;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -285,6 +289,8 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    String? diet,
+    String? dishFixes,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -362,6 +368,8 @@ class Settings {
       circleShare: circleShare ?? this.circleShare,
       restMode: restMode ?? this.restMode,
       crashReports: crashReports ?? this.crashReports,
+      diet: diet ?? this.diet,
+      dishFixes: dishFixes ?? this.dishFixes,
     );
   }
 
@@ -441,6 +449,8 @@ class Settings {
         'circleShare': circleShare,
         'restMode': restMode,
         'crashReports': crashReports,
+        'diet': diet,
+        'dishFixes': dishFixes,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -521,6 +531,8 @@ class Settings {
       circleShare: const {'off', 'fasting', 'finished', 'both'}.contains(o['circleShare']) ? o['circleShare'] as String : 'off',
       restMode: o['restMode'] == true,
       crashReports: o['crashReports'] == true,
+      diet: o['diet'] as String? ?? '',
+      dishFixes: o['dishFixes'] as String? ?? '',
     );
   }
 }

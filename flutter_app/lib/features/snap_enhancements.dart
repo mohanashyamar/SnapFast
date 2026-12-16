@@ -106,12 +106,14 @@ class PhotoQualityWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      key: const Key('photo-quality'),
+      padding: const EdgeInsets.all(SnapSpace.s4),
       decoration: BoxDecoration(
-        color: SnapTokens.error.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: SnapTokens.error),
+        color: colors.sheet,
+        borderRadius: BorderRadius.circular(SnapRadius.recess),
+        border: Border.all(color: SnapTokens.notice),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,9 +121,9 @@ class PhotoQualityWarning extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(SnapIcons.alertCircle, size: 20, color: SnapTokens.error),
-              SizedBox(width: 8),
-              Text('Photo quality', style: SnapType.body),
+              Icon(SnapIcons.alertCircle, size: 20, color: SnapTokens.notice),
+              SizedBox(width: SnapSpace.s2),
+              Text('Photo check', style: SnapType.body),
             ],
           ),
           const SizedBox(height: 8),
@@ -140,6 +142,53 @@ class PhotoQualityWarning extends StatelessWidget {
             onPress: continueEnabled ? onContinue : null,
             child: const Text('Analyze anyway'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class FoodGateNotice extends StatelessWidget {
+  const FoodGateNotice({
+    super.key,
+    required this.onRetake,
+    required this.onSend,
+    required this.onType,
+    this.sendEnabled = true,
+  });
+
+  final VoidCallback onRetake;
+  final VoidCallback onSend;
+  final VoidCallback onType;
+  final bool sendEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    return Container(
+      key: const Key('food-gate'),
+      padding: const EdgeInsets.all(SnapSpace.s4),
+      decoration: BoxDecoration(
+        color: colors.sheet,
+        borderRadius: BorderRadius.circular(SnapRadius.recess),
+        border: Border.all(color: SnapTokens.notice),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('This may not be food', style: SnapType.body),
+          const SizedBox(height: SnapSpace.s2),
+          Text(
+            'The photo looks flat and gray. Retake it, type the meal, or send it anyway.',
+            style: SnapType.caption.copyWith(color: colors.label),
+          ),
+          const SizedBox(height: SnapSpace.s3),
+          FButton(variant: .outline, onPress: onRetake, child: const Text('Retake')),
+          const SizedBox(height: SnapSpace.s2),
+          FButton(variant: .outline, onPress: onType, child: const Text('Type the meal')),
+          const SizedBox(height: SnapSpace.s2),
+          FButton(onPress: sendEnabled ? onSend : null, child: const Text('Send anyway')),
         ],
       ),
     );

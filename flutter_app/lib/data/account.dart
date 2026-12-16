@@ -49,9 +49,14 @@ class AccountService {
 
   Future<UserCredential> signInAnonymous() => FirebaseAuth.instance.signInAnonymously();
 
+  /// True only when the caller already has consent and there is no signed-in user.
+  /// An estimate must not create an anonymous id before that consent.
+  static bool shouldSignInAnonymously({required bool allowAnonymous, required bool hasUser}) => allowAnonymous && !hasUser;
+
   /// App Check token, Firebase id token, and uid. The vision Worker keys quota off the uid.
   /// SnapFast does not copy these tokens into preferences. The Firebase SDK keeps them.
-  Future<VisionHeaders> visionHeaders() async {
+  /// [allowAnonymous] is set only after the person has agreed to an estimate or a coach send.
+  Future<VisionHeaders> visionHeaders({bool allowAnonymous = false}) async {
     if (!configured) return const VisionHeaders();
     var appCheck = '';
     try {
@@ -60,9 +65,12 @@ class AccountService {
       debugNote('app check', error);
     }
     var current = FirebaseAuth.instance.currentUser;
-    current ??= (await FirebaseAuth.instance.signInAnonymously()).user;
-    final token = await current?.getIdToken() ?? '';
-    return VisionHeaders(appCheck: appCheck, bearer: token, uid: current?.uid ?? '');
+    if (shouldSignInAnonymously(allowAnonymous: allowAnonymous, hasUser: current != null)) {
+      current = (await FirebaseAuth.instance.signInAnonymously()).user;
+    }
+    if (current == null) return VisionHeaders(appCheck: appCheck);
+    final token = await current.getIdToken() ?? '';
+    return VisionHeaders(appCheck: appCheck, bearer: token, uid: current.uid);
   }
 
   Future<void> signOut() async {

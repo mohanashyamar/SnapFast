@@ -4,13 +4,17 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+import '../domain/diet.dart';
+import '../domain/local_plate.dart';
 import '../domain/fast_log.dart';
+import '../domain/food_match.dart';
 import '../domain/meal_timing.dart';
 import '../domain/portion.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
+import 'diet_mark.dart';
 import 'snap_photo.dart';
 import 'snap_scene.dart';
 
@@ -43,6 +47,9 @@ class MealEditor extends StatefulWidget {
     this.onSearch,
     this.pinned = false,
     this.onPinned,
+    this.suggestions = const [],
+    this.onSuggestion,
+    this.diet = DietKind.unset,
   });
 
   final MealDraft draft;
@@ -54,6 +61,9 @@ class MealEditor extends StatefulWidget {
   final VoidCallback? onSearch;
   final bool pinned;
   final ValueChanged<bool>? onPinned;
+  final List<FoodHit> suggestions;
+  final ValueChanged<FoodHit>? onSuggestion;
+  final DietKind diet;
 
   @override
   State<MealEditor> createState() => _MealEditorState();
@@ -129,6 +139,51 @@ class _MealEditorState extends State<MealEditor> {
           macrosKnown: estimate.items[i].macrosKnown,
         ),
     ]);
+  }
+
+  void _useSuggestion(FoodHit hit) {
+    final item = MealItem(name: hit.dish.english, grams: hit.dish.grams, kcal: hit.dish.kcal, p: hit.dish.p, c: hit.dish.c, f: hit.dish.f);
+    final next = [...estimate.items];
+    if (next.isEmpty) {
+      next.add(item);
+      itemNames.add(TextEditingController(text: item.name));
+    } else {
+      next[0] = item;
+      itemNames[0].text = item.name;
+      gramInputs[0]?.text = '${item.grams}';
+    }
+    final label = next.map((row) => row.name).join(' + ');
+    name.text = label;
+    setState(() {
+      estimate = estimate.copy(items: next, nameOverride: label, confidence: 1, source: 'choice', needsUserReview: false);
+    });
+    widget.onSuggestion?.call(hit);
+  }
+
+  void _applyPortion(PlatePortion portion) {
+    if (portion.share != null) {
+      setState(() => estimate = estimate.copy(portion: portion.share!, addedFatG: oil == null ? 0 : AddedFat.grams(estimate.name, oil!, portion.share!)));
+      return;
+    }
+    if (estimate.items.isEmpty) return;
+    var index = 0;
+    if (portion.id.startsWith('roti')) {
+      final found = estimate.items.indexWhere((item) => FoodMatch.nonvegName(item.name) == false && (item.name.toLowerCase().contains('roti') || item.name.toLowerCase().contains('chapati')));
+      if (found >= 0) index = found;
+    } else if (portion.id.startsWith('idli') || portion.id.startsWith('dosa') || portion.id == 'katori') {
+      final needle = portion.id.startsWith('idli')
+          ? 'idli'
+          : portion.id.startsWith('dosa')
+              ? 'dosa'
+              : '';
+      if (needle.isNotEmpty) {
+        final found = estimate.items.indexWhere((item) => item.name.toLowerCase().contains(needle));
+        if (found >= 0) index = found;
+      }
+    }
+    setState(() => estimate = estimate.withGrams(index, portion.grams));
+    final field = gramInputs[index];
+    if (field != null && field.text != '${portion.grams}') field.text = '${portion.grams}';
   }
 
   void _oil(FatAnswer answer) {
@@ -233,6 +288,44 @@ class _MealEditorState extends State<MealEditor> {
             ),
           const SizedBox(height: 12),
           FTextField(control: .managed(controller: name), label: const Text('Name')),
+          if (widget.suggestions.isNotEmpty) ...[
+            const SizedBox(height: SnapSpace.s3),
+            Text(
+              _calm ? 'Other names that fit.' : 'Other names that fit. The percent is a name match.',
+              style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+            ),
+            const SizedBox(height: SnapSpace.s2),
+            Wrap(
+              key: const Key('food-suggestions'),
+              spacing: SnapSpace.s2,
+              runSpacing: SnapSpace.s2,
+              children: [
+                for (final hit in widget.suggestions)
+                  PillButton(
+                    label: _calm ? hit.dish.english : '${hit.dish.english} · ${(hit.nameMatch * 100).round()}%',
+                    selected: false,
+                    onPress: () => _useSuggestion(hit),
+                  ),
+              ],
+            ),
+          ],
+          if (MealOrigin.label(estimate.source) != null)
+            Padding(
+              padding: const EdgeInsets.only(top: SnapSpace.s2),
+              child: Text(
+                MealOrigin.label(estimate.source)!,
+                key: const Key('meal-origin'),
+                style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+              ),
+            ),
+          if (!_calm && estimate.source == 'grok' && estimate.confidence > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: SnapSpace.s2),
+              child: Text(
+                '${(estimate.confidence * 100).round()}% from the photo',
+                style: SnapType.caption.copyWith(color: SnapColors.of(context).label),
+              ),
+            ),
           const SizedBox(height: SnapSpace.s4),
           const MicroLabel('Portion'),
           const SizedBox(height: SnapSpace.s2),
@@ -320,6 +413,27 @@ class _MealEditorState extends State<MealEditor> {
             control: .managed(controller: note),
             label: Text(FastTone.noteLabel(gentle: widget.gentle, faith: widget.faith)),
           ),
+          const SizedBox(height: SnapSpace.s4),
+          const MicroLabel('Usual amounts'),
+          const SizedBox(height: SnapSpace.s2),
+          Wrap(
+            key: const Key('quick-portions'),
+            spacing: SnapSpace.s2,
+            runSpacing: SnapSpace.s2,
+            children: [
+              for (final portion in PlatePortion.forMeal(estimate.name))
+                PillButton(
+                  label: _calm ? portion.calmLabel : portion.label,
+                  selected: portion.share != null && (estimate.portion - portion.share!).abs() < 0.05,
+                  onPress: () => _applyPortion(portion),
+                ),
+            ],
+          ),
+          if (!_calm)
+            Padding(
+              padding: const EdgeInsets.only(top: SnapSpace.s2),
+              child: Text(HouseholdMeasures.caption, maxLines: 3, style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+            ),
         ],
       ],
           ),
@@ -422,7 +536,13 @@ class _MealEditorState extends State<MealEditor> {
             children: [
               GestureDetector(
                 onTap: () => setState(() => expanded ? open.remove(index) : open.add(index)),
-                child: Text(itemNames[index].text.isEmpty ? item.name : itemNames[index].text, style: SnapType.body),
+                child: Row(
+                  children: [
+                    DietMark(nonveg: DietMarks.ofName(itemNames[index].text.isEmpty ? item.name : itemNames[index].text)),
+                    const SizedBox(width: SnapSpace.s2),
+                    Expanded(child: Text(itemNames[index].text.isEmpty ? item.name : itemNames[index].text, style: SnapType.body)),
+                  ],
+                ),
               ),
               Row(
                 children: [
