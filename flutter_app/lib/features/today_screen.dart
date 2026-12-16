@@ -16,6 +16,7 @@ import '../domain/prayer.dart';
 import '../domain/quiz.dart';
 import '../domain/vision.dart';
 import '../domain/pebbles.dart';
+import '../domain/week_reflection.dart';
 import '../domain/rhythm.dart';
 import '../domain/steady_days.dart';
 import 'nutrient_card.dart';
@@ -150,7 +151,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       rested: PebbleBook.rested(raw: history.raw, covered: history.covered, restMode: settings.restMode, markedRest: settings.restDays.isNotEmpty),
       cameBack: PebbleBook.cameBack(history.covered),
       plansKept: PebbleBook.plansKept([for (final fast in fasts) (startMs: fast.startMs, endMs: fast.endMs, targetHours: fast.targetHours)]),
-      reflected: settings.reflection.trim().isNotEmpty,
+      reflected: WeekReflectionBook.earned(settings.reflection),
       stretchDone: PebbleBook.stretchDone(settings.challengePlan, clock),
       cheered: false,
     );
@@ -206,7 +207,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     );
     final goodWeek = weekMarks.where((mark) => mark == DayMark.good).length;
     final waterDays = _waterGoalDays(water, settings.waterTarget, clock);
-    final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}|$steadyTotal|${settings.reflection.trim().isNotEmpty}|${settings.challengePlan.length}|${settings.restMode}|${settings.restDays.length}';
+    final syncKey = '${settings.faith}|${settings.gentle}|${settings.gentleSupport}|${hours.toStringAsFixed(2)}|${meals.length}|$waterDays|${fasts.length}|$goodWeek|${settings.activeFastStartMs}|$steadyTotal|${WeekReflectionBook.earned(settings.reflection)}|${settings.challengePlan.length}|${settings.restMode}|${settings.restDays.length}';
     if (syncKey != _syncKey) {
       _syncKey = syncKey;
       unawaited(_sync(

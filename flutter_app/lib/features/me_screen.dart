@@ -18,6 +18,7 @@ import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import 'me_hub.dart';
+import 'reflection_pages.dart';
 import 'me_pages.dart';
 
 class MeScreen extends ConsumerWidget {
@@ -172,6 +173,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.hideScores ? 'Quiet stones. They stay.' : 'Stones for steady days. They stay.',
               onTap: () => context.go('/me/pebbles'),
             ),
+            const ReflectionEntry(),
             SnapNavRow(
               icon: FLucideIcons.lock,
               title: SurfaceCopy.privacyTitle,
