@@ -2,7 +2,9 @@
 
 Circles are optional. SnapFast works with no account and no network. A circle is 1 to 12 people in the existing `snapfast-staging` Firebase project. There is no leaderboard. Gentle mode does not show a count of people or cheers.
 
-Members publish only a pulse: `share` is `off`, `fasting`, `finished`, or `both`, and `status` is `quiet`, `fasting`, or `finished`. The rules reject any other field, so weight, meals, and photos cannot be written. A cheer is only `kind: cheer`. A missed challenge day stays on the phone and is never a fail.
+Members publish only a pulse: `share` is `off`, `fasting`, `finished`, or `both`, and `status` is `quiet`, `fasting`, or `finished`. The screen shows that as not shared, fasting, or resting. The rules reject any other field, so weight, meals, and photos cannot be written. A cheer is `kind: cheer`, plus an optional preset phrase, a light reaction word, and a note of at most 80 letters. A profane note is refused. Twelve cheers an hour is the limit, kept on `rates/{uid}`. A missed challenge day stays on the phone and is never a fail.
+
+A cheer that the circle accepts earns the Circle Friend pebble. If the circle cannot be reached, the cheer waits on the phone and the pebble stays locked. A build with no Firebase project shows the offline sentence and does not pretend a cheer was sent.
 
 ## Data
 
@@ -10,16 +12,18 @@ Members publish only a pulse: `share` is `off`, `fasting`, `finished`, or `both`
 circles/{id}                         ownerUid, name, inviteCode, memberCount
 circles/{id}/members/{uid}           uid, name
 circles/{id}/pulses/{uid}            share, status
-circles/{id}/cheers/{id}             fromUid, toUid, kind
+circles/{id}/cheers/{id}             fromUid, toUid, kind, optional phrase, reaction, note
+circles/{id}/rates/{uid}             count, window
 circles/{id}/reports/{id}            fromUid, targetUid, note
-invites/{code}                       circleId, ownerUid
+invites/{code}                       circleId, ownerUid, expiresAt, uses
+inviteHolds/{uid}                    count, window
 memberships/{uid}                    circleId
 blocks/{uid}/targets/{other}        uid
 ```
 
-Invite codes are eight letters. `users/{uid}` is still only the encrypted backup, and anonymous sign-in cannot read it.
+An invite code is twenty letters. A friend pastes `circleId-code`. The code expires after seven days and can be redeemed eleven times. One account can redeem five times an hour. Nobody can read or list `invites`, including the owner. The rules look the code up when it is redeemed. `users/{uid}` is still only the encrypted backup, and anonymous sign-in cannot read it.
 
-Leave deletes that person's member row, pulse, cheers, and membership. Delete my data also deletes the reports they wrote and their blocks. A report someone else wrote stays for the project owner, who can read it with the Admin SDK. The app cannot list other people's reports.
+Leave deletes that person's member row, pulse, cheers, rate, and membership. Cheers they sent and cheers sent to them both go. Delete my data also deletes the reports they wrote, their blocks, and their invite hold. If they own the circle, the invite goes too. Deleting the account runs that same cleanup before the login is removed. A report someone else wrote stays for the project owner, who can read it with the Admin SDK. The app cannot list other people's reports.
 
 ## Rules
 
