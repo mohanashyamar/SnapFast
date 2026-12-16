@@ -58,7 +58,7 @@ class MeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Account', key: Key('me-account')),
             SnapNavRow(
               icon: FLucideIcons.user,
@@ -72,6 +72,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Body', key: Key('me-body')),
             SnapNavRow(
               icon: FLucideIcons.timer,
@@ -115,6 +116,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: MeasureCopy.hub,
               onTap: () => context.go('/me/measures'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Extras', key: Key('me-extras')),
             SnapNavRow(
               icon: FLucideIcons.messageCircle,

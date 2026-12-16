@@ -206,7 +206,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
           if (!calm) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: SnapSpace.s8),
             MonthCalendar(
               key: const Key('month-calendar'),
               now: clock,
@@ -217,7 +217,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               repairedDays: repaired,
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: SnapSpace.s8),
           HairlineCard(
             key: const Key('steady-days'),
             child: SteadyDaysStrip(

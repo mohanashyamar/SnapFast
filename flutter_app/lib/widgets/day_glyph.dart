@@ -36,7 +36,7 @@ class DayGlyph extends StatelessWidget {
         today: today,
         fasted: SnapPalette.of(context).fasting,
         slate: slate,
-        quiet: SnapColors.of(context).hairline,
+        quiet: SnapColors.of(context).label,
         todayInk: SnapColors.of(context).text,
       ),
     );
@@ -110,7 +110,7 @@ class DayMarkPainter extends CustomPainter {
       ),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
+        ..strokeWidth = 1.8
         ..color = ink,
     );
   }

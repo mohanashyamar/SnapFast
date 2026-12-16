@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
-import 'package:material_ui/material_ui.dart' show CircularProgressIndicator;
 
 import '../platform/haptics.dart';
 import '../theme/palettes.dart';
@@ -188,12 +187,12 @@ class EnhancedActionButton extends StatelessWidget {
         onPress: effectiveEnabled ? onPress : null,
         child: loading
             ? SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    SnapColors.of(context).text.withValues(alpha: 0.7),
+                height: 8,
+                width: 72,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: SnapColors.of(context).text.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               )

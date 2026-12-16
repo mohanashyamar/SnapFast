@@ -13,9 +13,9 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 ## Space
 
 - The rhythm is 4 / 8 / 12 / 16 / 20 / 24 / 32, named `SnapSpace.s1` through `SnapSpace.s8`.
-- Page padding is `s4` on the sides. Related lines sit on `s1` or `s2`. A new group starts at `s4` or `s6`.
-- Do not leave a control orphaned with a gap that is not on this scale.
-- The tab bar clearance is `SnapInsets.bottom` (120). Content must clear it.
+- Page padding is `s4` on the sides. Related lines sit on `s1` or `s2`. A new group starts at `s8` (32), not 24.
+- Do not leave a control orphaned with a gap that is not on this scale. A secondary action is a button, not bare text.
+- The tab bar clearance is `SnapInsets.bottom` (120). Content must clear the raised Snap control. Toasts sit at the bottom of the page, above the bar, and never over the title.
 
 ## Type
 
@@ -23,12 +23,16 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 - Hierarchy, largest first: `displayTimer`, `stageTitle`, `sectionTitle`, `body`, `value`, `caption` / `label` / `micro`.
 - One section has one title. Supporting lines use `body` or `caption` in `SnapColors.label`.
 - Numbers that can change width use `SnapType.figures` so columns do not jump.
-- Display numerals use Fraunces with tight tracking (`displayTimer` is -1.2). Headings use a slight negative tracking. Body line height stays 1.35 so dense screens do not overflow.
+- Display numerals use Fraunces with tight tracking (`displayTimer` is 64 / -1.4). Headings use a slight negative tracking. Body line height stays 1.35 so dense screens do not overflow.
 - Each screen has one hero: the dial on Today and welcome, the ring on the timer, the chart on Progress, the stone count on pebbles, the plan line on Me. Everything else is quieter.
 
 ## Shape and elevation
 
-- Cards use `SnapRadius.card` (26) and `HairlineCard`. Dark cards lift off the canvas with a longer shadow and a lighter top edge (`sheet` blended into the card). Light cards keep a short lift. The shadow does not change layout.
+- Cards use `SnapRadius.card` (26) and `HairlineCard`. The fill stays on `SnapColors.card` so contrast tests keep the token. A translucent palette wash and a coloured glow (`SnapPalette.fasting`, not a grey shadow) sit on top. A 3 px gradient of `glow`, `fasting`, and `meal` highlights the top edge without adding height.
+- `SnapPalette.glow` is the fasting accent lightened 42% toward white. Sage, Rose, and Sand each get their own glow. It is used on the timer stroke, primary-button shadow, hero wash, and card highlight.
+- Primary buttons keep the accent fill (so the label stays AA on `ink`) and morph from a 16 px corner to 28 px while pressed. Reduced motion skips the morph. The shadow is the accent at 42% alpha.
+- The hero wash behind Today and the timer is two soft palette circles. It drifts over 10 seconds, and it is a still frame when Reduce Motion is on.
+- Android enables predictive back (`enableOnBackInvokedCallback`). Edge-to-edge insets stay on the scaffold and `SnapInsets.bottom`.
 - The tab bar sits on `sheet` in Dark and `card` in Light, so it reads as a higher surface than the page.
 - Inset groups use `SnapRadius.recess` (16) and `RecessedBox`.
 - Pills and the tab control use `SnapRadius.pill`.
@@ -39,8 +43,9 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 - Durations are `SnapMotion.short` (160), `medium` (300), and `long` (720).
 - Arrivals use `SnapMotion.enter`. Departures use `exit`. The timer ring uses `hero`.
 - Every duration goes through `SnapMotion.span`, which is zero when Reduce Motion is on or `SnapMotion.debugReduce` is set.
-- A press uses `SnapPress` (scale 0.97, skipped when motion is reduced).
-- A stage change is one soft scale on the current shore bead plus a toast. It is not a badge and not a success haptic.
+- A press uses `SnapPress` (scale 0.97, skipped when motion is reduced). A primary button also springs its corner from 16 to 28. Both are still when motion is reduced.
+- The hero wash uses a 10 second reverse drift (`HeroWash`). `SnapMotion.reduced` draws one frame and does not start a controller, so tests can settle.
+- A stage change is one soft scale on the current shore bead plus a toast above the tab bar. It is not a badge and not a success haptic.
 - Haptics: selection for a choice, light for a quiet confirmation, medium for starting a fast. A miss stays silent. Reduced motion does not turn haptics off.
 
 ## States

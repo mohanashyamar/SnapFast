@@ -119,7 +119,7 @@ class SnapType {
   static const bodyFace = 'Outfit';
   static const fallback = [bodyFace, 'packages/forui/Inter'];
 
-  static const displayTimer = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 52, fontWeight: FontWeight.w600, height: 1.02, letterSpacing: -1.2, fontFeatures: [FontFeature.tabularFigures()]);
+  static const displayTimer = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 64, fontWeight: FontWeight.w600, height: 1.02, letterSpacing: -1.4, fontFeatures: [FontFeature.tabularFigures()]);
   static const stageTitle = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 26, fontWeight: FontWeight.w600, height: 1.15, letterSpacing: -0.4);
   static const sectionTitle = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.3, height: 1.25);
   static const body = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 15, height: 1.35);
