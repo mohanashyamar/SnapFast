@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,15 +76,29 @@ class ReflectionPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const MicroLabel('Optional'),
-                  const SizedBox(height: SnapSpace.s2),
-                  Text('A look back', style: SnapType.sectionTitle.copyWith(color: colors.text)),
-                  const SizedBox(height: SnapSpace.s2),
-                  Text(
-                    '$evening is a quiet time to notice the week. You can skip it. Nothing is marked against you.',
-                    style: SnapType.body.copyWith(color: colors.text),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const MicroLabel('Optional'),
+                            const SizedBox(height: SnapSpace.s1),
+                            Text('A look back', style: SnapType.stageTitle.copyWith(fontSize: 32, color: colors.text)),
+                            const SizedBox(height: SnapSpace.s2),
+                            Text(
+                              '$evening is a quiet time to notice the week. You can skip it.',
+                              style: SnapType.body.copyWith(color: colors.text),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: SnapSpace.s3),
+                      const _CalmSky(),
+                    ],
                   ),
-                  const SizedBox(height: SnapSpace.s4),
+                  const SizedBox(height: SnapSpace.s3),
                   _QuietButton(key: const Key('reflection-open'), label: 'Look back', onPress: () => _open(context, clock)),
                 ],
               ),
@@ -117,7 +132,7 @@ class ReflectionPage extends ConsumerWidget {
                 ],
               ),
             ),
-          const SizedBox(height: SnapSpace.s4),
+          const SizedBox(height: SnapSpace.s3),
           _VividCard(
             key: const Key('reflection-summary'),
             child: Column(
@@ -125,16 +140,11 @@ class ReflectionPage extends ConsumerWidget {
               children: [
                 const MicroLabel('The week'),
                 const SizedBox(height: SnapSpace.s2),
-                Text(
-                  glance.span < 7 ? 'These are the days so far.' : 'The days of this week.',
-                  style: SnapType.caption.copyWith(color: colors.label),
-                ),
-                const SizedBox(height: SnapSpace.s3),
                 WeekGlanceView(glance: glance, gentle: gentle, keyPrefix: 'hub'),
               ],
             ),
           ),
-          const SizedBox(height: SnapSpace.s4),
+          const SizedBox(height: SnapSpace.s3),
           _VividCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,9 +384,8 @@ class _QuietButtonState extends State<_QuietButton> {
                 borderRadius: BorderRadius.circular(_held ? 28 : 16),
                 boxShadow: [
                   BoxShadow(
-                    color: palette.fasting.withValues(alpha: enabled ? 0.42 : 0.16),
-                    blurRadius: _held ? 8 : 20,
-                    offset: const Offset(0, 8),
+                    color: palette.fasting.withValues(alpha: enabled ? 0.36 : 0.14),
+                    blurRadius: _held ? 10 : 18,
                   ),
                 ],
               ),
@@ -425,34 +434,204 @@ class WeekGlanceView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = SnapColors.of(context);
-    final lines = glance.lines(gentle: gentle);
+    final lines = {for (final line in glance.lines(gentle: gentle)) line.id: line};
+    final dots = glance.dots.length == 7 ? glance.dots : List<WeekDot>.filled(7, WeekDot.open);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < lines.length; i++) ...[
-          if (i > 0) const SizedBox(height: SnapSpace.s3),
-          Semantics(
-            label: '${lines[i].label}, ${lines[i].value}',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(lines[i].label, style: SnapType.caption.copyWith(color: colors.label)),
-                const SizedBox(height: SnapSpace.s1),
-                Text(
-                  lines[i].value,
-                  key: Key('$keyPrefix-glance-${lines[i].id}'),
-                  style: (gentle ? SnapType.body : SnapType.figures(SnapType.value)).copyWith(
-                    color: lines[i].quiet ? SnapTokens.pause : colors.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        _DayStrip(dots: dots),
+        const SizedBox(height: SnapSpace.s3),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GlanceTile(line: lines['kept']!, icon: FLucideIcons.sun, keyPrefix: keyPrefix, gentle: gentle),
+            const SizedBox(width: SnapSpace.s2),
+            _GlanceTile(line: lines['rest']!, icon: FLucideIcons.moon, keyPrefix: keyPrefix, gentle: gentle),
+          ],
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _GlanceTile(line: lines['plans']!, icon: FLucideIcons.timer, keyPrefix: keyPrefix, gentle: gentle),
+            const SizedBox(width: SnapSpace.s2),
+            _GlanceTile(line: lines['meals']!, icon: FLucideIcons.utensils, keyPrefix: keyPrefix, gentle: gentle),
+          ],
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        _WaterRow(line: lines['water']!, keyPrefix: keyPrefix, gentle: gentle),
       ],
     );
   }
+}
+
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.dots});
+
+  final List<WeekDot> dots;
+
+  static const _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const _names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    final colors = SnapColors.of(context);
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: Semantics(
+              label: '${_names[i]}, ${_word(dots[i])}',
+              child: Column(
+                children: [
+                  Text(_letters[i], style: SnapType.caption.copyWith(color: colors.label)),
+                  const SizedBox(height: SnapSpace.s1),
+                  _DayDot(key: Key('week-dot-${i + 1}'), state: dots[i], palette: palette),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _word(WeekDot state) => switch (state) {
+        WeekDot.kept => 'kept',
+        WeekDot.rest => 'rest',
+        WeekDot.open => 'open',
+      };
+}
+
+class _DayDot extends StatelessWidget {
+  const _DayDot({super.key, required this.state, required this.palette});
+
+  final WeekDot state;
+  final SnapPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (state) {
+      WeekDot.kept => palette.fasting,
+      WeekDot.rest => palette.meal,
+      WeekDot.open => SnapTokens.pause,
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: state == WeekDot.kept ? color : color.withValues(alpha: state == WeekDot.rest ? 0.4 : 0.16),
+        border: Border.all(color: color, width: state == WeekDot.open ? 1.5 : 2),
+      ),
+      child: const SizedBox(width: 22, height: 22),
+    );
+  }
+}
+
+class _GlanceTile extends StatelessWidget {
+  const _GlanceTile({required this.line, required this.icon, required this.keyPrefix, required this.gentle});
+
+  final GlanceLine line;
+  final IconData icon;
+  final String keyPrefix;
+  final bool gentle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final ink = line.quiet ? SnapTokens.pause : colors.text;
+    final figure = gentle ? SnapType.body.copyWith(fontWeight: FontWeight.w600) : SnapType.displayTimer.copyWith(fontSize: 28, height: 1.05);
+    return Expanded(
+      child: Semantics(
+        label: '${line.label}, ${line.value}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: SnapIcon.row, color: line.quiet ? SnapTokens.pause : palette.fasting),
+            const SizedBox(height: SnapSpace.s1),
+            Text(line.value, key: Key('$keyPrefix-glance-${line.id}'), style: figure.copyWith(color: ink)),
+            Text(line.label, style: SnapType.caption.copyWith(color: colors.label)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WaterRow extends StatelessWidget {
+  const _WaterRow({required this.line, required this.keyPrefix, required this.gentle});
+
+  final GlanceLine line;
+  final String keyPrefix;
+  final bool gentle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final ink = line.quiet ? SnapTokens.pause : colors.text;
+    return Semantics(
+      label: '${line.label}, ${line.value}',
+      child: Row(
+        children: [
+          Icon(FLucideIcons.droplet, size: SnapIcon.row, color: line.quiet ? SnapTokens.pause : palette.meal),
+          const SizedBox(width: SnapSpace.s2),
+          Text('Water', style: SnapType.caption.copyWith(color: colors.label)),
+          const SizedBox(width: SnapSpace.s2),
+          Flexible(
+            child: Text(
+              line.value,
+              key: Key('$keyPrefix-glance-${line.id}'),
+              style: (gentle ? SnapType.body : SnapType.figures(SnapType.value)).copyWith(color: ink),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A short sunset arc and a moon, drawn from the active palette.
+class _CalmSky extends StatelessWidget {
+  const _CalmSky();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    return SizedBox(
+      width: 72,
+      height: 64,
+      child: CustomPaint(painter: _CalmSkyPainter(fasting: palette.fasting, meal: palette.meal)),
+    );
+  }
+}
+
+class _CalmSkyPainter extends CustomPainter {
+  const _CalmSkyPainter({required this.fasting, required this.meal});
+
+  final Color fasting;
+  final Color meal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Color.lerp(fasting, const Color(0xFFFFFFFF), 0.42)!;
+    final arc = Rect.fromLTWH(-size.width * 0.1, size.height * 0.42, size.width * 1.2, size.height * 0.9);
+    canvas.drawArc(
+      arc,
+      math.pi,
+      math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(colors: [meal.withValues(alpha: 0.25), fasting, glow]).createShader(arc),
+    );
+    canvas.drawCircle(Offset(size.width * 0.72, size.height * 0.32), 7, Paint()..color = glow.withValues(alpha: 0.95));
+  }
+
+  @override
+  bool shouldRepaint(_CalmSkyPainter oldDelegate) => oldDelegate.fasting != fasting || oldDelegate.meal != meal;
 }
 
 class _DayChoice extends StatelessWidget {
@@ -658,34 +837,31 @@ class _VividCard extends StatelessWidget {
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
         boxShadow: [
-          BoxShadow(color: palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20), blurRadius: 28, offset: const Offset(0, 12)),
+          BoxShadow(color: palette.fasting.withValues(alpha: colors.dark ? 0.28 : 0.20), blurRadius: 28, spreadRadius: -6),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(SnapRadius.card),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [tint, const Color(0x00000000)],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
+            SizedBox(
               height: 3,
               child: DecoratedBox(
                 decoration: BoxDecoration(gradient: LinearGradient(colors: [_glow(palette.fasting), palette.fasting, palette.meal])),
               ),
             ),
-            Padding(padding: const EdgeInsets.all(16), child: child),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [tint, colors.card],
+                ),
+              ),
+              child: Padding(padding: const EdgeInsets.all(SnapSpace.s3), child: child),
+            ),
           ],
         ),
       ),

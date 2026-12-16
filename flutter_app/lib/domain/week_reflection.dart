@@ -23,6 +23,9 @@ class WeekReflection {
   final String note;
 }
 
+/// One day on the week strip. Open stays slate. Nothing here is red.
+enum WeekDot { kept, rest, open }
+
 /// A counted line. [quiet] is a zero. The screen paints that slate, never red.
 class GlanceLine {
   const GlanceLine({required this.id, required this.label, required this.value, required this.quiet});
@@ -42,6 +45,7 @@ class WeekGlance {
     required this.meals,
     required this.waterDays,
     required this.span,
+    this.dots = const [],
   });
 
   final int kept;
@@ -50,13 +54,17 @@ class WeekGlance {
   final int meals;
   final int waterDays;
 
+  /// Monday through Sunday. Missing marks read as open.
+  final List<WeekDot> dots;
+
   /// Days of this week that have already arrived, including today.
   final int span;
 
   List<GlanceLine> lines({required bool gentle}) {
     String days(int n, {required bool keptDays}) {
       if (!gentle) return '$n';
-      if (n <= 0) return keptDays ? 'a quiet stretch' : 'none';
+      if (keptDays) return n <= 0 ? 'A quiet stretch' : 'A steady week';
+      if (n <= 0) return 'none';
       if (span > 0 && n >= span) return 'every day';
       if (span > 0 && n * 10 >= span * 7) return 'most days';
       if (n <= 2) return 'a few';
@@ -133,6 +141,14 @@ class WeekGlance {
       meals: meals.where((meal) => inside(meal.timestampMs)).length,
       waterDays: waterDays,
       span: span,
+      dots: [
+        for (final mark in covered)
+          switch (mark) {
+            DayMark.good => WeekDot.kept,
+            DayMark.pause => WeekDot.rest,
+            _ => WeekDot.open,
+          },
+      ],
     );
   }
 }

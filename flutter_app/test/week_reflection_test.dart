@@ -133,11 +133,12 @@ void main() {
     expect(glance.plansMet, 1);
     expect(glance.meals, 2);
     expect(glance.waterDays, 1);
+    expect(glance.dots, [WeekDot.kept, WeekDot.open, WeekDot.kept, WeekDot.open, WeekDot.rest, WeekDot.open, WeekDot.open]);
     final shown = glance.lines(gentle: false);
     expect(shown.map((line) => line.value).toList(), ['2', '1', '1', '2', '1']);
     expect(shown.every((line) => line.quiet == false), isTrue);
     final words = glance.lines(gentle: true);
-    expect(words.map((line) => line.value).toList(), ['a few', 'a few', 'a few', 'a few', 'a few']);
+    expect(words.map((line) => line.value).toList(), ['A steady week', 'a few', 'a few', 'a few', 'a few']);
     for (final line in words) {
       expect(RegExp(r'\d').hasMatch(line.value), isFalse, reason: line.id);
     }
@@ -146,12 +147,12 @@ void main() {
   test('gentle words hide digits and a zero stays quiet', () {
     const empty = WeekGlance(kept: 0, rest: 0, plansMet: 0, meals: 0, waterDays: 0, span: 7);
     final lines = empty.lines(gentle: true);
-    expect(lines.map((line) => line.value).toList(), ['a quiet stretch', 'none', 'none', 'none', 'none']);
+    expect(lines.map((line) => line.value).toList(), ['A quiet stretch', 'none', 'none', 'none', 'none']);
     expect(lines.every((line) => line.quiet), isTrue);
     final full = const WeekGlance(kept: 7, rest: 5, plansMet: 6, meals: 8, waterDays: 6, span: 7).lines(gentle: true);
-    expect(full.map((line) => line.value).toList(), ['every day', 'most days', 'many', 'many', 'most days']);
+    expect(full.map((line) => line.value).toList(), ['A steady week', 'most days', 'many', 'many', 'most days']);
     final some = const WeekGlance(kept: 4, rest: 3, plansMet: 3, meals: 4, waterDays: 4, span: 7).lines(gentle: true);
-    expect(some.first.value, 'some days');
+    expect(some.first.value, 'A steady week');
     expect(some[2].value, 'a handful');
     final standard = empty.lines(gentle: false);
     expect(standard.first.value, '0');

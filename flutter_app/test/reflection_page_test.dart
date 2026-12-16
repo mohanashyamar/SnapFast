@@ -89,7 +89,7 @@ void main() {
       settings: Settings(onboarded: true, healthAck: true, gentle: true, reflection: saved),
     ));
     await tester.pump();
-    expect(find.text('a quiet stretch'), findsWidgets);
+    expect(find.text('A quiet stretch'), findsWidgets);
     expect(find.text('An earlier week'), findsOneWidget);
     expect(RegExp(r'\d').hasMatch(_words(tester)), isFalse);
     final kept = tester.widget<Text>(find.byKey(const Key('hub-glance-kept')));
@@ -228,6 +228,57 @@ void main() {
       reflected = milestones!.any((row) => row.id == 'reflected');
     }
     expect(reflected, isTrue);
+    await _clear(tester);
+  });
+
+  testWidgets('a 6.1 inch phone shows the hero, the strip, and the tiles', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_host(
+      ReflectionPage(now: DateTime.parse(sundayEvening)),
+      settings: const Settings(onboarded: true, healthAck: true),
+      dark: false,
+    ));
+    await tester.pump();
+    expect(tester.getTopLeft(find.byKey(const Key('reflection-offer'))).dy, greaterThanOrEqualTo(0));
+    for (var day = 1; day <= 7; day++) {
+      final dot = find.byKey(Key('week-dot-$day'));
+      expect(dot, findsOneWidget);
+      expect(tester.getBottomLeft(dot).dy, lessThan(844));
+      final box = tester.widget<DecoratedBox>(find.descendant(of: dot, matching: find.byType(DecoratedBox)));
+      final border = (box.decoration as BoxDecoration).border! as Border;
+      expect(border.top.color, isNot(SnapTokens.error));
+    }
+    expect(tester.getBottomLeft(find.byKey(const Key('hub-glance-meals'))).dy, lessThan(844));
+    expect(tester.getBottomLeft(find.byKey(const Key('hub-glance-water'))).dy, lessThan(844));
+    expect(tester.takeException(), isNull);
+    await _clear(tester);
+  });
+
+  testWidgets('gentle tiles use words and hide every digit', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final db = SnapFastDb.memory();
+    addTearDown(db.close);
+    await tester.runAsync(() => db.insertMeal(MealRowsCompanion.insert(
+          timestamp: DateTime(2026, 12, 7, 13).millisecondsSinceEpoch,
+          name: 'Oats',
+          calories: 400,
+          proteinG: 14,
+          carbsG: 50,
+          fatG: 10,
+        )));
+    await tester.pumpWidget(_host(
+      ReflectionPage(now: DateTime.parse(sundayEvening)),
+      settings: const Settings(onboarded: true, healthAck: true, gentle: true),
+      dark: false,
+      db: db,
+    ));
+    await tester.pump();
+    expect(find.text('A steady week'), findsOneWidget);
+    expect(RegExp(r'\d').hasMatch(_words(tester)), isFalse);
+    expect(tester.widget<Text>(find.byKey(const Key('hub-glance-kept'))).data, 'A steady week');
+    expect(tester.takeException(), isNull);
     await _clear(tester);
   });
 }
