@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/anchor_window.dart';
 import '../domain/fasting.dart';
 import '../domain/targets.dart';
 
@@ -25,6 +26,10 @@ class Settings {
     this.protocolId = '16:8',
     this.customFastHours = 16,
     this.eatingStartMinute = 12 * 60,
+    this.anchorMeal = '',
+    this.anchorMinute = 20 * 60,
+    this.anchorShiftMinutes = 0,
+    this.anchorShiftDay = 0,
     this.calorieTarget = 2000,
     this.proteinTarget = 120,
     this.carbTarget = 200,
@@ -39,6 +44,7 @@ class Settings {
     this.weightKg = 70,
     this.heightCm = 170,
     this.age = 30,
+    this.bodyKnown = false,
     this.sex = 'male',
     this.goal = 'maintain',
     this.activity = 'light',
@@ -102,6 +108,10 @@ class Settings {
   final String protocolId;
   final int customFastHours;
   final int eatingStartMinute;
+  final String anchorMeal;
+  final int anchorMinute;
+  final int anchorShiftMinutes;
+  final int anchorShiftDay;
   final int calorieTarget;
   final int proteinTarget;
   final int carbTarget;
@@ -116,6 +126,7 @@ class Settings {
   final double weightKg;
   final double heightCm;
   final int age;
+  final bool bodyKnown;
   final String sex;
   final String goal;
   final String activity;
@@ -173,10 +184,28 @@ class Settings {
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
 
+  /// True only after someone saves weight, height, and age. A skipped first run stays false.
+  bool get hasBody => bodyKnown && weightKg >= 30 && heightCm >= 120 && age >= 16;
+
+  /// Window open minute. An anchor meal wraps the window. A shift applies on its day only.
+  int eatingStartFor(DateTime now) {
+    if (anchorMeal.isEmpty) return eatingStartMinute;
+    final hours = FastingEngine.fastHours(FastingInput(
+      protocolId: protocolId,
+      customFastHours: customFastHours,
+      gentleSupport: gentleSupport,
+      pregnant: pregnant,
+    ));
+    final eat = (24 - hours) * 60;
+    if (eat <= 0 || eat >= 1440) return eatingStartMinute;
+    final shift = anchorShiftDay == AnchorWindow.dayKey(now) ? anchorShiftMinutes : 0;
+    return AnchorWindow.wrap(anchorMinute: anchorMinute, eatMinutes: eat, shiftMinutes: shift);
+  }
+
   FastingInput get fasting => FastingInput(
         protocolId: protocolId,
         customFastHours: customFastHours,
-        eatingStartMinute: eatingStartMinute,
+        eatingStartMinute: eatingStartFor(DateTime.now()),
         calorieTarget: calorieTarget,
         lowDayCalories: lowDayCalories,
         lowDays: lowDays,
@@ -218,6 +247,10 @@ class Settings {
     String? protocolId,
     int? customFastHours,
     int? eatingStartMinute,
+    String? anchorMeal,
+    int? anchorMinute,
+    int? anchorShiftMinutes,
+    int? anchorShiftDay,
     int? calorieTarget,
     int? proteinTarget,
     int? carbTarget,
@@ -232,6 +265,7 @@ class Settings {
     double? weightKg,
     double? heightCm,
     int? age,
+    bool? bodyKnown,
     String? sex,
     String? goal,
     String? activity,
@@ -295,6 +329,10 @@ class Settings {
       protocolId: protocolId ?? this.protocolId,
       customFastHours: customFastHours ?? this.customFastHours,
       eatingStartMinute: eatingStartMinute ?? this.eatingStartMinute,
+      anchorMeal: anchorMeal ?? this.anchorMeal,
+      anchorMinute: anchorMinute ?? this.anchorMinute,
+      anchorShiftMinutes: anchorShiftMinutes ?? this.anchorShiftMinutes,
+      anchorShiftDay: anchorShiftDay ?? this.anchorShiftDay,
       calorieTarget: calorieTarget ?? this.calorieTarget,
       proteinTarget: proteinTarget ?? this.proteinTarget,
       carbTarget: carbTarget ?? this.carbTarget,
@@ -309,6 +347,7 @@ class Settings {
       weightKg: weightKg ?? this.weightKg,
       heightCm: heightCm ?? this.heightCm,
       age: age ?? this.age,
+      bodyKnown: bodyKnown ?? this.bodyKnown,
       sex: sex ?? this.sex,
       goal: goal ?? this.goal,
       activity: activity ?? this.activity,
@@ -374,6 +413,10 @@ class Settings {
         'protocol': protocolId,
         'customFast': customFastHours,
         'eatStart': eatingStartMinute,
+        'anchorMeal': anchorMeal,
+        'anchorMinute': anchorMinute,
+        'anchorShiftMinutes': anchorShiftMinutes,
+        'anchorShiftDay': anchorShiftDay,
         'kcal': calorieTarget,
         'p': proteinTarget,
         'c': carbTarget,
@@ -388,6 +431,7 @@ class Settings {
         'wKg': weightKg,
         'hCm': heightCm,
         'age': age,
+        'bodyKnown': bodyKnown,
         'sex': sex,
         'goal': goal,
         'act': activity,
@@ -454,6 +498,10 @@ class Settings {
       protocolId: o['protocol'] as String? ?? '16:8',
       customFastHours: (o['customFast'] as num?)?.toInt() ?? 16,
       eatingStartMinute: (o['eatStart'] as num?)?.toInt() ?? 12 * 60,
+      anchorMeal: o['anchorMeal'] as String? ?? '',
+      anchorMinute: (o['anchorMinute'] as num?)?.toInt() ?? 20 * 60,
+      anchorShiftMinutes: (o['anchorShiftMinutes'] as num?)?.toInt() ?? 0,
+      anchorShiftDay: (o['anchorShiftDay'] as num?)?.toInt() ?? 0,
       calorieTarget: (o['kcal'] as num?)?.toInt() ?? 2000,
       proteinTarget: (o['p'] as num?)?.toInt() ?? 120,
       carbTarget: (o['c'] as num?)?.toInt() ?? 200,
@@ -468,6 +516,7 @@ class Settings {
       weightKg: (o['wKg'] as num?)?.toDouble() ?? 70,
       heightCm: (o['hCm'] as num?)?.toDouble() ?? 170,
       age: (o['age'] as num?)?.toInt() ?? 30,
+      bodyKnown: o.containsKey('bodyKnown') ? o['bodyKnown'] == true : o.containsKey('wKg'),
       sex: o['sex'] as String? ?? 'male',
       goal: o['goal'] as String? ?? 'maintain',
       activity: o['act'] as String? ?? 'light',

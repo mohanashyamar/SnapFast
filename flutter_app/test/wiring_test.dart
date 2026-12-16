@@ -216,7 +216,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('onboarding writes the computed targets', (tester) async {
+  testWidgets('onboarding stores no placeholder body', (tester) async {
     final harness = _Harness(const Settings());
     await tester.pumpWidget(harness.app);
     await tester.pumpAndSettle();
@@ -240,7 +240,11 @@ void main() {
     );
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
-    expect(harness.store.saved?.calorieTarget, greaterThan(1200));
+    expect(harness.store.saved?.bodyKnown, isFalse);
+    expect(harness.store.saved?.weightKg, 0);
+    expect(harness.store.saved?.heightCm, 0);
+    expect(harness.store.saved?.age, 0);
+    expect(harness.store.saved?.calorieTarget, 2000);
     await _finish(tester);
   });
 }

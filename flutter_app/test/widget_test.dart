@@ -36,7 +36,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('ob-next')));
     await tester.pumpAndSettle();
-    expect(find.text('Body basics'), findsOneWidget);
+    expect(find.byKey(const Key('fast-center')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
   });

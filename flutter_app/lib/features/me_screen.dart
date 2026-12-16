@@ -45,7 +45,7 @@ class MeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
+                    calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.fasting.eatingStartMinute)}',
                     style: calm ? SnapType.body : SnapType.figures(SnapType.body),
                   ),
                   const SizedBox(height: 4),
@@ -76,7 +76,7 @@ class MeScreen extends ConsumerWidget {
             SnapNavRow(
               icon: FLucideIcons.timer,
               title: 'Fasting & Eating Window',
-              subtitle: calm ? 'Window and rest days' : '$protocol · window at ${meClock(settings.eatingStartMinute)}',
+              subtitle: calm ? 'Window and rest days' : '$protocol · window at ${meClock(settings.fasting.eatingStartMinute)}',
               onTap: () => context.go('/me/fasting'),
             ),
             SnapNavRow(
@@ -102,6 +102,18 @@ class MeScreen extends ConsumerWidget {
               title: 'Health & Wear OS',
               subtitle: settings.healthSync ? 'Health connected' : hub.wear.label,
               onTap: () => context.go('/me/devices'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.calendar,
+              title: 'Fasting calendar',
+              subtitle: settings.observances.isEmpty ? 'Off until you choose a pattern' : 'Patterns you chose',
+              onTap: () => context.go('/me/calendar'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.pencil,
+              title: 'Body details',
+              subtitle: settings.hasBody ? 'A guide is saved' : 'Nothing stored yet',
+              onTap: () => context.go('/me/body'),
             ),
             SnapNavRow(
               icon: FLucideIcons.cupSoda,

@@ -13,6 +13,7 @@ import '../debug_log.dart';
 import '../data/food_api.dart';
 import '../data/vision_client.dart';
 import '../domain/cuisine.dart';
+import '../domain/observance_calendar.dart';
 import '../domain/described_meal.dart';
 import '../domain/fasting.dart';
 import '../domain/label_food.dart';
@@ -669,6 +670,8 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
                         children: [
                           Text(dish.english),
                           if (dish.place.isNotEmpty) Text(dish.place, style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
+                          if (ObservanceCalendar.fitsMeal(dish.tags, DateTime.now(), ref.watch(settingsProvider).observances))
+                            Text(ObservanceCalendar.fitLabel, key: Key('pattern-fit-${dish.key}'), style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
                         ],
                       ),
                     ),

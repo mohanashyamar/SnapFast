@@ -13,6 +13,7 @@ import '../data/settings.dart';
 import '../domain/cuisine.dart';
 import '../domain/nutrients.dart';
 import '../data/db.dart';
+import '../domain/anchor_window.dart';
 import '../domain/fasting.dart';
 import '../domain/presets.dart';
 import '../domain/prayer.dart';
@@ -31,6 +32,7 @@ import '../widgets/chrome.dart';
 import '../widgets/fast_import_sheet.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
+import 'anchor_meal_card.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
 
@@ -546,6 +548,9 @@ class FastingSettingsPage extends ConsumerWidget {
                       protocolId: preset.isCustom ? 'custom' : preset.id,
                       customFastHours: preset.fastHours > 0 ? preset.fastHours : s.customFastHours,
                       eatingStartMinute: preset.eatStartMinute >= 0 ? preset.eatStartMinute : s.eatingStartMinute,
+                      anchorMeal: '',
+                      anchorShiftMinutes: 0,
+                      anchorShiftDay: 0,
                     )),
               ),
           ],
@@ -560,7 +565,7 @@ class FastingSettingsPage extends ConsumerWidget {
               variant: .outline,
               mainAxisSize: .max,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(
-                    savedPresets: PresetBook.addSaved(s.savedPresets, fastHours: FastingEngine.fastHours(s.fasting), eatStartMinute: s.eatingStartMinute),
+                    savedPresets: PresetBook.addSaved(s.savedPresets, fastHours: FastingEngine.fastHours(s.fasting), eatStartMinute: s.fasting.eatingStartMinute),
                   )),
               child: SizedBox(width: width, child: const Text('Save this window', textAlign: TextAlign.center, maxLines: 2)),
             );
@@ -607,6 +612,8 @@ class FastingSettingsPage extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 8),
+        const AnchorMealCard(),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -614,13 +621,23 @@ class FastingSettingsPage extends ConsumerWidget {
           children: [
             FButton(
               variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440)),
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) {
+                if (s.anchorMeal.isEmpty) {
+                  return s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440);
+                }
+                return s.copyWith(anchorMinute: AnchorWindow.nudge(s.anchorMinute, -2), anchorShiftMinutes: 0, anchorShiftDay: 0);
+              }),
               child: Text(calm ? 'Earlier' : '-1 h'),
             ),
-            Text(calm ? 'Window start' : 'Window starts ${meClock(settings.eatingStartMinute)}', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+            Text(calm ? 'Window start' : 'Window starts ${meClock(settings.fasting.eatingStartMinute)}', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
             FButton(
               variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440)),
+              onPress: () => ref.read(settingsProvider.notifier).patch((s) {
+                if (s.anchorMeal.isEmpty) {
+                  return s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440);
+                }
+                return s.copyWith(anchorMinute: AnchorWindow.nudge(s.anchorMinute, 2), anchorShiftMinutes: 0, anchorShiftDay: 0);
+              }),
               child: Text(calm ? 'Later' : '+1 h'),
             ),
           ],
@@ -679,6 +696,8 @@ class FastingSettingsPage extends ConsumerWidget {
           ),
           child: Text(settings.cityId),
         ),
+        const SizedBox(height: 16),
+        const WindowLaterLinks(),
       ],
     );
   }
