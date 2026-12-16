@@ -8,10 +8,12 @@ import '../data/circle_store.dart';
 import '../domain/cuisine.dart';
 import '../domain/vision.dart';
 import '../data/account.dart';
+import '../data/outbox_store.dart';
+import '../data/settings.dart';
+import '../domain/sync_outbox.dart';
 import '../data/coach_client.dart';
 import '../data/coach_store.dart';
 import '../data/db.dart';
-import '../data/settings.dart';
 import '../platform/billing.dart';
 import '../platform/health_sync.dart';
 import '../platform/notification_gateway.dart';
@@ -88,9 +90,15 @@ final coachGatewayProvider = Provider<CoachGateway>((ref) {
   return ProxyCoachGateway(account: ref.watch(accountProvider));
 });
 
+final syncQueueProvider = Provider<SyncQueue>((ref) {
+  final store = ref.watch(settingsStoreProvider);
+  if (store is PrefsSettingsStore) return PrefsSyncQueue(store.prefs);
+  return MemorySyncQueue();
+});
+
 final circleStoreProvider = Provider<CircleStore>((ref) {
   if (!AppConfig.firebaseConfigured) return const OfflineCircleStore();
-  return FirestoreCircleStore(ref.watch(accountProvider));
+  return FirestoreCircleStore(ref.watch(accountProvider), queue: ref.watch(syncQueueProvider));
 });
 
 final fastsProvider = StreamProvider<List<FastRow>>((ref) => ref.watch(dbProvider).watchFasts());

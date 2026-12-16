@@ -40,7 +40,7 @@ class SurfaceCopy {
   static const drinksBreak = 'May break a fast';
 
   static const privacyStaysTitle = 'What stays on this phone';
-  static const privacyStaysBody = 'Meals, fasts, water, weight, lessons, and settings stay on this phone unless you choose an encrypted backup. SnapFast cannot read that backup.';
+  static const privacyStaysBody = 'Meals, fasts, water, weight, lessons, and settings stay on this phone. This phone\'s automatic backup does not copy the log or meal photos. An encrypted backup leaves only if you choose it. SnapFast cannot read that backup.';
   static const privacyLeavesTitle = 'What can leave';
   static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s proxy and then to a cloud model for an estimate. SnapFast does not store the photo or the transcript. Coach messages go to the same proxy and are not stored there. A short note about today\'s fast and meal names is included only if you agree. The chat stays on this phone. The model may keep a request for a limited time under its own policy. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price.';
   static const privacyCrashTitle = 'Crash reports';

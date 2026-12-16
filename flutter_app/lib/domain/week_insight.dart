@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// One humble observation from the person's own check-ins and meal times.
 /// It describes a pattern. It does not give medical advice.
 class WeekInsight {
@@ -18,8 +20,8 @@ class WeekInsight {
     if (notes.isEmpty) {
       return 'A check-in after a fast or a meal can show a quiet pattern here, when you want one.';
     }
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 27));
-    final end = DateTime(clock.year, clock.month, clock.day).add(const Duration(days: 1));
+    final start = DayKey.shiftDate(clock, -27);
+    final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) {
       final at = DateTime.fromMillisecondsSinceEpoch(ms);
       return !at.isBefore(start) && at.isBefore(end);

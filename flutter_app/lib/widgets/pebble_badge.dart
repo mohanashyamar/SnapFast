@@ -50,7 +50,11 @@ class PebbleBadge extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final colors = SnapColors.of(context);
     final fill = PebbleArt.fill(earned: earned, accent: palette.fasting);
-    return SizedBox(
+    return Semantics(
+      label: pebble.spoken(calm: false, earned: earned),
+      image: true,
+      excludeSemantics: true,
+      child: SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
@@ -62,6 +66,7 @@ class PebbleBadge extends StatelessWidget {
             color: earned ? palette.ink : colors.text,
           ),
         ),
+      ),
       ),
     );
   }
@@ -291,6 +296,7 @@ class PebbleUnlock {
       child: Semantics(
         liveRegion: true,
         label: line,
+        excludeSemantics: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s3, SnapSpace.s4, SnapSpace.s4),
           child: Column(

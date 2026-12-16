@@ -45,7 +45,7 @@ class MePage extends StatelessWidget {
     return FScaffold(
       header: FHeader.nested(
         title: Text(title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: ListView(
         physics: SnapScroll.physics,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../data/db.dart';
 import 'backup.dart';
+import 'day.dart';
 
 class LocalExport {
   const LocalExport._();
@@ -110,7 +111,7 @@ class WeeklyNote {
   const WeeklyNote._();
 
   static String weekKey(DateTime now) {
-    final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+    final monday = DayKey.shiftDate(now, -(now.weekday - 1));
     final m = monday.month.toString().padLeft(2, '0');
     final d = monday.day.toString().padLeft(2, '0');
     return '${monday.year}-$m-$d';
