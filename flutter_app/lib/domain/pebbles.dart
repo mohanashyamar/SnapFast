@@ -208,7 +208,8 @@ class PebbleBook {
   }
 
   /// A cheer counts only when the circle actually received it.
-  static bool cheerCounts({required bool offline}) => !offline;
+  /// A queued cheer stays locked, on the existing waiting line.
+  static bool cheerCounts({required bool offline, bool pending = false}) => !offline && !pending;
 
   /// The last day of a started stretch has arrived. A pause does not block it.
   static bool stretchDone(String plan, DateTime today) {

@@ -65,6 +65,7 @@ dependencies:
   sentry_flutter: ^10.7.0
   motor: ^1.1.0
   table_calendar: ^3.3.0
+  qr: ^3.0.2
 
 dev_dependencies:
   sqlite3: ^3.9.2
