@@ -12,9 +12,10 @@ import '../debug_log.dart';
 import '../domain/app_shortcut.dart';
 import '../domain/fast_glance.dart';
 import '../domain/fasting.dart';
-import '../domain/home_status.dart';
 import '../domain/presets.dart';
 import '../domain/prayer.dart';
+import '../domain/rhythm_plan.dart';
+import '../domain/widget_board.dart';
 import '../state/providers.dart';
 import 'home_bridge.dart';
 import 'live_bridge.dart';
@@ -78,6 +79,12 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
         if (mounted) context.go('/snap');
       case SnapShortcut.water:
         await db.insertWater(now.millisecondsSinceEpoch, 250);
+      case SnapShortcut.confirmStart:
+        if (mounted) context.go('/me/home-confirm?action=start');
+      case SnapShortcut.confirmEnd:
+        if (mounted) context.go('/me/home-confirm?action=end');
+      case SnapShortcut.openHome:
+        if (mounted) context.go('/me/home');
     }
   }
 
@@ -139,7 +146,10 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       a.gentle == b.gentle &&
       a.faith == b.faith &&
       a.stageAlerts == b.stageAlerts &&
-      a.restMode == b.restMode;
+      a.restMode == b.restMode &&
+      a.remindFastStart == b.remindFastStart &&
+      a.remindFastEnd == b.remindFastEnd &&
+      a.remindWeekly == b.remindWeekly;
 
   Future<void> _refresh(Settings settings) async {
     final now = DateTime.now();
@@ -169,20 +179,36 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       quietStartMinute: settings.quietStartMinute,
       quietEndMinute: settings.quietEndMinute,
       leadMinutes: window.lead,
+      fastStart: settings.remindFastStart,
+      fastEnd: settings.remindFastEnd,
+      weekly: settings.remindWeekly,
     );
     final status = FastingEngine.status(settings.fasting, now);
     final elapsed = FastingEngine.elapsedHours(status, now);
     final stage = FastingEngine.stageAt(status.inEatingWindow || status.fastingOff ? 0 : elapsed);
-    final line = HomeStatus.text(
-      gentle: settings.gentle,
-      faith: settings.faith,
-      cap: settings.gentleSupport,
-      eating: status.inEatingWindow,
-      fastingOff: status.fastingOff,
+    final logged = ref.read(mealsProvider).value;
+    final missed = logged != null &&
+        FastingEngine.markDay(
+              day: now,
+              meals: [
+                for (final meal in logged) MealStamp(timestampMs: meal.timestamp, calories: meal.calories, withinWindow: meal.withinWindow),
+              ],
+              settings: settings.fasting,
+              hideCalorieMiss: settings.hideNumbers,
+              restDays: RhythmPlan.dates(settings.restDays),
+              repairedDays: settings.repairedDays,
+              now: now,
+            ) ==
+            DayMark.miss;
+    final face = WidgetBoard.compose(
+      now: now,
+      status: status,
       stage: stage,
-      elapsed: HomeStatus.clock(elapsed),
+      gentle: settings.gentle,
+      missed: missed,
+      locked: settings.pregnant || status.fastingOff,
     );
-    await HomeBridge.push(line.title, line.detail);
+    await HomeBridge.push(face);
     final alerts = StageAlerts.plan(
       enabled: settings.stageAlerts,
       gentle: settings.gentle,
@@ -220,7 +246,7 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       await gateway.clearOngoing();
     }
     await LiveBridge.push(glance.title, glance.body, glance.progress);
-    final meals = ref.read(mealsProvider).value ?? const <MealRow>[];
+    final meals = logged ?? const <MealRow>[];
     final water = ref.read(waterProvider).value ?? const <WaterRow>[];
     await ref.read(wearGatewayProvider).push(wearPayloadFor(settings: settings, meals: meals, water: water, now: now));
   }

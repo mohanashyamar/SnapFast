@@ -1,3 +1,5 @@
+import '../domain/widget_board.dart';
+
 /// Local notification copy and schedule. Channel id matches the Kotlin app.
 class PlannedNotice {
   const PlannedNotice({required this.id, required this.title, required this.body, required this.when});
@@ -19,6 +21,7 @@ class ReminderPlanner {
   static const suhoor = 15;
   static const iftar = 16;
   static const testId = 17;
+  static const weeklyNote = 18;
   static const hydrationBase = 20;
 
   static const testTitle = 'SnapFast';
@@ -40,6 +43,9 @@ class ReminderPlanner {
     int quietEndMinute = 7 * 60,
     int leadMinutes = 0,
     bool restMode = false,
+    bool fastStart = true,
+    bool fastEnd = true,
+    bool weekly = false,
   }) {
     if (!remindersOn || restMode) return const [];
     final eat = fastHours.clamp(0, 23);
@@ -54,10 +60,10 @@ class ReminderPlanner {
         ? 'The eating window closes soon. The fast can continue quietly.'
         : 'The eating window has closed. The fast can continue quietly.';
     final items = <PlannedNotice>[
-      PlannedNotice(id: windowOpen, title: 'SnapFast', body: openBody, when: open),
-      PlannedNotice(id: windowClose, title: 'SnapFast', body: closeBody, when: close),
+      if (fastEnd) PlannedNotice(id: windowOpen, title: 'SnapFast', body: openBody, when: open),
+      if (fastStart) PlannedNotice(id: windowClose, title: 'SnapFast', body: closeBody, when: close),
     ];
-    if (activeFastStartMs > 0 && targetHours > 0) {
+    if (fastEnd && activeFastStartMs > 0 && targetHours > 0) {
       final reached = DateTime.fromMillisecondsSinceEpoch(activeFastStartMs).add(Duration(hours: targetHours));
       if (reached.isAfter(now)) {
         items.add(PlannedNotice(
@@ -93,11 +99,34 @@ class ReminderPlanner {
         when: _ahead(now, iftarAt),
       ));
     }
+    if (weekly) {
+      var when = nextWeekly(now);
+      if (quietHours && inQuiet(when, quietStartMinute, quietEndMinute)) {
+        when = afterQuiet(when, quietEndMinute);
+      }
+      items.add(PlannedNotice(id: weeklyNote, title: 'SnapFast', body: WidgetBoard.weeklyNotice, when: when));
+    }
     if (!quietHours) return items;
     return [
       for (final item in items)
         if (item.id == suhoor || item.id == iftar || !inQuiet(item.when, quietStartMinute, quietEndMinute)) item,
     ];
+  }
+
+  /// Next Sunday at 17:00, or later the same Sunday when that hour is still ahead.
+  static DateTime nextWeekly(DateTime now) {
+    final days = (DateTime.sunday - now.weekday) % 7;
+    var at = DateTime(now.year, now.month, now.day, 17).add(Duration(days: days));
+    if (!at.isAfter(now)) at = at.add(const Duration(days: 7));
+    return at;
+  }
+
+  /// First quiet-end after [when]. Used so a chosen weekly note still arrives.
+  static DateTime afterQuiet(DateTime when, int endMinute) {
+    final end = endMinute % 1440;
+    var at = DateTime(when.year, when.month, when.day, end ~/ 60, end % 60);
+    if (!at.isAfter(when)) at = at.add(const Duration(days: 1));
+    return at;
   }
 
   /// True when [when] falls inside a window that may wrap past midnight.

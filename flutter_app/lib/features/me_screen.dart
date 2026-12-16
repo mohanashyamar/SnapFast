@@ -92,6 +92,12 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/reminders'),
             ),
             SnapNavRow(
+              icon: FLucideIcons.house,
+              title: 'Home & reminders',
+              subtitle: 'Widget, notes, and quiet hours',
+              onTap: () => context.go('/me/home'),
+            ),
+            SnapNavRow(
               icon: FLucideIcons.shield,
               title: 'Gentle & Safety',
               subtitle: settings.gentle ? 'Gentle mode on' : 'Standard mode',

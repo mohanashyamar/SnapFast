@@ -92,6 +92,9 @@ class Settings {
     this.circleShare = 'off',
     this.restMode = false,
     this.crashReports = false,
+    this.remindFastStart = true,
+    this.remindFastEnd = true,
+    this.remindWeekly = false,
   });
 
   final bool onboarded;
@@ -169,6 +172,9 @@ class Settings {
   final String circleShare;
   final bool restMode;
   final bool crashReports;
+  final bool remindFastStart;
+  final bool remindFastEnd;
+  final bool remindWeekly;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -285,6 +291,9 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    bool? remindFastStart,
+    bool? remindFastEnd,
+    bool? remindWeekly,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -362,6 +371,9 @@ class Settings {
       circleShare: circleShare ?? this.circleShare,
       restMode: restMode ?? this.restMode,
       crashReports: crashReports ?? this.crashReports,
+      remindFastStart: remindFastStart ?? this.remindFastStart,
+      remindFastEnd: remindFastEnd ?? this.remindFastEnd,
+      remindWeekly: remindWeekly ?? this.remindWeekly,
     );
   }
 
@@ -441,6 +453,9 @@ class Settings {
         'circleShare': circleShare,
         'restMode': restMode,
         'crashReports': crashReports,
+        'remindFastStart': remindFastStart,
+        'remindFastEnd': remindFastEnd,
+        'remindWeekly': remindWeekly,
       };
 
   static Settings fromJson(Map<String, Object?> o) {
@@ -521,6 +536,9 @@ class Settings {
       circleShare: const {'off', 'fasting', 'finished', 'both'}.contains(o['circleShare']) ? o['circleShare'] as String : 'off',
       restMode: o['restMode'] == true,
       crashReports: o['crashReports'] == true,
+      remindFastStart: o['remindFastStart'] != false,
+      remindFastEnd: o['remindFastEnd'] != false,
+      remindWeekly: o['remindWeekly'] == true,
     );
   }
 }

@@ -16,8 +16,10 @@ import 'features/journal_screen.dart';
 import 'features/learn_pages.dart';
 import 'features/pebbles_page.dart';
 import 'features/privacy_page.dart';
+import 'features/home_controls_page.dart';
 import 'features/me_pages.dart';
 import 'features/me_screen.dart';
+import 'features/widget_confirm_page.dart';
 import 'features/onboarding_screen.dart';
 import 'features/progress_screen.dart';
 import 'features/shell.dart';
@@ -61,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'food', pageBuilder: (context, state) => _slide(state, const FoodPage())),
                 GoRoute(path: 'appearance', pageBuilder: (context, state) => _slide(state, const AppearancePage())),
                 GoRoute(path: 'reminders', pageBuilder: (context, state) => _slide(state, const RemindersPage())),
+                GoRoute(path: 'home', pageBuilder: (context, state) => _slide(state, const HomeControlsPage())),
+                GoRoute(
+                  path: 'home-confirm',
+                  pageBuilder: (context, state) => _slide(state, WidgetConfirmPage(action: state.uri.queryParameters['action'] ?? 'start')),
+                ),
                 GoRoute(path: 'gentle', pageBuilder: (context, state) => _slide(state, const GentlePage())),
                 GoRoute(path: 'devices', pageBuilder: (context, state) => _slide(state, const DevicesPage())),
                 GoRoute(path: 'credits', pageBuilder: (context, state) => _slide(state, const CreditsPage())),
