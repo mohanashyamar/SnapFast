@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// Zero and Fasty fast-history CSV, with a preview and a dedupe step.
 class ImportedFast {
   const ImportedFast({required this.start, required this.end, required this.kind});
@@ -33,7 +35,7 @@ class FastImport {
       final start = _when(cells[startAt], date);
       final end = _when(cells[endAt], date);
       if (start == null || end == null) continue;
-      final finish = end.isAfter(start) ? end : end.add(const Duration(days: 1));
+      final finish = end.isAfter(start) ? end : DayKey.shift(end, 1);
       if (!finish.isAfter(start)) continue;
       rows.add(ImportedFast(start: start, end: finish, kind: kind));
     }

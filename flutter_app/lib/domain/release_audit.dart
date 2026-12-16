@@ -22,9 +22,20 @@ class ReleaseAudit {
     if (!xml.contains('android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"')) {
       issues.add('boot-receiver');
     }
+    if (!xml.contains('android.permission.RECEIVE_BOOT_COMPLETED')) issues.add('boot');
+    if (!xml.contains('android.permission.SCHEDULE_EXACT_ALARM')) issues.add('exact-alarm');
+    if (!xml.contains('android.intent.action.MY_PACKAGE_REPLACED')) issues.add('package-replaced');
     for (final name in blockedPermissions) {
       if (xml.contains(name)) issues.add(name);
     }
+    return issues;
+  }
+
+  static List<String> releaseBuildIssues(String gradle) {
+    final issues = <String>[];
+    if (!gradle.contains('isMinifyEnabled = true')) issues.add('minify');
+    if (!gradle.contains('isShrinkResources = true')) issues.add('shrink');
+    if (!gradle.contains('proguard-android-optimize.txt')) issues.add('proguard');
     return issues;
   }
 }

@@ -26,6 +26,7 @@ import 'features/timer_screen.dart';
 import 'features/today_screen.dart';
 import 'state/providers.dart';
 import 'theme/snap_motion.dart';
+import 'widgets/snap_guard.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _SettingsRefresh(ref);
@@ -33,6 +34,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: refresh,
     initialLocation: ref.read(settingsProvider).onboarded ? '/today' : '/onboarding',
+    errorBuilder: (context, state) => const SnapErrorFallback(),
     redirect: (context, state) {
       final onboarded = ref.read(settingsProvider).onboarded;
       final loc = state.matchedLocation;

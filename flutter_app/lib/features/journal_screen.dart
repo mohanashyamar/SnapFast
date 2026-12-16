@@ -52,7 +52,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
-    final day = DateTime.now().subtract(Duration(days: offset));
+    final day = DayKey.shift(DateTime.now(), -offset);
     final dayMeals = meals.where((m) => DayKey.same(m.timestamp, day)).toList();
     final visibleMeals = filterJournalMeals(
       dayMeals,
@@ -91,7 +91,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                         ),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
+                          child: Text('${DayKey.shift(DateTime.now(), -i).day}', style: SnapType.figures(SnapType.caption)),
                         ),
                         if (_logged(i, meals, fasts, water))
                           Container(width: 6, height: 6, decoration: const BoxDecoration(color: SnapTokens.fasting, shape: BoxShape.circle)),
@@ -315,14 +315,14 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   bool _logged(int offset, List<MealRow> meals, List<FastRow> fasts, List<WaterRow> water) {
-    final day = DateTime.now().subtract(Duration(days: offset));
+    final day = DayKey.shift(DateTime.now(), -offset);
     return meals.any((row) => DayKey.same(row.timestamp, day)) || fasts.any((row) => DayKey.same(row.startMs, day)) || water.any((row) => DayKey.same(row.timestamp, day));
   }
 
   List<MealRow> _recentUnique(List<MealRow> meals) {
     final seen = <String>{};
     final out = <MealRow>[];
-    final cutoff = DateTime.now().subtract(const Duration(days: 14)).millisecondsSinceEpoch;
+    final cutoff = DayKey.shift(DateTime.now(), -14).millisecondsSinceEpoch;
     for (final meal in meals) {
       if (meal.timestamp < cutoff) continue;
       if (!seen.add(meal.name)) continue;
@@ -335,7 +335,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   String _dayLabel(int i) {
     if (i == 0) return 'Today';
     if (i == 1) return 'Yesterday';
-    final day = DateTime.now().subtract(Duration(days: i));
+    final day = DayKey.shift(DateTime.now(), -i);
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return names[day.weekday - 1];
   }

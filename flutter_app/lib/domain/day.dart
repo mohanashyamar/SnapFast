@@ -9,19 +9,60 @@ class DayKey {
 
   static bool same(int ms, DateTime day) => fromMs(ms) == of(day);
 
+  /// Local midnight. The clock time is dropped so a later walk cannot drift.
+  static DateTime date(DateTime time) => DateTime(time.year, time.month, time.day);
+
+  /// [days] calendar days from [time], keeping the wall clock.
+  ///
+  /// [DateTime.add] of a 24-hour [Duration] skips a date on a spring-forward
+  /// morning and repeats one on a fall-back evening. The constructor normalizes
+  /// the calendar fields instead, so the chosen hour stays put.
+  static DateTime shift(DateTime time, int days) => DateTime(
+        time.year,
+        time.month,
+        time.day + days,
+        time.hour,
+        time.minute,
+        time.second,
+        time.millisecond,
+        time.microsecond,
+      );
+
+  /// Midnight, [days] calendar days from [time].
+  static DateTime shiftDate(DateTime time, int days) => DateTime(time.year, time.month, time.day + days);
+
+  /// Wall-clock minute of [day]. 12:00 stays 12:00 on a short or long day.
+  static DateTime atMinute(DateTime day, int minuteOfDay) {
+    final minute = minuteOfDay % 1440;
+    final normalized = minute < 0 ? minute + 1440 : minute;
+    return DateTime(day.year, day.month, day.day, normalized ~/ 60, normalized % 60);
+  }
+
+  /// Adds [minutes] on the wall clock, rolling into the next calendar day.
+  static DateTime addMinutes(DateTime time, int minutes) => DateTime(
+        time.year,
+        time.month,
+        time.day,
+        time.hour,
+        time.minute + minutes,
+        time.second,
+        time.millisecond,
+        time.microsecond,
+      );
+
   static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
+    final start = shiftDate(clock, -(days - 1));
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
       totals[key] = (totals[key] ?? 0) + row.value;
     }
-    return [for (var i = 0; i < days; i++) totals[of(start.add(Duration(days: i)))] ?? 0];
+    return [for (var i = 0; i < days; i++) totals[of(shiftDate(start, i))] ?? 0];
   }
 
   /// Latest value on each day. Later timestamps win.
   static List<int> latest(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
+    final start = shiftDate(clock, -(days - 1));
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {
@@ -32,7 +73,7 @@ class DayKey {
         value[key] = row.value;
       }
     }
-    return [for (var i = 0; i < days; i++) value[of(start.add(Duration(days: i)))] ?? 0];
+    return [for (var i = 0; i < days; i++) value[of(shiftDate(start, i))] ?? 0];
   }
 
   /// Totals on the given days, in that order. A day with no rows is 0.

@@ -1,3 +1,6 @@
+import 'day.dart';
+import 'fast_clock.dart';
+
 class Protocol {
   const Protocol(this.id, this.label, this.fastHours);
   final String id;
@@ -192,11 +195,11 @@ class FastingEngine {
     }
     if (protocol == Protocol.fiveTwo) {
       final low = s.lowDays.contains(n.weekday);
-      final dayStart = DateTime(n.year, n.month, n.day);
+      final dayStart = DayKey.date(n);
       final frac = n.difference(dayStart).inMinutes / 1440;
       return FastingStatus(
         inEatingWindow: true,
-        nextChange: dayStart.add(const Duration(days: 1)),
+        nextChange: DayKey.shiftDate(dayStart, 1),
         progress: frac,
         isLowDay: low,
         calorieTarget: low ? s.lowDayCalories : s.calorieTarget,
@@ -206,15 +209,13 @@ class FastingEngine {
       );
     }
     final hours = fastHours(s);
+    final window = eatingWindow(s, n);
     final eatMinutes = (24 - hours) * 60;
-    var start = DateTime(n.year, n.month, n.day).add(Duration(minutes: s.eatingStartMinute));
-    if (start.isAfter(n)) start = start.subtract(const Duration(days: 1));
-    final end = start.add(Duration(minutes: eatMinutes));
-    if (n.isBefore(end)) {
+    if (n.isBefore(window.end)) {
       return FastingStatus(
         inEatingWindow: true,
-        nextChange: end,
-        progress: n.difference(start).inMinutes / eatMinutes,
+        nextChange: window.end,
+        progress: eatMinutes == 0 ? 0 : n.difference(window.start).inMinutes / eatMinutes,
         isLowDay: false,
         calorieTarget: s.calorieTarget,
         manualFast: false,
@@ -222,12 +223,12 @@ class FastingEngine {
         targetHours: hours,
       );
     }
-    final nextStart = start.add(const Duration(days: 1));
-    final fastMin = nextStart.difference(end).inMinutes;
+    final nextStart = window.nextStart;
+    final fastMin = nextStart.difference(window.end).inMinutes;
     return FastingStatus(
       inEatingWindow: false,
       nextChange: nextStart,
-      progress: fastMin == 0 ? 0 : n.difference(end).inMinutes / fastMin,
+        progress: fastMin == 0 ? 0 : n.difference(window.end).inMinutes / fastMin,
       isLowDay: false,
       calorieTarget: s.calorieTarget,
       manualFast: false,
@@ -236,10 +237,26 @@ class FastingEngine {
     );
   }
 
+  /// Eating window anchored to the chosen wall clock, not a 24-hour step.
+  static ({DateTime start, DateTime end, DateTime nextStart}) eatingWindow(FastingInput s, DateTime n) {
+    final eatMinutes = (24 - fastHours(s)) * 60;
+    var start = DayKey.atMinute(n, s.eatingStartMinute);
+    if (start.isAfter(n)) start = DayKey.shift(start, -1);
+    final end = DayKey.addMinutes(start, eatMinutes);
+    return (start: start, end: end, nextStart: DayKey.shift(start, 1));
+  }
+
   static double elapsedHours(FastingStatus st, DateTime now) {
     if (st.fastingOff) return 0;
     if (st.manualFast && st.fastStartedAt != null) {
-      return now.difference(st.fastStartedAt!).inSeconds / 3600;
+      final startUtc = st.fastStartedAt!.toUtc().millisecondsSinceEpoch;
+      final elapsed = FastClock.elapsed(
+        startUtcMs: startUtc,
+        nowUtcMs: now.toUtc().millisecondsSinceEpoch,
+        elapsedAtStart: FastClock.elapsedAtStartFor(startUtc),
+        elapsedNow: FastClock.elapsedNow(),
+      );
+      return elapsed.inMilliseconds / 3600000;
     }
     if (!st.inEatingWindow) return st.progress * st.targetHours;
     return 0;
@@ -275,8 +292,8 @@ class FastingEngine {
 
   /// Monday-start week that Today and Progress share.
   static List<DateTime> calendarWeek(DateTime clock) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
-    return [for (var i = 0; i < 7; i++) start.add(Duration(days: i))];
+    final start = DayKey.shiftDate(clock, -(clock.weekday - 1));
+    return [for (var i = 0; i < 7; i++) DayKey.shiftDate(start, i)];
   }
 
   /// Empty days and rest days pause the streak. They do not add a day and they
@@ -322,12 +339,12 @@ class FastingEngine {
     Set<DateTime> restDays = const {},
   }) {
     final now = today ?? DateTime.now();
-    var day = DateTime(now.year, now.month, now.day);
+    var day = DayKey.date(now);
     final hasToday = meals.any((m) {
       final t = DateTime.fromMillisecondsSinceEpoch(m.timestampMs);
       return t.year == day.year && t.month == day.month && t.day == day.day;
     });
-    if (!hasToday) day = day.subtract(const Duration(days: 1));
+    if (!hasToday) day = DayKey.shiftDate(day, -1);
     var count = 0;
     for (var i = 0; i < 60; i++) {
       final mark = markDay(
@@ -339,7 +356,7 @@ class FastingEngine {
       );
       if (mark == DayMark.miss) break;
       if (mark == DayMark.good) count++;
-      day = day.subtract(const Duration(days: 1));
+      day = DayKey.shiftDate(day, -1);
     }
     return count;
   }

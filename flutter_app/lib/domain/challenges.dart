@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'day.dart';
+
 class ChallengeKind {
   const ChallengeKind._();
 
@@ -41,7 +43,7 @@ class GentleChallenge {
 
   bool inRange(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    return !date.isBefore(startDay) && date.isBefore(startDay.add(Duration(days: days)));
+    return !date.isBefore(startDay) && date.isBefore(DayKey.shiftDate(startDay, days));
   }
 
   GentleChallenge mark(DateTime day) {

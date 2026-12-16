@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// Turns the personalization answers into a starting protocol and eating window.
 class QuizPlanner {
   const QuizPlanner._();
@@ -33,7 +35,7 @@ class WeeklyRepair {
 
   static int weekStart(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    return ymd(date.subtract(Duration(days: date.weekday - 1)));
+    return ymd(DayKey.shiftDate(date, -(date.weekday - 1)));
   }
 
   static int left(int repairWeek, int repairsUsed, DateTime today) {

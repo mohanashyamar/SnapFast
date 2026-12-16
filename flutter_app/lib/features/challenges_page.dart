@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/settings.dart';
 import '../domain/challenges.dart';
+import '../domain/day.dart';
 import '../domain/circles.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
@@ -34,7 +35,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
     return FScaffold(
       header: FHeader.nested(
         title: const Text(ChallengeCopy.title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: Column(
         children: [
@@ -108,7 +109,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   }
 
   Widget _day(BuildContext context, GentleChallenge plan, int index) {
-    final day = plan.startDay.add(Duration(days: index));
+    final day = DayKey.shiftDate(plan.startDay, index);
     final mark = plan.markFor(day, _now);
     final color = switch (mark) {
       ChallengeMark.marked => SnapPalette.of(context).fasting,

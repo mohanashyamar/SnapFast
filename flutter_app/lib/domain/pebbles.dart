@@ -1,4 +1,5 @@
 import 'challenges.dart';
+import 'day.dart';
 import 'fasting.dart';
 import 'steady_days.dart';
 
@@ -129,7 +130,7 @@ class PebbleBook {
     try {
       final challenge = GentleChallenge.decode(plan);
       if (challenge == null) return false;
-      final last = challenge.startDay.add(Duration(days: challenge.days - 1));
+      final last = DayKey.shiftDate(challenge.startDay, challenge.days - 1);
       final now = DateTime(today.year, today.month, today.day);
       return !now.isBefore(last);
     } catch (_) {

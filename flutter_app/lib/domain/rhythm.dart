@@ -1,3 +1,4 @@
+import 'day.dart';
 import 'fasting.dart';
 
 class DialFinish {
@@ -70,7 +71,7 @@ class RhythmRules {
     final start = DateTime(today.year, today.month, today.day);
     for (var i = 0; i < 400; i++) {
       final mark = FastingEngine.markDay(
-        day: start.subtract(Duration(days: i)),
+        day: DayKey.shiftDate(start, -i),
         meals: meals,
         settings: settings,
         hideCalorieMiss: hideCalorieMiss,

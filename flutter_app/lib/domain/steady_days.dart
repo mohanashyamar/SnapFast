@@ -1,3 +1,4 @@
+import 'day.dart';
 import 'fasting.dart';
 
 /// Kept days that never drop, plus one quiet rest day each week.
@@ -10,8 +11,8 @@ class SteadyDays {
   const SteadyDays._();
 
   static int weekId(DateTime day) {
-    final date = DateTime(day.year, day.month, day.day);
-    final monday = date.subtract(Duration(days: date.weekday - 1));
+    final date = DayKey.date(day);
+    final monday = DayKey.shiftDate(date, -(date.weekday - 1));
     return monday.year * 10000 + monday.month * 100 + monday.day;
   }
 
@@ -44,9 +45,9 @@ class SteadyDays {
     Set<int> repairedDays = const {},
     DateTime? now,
   }) {
-    final date = DateTime(day.year, day.month, day.day);
-    final monday = date.subtract(Duration(days: date.weekday - 1));
-    final days = [for (var i = 0; i < 7; i++) monday.add(Duration(days: i))];
+    final date = DayKey.date(day);
+    final monday = DayKey.shiftDate(date, -(date.weekday - 1));
+    final days = [for (var i = 0; i < 7; i++) DayKey.shiftDate(monday, i)];
     final raw = [
       for (final d in days)
         FastingEngine.markDay(
@@ -88,7 +89,7 @@ class SteadyDays {
     final from = start;
     if (from == null) return 0;
     var count = 0;
-    for (var day = from; !day.isAfter(end); day = day.add(const Duration(days: 1))) {
+    for (var day = from; !day.isAfter(end); day = DayKey.shiftDate(day, 1)) {
       final mark = FastingEngine.markDay(
         day: day,
         meals: meals,
@@ -129,7 +130,7 @@ class SteadyDays {
     final from = start;
     if (from == null) return (raw: const <DayMark>[], covered: const <DayMark>[]);
     final days = <DateTime>[];
-    for (var day = from; !day.isAfter(end); day = day.add(const Duration(days: 1))) {
+    for (var day = from; !day.isAfter(end); day = DayKey.shiftDate(day, 1)) {
       days.add(day);
     }
     final raw = [
@@ -159,7 +160,7 @@ class SteadyDays {
     bool frozen = false,
   }) {
     final end = DateTime(today.year, today.month, today.day);
-    final days = [for (var i = 120; i >= 0; i--) end.subtract(Duration(days: i))];
+    final days = [for (var i = 120; i >= 0; i--) DayKey.shiftDate(end, -i)];
     final raw = [
       for (final day in days)
         FastingEngine.markDay(
