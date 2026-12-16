@@ -5,7 +5,7 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 ## Color
 
 - Canvas, card, sheet, hairline, text, and label come from `SnapColors`. Do not invent a one-off gray.
-- Data color comes from the active palette (`SnapPalette`): fasting, meal, and the finish bead. Sage, Rose, and Sand must all stay readable in Light and Dark.
+- Data color comes from the active palette (`SnapPalette`): fasting, meal, and the finish bead. Sage, Rose, and Sand, and the premium faces, must all stay readable in Light and Dark. Wallpaper color on Android 12 only replaces the accent (`WallpaperAccent.adapt`). Surfaces stay on these tokens.
 - A missed day, a locked pebble, and a stage not yet crossed use slate `#6B7785` (`SnapTokens.pause`). Never red.
 - Red (`SnapTokens.error`) is only for a real failure, and even then the sentence stays calm.
 - Brand purple stays on the mark. Do not recolor the logo.
@@ -23,10 +23,13 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 - Hierarchy, largest first: `displayTimer`, `stageTitle`, `sectionTitle`, `body`, `value`, `caption` / `label` / `micro`.
 - One section has one title. Supporting lines use `body` or `caption` in `SnapColors.label`.
 - Numbers that can change width use `SnapType.figures` so columns do not jump.
+- Display numerals use Fraunces with tight tracking (`displayTimer` is -1.2). Headings use a slight negative tracking. Body line height stays 1.35 so dense screens do not overflow.
+- Each screen has one hero: the dial on Today and welcome, the ring on the timer, the chart on Progress, the stone count on pebbles, the plan line on Me. Everything else is quieter.
 
 ## Shape and elevation
 
-- Cards use `SnapRadius.card` (26) and `HairlineCard`: one hairline, a soft lift shadow, no stacked borders.
+- Cards use `SnapRadius.card` (26) and `HairlineCard`. Dark cards lift off the canvas with a longer shadow and a lighter top edge (`sheet` blended into the card). Light cards keep a short lift. The shadow does not change layout.
+- The tab bar sits on `sheet` in Dark and `card` in Light, so it reads as a higher surface than the page.
 - Inset groups use `SnapRadius.recess` (16) and `RecessedBox`.
 - Pills and the tab control use `SnapRadius.pill`.
 - Icons are Lucide (`FLucideIcons`) at `SnapIcon.row` (18), `tab` (22), or `header` (24). Do not mix a second icon family.

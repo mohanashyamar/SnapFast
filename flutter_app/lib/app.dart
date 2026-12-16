@@ -71,7 +71,15 @@ class _WallpaperState extends State<_Wallpaper> {
   @override
   void initState() {
     super.initState();
-    if (Platform.environment['FLUTTER_TEST'] == 'true') return;
+    if (Platform.environment['FLUTTER_TEST'] == 'true') {
+      final hex = Platform.environment['SNAPFAST_WALLPAPER_SEED'];
+      if (hex != null && hex.length == 6) {
+        final color = Color(int.parse(hex, radix: 16) + 0xFF000000);
+        _light = ColorScheme.light(primary: color);
+        _dark = ColorScheme.dark(primary: color);
+      }
+      return;
+    }
     _load();
   }
 

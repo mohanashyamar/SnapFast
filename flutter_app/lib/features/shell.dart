@@ -40,9 +40,12 @@ class _Bar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
       child: DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.card,
+        color: colors.dark ? colors.sheet : colors.card,
         borderRadius: BorderRadius.circular(32),
-        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 22, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(color: colors.lift, blurRadius: 28, offset: const Offset(0, 12)),
+          BoxShadow(color: colors.dark ? const Color(0x66000000) : const Color(0x12000000), blurRadius: 1, offset: const Offset(0, 1)),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -95,7 +98,7 @@ class _Bar extends StatelessWidget {
             Icon(icon, color: color, size: SnapIcon.tab),
             const SizedBox(height: SnapSpace.s1),
             Container(
-              width: 16,
+              width: selected ? 28 : 16,
               height: 3,
               decoration: BoxDecoration(
                 color: selected ? palette.fasting : const Color(0x00000000),
@@ -106,7 +109,7 @@ class _Bar extends StatelessWidget {
             SnapScale.clamp(
               context,
               1.3,
-              Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: SnapType.caption.copyWith(color: color)),
+              Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: SnapType.caption.copyWith(color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
             ),
           ],
         ),

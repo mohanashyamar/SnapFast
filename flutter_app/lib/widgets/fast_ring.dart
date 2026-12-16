@@ -58,7 +58,11 @@ class FastRing extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(center, key: centerKey, style: SnapType.figures(TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500))),
+                  Text(
+                    center,
+                    key: centerKey,
+                    style: SnapType.figures(SnapType.displayTimer.copyWith(color: color, fontSize: centerSize, height: 1, letterSpacing: -0.6)),
+                  ),
                   const SizedBox(height: 4),
                   Text(subtitle, style: SnapType.caption.copyWith(color: colors.label)),
                 ],
@@ -85,24 +89,53 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 12;
+    final radius = size.width / 2 - 14;
+    final rect = Rect.fromCircle(center: c, radius: radius);
+    canvas.drawCircle(
+      c,
+      radius * 0.72,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+        ).createShader(Rect.fromCircle(center: c, radius: radius * 0.9)),
+    );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 12
       ..strokeCap = StrokeCap.round;
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: c, radius: radius));
-    canvas.drawCircle(c, radius * 0.78, glow);
     canvas.drawCircle(c, radius, stroke..color = track);
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: radius),
-      -math.pi / 2,
-      2 * math.pi * progress.clamp(0, 1),
-      false,
-      stroke..color = color,
-    );
+    final sweep = 2 * math.pi * progress.clamp(0, 1);
+    if (sweep > 0.02) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 18
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: 0.28)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+      );
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        stroke
+          ..strokeWidth = 12
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(color, const Color(0xFFFFFFFF), 0.42)!, color],
+          ).createShader(rect),
+      );
+      final angle = -math.pi / 2 + sweep;
+      final spot = Offset(c.dx + math.cos(angle) * radius, c.dy + math.sin(angle) * radius);
+      canvas.drawCircle(spot, 8, Paint()..color = color.withValues(alpha: 0.22));
+      canvas.drawCircle(spot, 4.5, Paint()..color = color);
+    }
     final mark = Paint()
       ..color = tick
       ..strokeWidth = 2;

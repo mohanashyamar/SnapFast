@@ -733,7 +733,9 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
 }
 
 bool snapNoticeIsCalm(String message) {
-  return message == 'Free scans are used for today.' ||
+  return message == 'Logged.' ||
+      message.endsWith('ready to log.') ||
+      message == 'Free scans are used for today.' ||
       message == 'Allow meal analysis in Me before snapping.' ||
       message == 'No product for that barcode.' ||
       message == 'Nothing matched.' ||

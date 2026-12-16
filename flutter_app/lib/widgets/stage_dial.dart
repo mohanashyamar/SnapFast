@@ -274,6 +274,15 @@ class _DialPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: center, radius: well)),
     );
     canvas.drawCircle(center, well * 0.72, Paint()..color = bead.withValues(alpha: 0.08));
+    canvas.drawCircle(
+      center,
+      radius + 10,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..color = arc.withValues(alpha: 0.10)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
     final total = stages.fold<int>(0, (sum, stage) => sum + spanOf(stage));
     final trackPaint = Paint()
       ..style = PaintingStyle.stroke

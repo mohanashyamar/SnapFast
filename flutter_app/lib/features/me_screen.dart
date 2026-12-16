@@ -46,7 +46,7 @@ class MeScreen extends ConsumerWidget {
                 children: [
                   Text(
                     calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
-                    style: calm ? SnapType.body : SnapType.figures(SnapType.body),
+                    style: calm ? SnapType.body : SnapType.figures(SnapType.sectionTitle),
                   ),
                   const SizedBox(height: 4),
                   Text(
