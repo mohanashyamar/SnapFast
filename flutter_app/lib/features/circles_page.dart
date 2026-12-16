@@ -162,7 +162,7 @@ class _CirclesPageState extends ConsumerState<CirclesPage> {
     return FScaffold(
       header: FHeader.nested(
         title: const Text(CircleCopy.title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: _closeOrPop)],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: _closeOrPop)],
       ),
       child: Column(
         children: [
@@ -436,7 +436,7 @@ class _Hero extends StatelessWidget {
             palette.meal.withValues(alpha: colors.dark ? 0.22 : 0.16),
           ],
         ),
-        boxShadow: [BoxShadow(color: palette.fasting.withValues(alpha: 0.28), blurRadius: 28, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 28)],
       ),
       child: Padding(
         padding: const EdgeInsets.all(SnapSpace.s4),
@@ -469,6 +469,7 @@ class _InviteCard extends StatelessWidget {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
     return HairlineCard(
+      soft: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -636,6 +637,7 @@ class _MemberCard extends StatelessWidget {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
     return HairlineCard(
+      soft: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -742,6 +744,7 @@ class _CheerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     return HairlineCard(
+      soft: true,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
