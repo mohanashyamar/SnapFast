@@ -5,10 +5,53 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../platform/health_log_hook.dart';
 
 part 'db.g.dart';
+
+/// Moves a database file aside when it is not a SQLite file.
+class DbFile {
+  const DbFile._();
+
+  static const magic = 'SQLite format 3';
+
+  static Future<bool> quarantineIfCorrupt(File file) async {
+    if (!file.existsSync()) return false;
+    if (file.lengthSync() < magic.length) {
+      await moveAside(file);
+      return true;
+    }
+    final opened = file.openSync();
+    try {
+      final bytes = opened.readSync(magic.length);
+      if (String.fromCharCodes(bytes) != magic) {
+        await moveAside(file);
+        return true;
+      }
+    } finally {
+      opened.closeSync();
+    }
+    return false;
+  }
+
+  static Future<void> moveAside(File file) async {
+    if (!file.existsSync()) return;
+    final dest = File('${file.path}.corrupt-${DateTime.now().microsecondsSinceEpoch}');
+    try {
+      await file.rename(dest.path);
+    } catch (error) {
+      debugNote('database', error);
+      try {
+        await file.copy(dest.path);
+        await file.delete();
+      } catch (copyError) {
+        debugNote('database', copyError);
+      }
+    }
+  }
+}
 
 class MealRows extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -115,9 +158,9 @@ class SnapFastDb extends _$SnapFastDb {
 
   SnapFastDb.memory() : super(NativeDatabase.memory());
 
-  /// Schema 6 adds fiber, sugar, sodium, and body measurements.
+  /// Schema 7 indexes open fasts so a resume lookup stays cheap.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +174,7 @@ class SnapFastDb extends _$SnapFastDb {
           if (from < 4) await _phase6Columns(migrator);
           if (from < 5) await migrator.createTable(checkIns);
           if (from < 6) await _nutrientColumns(migrator);
+          if (from < 7) await _fastEndIndex();
         },
       );
 
@@ -141,23 +185,38 @@ class SnapFastDb extends _$SnapFastDb {
   }
 
   Future<void> _phase6Columns(Migrator migrator) async {
-    await migrator.addColumn(mealRows, mealRows.pinned);
-    await migrator.addColumn(fastRows, fastRows.feel);
-    await migrator.addColumn(fastRows, fastRows.note);
+    await _addColumn(migrator, mealRows, mealRows.pinned);
+    await _addColumn(migrator, fastRows, fastRows.feel);
+    await _addColumn(migrator, fastRows, fastRows.note);
   }
 
   Future<void> _nutrientColumns(Migrator migrator) async {
-    if (await _hasTable('meal_rows')) {
-      await migrator.addColumn(mealRows, mealRows.fiberG);
-      await migrator.addColumn(mealRows, mealRows.sugarG);
-      await migrator.addColumn(mealRows, mealRows.sodiumMg);
+    if (await _hasTable(mealRows.actualTableName)) {
+      await _addColumn(migrator, mealRows, mealRows.fiberG);
+      await _addColumn(migrator, mealRows, mealRows.sugarG);
+      await _addColumn(migrator, mealRows, mealRows.sodiumMg);
     }
-    if (await _hasTable('custom_food_rows')) {
-      await migrator.addColumn(customFoodRows, customFoodRows.fiberG);
-      await migrator.addColumn(customFoodRows, customFoodRows.sugarG);
-      await migrator.addColumn(customFoodRows, customFoodRows.sodiumMg);
+    if (await _hasTable(customFoodRows.actualTableName)) {
+      await _addColumn(migrator, customFoodRows, customFoodRows.fiberG);
+      await _addColumn(migrator, customFoodRows, customFoodRows.sugarG);
+      await _addColumn(migrator, customFoodRows, customFoodRows.sodiumMg);
     }
-    await migrator.createTable(measureRows);
+    if (!await _hasTable(measureRows.actualTableName)) await migrator.createTable(measureRows);
+  }
+
+  Future<void> _addColumn<T extends Table, D, C extends Object>(
+    Migrator migrator,
+    TableInfo<T, D> table,
+    GeneratedColumn<C> column,
+  ) async {
+    if (!await _hasTable(table.actualTableName)) return;
+    if (await _hasColumn(table.actualTableName, column.name)) return;
+    await migrator.addColumn(table, column);
+  }
+
+  Future<bool> _hasColumn(String table, String name) async {
+    final rows = await customSelect('PRAGMA table_info($table)').get();
+    return rows.any((row) => row.read<String>('name') == name);
   }
 
   Future<bool> _hasTable(String name) async {
@@ -173,13 +232,38 @@ class SnapFastDb extends _$SnapFastDb {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_fast_start ON fast_rows (start_ms)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_water_timestamp ON water (timestamp)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_weight_timestamp ON weight_rows (timestamp)');
+    await _fastEndIndex();
+  }
+
+  Future<void> _fastEndIndex() async {
+    if (!await _hasTable(fastRows.actualTableName)) return;
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_fast_end ON fast_rows (end_ms)');
   }
 
   static Future<SnapFastDb> open() async {
-    return SnapFastDb(LazyDatabase(() async {
-      final dir = await getApplicationDocumentsDirectory();
-      return NativeDatabase(File(p.join(dir.path, 'snapfast.db')));
-    }));
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dir.path, 'snapfast.db'));
+    await DbFile.quarantineIfCorrupt(file);
+    try {
+      final db = SnapFastDb(NativeDatabase(file));
+      if (!await _quickCheck(db)) {
+        await db.close();
+        await DbFile.moveAside(file);
+        return SnapFastDb(NativeDatabase(file));
+      }
+      return db;
+    } catch (error) {
+      debugNote('database', error);
+      await DbFile.moveAside(file);
+      return SnapFastDb(NativeDatabase(file));
+    }
+  }
+
+  static Future<bool> _quickCheck(SnapFastDb db) async {
+    final rows = await db.customSelect('PRAGMA quick_check').get();
+    if (rows.isEmpty) return false;
+    final value = rows.first.data.values.first;
+    return value == 'ok';
   }
 
   Future<List<MealRow>> allMeals() => (select(mealRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();

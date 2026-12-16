@@ -11,6 +11,7 @@ import '../config.dart';
 import '../data/db.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
+import '../domain/circles.dart';
 import '../domain/export.dart';
 import '../domain/week_insight.dart';
 import '../platform/share_sheet.dart';
@@ -111,11 +112,13 @@ class MeHub extends ChangeNotifier {
       _note(PlatformGuidance.remindersOff);
       return;
     }
-    final allowed = await ref.read(notificationGatewayProvider).requestPermission();
+    final gateway = ref.read(notificationGatewayProvider);
+    final allowed = await gateway.requestPermission();
     if (!allowed) {
       _note(PlatformGuidance.remindersDenied);
       return;
     }
+    await gateway.requestExactAlarm();
     await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(remindersOn: true));
     _note(PlatformGuidance.remindersOn);
   }
@@ -137,6 +140,11 @@ class MeHub extends ChangeNotifier {
   Future<void> deleteSignedInAccount() async {
     final account = ref.read(accountProvider);
     try {
+      final cleared = await ref.read(circleStoreProvider).deleteMyData();
+      if (cleared.notice == CircleCopy.unreachable) {
+        _note(SurfaceCopy.accountFailed);
+        return;
+      }
       await account.deleteAccount();
     } on StateError catch (error) {
       _note(error.message);

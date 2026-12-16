@@ -11,6 +11,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../debug_log.dart';
+import '../domain/alarm_policy.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/surface_copy.dart';
 import 'billing.dart';
@@ -57,9 +58,28 @@ class PluginNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> requestExactAlarm() async {
+    await _ensure();
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final allowed = await android?.canScheduleExactNotifications() ?? true;
+    if (allowed) return;
+    await android?.requestExactAlarmsPermission();
+  }
+
+  Future<AndroidScheduleMode> _scheduleMode() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final exact = await android?.canScheduleExactNotifications() ?? false;
+    return switch (AlarmPolicy.choose(exactGranted: exact)) {
+      AlarmPrecision.exactWhileIdle => AndroidScheduleMode.exactAllowWhileIdle,
+      AlarmPrecision.inexactWhileIdle => AndroidScheduleMode.inexactAllowWhileIdle,
+    };
+  }
+
+  @override
   Future<void> replace(List<PlannedNotice> items) async {
     await _ensure();
     await _plugin.cancelAll();
+    final mode = await _scheduleMode();
     for (final item in items) {
       await _plugin.zonedSchedule(
         id: item.id,
@@ -67,7 +87,7 @@ class PluginNotificationGateway implements NotificationGateway {
         body: item.body,
         scheduledDate: tz.TZDateTime.from(item.when, tz.local),
         notificationDetails: _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: mode,
       );
     }
   }

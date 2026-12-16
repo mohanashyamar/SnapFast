@@ -1,3 +1,5 @@
+import 'day.dart';
+
 /// Saved fasting windows and an optional weekday plan for reminders.
 class FastPreset {
   const FastPreset({required this.id, required this.label, required this.fastHours, required this.eatStartMinute});
@@ -130,7 +132,7 @@ class ReminderWindow {
     final today = PresetBook.forWeekday(weekPlan, savedPresets, now.weekday, fallback: fallback);
     final eat = today.eatStartMinute >= 0 ? today.eatStartMinute : eatingStartMinute;
     final open = DateTime(now.year, now.month, now.day, (eat ~/ 60) % 24, eat % 60);
-    final preset = open.isAfter(now) ? today : PresetBook.forWeekday(weekPlan, savedPresets, now.add(const Duration(days: 1)).weekday, fallback: fallback);
+    final preset = open.isAfter(now) ? today : PresetBook.forWeekday(weekPlan, savedPresets, DayKey.shift(now, 1).weekday, fallback: fallback);
     final hours = preset.fastHours > 0 ? preset.fastHours : fastHours;
     final start = preset.eatStartMinute >= 0 ? preset.eatStartMinute : eatingStartMinute;
     return (eatStart: start, fastHours: hours.clamp(0, 23), lead: leadMinutes);
