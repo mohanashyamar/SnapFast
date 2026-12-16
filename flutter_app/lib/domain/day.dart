@@ -3,7 +3,8 @@
 class DayKey {
   const DayKey._();
 
-  static int of(DateTime time) => time.year * 10000 + time.month * 100 + time.day;
+  static int of(DateTime time) =>
+      time.year * 10000 + time.month * 100 + time.day;
 
   static int fromMs(int ms) => of(DateTime.fromMillisecondsSinceEpoch(ms));
 
@@ -12,11 +13,8 @@ class DayKey {
   /// Local midnight. The clock time is dropped so a later walk cannot drift.
   static DateTime date(DateTime time) => DateTime(time.year, time.month, time.day);
 
-  /// [days] calendar days from [time], keeping the wall clock.
-  ///
-  /// [DateTime.add] of a 24-hour [Duration] skips a date on a spring-forward
-  /// morning and repeats one on a fall-back evening. The constructor normalizes
-  /// the calendar fields instead, so the chosen hour stays put.
+  /// Civil days, with the clock time kept. A 24-hour [Duration] is not a
+  /// calendar day when daylight saving starts or ends.
   static DateTime shift(DateTime time, int days) => DateTime(
         time.year,
         time.month,
@@ -51,18 +49,20 @@ class DayKey {
       );
 
   static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = shiftDate(clock, -(days - 1));
+    if (days <= 0) return const [];
+    final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
       totals[key] = (totals[key] ?? 0) + row.value;
     }
-    return [for (var i = 0; i < days; i++) totals[of(shiftDate(start, i))] ?? 0];
+    return [for (var i = 0; i < days; i++) totals[of(shift(start, i))] ?? 0];
   }
 
   /// Latest value on each day. Later timestamps win.
   static List<int> latest(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = shiftDate(clock, -(days - 1));
+    if (days <= 0) return const [];
+    final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {
@@ -73,11 +73,14 @@ class DayKey {
         value[key] = row.value;
       }
     }
-    return [for (var i = 0; i < days; i++) value[of(shiftDate(start, i))] ?? 0];
+    return [for (var i = 0; i < days; i++) value[of(shift(start, i))] ?? 0];
   }
 
   /// Totals on the given days, in that order. A day with no rows is 0.
-  static List<int> sumOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+  static List<int> sumOn(
+    Iterable<({int ms, int value})> rows,
+    List<DateTime> days,
+  ) {
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
@@ -87,7 +90,10 @@ class DayKey {
   }
 
   /// Latest value on each given day. Later timestamps win. A quiet day is 0.
-  static List<int> latestOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+  static List<int> latestOn(
+    Iterable<({int ms, int value})> rows,
+    List<DateTime> days,
+  ) {
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {

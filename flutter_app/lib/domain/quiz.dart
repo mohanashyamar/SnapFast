@@ -5,12 +5,16 @@ class QuizPlanner {
   const QuizPlanner._();
 
   static String protocolFor(String experience) => switch (experience) {
-        'regular' => '16:8',
-        'some' => '14:10',
-        _ => '12:12',
-      };
+    'regular' => '16:8',
+    'some' => '14:10',
+    _ => '12:12',
+  };
 
-  static int eatingStart({required String experience, required String mainMeal, required int wakeMinute}) {
+  static int eatingStart({
+    required String experience,
+    required String mainMeal,
+    required int wakeMinute,
+  }) {
     final fast = switch (experience) {
       'regular' => 16,
       'some' => 14,
@@ -35,7 +39,7 @@ class WeeklyRepair {
 
   static int weekStart(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    return ymd(DayKey.shiftDate(date, -(date.weekday - 1)));
+    return ymd(DayKey.shift(date, 1 - date.weekday));
   }
 
   static int left(int repairWeek, int repairsUsed, DateTime today) {

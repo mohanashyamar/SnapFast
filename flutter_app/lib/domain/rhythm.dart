@@ -2,46 +2,92 @@ import 'day.dart';
 import 'fasting.dart';
 
 class DialFinish {
-  const DialFinish({required this.id, required this.label, required this.track, required this.bead});
+  const DialFinish({
+    required this.id,
+    required this.label,
+    required this.track,
+    required this.bead,
+  });
 
   final String id;
   final String label;
   final int track;
   final int bead;
 
-  static const obsidian = DialFinish(id: 'obsidian', label: 'Obsidian', track: 0xFF1A2028, bead: 0xFF1FBF86);
-  static const brushed = DialFinish(id: 'brushed', label: 'Brushed', track: 0xFF2A313C, bead: 0xFFD5DCE3);
-  static const aurora = DialFinish(id: 'aurora', label: 'Aurora', track: 0xFF14242C, bead: 0xFF3CB4E8);
-  static const ember = DialFinish(id: 'ember', label: 'Ember', track: 0xFF2A2018, bead: 0xFFE0A84A);
+  static const obsidian = DialFinish(
+    id: 'obsidian',
+    label: 'Obsidian',
+    track: 0xFF1A2028,
+    bead: 0xFF1FBF86,
+  );
+  static const brushed = DialFinish(
+    id: 'brushed',
+    label: 'Brushed',
+    track: 0xFF2A313C,
+    bead: 0xFFD5DCE3,
+  );
+  static const aurora = DialFinish(
+    id: 'aurora',
+    label: 'Aurora',
+    track: 0xFF14242C,
+    bead: 0xFF3CB4E8,
+  );
+  static const ember = DialFinish(
+    id: 'ember',
+    label: 'Ember',
+    track: 0xFF2A2018,
+    bead: 0xFFE0A84A,
+  );
   static const all = [obsidian, brushed, aurora, ember];
 
-  static DialFinish of(String id) => all.firstWhere((f) => f.id == id, orElse: () => obsidian);
+  static DialFinish of(String id) =>
+      all.firstWhere((f) => f.id == id, orElse: () => obsidian);
 
   static String? earnedBy(String milestone) => switch (milestone) {
-        'first_fast' => brushed.id,
-        'rhythm_week' => aurora.id,
-        'meals_10' => ember.id,
-        _ => null,
-      };
+    'first_fast' => brushed.id,
+    'rhythm_week' => aurora.id,
+    'meals_10' => ember.id,
+    _ => null,
+  };
 }
 
 class RhythmRules {
   const RhythmRules._();
 
   static const restCopy = 'Rest day. Picking up today is what counts.';
-  static const milestones = ['first_fast', 'rhythm_week', 'meals_10', 'water_7'];
+  static const milestones = [
+    'first_fast',
+    'rhythm_week',
+    'meals_10',
+    'water_7',
+  ];
 
-  static bool stageVisible(Stage stage, {required bool gentle, required bool cap, required bool faith}) {
+  static bool stageVisible(
+    Stage stage, {
+    required bool gentle,
+    required bool cap,
+    required bool faith,
+  }) {
     if (faith) return false;
-    if ((gentle || cap) && (stage == Stage.ketosis || stage == Stage.autophagy)) return false;
+    if ((gentle || cap) && (stage == Stage.ketosis || stage == Stage.autophagy)) {
+      return false;
+    }
     return true;
   }
 
-  static bool showHours({required bool gentle, required bool faith}) => !gentle && !faith;
+  static bool showHours({required bool gentle, required bool faith}) =>
+      !gentle && !faith;
 
-  static List<Stage> dialStages({required bool gentle, required bool cap, required bool faith}) {
+  static List<Stage> dialStages({
+    required bool gentle,
+    required bool cap,
+    required bool faith,
+  }) {
     if (faith) return const [Stage.fed, Stage.early];
-    return [for (final stage in Stage.values) if (stageVisible(stage, gentle: gentle, cap: cap, faith: faith)) stage];
+    return [
+      for (final stage in Stage.values)
+        if (stageVisible(stage, gentle: gentle, cap: cap, faith: faith)) stage,
+    ];
   }
 
   static String dayBrief({
@@ -71,7 +117,7 @@ class RhythmRules {
     final start = DateTime(today.year, today.month, today.day);
     for (var i = 0; i < 400; i++) {
       final mark = FastingEngine.markDay(
-        day: DayKey.shiftDate(start, -i),
+        day: DayKey.shift(start, -i),
         meals: meals,
         settings: settings,
         hideCalorieMiss: hideCalorieMiss,
@@ -95,11 +141,18 @@ class RhythmRules {
       if (marks[i] == DayMark.good) {
         good++;
         final day = days[i];
-        dates.add('${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}');
+        dates.add(
+          '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}',
+        );
       }
     }
     if (faith) {
-      return (well: dates.isEmpty ? 'No logged dates this week.' : dates.join('\n'), pattern: '', idea: '', dates: dates);
+      return (
+        well: dates.isEmpty ? 'No logged dates this week.' : dates.join('\n'),
+        pattern: '',
+        idea: '',
+        dates: dates,
+      );
     }
     if (gentle) {
       return (
@@ -109,7 +162,9 @@ class RhythmRules {
         dates: dates,
       );
     }
-    final well = good == 0 ? 'A quiet week. Today is a fine place to begin.' : '${good == 1 ? '1 day' : '$good days'} kept a rhythm.';
+    final well = good == 0
+        ? 'A quiet week. Today is a fine place to begin.'
+        : '${good == 1 ? '1 day' : '$good days'} kept a rhythm.';
     return (
       well: well,
       pattern: 'Meals and water tended to show up on the same days.',

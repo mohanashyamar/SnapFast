@@ -30,7 +30,11 @@ class GentleChallenge {
 
   static const lengths = [7, 14, 30];
 
-  static GentleChallenge begin({required String kind, required int days, required DateTime start}) {
+  static GentleChallenge begin({
+    required String kind,
+    required int days,
+    required DateTime start,
+  }) {
     return GentleChallenge(
       kind: ChallengeKind.choices.contains(kind) ? kind : ChallengeKind.water,
       days: lengths.contains(days) ? days : 7,
@@ -43,16 +47,28 @@ class GentleChallenge {
 
   bool inRange(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
-    return !date.isBefore(startDay) && date.isBefore(DayKey.shiftDate(startDay, days));
+    return !date.isBefore(startDay) && date.isBefore(DayKey.shift(startDay, days));
   }
 
   GentleChallenge mark(DateTime day) {
     if (!inRange(day)) return this;
-    return GentleChallenge(kind: kind, days: days, start: startDay, marked: {...marked, key(day)}, withCircle: withCircle);
+    return GentleChallenge(
+      kind: kind,
+      days: days,
+      start: startDay,
+      marked: {...marked, key(day)},
+      withCircle: withCircle,
+    );
   }
 
   GentleChallenge copyWith({bool? withCircle}) {
-    return GentleChallenge(kind: kind, days: days, start: startDay, marked: marked, withCircle: withCircle ?? this.withCircle);
+    return GentleChallenge(
+      kind: kind,
+      days: days,
+      start: startDay,
+      marked: marked,
+      withCircle: withCircle ?? this.withCircle,
+    );
   }
 
   ChallengeMark markFor(DateTime day, DateTime today) {
@@ -74,12 +90,12 @@ class GentleChallenge {
   }
 
   String encode() => jsonEncode({
-        'kind': kind,
-        'days': days,
-        'start': key(startDay),
-        'marked': marked.toList()..sort(),
-        'withCircle': withCircle,
-      });
+    'kind': kind,
+    'days': days,
+    'start': key(startDay),
+    'marked': marked.toList()..sort(),
+    'withCircle': withCircle,
+  });
 
   static GentleChallenge? decode(String raw) {
     if (raw.isEmpty) return null;
@@ -94,8 +110,16 @@ class GentleChallenge {
     final date = _date(start);
     if (date == null) return null;
     final marks = decoded['marked'];
-    final marked = marks is List ? marks.whereType<String>().toSet() : <String>{};
-    return GentleChallenge(kind: kind, days: days, start: date, marked: marked, withCircle: decoded['withCircle'] == true);
+    final marked = marks is List
+        ? marks.whereType<String>().toSet()
+        : <String>{};
+    return GentleChallenge(
+      kind: kind,
+      days: days,
+      start: date,
+      marked: marked,
+      withCircle: decoded['withCircle'] == true,
+    );
   }
 
   static String key(DateTime day) =>
@@ -123,14 +147,16 @@ class ChallengeCopy {
   static const begin = 'Begin';
   static const mark = 'Mark today';
   static const circle = 'With a circle';
-  static const circleNote = 'The circle only sees the fasting signal you already chose.';
+  static const circleNote =
+      'The circle only sees the fasting signal you already chose.';
   static const empty = 'A gentle stretch, if you want one.';
   static const gentleTone = 'Some days are marked. A quiet day stays a pause.';
   static const marked = 'Marked';
   static const pause = 'Pause';
   static const open = 'Open';
 
-  static String kindLabel(String kind) => kind == ChallengeKind.walk ? walk : water;
+  static String kindLabel(String kind) =>
+      kind == ChallengeKind.walk ? walk : water;
 
   static String lengthLabel(int days, {required bool gentle}) {
     if (!gentle) return '$days';
