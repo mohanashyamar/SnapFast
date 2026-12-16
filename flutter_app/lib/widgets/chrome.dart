@@ -237,11 +237,14 @@ class MicroLabel extends StatelessWidget {
 }
 
 class HairlineCard extends StatelessWidget {
-  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.wash});
+  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.wash, this.soft = false});
 
   final Widget child;
   final EdgeInsets padding;
   final Color? wash;
+
+  /// Soft SnapColors lift with no downward slab. The default keeps the card offset.
+  final bool soft;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +253,7 @@ class HairlineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
-        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 24, offset: const Offset(0, 12))],
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 24, offset: soft ? Offset.zero : const Offset(0, 12))],
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(

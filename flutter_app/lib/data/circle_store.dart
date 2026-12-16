@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../debug_log.dart';
 import '../domain/circles.dart';
@@ -18,7 +20,9 @@ abstract class CircleStore {
 
   Future<CircleView> publish(CirclePulse pulse);
 
-  Future<CircleView> cheer(String toUid);
+  Future<CircleView> cheer(String toUid, {String phrase = '', String reaction = '', String note = ''});
+
+  Future<CircleView> sendLink(String email);
 
   Future<CircleView> block(String uid);
 
@@ -27,6 +31,51 @@ abstract class CircleStore {
   Future<CircleView> leave();
 
   Future<CircleView> deleteMyData();
+}
+
+abstract class CheerOutbox {
+  Future<List<QueuedCheer>> read();
+
+  Future<void> write(List<QueuedCheer> items);
+}
+
+class MemoryCheerOutbox implements CheerOutbox {
+  List<QueuedCheer> items = const [];
+
+  @override
+  Future<List<QueuedCheer>> read() async => [...items];
+
+  @override
+  Future<void> write(List<QueuedCheer> items) async {
+    this.items = [...items];
+  }
+}
+
+class PrefsCheerOutbox implements CheerOutbox {
+  static const key = 'snapfast.circle.cheers';
+
+  @override
+  Future<List<QueuedCheer>> read() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(key);
+    if (raw == null || raw.isEmpty) return const [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return const [];
+    return [
+      for (final item in decoded)
+        if (QueuedCheer.fromJson(item) != null) QueuedCheer.fromJson(item)!,
+    ];
+  }
+
+  @override
+  Future<void> write(List<QueuedCheer> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (items.isEmpty) {
+      await prefs.remove(key);
+      return;
+    }
+    await prefs.setString(key, jsonEncode([for (final item in items) item.toJson()]));
+  }
 }
 
 class OfflineCircleStore implements CircleStore {
@@ -48,7 +97,10 @@ class OfflineCircleStore implements CircleStore {
   Future<CircleView> publish(CirclePulse pulse) async => CircleView.offlineView;
 
   @override
-  Future<CircleView> cheer(String toUid) async => CircleView.offlineView;
+  Future<CircleView> cheer(String toUid, {String phrase = '', String reaction = '', String note = ''}) async => CircleView.offlineView;
+
+  @override
+  Future<CircleView> sendLink(String email) async => CircleView.offlineView;
 
   @override
   Future<CircleView> block(String uid) async => CircleView.offlineView;
@@ -73,19 +125,34 @@ class MemoryCircleStore implements CircleStore {
   @override
   String get selfId => uid;
   final Set<String> _blocked = {};
+  final List<QueuedCheer> _queue = [];
   CirclePulse _pulse = CirclePulse.publish(share: CircleShare.off, status: CircleStatus.quiet);
   String uid = 'local';
 
+  /// When false, a cheer waits on the phone and does not count as delivered.
+  bool online = true;
+
+  /// Email link stays off until a build sets a continue address.
+  bool links = false;
+
   void seed(CircleView view) => _view = view;
+
+  List<QueuedCheer> get queued => [..._queue];
 
   CirclePulse get pulse => _pulse;
 
   @override
-  Future<CircleView> load() async => _visible();
+  Future<CircleView> load() async {
+    if (_view.offline) return CircleView.offlineView;
+    final delivered = online && _queue.isNotEmpty && _view.ready;
+    if (delivered) _flush();
+    return _visible(delivered: delivered, keepNotice: !delivered);
+  }
 
   @override
   Future<CircleView> create(String name) async {
-    final code = InviteCode.make(_random);
+    final code = InviteCode.share('local', InviteCode.make(_random));
+    _queue.clear();
     _view = CircleView(
       mode: 'ready',
       circleId: 'local',
@@ -98,11 +165,10 @@ class MemoryCircleStore implements CircleStore {
 
   @override
   Future<CircleView> join(String code) async {
-    if (!InviteCode.valid(code) || _view.members.length >= 12) {
-      return CircleView(mode: _view.mode, notice: CircleCopy.full, members: _view.members, inviteCode: _view.inviteCode, name: _view.name, circleId: _view.circleId, cheers: _view.cheers);
-    }
+    if (InviteCode.parse(code) == null) return _visible(notice: CircleCopy.unknownCode);
+    if (_view.members.length >= 12) return _visible(notice: CircleCopy.full);
     final people = [..._view.members, CirclePerson(uid: uid, name: 'A member', status: CircleStatus.quiet)];
-    _view = CircleView(mode: 'ready', circleId: 'joined', name: 'A circle', inviteCode: code, members: people, cheers: _view.cheers);
+    _view = CircleView(mode: 'ready', circleId: 'joined', name: _view.name.isEmpty ? 'A circle' : _view.name, inviteCode: code, members: people, cheers: _view.cheers);
     return _visible();
   }
 
@@ -114,17 +180,28 @@ class MemoryCircleStore implements CircleStore {
   }
 
   @override
-  Future<CircleView> cheer(String toUid) async {
-    if (_blocked.contains(toUid) || toUid == uid) return _visible();
-    _view = CircleView(
-      mode: 'ready',
-      circleId: _view.circleId,
-      name: _view.name,
-      inviteCode: _view.inviteCode,
-      members: _view.members,
-      cheers: [..._view.cheers, CircleCheer(fromUid: uid, toUid: toUid)],
-    );
-    return _visible();
+  Future<CircleView> cheer(String toUid, {String phrase = '', String reaction = '', String note = ''}) async {
+    if (_blocked.contains(toUid) || toUid == uid || !_view.ready) return _visible(keepNotice: true);
+    if (!CheerText.phraseOk(phrase) || !CheerText.reactionOk(reaction)) return _visible(notice: CircleCopy.kinder);
+    final cleaned = CheerText.note(note);
+    if (cleaned == null) {
+      final trimmed = note.trim();
+      return _visible(notice: trimmed.length > CheerText.maxNote ? CircleCopy.shorter : CircleCopy.kinder);
+    }
+    final draft = QueuedCheer(toUid: toUid, phrase: phrase, reaction: reaction, note: cleaned);
+    if (!online) {
+      _queue.add(draft);
+      return _visible(notice: CircleCopy.unreachable);
+    }
+    _flush();
+    _accept(draft);
+    return _visible(delivered: true);
+  }
+
+  @override
+  Future<CircleView> sendLink(String email) async {
+    if (!links || !email.contains('@')) return _visible(notice: CircleCopy.linkNeeds);
+    return _visible(notice: CircleCopy.linkSent);
   }
 
   @override
@@ -142,6 +219,7 @@ class MemoryCircleStore implements CircleStore {
 
   @override
   Future<CircleView> leave() async {
+    _queue.clear();
     _view = const CircleView(mode: 'empty', notice: CircleCopy.left);
     return _view;
   }
@@ -149,14 +227,47 @@ class MemoryCircleStore implements CircleStore {
   @override
   Future<CircleView> deleteMyData() async {
     _blocked.clear();
+    _queue.clear();
     _view = const CircleView(mode: 'empty', notice: CircleCopy.deleted);
     _pulse = CirclePulse.publish(share: CircleShare.off, status: CircleStatus.quiet);
     return _view;
   }
 
-  CircleView _visible() {
+  void _accept(QueuedCheer draft) {
+    _view = CircleView(
+      mode: 'ready',
+      circleId: _view.circleId,
+      name: _view.name,
+      inviteCode: _view.inviteCode,
+      members: _view.members,
+      cheers: [
+        ..._view.cheers,
+        CircleCheer(fromUid: uid, toUid: draft.toUid, phrase: draft.phrase, reaction: draft.reaction, note: draft.note, atMs: DateTime.now().millisecondsSinceEpoch),
+      ],
+    );
+  }
+
+  void _flush() {
+    for (final draft in _queue) {
+      _accept(draft);
+    }
+    _queue.clear();
+  }
+
+  CircleView _visible({String? notice, bool keepNotice = false, bool delivered = false}) {
     final people = _view.members.where((person) => !_blocked.contains(person.uid)).toList();
-    return CircleView(mode: _view.mode, circleId: _view.circleId, name: _view.name, inviteCode: _view.inviteCode, members: people, cheers: _view.cheers, notice: _view.notice);
+    final cheers = [for (final cheer in _view.cheers) if (!_blocked.contains(cheer.fromUid)) cheer];
+    return CircleView(
+      mode: _view.mode,
+      circleId: _view.circleId,
+      name: _view.name,
+      inviteCode: _view.inviteCode,
+      members: people,
+      cheers: cheers,
+      notice: notice ?? (keepNotice ? _view.notice : ''),
+      pending: _queue.isNotEmpty,
+      delivered: delivered,
+    );
   }
 
   CircleView _withStatus(String id, String status) {
@@ -175,12 +286,16 @@ class MemoryCircleStore implements CircleStore {
 }
 
 class FirestoreCircleStore implements CircleStore {
-  FirestoreCircleStore(this.accounts, {this._firestore, this.queue, Random? random}) : _random = random ?? Random.secure();
+  FirestoreCircleStore(this.accounts, {this._firestore, this.queue, CheerOutbox? outbox, Random? random})
+      : _outbox = outbox ?? PrefsCheerOutbox(),
+        _random = random ?? Random.secure();
 
   final AccountService accounts;
   final FirebaseFirestore? _firestore;
   final SyncQueue? queue;
+  final CheerOutbox _outbox;
   final Random _random;
+  CircleView _cached = const CircleView(mode: 'empty');
 
   @override
   String get selfId => accounts.user?.uid ?? '';
@@ -195,7 +310,8 @@ class FirestoreCircleStore implements CircleStore {
         if (uid == null) return CircleView.offlineView;
         final membership = await _membership(uid);
         if (membership == null) return const CircleView(mode: 'empty', notice: CircleCopy.empty);
-        return _read(membership);
+        final delivered = await _flush(membership, uid);
+        return _read(membership, delivered: delivered);
       });
 
   @override
@@ -211,7 +327,12 @@ class FirestoreCircleStore implements CircleStore {
           'inviteCode': code,
           'memberCount': 1,
         });
-        batch.set(_db.collection('invites').doc(code), {'circleId': id, 'ownerUid': uid});
+        batch.set(_db.collection('invites').doc(code), {
+          'circleId': id,
+          'ownerUid': uid,
+          'expiresAt': Timestamp.fromDate(DateTime.now().toUtc().add(InviteCode.life)),
+          'uses': 0,
+        });
         batch.set(_db.collection('circles').doc(id).collection('members').doc(uid), {'uid': uid, 'name': 'A member'});
         batch.set(_db.collection('circles').doc(id).collection('pulses').doc(uid), CirclePulse.publish(share: CircleShare.off, status: CircleStatus.quiet).toMap());
         batch.set(_db.collection('memberships').doc(uid), {'circleId': id});
@@ -222,21 +343,42 @@ class FirestoreCircleStore implements CircleStore {
   @override
   Future<CircleView> join(String code) => _guard(() async {
         final uid = _uid;
-        if (uid == null || !InviteCode.valid(code)) return CircleView.offlineView;
-        final invite = await _db.collection('invites').doc(code).get();
-        final circleId = invite.data()?['circleId'];
-        if (circleId is! String || circleId.isEmpty) return const CircleView(mode: 'empty', notice: CircleCopy.empty);
-        final circle = _db.collection('circles').doc(circleId);
-        await _db.runTransaction((tx) async {
-          final snap = await tx.get(circle);
-          final count = (snap.data()?['memberCount'] as num?)?.toInt() ?? 0;
-          if (count >= 12) throw StateError('full');
-          tx.update(circle, {'memberCount': count + 1});
-          tx.set(circle.collection('members').doc(uid), {'uid': uid, 'name': 'A member'});
-          tx.set(circle.collection('pulses').doc(uid), CirclePulse.publish(share: CircleShare.off, status: CircleStatus.quiet).toMap());
-          tx.set(_db.collection('memberships').doc(uid), {'circleId': circleId});
-        });
-        return _read(circleId);
+        if (uid == null) return CircleView.offlineView;
+        final parsed = InviteCode.parse(code);
+        if (parsed == null) return const CircleView(mode: 'empty', notice: CircleCopy.unknownCode);
+        final holdRef = _db.collection('inviteHolds').doc(uid);
+        final hold = await holdRef.get();
+        final window = hold.data()?['window'];
+        final windowMs = window is Timestamp ? window.millisecondsSinceEpoch : 0;
+        final count = (hold.data()?['count'] as num?)?.toInt() ?? 0;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final next = CheerWindow.nextCount(
+          exists: hold.exists,
+          count: count,
+          windowMs: windowMs,
+          nowMs: now,
+          limit: InviteCode.maxHolds,
+        );
+        if (next == null) return const CircleView(mode: 'empty', notice: CircleCopy.later);
+        final circle = _db.collection('circles').doc(parsed.circleId);
+        try {
+          final batch = _db.batch();
+          batch.update(circle, {'memberCount': FieldValue.increment(1)});
+          batch.set(circle.collection('members').doc(uid), {'uid': uid, 'name': 'A member'});
+          batch.set(circle.collection('pulses').doc(uid), CirclePulse.publish(share: CircleShare.off, status: CircleStatus.quiet).toMap());
+          batch.set(_db.collection('memberships').doc(uid), {'circleId': parsed.circleId});
+          batch.update(_db.collection('invites').doc(parsed.secret), {'uses': FieldValue.increment(1)});
+          final reset = !hold.exists || now - windowMs >= CheerWindow.hourMs;
+          if (reset) {
+            batch.set(holdRef, {'count': 1, 'window': FieldValue.serverTimestamp()});
+          } else {
+            batch.update(holdRef, {'count': next});
+          }
+          await batch.commit();
+        } on FirebaseException {
+          return const CircleView(mode: 'empty', notice: CircleCopy.unknownCode);
+        }
+        return _read(parsed.circleId);
       });
 
   @override
@@ -256,22 +398,64 @@ class FirestoreCircleStore implements CircleStore {
   }
 
   @override
-  Future<CircleView> cheer(String toUid) {
+  Future<CircleView> cheer(String toUid, {String phrase = '', String reaction = '', String note = ''}) {
     final uid = _uid;
     final stamp = DateTime.now().toUtc().millisecondsSinceEpoch;
     final id = 'cheer:${uid ?? 'signed-out'}:$toUid:$stamp';
     return _durable(
       id: id,
       kind: 'cheer',
-      body: {'fromUid': uid ?? '', 'toUid': toUid, 'kind': 'cheer'},
+      body: {
+        'fromUid': uid ?? '',
+        'toUid': toUid,
+        'kind': 'cheer',
+        if (phrase.isNotEmpty) 'phrase': phrase,
+        if (reaction.isNotEmpty) 'reaction': reaction,
+        if (note.isNotEmpty) 'note': note,
+      },
       send: () async {
         final circleId = uid == null ? null : await _membership(uid);
         if (uid == null || circleId == null || uid == toUid) return CircleView.offlineView;
-        await _db.collection('circles').doc(circleId).collection('cheers').doc(id).set({'fromUid': uid, 'toUid': toUid, 'kind': 'cheer'});
-        return _read(circleId);
+        if (!CheerText.phraseOk(phrase) || !CheerText.reactionOk(reaction)) {
+          final view = await _read(circleId);
+          return view.copy(notice: CircleCopy.kinder);
+        }
+        final cleaned = CheerText.note(note);
+        if (cleaned == null) {
+          final view = await _read(circleId);
+          return view.copy(notice: note.trim().length > CheerText.maxNote ? CircleCopy.shorter : CircleCopy.kinder);
+        }
+        final draft = QueuedCheer(toUid: toUid, phrase: phrase, reaction: reaction, note: cleaned);
+        try {
+          await _commit(circleId, uid, draft, docId: id);
+        } on StateError {
+          final view = await _read(circleId);
+          return view.copy(notice: CircleCopy.later);
+        } on FirebaseException catch (error) {
+          if (!_hold(error)) rethrow;
+          final waiting = [...await _outbox.read(), draft];
+          await _outbox.write(waiting);
+          if (!_cached.ready) return CircleView(mode: 'offline', circleId: circleId, notice: CircleCopy.unreachable, pending: true);
+          return _cached.copy(notice: CircleCopy.unreachable, pending: true, delivered: false);
+        }
+        await _flush(circleId, uid);
+        return _read(circleId, delivered: true);
       },
     );
   }
+
+  @override
+  Future<CircleView> sendLink(String email) => _guard(() async {
+        if (!accounts.configured) return CircleView.offlineView;
+        final sent = await accounts.sendEmailLink(email);
+        final notice = sent ? CircleCopy.linkSent : CircleCopy.linkNeeds;
+        final uid = _uid;
+        if (uid == null) return CircleView(mode: 'offline', notice: notice);
+        final membership = await _membership(uid);
+        if (membership == null) return CircleView(mode: 'empty', notice: notice);
+        final view = await _read(membership);
+        return view.copy(notice: notice, delivered: false);
+      });
 
   @override
   Future<CircleView> block(String other) => _guard(() async {
@@ -308,20 +492,26 @@ class FirestoreCircleStore implements CircleStore {
       final circle = _db.collection('circles').doc(circleId);
       final snap = await circle.get();
       final count = (snap.data()?['memberCount'] as num?)?.toInt() ?? 1;
+      final owner = snap.data()?['ownerUid'] == uid;
+      final code = snap.data()?['inviteCode'];
       final batch = _db.batch();
       if (count <= 1) {
         batch.delete(circle);
-        final code = snap.data()?['inviteCode'];
-        if (code is String && code.isNotEmpty) batch.delete(_db.collection('invites').doc(code));
       } else {
         batch.update(circle, {'memberCount': count - 1});
       }
+      if (code is String && code.isNotEmpty && (count <= 1 || owner)) {
+        batch.delete(_db.collection('invites').doc(code));
+      }
       batch.delete(circle.collection('members').doc(uid));
       batch.delete(circle.collection('pulses').doc(uid));
+      batch.delete(circle.collection('rates').doc(uid));
       batch.delete(_db.collection('memberships').doc(uid));
-      final cheers = await circle.collection('cheers').where('fromUid', isEqualTo: uid).get();
+      final cheers = await circle.collection('cheers').get();
       for (final doc in cheers.docs) {
-        batch.delete(doc.reference);
+        final from = doc.data()['fromUid'];
+        final to = doc.data()['toUid'];
+        if (from == uid || to == uid) batch.delete(doc.reference);
       }
       if (deleteReports) {
         final reports = await circle.collection('reports').where('fromUid', isEqualTo: uid).get();
@@ -336,7 +526,10 @@ class FirestoreCircleStore implements CircleStore {
       for (final doc in blocks.docs) {
         await doc.reference.delete();
       }
+      await _db.collection('inviteHolds').doc(uid).delete();
     }
+    await _outbox.write(const []);
+    _cached = const CircleView(mode: 'empty');
     return CircleView(mode: 'empty', notice: deleteReports ? CircleCopy.deleted : CircleCopy.left);
   }
 
@@ -346,7 +539,7 @@ class FirestoreCircleStore implements CircleStore {
     return circleId is String && circleId.isNotEmpty ? circleId : null;
   }
 
-  Future<CircleView> _read(String circleId) async {
+  Future<CircleView> _read(String circleId, {bool delivered = false}) async {
     final uid = _uid;
     final circle = await _db.collection('circles').doc(circleId).get();
     final data = circle.data();
@@ -366,18 +559,103 @@ class FirestoreCircleStore implements CircleStore {
       ));
     }
     final cheers = await _db.collection('circles').doc(circleId).collection('cheers').get();
-    return CircleView(
+    final pending = (await _outbox.read()).isNotEmpty;
+    final view = CircleView(
       mode: 'ready',
       circleId: circleId,
       name: (data['name'] as String?) ?? 'A circle',
-      inviteCode: (data['inviteCode'] as String?) ?? '',
+      inviteCode: _token(circleId, (data['inviteCode'] as String?) ?? ''),
       members: people,
+      pending: pending,
+      delivered: delivered,
       cheers: [
         for (final cheer in cheers.docs)
-          if (cheer.data()['kind'] == 'cheer' && cheer.data()['fromUid'] is String && cheer.data()['toUid'] is String)
-            CircleCheer(fromUid: cheer.data()['fromUid'] as String, toUid: cheer.data()['toUid'] as String),
+          if (_cheerFrom(cheer.data(), hidden) != null) _cheerFrom(cheer.data(), hidden)!,
       ],
     );
+    _cached = view;
+    return view;
+  }
+
+  String _token(String circleId, String secret) {
+    if (!InviteCode.valid(secret)) return '';
+    return InviteCode.share(circleId, secret);
+  }
+
+  CircleCheer? _cheerFrom(Map<String, dynamic>? data, Set<String> hidden) {
+    if (data == null || data['kind'] != 'cheer') return null;
+    final fromUid = data['fromUid'];
+    final toUid = data['toUid'];
+    if (fromUid is! String || toUid is! String || hidden.contains(fromUid)) return null;
+    final phrase = data['phrase'] is String ? data['phrase'] as String : '';
+    final reaction = data['reaction'] is String ? data['reaction'] as String : '';
+    final note = data['note'] is String ? data['note'] as String : '';
+    final at = data['at'];
+    return CircleCheer(
+      fromUid: fromUid,
+      toUid: toUid,
+      phrase: CheerText.phraseOk(phrase) ? phrase : '',
+      reaction: CheerText.reactionOk(reaction) ? reaction : '',
+      note: CheerText.note(note) ?? '',
+      atMs: at is num ? at.toInt() : 0,
+    );
+  }
+
+  Future<void> _commit(String circleId, String uid, QueuedCheer draft, {String? docId}) async {
+    final circle = _db.collection('circles').doc(circleId);
+    final rateRef = circle.collection('rates').doc(uid);
+    final cheerRef = docId == null ? circle.collection('cheers').doc() : circle.collection('cheers').doc(docId);
+    await _db.runTransaction((tx) async {
+      final rate = await tx.get(rateRef);
+      final window = rate.data()?['window'];
+      final windowMs = window is Timestamp ? window.millisecondsSinceEpoch : 0;
+      final count = (rate.data()?['count'] as num?)?.toInt() ?? 0;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final next = CheerWindow.nextCount(exists: rate.exists, count: count, windowMs: windowMs, nowMs: now);
+      if (next == null) throw StateError('rate');
+      final reset = !rate.exists || now - windowMs >= CheerWindow.hourMs;
+      if (reset) {
+        tx.set(rateRef, {'count': 1, 'window': FieldValue.serverTimestamp()});
+      } else {
+        tx.update(rateRef, {'count': next});
+      }
+      tx.set(cheerRef, {
+        'fromUid': uid,
+        'toUid': draft.toUid,
+        'kind': 'cheer',
+        if (draft.phrase.isNotEmpty) 'phrase': draft.phrase,
+        if (draft.reaction.isNotEmpty) 'reaction': draft.reaction,
+        if (draft.note.isNotEmpty) 'note': draft.note,
+        'at': DateTime.now().millisecondsSinceEpoch,
+      });
+    });
+  }
+
+  Future<bool> _flush(String circleId, String uid) async {
+    final queued = await _outbox.read();
+    if (queued.isEmpty) return false;
+    final left = <QueuedCheer>[];
+    var delivered = false;
+    for (var i = 0; i < queued.length; i++) {
+      try {
+        await _commit(circleId, uid, queued[i]);
+        delivered = true;
+      } on StateError {
+        continue;
+      } on FirebaseException catch (error) {
+        if (_hold(error)) {
+          left.addAll(queued.sublist(i));
+          break;
+        }
+      }
+    }
+    await _outbox.write(left);
+    return delivered;
+  }
+
+  bool _hold(FirebaseException error) {
+    const codes = {'unavailable', 'network-request-failed', 'deadline-exceeded', 'cancelled'};
+    return codes.contains(error.code);
   }
 
   Future<CircleView> _durable({
