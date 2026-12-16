@@ -29,7 +29,10 @@ import 'journal_enhancements.dart';
 import 'persist.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
-  const JournalScreen({super.key});
+  const JournalScreen({super.key, this.now});
+
+  /// Test clock. The screen uses [DateTime.now] when this is null.
+  final DateTime? now;
 
   @override
   ConsumerState<JournalScreen> createState() => _JournalScreenState();
@@ -52,7 +55,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
-    final day = DateTime.now().subtract(Duration(days: offset));
+    final day = _civil(offset);
     final dayMeals = meals.where((m) => DayKey.same(m.timestamp, day)).toList();
     final visibleMeals = filterJournalMeals(
       dayMeals,
@@ -77,6 +80,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               for (var i = 0; i < 7; i++)
                 Expanded(
                   child: GestureDetector(
+                    key: Key('journal-day-$i'),
                     onTap: () => setState(() => offset = i),
                     behavior: HitTestBehavior.opaque,
                     child: Column(
@@ -91,7 +95,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                         ),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('${DateTime.now().subtract(Duration(days: i)).day}', style: SnapType.figures(SnapType.caption)),
+                          child: Text('${_civil(i).day}', style: SnapType.figures(SnapType.caption)),
                         ),
                         if (_logged(i, meals, fasts, water))
                           Container(width: 6, height: 6, decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle)),
@@ -238,7 +242,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final entry in groups.entries) ...[
-          Text(entry.key == DayKey.of(DateTime.now()) ? 'Today' : '${entry.key % 100}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          Text(entry.key == DayKey.of(_clock) ? 'Today' : '${entry.key % 100}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
@@ -314,8 +318,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     if (mounted) setState(() => _removed = null);
   }
 
+  DateTime get _clock => widget.now ?? DateTime.now();
+
+  DateTime _civil(int daysBack) => DayKey.shiftDate(_clock, -daysBack);
+
   bool _logged(int offset, List<MealRow> meals, List<FastRow> fasts, List<WaterRow> water) {
-    final day = DateTime.now().subtract(Duration(days: offset));
+    final day = _civil(offset);
     return meals.any((row) => DayKey.same(row.timestamp, day)) || fasts.any((row) => DayKey.same(row.startMs, day)) || water.any((row) => DayKey.same(row.timestamp, day));
   }
 
@@ -335,7 +343,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   String _dayLabel(int i) {
     if (i == 0) return 'Today';
     if (i == 1) return 'Yesterday';
-    final day = DateTime.now().subtract(Duration(days: i));
+    final day = _civil(i);
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return names[day.weekday - 1];
   }
@@ -344,7 +352,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final hideNumbers = gentle || faith;
     final items = MealItems.decode(meal.itemsJson);
     final note = MealItems.noteOf(meal.itemsJson);
-    final past = DayKey.fromMs(meal.timestamp) != DayKey.of(DateTime.now());
+    final past = DayKey.fromMs(meal.timestamp) != DayKey.of(_clock);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Dismissible(

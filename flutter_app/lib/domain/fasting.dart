@@ -1,3 +1,5 @@
+import 'day.dart';
+
 class Protocol {
   const Protocol(this.id, this.label, this.fastHours);
   final String id;
@@ -275,8 +277,8 @@ class FastingEngine {
 
   /// Monday-start week that Today and Progress share.
   static List<DateTime> calendarWeek(DateTime clock) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: clock.weekday - 1));
-    return [for (var i = 0; i < 7; i++) start.add(Duration(days: i))];
+    final start = DayKey.shiftDate(clock, 1 - clock.weekday);
+    return [for (var i = 0; i < 7; i++) DayKey.shift(start, i)];
   }
 
   /// Empty days and rest days pause the streak. They do not add a day and they

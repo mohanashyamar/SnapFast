@@ -127,7 +127,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     };
     final chartSeries = days == 7 ? weekChosen : chosen;
     final stamps = [for (final m in meals) MealStamp(timestampMs: m.timestamp, calories: m.calories, withinWindow: m.withinWindow)];
-    final markDays = [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))];
+    final markDays = [for (var i = days - 1; i >= 0; i--) DayKey.shiftDate(clock, -i)];
     final rawMarks = [
       for (final day in markDays)
         FastingEngine.markDay(
@@ -168,7 +168,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       child: _chart(
         chartSeries,
         calm,
-        days == 7 ? weekDays : [for (var i = days - 1; i >= 0; i--) today.subtract(Duration(days: i))],
+        days == 7 ? weekDays : markDays,
         metric == 3,
         metric == 3 ? weightUnit.name : '',
         days == 7 ? ahead : const [],
@@ -343,10 +343,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 HeatStrip(
                   marks: marks,
                   hideCounts: calm,
-                  days: [for (var i = days - 1; i >= 0; i--) DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: i))],
+                  days: markDays,
                   mended: repaired,
                   onDay: (index) {
-                    final day = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1 - index));
+                    final day = markDays[index];
                     final mark = marks[index];
                     final ymd = day.year * 10000 + day.month * 100 + day.day;
                     final line = repaired.contains(ymd)

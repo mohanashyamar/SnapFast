@@ -9,19 +9,42 @@ class DayKey {
 
   static bool same(int ms, DateTime day) => fromMs(ms) == of(day);
 
+  /// Civil days, with the clock time kept. A 24-hour [Duration] is not a
+  /// calendar day when daylight saving starts or ends.
+  static DateTime shift(DateTime time, int days) {
+    return DateTime(
+      time.year,
+      time.month,
+      time.day + days,
+      time.hour,
+      time.minute,
+      time.second,
+      time.millisecond,
+      time.microsecond,
+    );
+  }
+
+  /// Midnight on the civil day [days] away from [time].
+  static DateTime shiftDate(DateTime time, int days) {
+    final moved = shift(time, days);
+    return DateTime(moved.year, moved.month, moved.day);
+  }
+
   static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
+    if (days <= 0) return const [];
+    final start = shiftDate(clock, 1 - days);
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
       totals[key] = (totals[key] ?? 0) + row.value;
     }
-    return [for (var i = 0; i < days; i++) totals[of(start.add(Duration(days: i)))] ?? 0];
+    return [for (var i = 0; i < days; i++) totals[of(shift(start, i))] ?? 0];
   }
 
   /// Latest value on each day. Later timestamps win.
   static List<int> latest(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
-    final start = DateTime(clock.year, clock.month, clock.day).subtract(Duration(days: days - 1));
+    if (days <= 0) return const [];
+    final start = shiftDate(clock, 1 - days);
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {
@@ -32,7 +55,7 @@ class DayKey {
         value[key] = row.value;
       }
     }
-    return [for (var i = 0; i < days; i++) value[of(start.add(Duration(days: i)))] ?? 0];
+    return [for (var i = 0; i < days; i++) value[of(shift(start, i))] ?? 0];
   }
 
   /// Totals on the given days, in that order. A day with no rows is 0.

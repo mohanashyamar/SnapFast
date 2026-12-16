@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db.dart';
+import '../domain/day.dart';
 import '../domain/progress_report.dart';
 import '../platform/report_pdf.dart';
 import '../platform/share_sheet.dart';
@@ -90,7 +91,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   }
 
   ProgressReport _draft(DateTime now, bool gentle) {
-    final start = DateTime(now.year, now.month, now.day).subtract(Duration(days: days - 1));
+    final start = DayKey.shiftDate(now, 1 - days);
     bool inRange(int ms) => !DateTime.fromMillisecondsSinceEpoch(ms).isBefore(start);
     final fasts = ref.watch(fastsProvider).asData?.value ?? const <FastRow>[];
     final meals = ref.watch(mealsProvider).asData?.value ?? const <MealRow>[];
