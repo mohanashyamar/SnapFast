@@ -12,7 +12,7 @@ A cheer that the circle accepts earns the Circle Friend pebble. If the circle ca
 circles/{id}                         ownerUid, name, inviteCode, memberCount
 circles/{id}/members/{uid}           uid, name
 circles/{id}/pulses/{uid}            share, status
-circles/{id}/cheers/{id}             fromUid, toUid, kind, optional phrase, reaction, note
+circles/{id}/cheers/{id}             fromUid, toUid, kind, optional phrase, reaction, note, at
 circles/{id}/rates/{uid}             count, window
 circles/{id}/reports/{id}            fromUid, targetUid, note
 invites/{code}                       circleId, ownerUid, expiresAt, uses

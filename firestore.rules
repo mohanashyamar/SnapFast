@@ -144,11 +144,12 @@ service cloud.firestore {
       }
 
       function cheerOk() {
-        return request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'kind', 'phrase', 'reaction', 'note'])
+        return request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'kind', 'phrase', 'reaction', 'note', 'at'])
           && request.resource.data.fromUid == request.auth.uid
           && request.resource.data.toUid is string
           && request.resource.data.toUid != request.auth.uid
           && request.resource.data.kind == 'cheer'
+          && (!('at' in request.resource.data) || (request.resource.data.at is int && request.resource.data.at > 0))
           && (!('phrase' in request.resource.data) || request.resource.data.phrase in ['here', 'gently', 'with', 'hello', 'rest'])
           && (!('reaction' in request.resource.data) || request.resource.data.reaction in ['here', 'warm', 'steady', 'soft'])
           && (!('note' in request.resource.data) || (

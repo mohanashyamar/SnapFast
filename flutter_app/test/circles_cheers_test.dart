@@ -57,6 +57,14 @@ void main() {
     expect(CircleCopy.statusLine(CircleStatus.finished), CircleCopy.resting);
     expect(CircleCopy.statusLine(CircleStatus.quiet), CircleCopy.notShared);
     expect(CircleCopy.membersLine(4, gentle: true), isNot(contains(RegExp(r'\d'))));
+    expect(CircleCopy.ago(0, 1000, gentle: false), isNull);
+    expect(CircleCopy.ago(1000, 2000, gentle: false), 'Just now');
+    expect(CircleCopy.ago(0, 180000, gentle: true), isNull);
+    expect(CircleCopy.ago(0, 180000, gentle: false), isNull);
+    const recent = 180000;
+    expect(CircleCopy.ago(recent - 120000, recent, gentle: true), 'A little while ago');
+    expect(RegExp(r'\d').hasMatch(CircleCopy.ago(recent - 120000, recent, gentle: true)!), isFalse);
+    expect(CircleCopy.ago(recent - 120000, recent, gentle: false), '2 min');
     expect(CheerText.note(''), '');
     expect(CheerText.note('  See you at the window.  '), 'See you at the window.');
     expect(CheerText.note('oh fuck'), isNull);
@@ -254,6 +262,9 @@ void main() {
       store: ready,
     ));
     await tester.pump();
+    final token = InviteCode.share('local', 'A' * InviteCode.length);
+    expect(find.text(token), findsOneWidget);
+    expect(find.text(CircleCopy.inviteLine(token)), findsNothing);
     await _tap(tester, const Key('circle-share-fasting'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -303,6 +314,31 @@ void main() {
       expect(find.text(CircleCopy.offline), findsOneWidget);
       expect(_noError(tester), isNull, reason: '${size.width} offline');
     }
+  });
+
+  testWidgets('cheer and send take the active palette, not the sage token', (tester) async {
+    for (final name in ['rose', 'sand']) {
+      final palette = SnapPalettes.resolve(name, dark: true);
+      await tester.pumpWidget(_host(
+        const CirclesPage(),
+        settings: const Settings(onboarded: true, healthAck: true),
+        palette: palette,
+        store: MemoryCircleStore()..seed(_circle()),
+      ));
+      await tester.pump();
+      await tester.scrollUntilVisible(find.byKey(const Key('circle-cheer-sam')), 80, scrollable: find.byType(Scrollable).first);
+      await tester.pump();
+      final cheer = _fill(tester, const Key('circle-cheer-sam'));
+      expect(cheer, palette.fasting, reason: name);
+      expect(cheer, isNot(SnapTokens.fasting));
+      expect(cheer, isNot(SnapTokens.fastingLight));
+      await _tap(tester, const Key('circle-compose-sam'));
+      await tester.pump();
+      final send = _fill(tester, const Key('circle-note-send'));
+      expect(send, palette.fasting, reason: '$name send');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 400));
   });
 
   testWidgets('circle screens render in light and dark', (tester) async {
@@ -368,6 +404,9 @@ void main() {
         await _shoot(tester, dir, 'circle-$palette-$tone');
       }
     }
+    if (dir != null && dir.isNotEmpty) {
+      await tester.runAsync(() => _grid(dir));
+    }
   });
 }
 
@@ -382,7 +421,7 @@ CircleView _circle({bool words = false}) {
       CirclePerson(uid: 'noor', name: 'Noor', status: CircleStatus.finished),
     ],
     cheers: words
-        ? const [CircleCheer(fromUid: 'sam', toUid: 'local', phrase: 'with', reaction: 'warm', note: 'With you today.')]
+        ? [CircleCheer(fromUid: 'sam', toUid: 'local', phrase: 'with', reaction: 'warm', note: 'With you today.', atMs: DateTime.now().millisecondsSinceEpoch - 120000)]
         : const [],
   );
 }
@@ -402,6 +441,13 @@ Future<void> _tap(WidgetTester tester, Key key) async {
   await tester.scrollUntilVisible(finder, 80, scrollable: find.byType(Scrollable).first);
   await tester.pump();
   await tester.tap(finder);
+}
+
+Color _fill(WidgetTester tester, Key key) {
+  final box = tester.widget<DecoratedBox>(find.descendant(of: find.byKey(key), matching: find.byType(DecoratedBox)).first);
+  final decoration = box.decoration as BoxDecoration;
+  final gradient = decoration.gradient! as LinearGradient;
+  return gradient.colors.first;
 }
 
 Object? _noError(WidgetTester tester) {
@@ -453,6 +499,12 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
+  final mono = File('/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf');
+  if (mono.existsSync()) {
+    final data = ByteData.sublistView(mono.readAsBytesSync());
+    final loader = FontLoader('monospace')..addFont(Future<ByteData>.value(data));
+    await loader.load();
+  }
   final roboto = File('/home/ubuntu/sdk/flutter/engine/src/flutter/txt/third_party/fonts/Roboto-Regular.ttf');
   if (roboto.existsSync()) {
     final data = ByteData.sublistView(roboto.readAsBytesSync());
@@ -466,7 +518,7 @@ Future<void> _shoot(WidgetTester tester, String? dir, String name) async {
   if (error != null) fail('$name: $error');
   if (dir == null || dir.isEmpty) return;
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 20));
+  await tester.pump(const Duration(milliseconds: 500));
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const Key('audit-frame')));
   final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
   if (image == null) return;
@@ -475,4 +527,55 @@ Future<void> _shoot(WidgetTester tester, String? dir, String name) async {
   final file = File('$dir/$name.png');
   file.parent.createSync(recursive: true);
   file.writeAsBytesSync(bytes.buffer.asUint8List());
+}
+
+Future<void> _grid(String dir) async {
+  const names = [
+    'offline-light',
+    'offline-dark',
+    'invite-light',
+    'invite-dark',
+    'circle-light',
+    'circle-dark',
+    'composer-light',
+    'composer-dark',
+    'queued-light',
+    'queued-dark',
+    'gentle-light',
+    'gentle-dark',
+    'circle-rose-light',
+    'circle-rose-dark',
+    'circle-sand-light',
+    'circle-sand-dark',
+  ];
+  const cols = 4;
+  const cellW = 195.0;
+  const cellH = 422.0;
+  const gap = 12.0;
+  const rows = 4;
+  const width = cols * cellW + (cols + 1) * gap;
+  const height = rows * cellH + (rows + 1) * gap;
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  canvas.drawRect(const Rect.fromLTWH(0, 0, width, height), Paint()..color = const Color(0xFF12161C));
+  for (var i = 0; i < names.length; i++) {
+    final bytes = File('$dir/${names[i]}.png').readAsBytesSync();
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: cellW.round(), targetHeight: cellH.round());
+    final frame = await codec.getNextFrame();
+    final col = i % cols;
+    final row = i ~/ cols;
+    final dst = Rect.fromLTWH(gap + col * (cellW + gap), gap + row * (cellH + gap), cellW, cellH);
+    canvas.drawImageRect(
+      frame.image,
+      Rect.fromLTWH(0, 0, frame.image.width.toDouble(), frame.image.height.toDouble()),
+      dst,
+      Paint(),
+    );
+    frame.image.dispose();
+  }
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(width.round(), height.round());
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  File('$dir/grid.png').writeAsBytesSync(data!.buffer.asUint8List());
 }

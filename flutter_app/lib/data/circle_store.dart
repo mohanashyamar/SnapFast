@@ -241,7 +241,7 @@ class MemoryCircleStore implements CircleStore {
       members: _view.members,
       cheers: [
         ..._view.cheers,
-        CircleCheer(fromUid: uid, toUid: draft.toUid, phrase: draft.phrase, reaction: draft.reaction, note: draft.note),
+        CircleCheer(fromUid: uid, toUid: draft.toUid, phrase: draft.phrase, reaction: draft.reaction, note: draft.note, atMs: DateTime.now().millisecondsSinceEpoch),
       ],
     );
   }
@@ -565,12 +565,14 @@ class FirestoreCircleStore implements CircleStore {
     final phrase = data['phrase'] is String ? data['phrase'] as String : '';
     final reaction = data['reaction'] is String ? data['reaction'] as String : '';
     final note = data['note'] is String ? data['note'] as String : '';
+    final at = data['at'];
     return CircleCheer(
       fromUid: fromUid,
       toUid: toUid,
       phrase: CheerText.phraseOk(phrase) ? phrase : '',
       reaction: CheerText.reactionOk(reaction) ? reaction : '',
       note: CheerText.note(note) ?? '',
+      atMs: at is num ? at.toInt() : 0,
     );
   }
 
@@ -599,6 +601,7 @@ class FirestoreCircleStore implements CircleStore {
         if (draft.phrase.isNotEmpty) 'phrase': draft.phrase,
         if (draft.reaction.isNotEmpty) 'reaction': draft.reaction,
         if (draft.note.isNotEmpty) 'note': draft.note,
+        'at': DateTime.now().millisecondsSinceEpoch,
       });
     });
   }

@@ -96,6 +96,7 @@ class CircleCheer {
     this.phrase = '',
     this.reaction = '',
     this.note = '',
+    this.atMs = 0,
   });
 
   final String fromUid;
@@ -103,6 +104,9 @@ class CircleCheer {
   final String phrase;
   final String reaction;
   final String note;
+
+  /// Milliseconds when the cheer was sent. Zero means the time was not stored.
+  final int atMs;
 }
 
 /// A cheer waiting on the phone until the circle can take it.
@@ -280,6 +284,12 @@ class CircleCopy {
   static const unknownCode = 'That code does not match a circle.';
   static const copyCode = 'Copy the code';
   static const codeCopied = 'The code is copied.';
+  static const inviteTitle = 'A key for a friend';
+  static const shareCode = 'Share';
+  static const more = 'More';
+  static const keepHere = 'Keep them here';
+  static const confirmBlock = 'Block their cheers in this circle?';
+  static const confirmReport = 'Send a quiet report?';
   static const shareLead = 'Share a gentle status, if you want.';
   static const words = 'Kind words';
   static const block = 'Block';
@@ -313,6 +323,23 @@ class CircleCopy {
       };
 
   static String inviteLine(String code) => 'Join my circle with this code: $code';
+
+  /// Relative time. Gentle mode stays in words, with no digits.
+  static String? ago(int atMs, int nowMs, {required bool gentle}) {
+    if (atMs <= 0) return null;
+    final delta = nowMs - atMs;
+    if (delta < 60000) return 'Just now';
+    if (gentle) {
+      if (delta < 3600000) return 'A little while ago';
+      if (delta < 86400000) return 'Earlier today';
+      return 'A previous day';
+    }
+    if (delta < 3600000) return '${delta ~/ 60000} min';
+    if (delta < 86400000) return '${delta ~/ 3600000} h';
+    final days = delta ~/ 86400000;
+    if (days == 1) return 'Yesterday';
+    return '$days d';
+  }
 
   static String membersLine(int count, {required bool gentle}) {
     if (gentle || count < 2) return membersGentle;
