@@ -9,6 +9,7 @@ import 'config.dart';
 import 'data/db.dart';
 import 'data/settings.dart';
 import 'platform/crash_report.dart';
+import 'platform/health_share_store.dart';
 import 'state/providers.dart';
 import 'widgets/snap_guard.dart';
 
@@ -38,6 +39,7 @@ Future<void> main() async {
     overrides: [
       settingsSeedProvider.overrideWithValue(settings),
       settingsStoreProvider.overrideWithValue(store),
+      healthShareStoreProvider.overrideWithValue(PrefsHealthShareStore(prefs)),
       dbProvider.overrideWithValue(db),
     ],
     child: const SnapFastApp(),

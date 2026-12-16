@@ -186,12 +186,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('health-connect')));
     await tester.pumpAndSettle();
+    expect(find.text('Health sharing'), findsOneWidget);
+    await _reveal(tester, find.byKey(const Key('health-share-confirm')));
+    await tester.tap(find.byKey(const Key('health-share-confirm')));
+    await tester.pumpAndSettle();
     expect(store.saved?.healthSync, isTrue);
+    await _reveal(tester, find.byKey(const Key('health-sync')));
     await tester.tap(find.byKey(const Key('health-sync')));
     await tester.pumpAndSettle();
     expect(find.text('Nothing new to sync yet. Meals, water, and weight will move once they are logged.'), findsOneWidget);
     expect(store.saved?.healthLastSyncMs, greaterThan(0));
 
+    await _reveal(tester, find.byKey(const Key('wear-sync')));
     await tester.tap(find.byKey(const Key('wear-sync')));
     await tester.pumpAndSettle();
     expect(find.text('No watch is paired.'), findsWidgets);

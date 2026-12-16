@@ -3,6 +3,8 @@
 <!-- Placeholder App Group. Register group.com.snapfast.app on com.snapfast.app in the Apple Developer portal. -->
 <plist version="1.0">
 <dict>
+	<key>com.apple.developer.healthkit</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.snapfast.app</string>
