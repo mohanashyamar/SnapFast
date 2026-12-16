@@ -25,6 +25,9 @@ class ReleaseAudit {
     if (!xml.contains('android.permission.RECEIVE_BOOT_COMPLETED')) issues.add('boot');
     if (!xml.contains('android.permission.SCHEDULE_EXACT_ALARM')) issues.add('exact-alarm');
     if (!xml.contains('android.intent.action.MY_PACKAGE_REPLACED')) issues.add('package-replaced');
+    if (!xml.contains('android:allowBackup="false"')) issues.add('allowBackup');
+    if (!xml.contains('android:dataExtractionRules="@xml/data_extraction_rules"')) issues.add('extraction');
+    if (!xml.contains('android:fullBackupContent="@xml/backup_rules"')) issues.add('fullBackup');
     for (final name in blockedPermissions) {
       if (xml.contains(name)) issues.add(name);
     }
@@ -36,6 +39,8 @@ class ReleaseAudit {
     if (!gradle.contains('isMinifyEnabled = true')) issues.add('minify');
     if (!gradle.contains('isShrinkResources = true')) issues.add('shrink');
     if (!gradle.contains('proguard-android-optimize.txt')) issues.add('proguard');
+    if (!gradle.contains('A prod release needs SNAPFAST_KEYSTORE')) issues.add('keystore');
+    if (!gradle.contains('signingConfigs.getByName("debug")')) issues.add('staging-sign');
     return issues;
   }
 }

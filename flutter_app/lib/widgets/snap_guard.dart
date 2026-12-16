@@ -32,9 +32,11 @@ class SnapGuard {
 }
 
 class SnapErrorFallback extends StatelessWidget {
-  const SnapErrorFallback({super.key});
+  const SnapErrorFallback({super.key, this.note});
 
   static const message = 'Something needs a moment.';
+
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class SnapErrorFallback extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            message,
+            note ?? message,
             textAlign: TextAlign.center,
             style: SnapType.body.copyWith(color: SnapTokens.text),
           ),

@@ -7,7 +7,7 @@ This note lists the failure modes the 2.25.0 pass handles, the code that handles
 | Check | Result |
 | --- | --- |
 | `flutter analyze` | No issues |
-| `flutter test` | 226 passed (203 before this pass) |
+| `flutter test` | 236 passed (226 before the audit fixes, 203 before this pass) |
 | 20,000 fast-clock elapsed calculations | 3.5 ms |
 | 2,000 outbox merges | 136 ms |
 | Empty SQLite open, schema 7 | 48 ms |
@@ -17,7 +17,20 @@ This note lists the failure modes the 2.25.0 pass handles, the code that handles
 | Photos above 12 megapixels | Refused from the JPEG header before a full decode |
 | Profile-mode cold start on a device | Not measured. This machine has no `/dev/kvm` and no emulator. |
 
-Startup still does preferences, the settings read, and the database open before the first frame. Firebase, the monotonic clock sample, and crash reporting wait until after that frame.
+The first frame is a short “Opening your log.” note. Preferences are read first because they are local and small. The database open, Firebase, and App Check run after that frame. If the database cannot open, the note becomes “Your log needs a moment.” and the error type is logged without the message. If Firebase is not ready, account actions stay signed out. App Check can fail without blocking the rest of the app.
+
+## Startup, links, signing, backup, and body
+
+| Failure | Handling | Test |
+| --- | --- | --- |
+| Database still opening | First frame shows “Opening your log.” The shell appears when the file is ready | `audit_fixes_test.dart` |
+| Database will not open | Humble note, no exception text | `audit_fixes_test.dart` |
+| Firebase or App Check not ready | Account stays signed out. App Check failure is logged and does not block the shell | `audit_fixes_test.dart` |
+| Unknown deep link | “That page is not here.” The path is logged without the query string. Today is not shown | `audit_fixes_test.dart` |
+| Prod release with no keystore | Gradle throws. Staging can still use the debug key | `audit_fixes_test.dart` |
+| Android auto backup | `allowBackup` is false. Extraction rules exclude `snapfast.db` and `app_flutter`, where meal photos live | `audit_fixes_test.dart` |
+| Onboarding skip | Weight, height, and age are omitted. Targets are not computed from 70 kg, 170 cm, and age 30 | `audit_fixes_test.dart`, `wiring_test.dart` |
+| Privacy text behind the app | `docs/privacy.md`, `docs/privacy-policy.md`, and `docs/PRIVACY_POLICY.md` say 2.25.0 and describe the backup rule | `audit_fixes_test.dart` |
 
 ## Fast timer
 

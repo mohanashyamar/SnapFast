@@ -58,9 +58,9 @@ class Settings {
     this.ramadanMode = 'auto',
     this.cityId = 'Dubai',
     this.pregnant = false,
-    this.weightKg = 70,
-    this.heightCm = 170,
-    this.age = 30,
+    this.weightKg,
+    this.heightCm,
+    this.age,
     this.sex = 'male',
     this.goal = 'maintain',
     this.activity = 'light',
@@ -135,9 +135,9 @@ class Settings {
   final String ramadanMode;
   final String cityId;
   final bool pregnant;
-  final double weightKg;
-  final double heightCm;
-  final int age;
+  final double? weightKg;
+  final double? heightCm;
+  final int? age;
   final String sex;
   final String goal;
   final String activity;
@@ -207,10 +207,16 @@ class Settings {
         pregnant: pregnant,
       );
 
-  Profile get profile => Profile(
-        weightKg: weightKg,
-        heightCm: heightCm,
-        age: age,
+  /// Null when the person skipped body, so targets are not invented from 70 kg, 170 cm, and age 30.
+  Profile? get profile {
+    final weight = weightKg;
+    final height = heightCm;
+    final years = age;
+    if (weight == null || height == null || years == null) return null;
+    return Profile(
+        weightKg: weight,
+        heightCm: height,
+        age: years,
         sex: sex == 'female' ? Sex.female : Sex.male,
         goal: switch (goal) {
           'lose' => Goal.lose,
@@ -225,6 +231,9 @@ class Settings {
           _ => Activity.light,
         },
       );
+  }
+
+  bool get hasBody => profile != null;
 
   int scansUsedOn(DateTime day) {
     final key = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -307,6 +316,7 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    bool clearBody = false,
   }) {
     return Settings(
       onboarded: onboarded ?? this.onboarded,
@@ -328,9 +338,9 @@ class Settings {
       ramadanMode: ramadanMode ?? this.ramadanMode,
       cityId: cityId ?? this.cityId,
       pregnant: pregnant ?? this.pregnant,
-      weightKg: weightKg ?? this.weightKg,
-      heightCm: heightCm ?? this.heightCm,
-      age: age ?? this.age,
+      weightKg: clearBody ? null : weightKg ?? this.weightKg,
+      heightCm: clearBody ? null : heightCm ?? this.heightCm,
+      age: clearBody ? null : age ?? this.age,
       sex: sex ?? this.sex,
       goal: goal ?? this.goal,
       activity: activity ?? this.activity,
@@ -387,7 +397,8 @@ class Settings {
     );
   }
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() {
+    final map = <String, Object?>{
         'onboarded': onboarded,
         'healthAck': healthAck,
         'gentle': gentle,
@@ -464,6 +475,11 @@ class Settings {
         'restMode': restMode,
         'crashReports': crashReports,
       };
+    if (weightKg == null) map.remove('wKg');
+    if (heightCm == null) map.remove('hCm');
+    if (age == null) map.remove('age');
+    return map;
+  }
 
   static Settings fromJson(Map<String, Object?> o) {
     final share = o['circleShare'];
@@ -487,9 +503,9 @@ class Settings {
       ramadanMode: _asText(o['ramadan'], 'auto'),
       cityId: _asText(o['city'], 'Dubai'),
       pregnant: o['pregBf'] == true,
-      weightKg: _asDouble(o['wKg']) ?? 70,
-      heightCm: _asDouble(o['hCm']) ?? 170,
-      age: _asInt(o['age']) ?? 30,
+      weightKg: o.containsKey('wKg') ? _asDouble(o['wKg']) : null,
+      heightCm: o.containsKey('hCm') ? _asDouble(o['hCm']) : null,
+      age: o.containsKey('age') ? _asInt(o['age']) : null,
       sex: _asText(o['sex'], 'male'),
       goal: _asText(o['goal'], 'maintain'),
       activity: _asText(o['act'], 'light'),

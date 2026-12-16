@@ -149,9 +149,9 @@ void main() {
     expect(LiveClock.untilNextMinute(DateTime(2026, 3, 8, 10, 59, 59, 900)), const Duration(minutes: 1));
   });
 
-  test('startup defers firebase and crash reporting', () {
-    expect(AppBoot.deferredSteps, containsAll(['firebase', 'crash-reports', 'image-cache']));
-    expect(AppBoot.deferredSteps, isNot(contains('database')));
+  test('startup defers firebase, app check, and the database', () {
+    expect(AppBoot.backgroundSteps, containsAll(['database', 'firebase', 'app-check']));
+    expect(AppBoot.deferredSteps, containsAll(['firebase', 'app-check', 'crash-reports', 'image-cache']));
   });
 
   test('release gradle shrinks the binary', () {

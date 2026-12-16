@@ -10,6 +10,7 @@ import 'data/db.dart';
 import 'data/settings.dart';
 import 'debug_log.dart';
 import 'state/providers.dart';
+import 'widgets/log_gate.dart';
 import 'widgets/snap_guard.dart';
 
 void main() {
@@ -20,21 +21,24 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final store = PrefsSettingsStore(prefs);
     final settings = store.load();
-    final db = await SnapFastDb.open();
     AppBoot.boundImageCache();
     BootClock.criticalMicros = clock.elapsedMicroseconds;
+    // The database and Firebase start now and finish after the first frame.
+    final opening = SnapFastDb.open();
     runApp(ProviderScope(
       overrides: [
         settingsSeedProvider.overrideWithValue(settings),
         settingsStoreProvider.overrideWithValue(store),
-        dbProvider.overrideWithValue(db),
       ],
-      child: const SnapFastApp(),
+      child: LogGate(
+        opening: opening,
+        onFrame: () => unawaited(AppBoot.deferred(settings)),
+        ready: (db) => ProviderScope(
+          overrides: [dbProvider.overrideWithValue(db)],
+          child: const SnapFastApp(),
+        ),
+      ),
     ));
-    // Firebase, the monotonic clock, and crash reporting wait for the first frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(AppBoot.deferred(settings));
-    });
   }, (error, stack) {
     debugNote('zone', error);
   });

@@ -24,7 +24,16 @@ class BootClock {
 class AppBoot {
   const AppBoot._();
 
-  static const deferredSteps = ['monotonic-clock', 'image-cache', 'firebase', 'crash-reports'];
+  /// False until Firebase finishes, or immediately when this build has no Firebase project.
+  static bool firebaseReady = false;
+
+  /// Work that must not block the first frame. The database opens through [LogGate].
+  static const backgroundSteps = ['database', 'firebase', 'app-check', 'monotonic-clock', 'crash-reports'];
+
+  static const deferredSteps = ['monotonic-clock', 'image-cache', 'firebase', 'app-check', 'crash-reports'];
+
+  /// Signed-in account UI waits until Firebase is up. A build with no project stays signed out.
+  static bool accountReady({required bool configured, required bool firebaseReady}) => !configured || firebaseReady;
 
   static void boundImageCache() {
     final cache = PaintingBinding.instance.imageCache;
@@ -36,7 +45,9 @@ class AppBoot {
     final clock = Stopwatch()..start();
     await bindMonotonic();
     boundImageCache();
-    if (AppConfig.firebaseConfigured) {
+    if (!AppConfig.firebaseConfigured) {
+      firebaseReady = true;
+    } else {
       try {
         await Firebase.initializeApp(
           options: const FirebaseOptions(
@@ -46,12 +57,20 @@ class AppBoot {
             projectId: AppConfig.projectId,
           ),
         );
-        await FirebaseAppCheck.instance.activate(
-          providerAndroid: AppConfig.appCheckDebug ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
-          providerApple: AppConfig.appCheckDebug ? const AppleDebugProvider() : const AppleAppAttestProvider(),
-        );
+        firebaseReady = true;
       } catch (error) {
+        firebaseReady = false;
         debugNote('firebase', error);
+      }
+      if (firebaseReady) {
+        try {
+          await FirebaseAppCheck.instance.activate(
+            providerAndroid: AppConfig.appCheckDebug ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+            providerApple: AppConfig.appCheckDebug ? const AppleDebugProvider() : const AppleAppAttestProvider(),
+          );
+        } catch (error) {
+          debugNote('app-check', error);
+        }
       }
     }
     if (settings.crashReports) {

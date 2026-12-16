@@ -1,11 +1,11 @@
-# SnapFast Privacy Policy (DRAFT v1.3.0, FOR LAWYER REVIEW, not yet published)
+# SnapFast Privacy Policy (DRAFT 2.25.0, FOR LAWYER REVIEW, not yet published)
 Effective date: [to be set]. Controller: [Mohanashyam Arumugam / legal entity, address, contact email to be filled].
 
 ## Summary
 SnapFast works fully without an account. Your meals, fasts, weight and preferences stay on your phone unless you choose to sign in and back them up. A meal photo is sent for online analysis only when you use that feature (see Photo analysis).
 
 ## Data kept on your device
-Meals and photos, fasting history, water, weight, goals, faith/diet preferences, optional health notes, and settings. These may reveal health or religious information. They stay on your device and are never sold or used for ads.
+Meals and photos, fasting history, water, weight, goals, faith/diet preferences, optional health notes, and settings. These may reveal health or religious information. They stay on your device and are never sold or used for ads. Android automatic backup is off in 2.25.0. The local database and meal photos are excluded from cloud backup and from device-transfer rules.
 
 ## Optional account and backup (only if you sign in)
 - **Sign-in providers:** Google, email/password, Microsoft or Apple, through Google Firebase Authentication. We receive your email address and a user ID.
