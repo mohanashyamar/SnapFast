@@ -64,7 +64,7 @@ class _CirclesPageState extends ConsumerState<CirclesPage> {
     return FScaffold(
       header: FHeader.nested(
         title: const Text(CircleCopy.title),
-        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop())],
+        prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: Column(
         children: [

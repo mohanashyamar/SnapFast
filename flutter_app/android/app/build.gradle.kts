@@ -55,12 +55,29 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = if (!keystorePath.isNullOrBlank()) {
                 signingConfigs.getByName("release")
             } else {
+                // Staging may ship with the debug key. Prod must not.
                 signingConfigs.getByName("debug")
             }
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val prodRelease = allTasks.any { task ->
+        val name = task.name
+        name.contains("Prod") && name.contains("Release")
+    }
+    if (prodRelease && keystorePath.isNullOrBlank()) {
+        throw GradleException("A prod release needs SNAPFAST_KEYSTORE. Refusing to sign it with the debug key.")
     }
 }
 

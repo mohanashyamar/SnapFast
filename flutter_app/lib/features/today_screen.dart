@@ -233,7 +233,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
     }
     final morning = milestones.where((row) {
       final at = DateTime.fromMillisecondsSinceEpoch(row.unlockedAt);
-      final prior = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+      final prior = DayKey.shiftDate(clock, -1);
       return at.year == prior.year && at.month == prior.month && at.day == prior.day;
     }).toList();
     final ymd = clock.year * 10000 + clock.month * 100 + clock.day;
@@ -419,10 +419,10 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               padding: const EdgeInsets.only(top: 8),
               child: RhythmCard(
                 marks: weekMarks,
-                days: [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))],
+                days: weekDays,
                 gentle: settings.gentle,
                 faith: false,
-                feels: RhythmShare.feelsFor(fasts, [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))]),
+                feels: RhythmShare.feelsFor(fasts, weekDays),
               ),
             ),
           const SizedBox(height: 12),
@@ -626,14 +626,14 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
 
   Widget _stones(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, DateTime weekStart, List<DayMark> marks) {
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final yesterday = DateTime(clock.year, clock.month, clock.day).subtract(const Duration(days: 1));
+    final yesterday = DayKey.shiftDate(clock, -1);
     final canRepair = WeeklyRepair.left(settings.repairWeek, settings.repairsUsed, clock) > 0;
     final good = marks.where((mark) => mark == DayMark.good).length;
     Widget stone(int i) => _stone(
       letters[i],
       marks[i],
-      today: _sameDay(weekStart.add(Duration(days: i)), clock),
-      onMend: canRepair && _sameDay(weekStart.add(Duration(days: i)), yesterday) && marks[i] == DayMark.miss
+      today: _sameDay(DayKey.shiftDate(weekStart, i), clock),
+      onMend: canRepair && _sameDay(DayKey.shiftDate(weekStart, i), yesterday) && marks[i] == DayMark.miss
           ? () {
               final day = WeeklyRepair.ymd(yesterday);
               final week = WeeklyRepair.weekStart(clock);

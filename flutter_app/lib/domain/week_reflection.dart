@@ -125,7 +125,7 @@ class WeekGlance {
       if (covered[i] == DayMark.pause) rest++;
     }
     final startMs = days.first.millisecondsSinceEpoch;
-    final endMs = DayKey.shift(today, 1).millisecondsSinceEpoch;
+    final endMs = DayKey.shiftDate(today, 1).millisecondsSinceEpoch;
     bool inside(int ms) => ms >= startMs && ms < endMs;
     final byDay = <int, int>{};
     for (final drop in water) {

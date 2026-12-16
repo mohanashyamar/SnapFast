@@ -10,26 +10,45 @@ class DayKey {
 
   static bool same(int ms, DateTime day) => fromMs(ms) == of(day);
 
+  /// Local midnight. The clock time is dropped so a later walk cannot drift.
+  static DateTime date(DateTime time) => DateTime(time.year, time.month, time.day);
+
   /// Civil days, with the clock time kept. A 24-hour [Duration] is not a
   /// calendar day when daylight saving starts or ends.
-  static DateTime shift(DateTime time, int days) {
-    return DateTime(
-      time.year,
-      time.month,
-      time.day + days,
-      time.hour,
-      time.minute,
-      time.second,
-      time.millisecond,
-      time.microsecond,
-    );
+  static DateTime shift(DateTime time, int days) => DateTime(
+        time.year,
+        time.month,
+        time.day + days,
+        time.hour,
+        time.minute,
+        time.second,
+        time.millisecond,
+        time.microsecond,
+      );
+
+  /// Midnight, [days] calendar days from [time].
+  static DateTime shiftDate(DateTime time, int days) => DateTime(time.year, time.month, time.day + days);
+
+  /// Wall-clock minute of [day]. 12:00 stays 12:00 on a short or long day.
+  static DateTime atMinute(DateTime day, int minuteOfDay) {
+    final minute = minuteOfDay % 1440;
+    final normalized = minute < 0 ? minute + 1440 : minute;
+    return DateTime(day.year, day.month, day.day, normalized ~/ 60, normalized % 60);
   }
 
-  static List<int> sum(
-    Iterable<({int ms, int value})> rows,
-    DateTime clock,
-    int days,
-  ) {
+  /// Adds [minutes] on the wall clock, rolling into the next calendar day.
+  static DateTime addMinutes(DateTime time, int minutes) => DateTime(
+        time.year,
+        time.month,
+        time.day,
+        time.hour,
+        time.minute + minutes,
+        time.second,
+        time.millisecond,
+        time.microsecond,
+      );
+
+  static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
     if (days <= 0) return const [];
     final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final totals = <int, int>{};
@@ -41,11 +60,7 @@ class DayKey {
   }
 
   /// Latest value on each day. Later timestamps win.
-  static List<int> latest(
-    Iterable<({int ms, int value})> rows,
-    DateTime clock,
-    int days,
-  ) {
+  static List<int> latest(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
     if (days <= 0) return const [];
     final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final at = <int, int>{};

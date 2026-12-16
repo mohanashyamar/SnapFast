@@ -20,10 +20,9 @@ class WeekInsight {
     if (notes.isEmpty) {
       return 'A check-in after a fast or a meal can show a quiet pattern here, when you want one.';
     }
-    // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
-    final midnight = DateTime(clock.year, clock.month, clock.day);
-    final start = DayKey.shift(midnight, -27);
-    final end = DayKey.shift(midnight, 1);
+    // Civil midnight from the reliability walk. The last hour of a fall-back day stays inside.
+    final start = DayKey.shiftDate(clock, -27);
+    final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) {
       final at = DateTime.fromMillisecondsSinceEpoch(ms);
       return !at.isBefore(start) && at.isBefore(end);

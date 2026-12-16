@@ -14,10 +14,9 @@ class WeekDigest {
     required int waterTarget,
   }) {
     final span = days < 1 ? 1 : days;
-    // Civil days, not 24-hour steps. A fall-back day is 25 hours, and the last hour stays inside.
-    final midnight = DateTime(clock.year, clock.month, clock.day);
-    final start = DayKey.shift(midnight, 1 - span);
-    final end = DayKey.shift(midnight, 1);
+    // Civil midnight from the reliability walk. The last hour of a fall-back day stays inside.
+    final start = DayKey.shiftDate(clock, -(span - 1));
+    final end = DayKey.shiftDate(clock, 1);
     bool inside(int ms) => ms >= start.millisecondsSinceEpoch && ms < end.millisecondsSinceEpoch;
 
     final finished = [
