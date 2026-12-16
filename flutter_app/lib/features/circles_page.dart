@@ -235,6 +235,7 @@ class _CirclesPageState extends ConsumerState<CirclesPage> {
         _PaletteButton(
           key: const Key('circle-create'),
           label: CircleCopy.create,
+          soft: true,
           onPress: () => _run(ref.read(circleStoreProvider).create('A circle')),
         ),
         const SizedBox(height: SnapSpace.s6),
@@ -875,11 +876,14 @@ class _MenuLine extends StatelessWidget {
 }
 
 class _PaletteButton extends StatelessWidget {
-  const _PaletteButton({super.key, required this.label, required this.onPress, this.filled = true});
+  const _PaletteButton({super.key, required this.label, required this.onPress, this.filled = true, this.soft = false});
 
   final String label;
   final VoidCallback? onPress;
   final bool filled;
+
+  /// Create uses the soft SnapColors lift, with no offset ledge. Other filled actions keep the palette glow.
+  final bool soft;
 
   @override
   Widget build(BuildContext context) {
@@ -902,7 +906,11 @@ class _PaletteButton extends StatelessWidget {
               color: filled ? null : colors.card,
               borderRadius: BorderRadius.circular(SnapRadius.pill),
               border: filled ? null : Border.all(color: palette.fasting.withValues(alpha: 0.55)),
-              boxShadow: filled ? [BoxShadow(color: palette.fasting.withValues(alpha: 0.38), blurRadius: 18, offset: const Offset(0, 8))] : null,
+              boxShadow: !filled
+                  ? null
+                  : soft
+                      ? [BoxShadow(color: colors.lift, blurRadius: 24)]
+                      : [BoxShadow(color: palette.fasting.withValues(alpha: 0.38), blurRadius: 18, offset: const Offset(0, 8))],
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),

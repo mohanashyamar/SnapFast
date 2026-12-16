@@ -242,6 +242,11 @@ void main() {
     await tester.pump();
     expect(find.text(CircleCopy.empty), findsOneWidget);
     expect(tester.getSize(find.byKey(const Key('circle-join'))).height, greaterThanOrEqualTo(48));
+    final create = tester.widget<DecoratedBox>(find.descendant(of: find.byKey(const Key('circle-create')), matching: find.byType(DecoratedBox)).first);
+    final lift = (create.decoration as BoxDecoration).boxShadow!.single;
+    expect(lift.color, SnapTokens.lift);
+    expect(lift.offset, Offset.zero);
+    expect(lift.blurRadius, 24);
     await tester.enterText(find.descendant(of: find.byKey(const Key('circle-code-field')), matching: find.byType(EditableText)), 'nope');
     await _tap(tester, const Key('circle-join'));
     await tester.pump();
