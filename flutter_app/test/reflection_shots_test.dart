@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,50 +44,72 @@ void main() {
       const WeekReflection(weekKey: '2026-11-30', good: 'Quiet', hard: 'Schedule', intention: 'More water', note: 'A short note.'),
     );
 
-    for (final dark in [false, true]) {
-      final tone = dark ? 'dark' : 'light';
-      await _frame(
-        tester,
-        ReflectionPage(now: sunday),
-        settings: const Settings(onboarded: true, healthAck: true, restDays: {20261211}),
-        db: db,
-        dark: dark,
-      );
-      await _shoot(tester, dir, 'hub-$tone');
-      await _clear(tester);
+    for (final palette in ['sage', 'rose', 'sand']) {
+      for (final dark in [false, true]) {
+        final tone = dark ? 'dark' : 'light';
+        final stem = palette == 'sage' ? tone : '$palette-$tone';
+        final settings = Settings(onboarded: true, healthAck: true, restDays: const {20261211}, palette: palette, theme: tone);
+        await _frame(tester, ReflectionPage(now: sunday), settings: settings, db: db, dark: dark, palette: palette);
+        await _shoot(tester, dir, 'hub-$stem');
+        await _clear(tester);
 
-      await _frame(
-        tester,
-        ReflectionWritePage(now: sunday, weekKey: '2026-12-07'),
-        settings: const Settings(onboarded: true, healthAck: true, restDays: {20261211}),
-        db: db,
-        dark: dark,
-      );
-      await _shoot(tester, dir, 'write-$tone');
-      await _clear(tester);
+        await _frame(tester, ReflectionWritePage(now: sunday, weekKey: '2026-12-07'), settings: settings, db: db, dark: dark, palette: palette);
+        await _shoot(tester, dir, 'write-$stem');
+        await _clear(tester);
 
-      await _frame(
-        tester,
-        ReflectionPage(now: sunday),
-        settings: Settings(onboarded: true, healthAck: true, restDays: const {20261211}, reflection: earlier),
-        db: db,
-        dark: dark,
-      );
-      final past = find.byKey(const Key('reflection-past-2026-11-30'));
-      final list = find.descendant(of: find.byType(ReflectionPage), matching: find.byType(ListView));
-      for (var i = 0; i < 10; i++) {
-        if (tester.any(past)) {
-          final top = tester.getTopLeft(past).dy;
-          if (top >= 80 && top < 520) break;
+        if (palette != 'sage') continue;
+        await _frame(
+          tester,
+          ReflectionPage(now: sunday),
+          settings: Settings(onboarded: true, healthAck: true, restDays: const {20261211}, palette: palette, theme: tone, reflection: earlier),
+          db: db,
+          dark: dark,
+          palette: palette,
+        );
+        final past = find.byKey(const Key('reflection-past-2026-11-30'));
+        final list = find.descendant(of: find.byType(ReflectionPage), matching: find.byType(ListView));
+        for (var i = 0; i < 10; i++) {
+          if (tester.any(past)) {
+            final top = tester.getTopLeft(past).dy;
+            if (top >= 80 && top < 520) break;
+          }
+          await tester.drag(list, const Offset(0, -360));
+          await tester.pump();
         }
-        await tester.drag(list, const Offset(0, -360));
-        await tester.pump();
+        expect(past, findsOneWidget);
+        await _shoot(tester, dir, 'history-$tone');
+        await _clear(tester);
       }
-      expect(past, findsOneWidget);
-      await _shoot(tester, dir, 'history-$tone');
-      await _clear(tester);
     }
+
+    await _frame(
+      tester,
+      ReflectionPage(now: sunday),
+      settings: const Settings(onboarded: true, healthAck: true, restDays: {20261211}, gentle: true),
+      db: db,
+      dark: false,
+      palette: 'sage',
+    );
+    expect(find.text('a few'), findsWidgets);
+    expect(find.textContaining(RegExp(r'\d')), findsNothing);
+    await _shoot(tester, dir, 'hub-gentle-light');
+    await _clear(tester);
+    if (dir != null && dir.isNotEmpty) _grid(dir);
   });
+}
+
+void _grid(String dir) {
+  const names = ['hub-light.png', 'hub-rose-light.png', 'hub-sand-light.png', 'hub-dark.png', 'hub-rose-dark.png', 'hub-sand-dark.png'];
+  const tileW = 360;
+  const tileH = 720;
+  final grid = img.Image(width: tileW * 3, height: tileH * 2);
+  img.fill(grid, color: img.ColorRgb8(18, 20, 24));
+  for (var i = 0; i < names.length; i++) {
+    final tile = img.decodePng(File('$dir/${names[i]}').readAsBytesSync());
+    if (tile == null) continue;
+    img.compositeImage(grid, img.copyResize(tile, width: tileW, height: tileH), dstX: (i % 3) * tileW, dstY: (i ~/ 3) * tileH);
+  }
+  File('$dir/hub-grid.png').writeAsBytesSync(img.encodePng(grid));
 }
 
 Future<void> _clear(WidgetTester tester) async {
@@ -134,8 +157,9 @@ Future<void> _frame(
   required Settings settings,
   required SnapFastDb db,
   required bool dark,
+  required String palette,
 }) async {
-  final tone = SnapPalettes.resolve('sage', dark: dark);
+  final tone = SnapPalettes.resolve(palette, dark: dark);
   await tester.pumpWidget(ProviderScope(
     key: UniqueKey(),
     overrides: [

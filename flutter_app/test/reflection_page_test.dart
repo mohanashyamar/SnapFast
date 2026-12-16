@@ -164,8 +164,12 @@ void main() {
         ));
         await tester.pump();
         expect(tester.takeException(), isNull, reason: '$palette ${dark ? 'dark' : 'light'}');
+        final tone = SnapPalettes.resolve(palette, dark: dark);
         final mark = tester.widget<Icon>(find.descendant(of: find.byKey(const Key('reflection-day-7')), matching: find.byIcon(FLucideIcons.check)));
-        expect(mark.color, SnapPalettes.resolve(palette, dark: dark).fasting);
+        expect(mark.color, tone.fasting);
+        final button = tester.widget<AnimatedContainer>(find.descendant(of: find.byKey(const Key('reflection-open')), matching: find.byType(AnimatedContainer)));
+        expect((button.decoration! as BoxDecoration).color, tone.fasting);
+        expect((button.decoration! as BoxDecoration).color, isNot(dark ? SnapTokens.fasting : SnapTokens.fastingLight));
       }
     }
 
