@@ -154,19 +154,19 @@ void main() {
     expect(typed.weightKg, 64);
   });
 
-  test('privacy docs match 2.25.0 and the backup promise', () {
+  test('privacy docs match 2.33.0 and the backup promise', () {
     final privacy = File('../docs/privacy.md').readAsStringSync();
     final policy = File('../docs/privacy-policy.md').readAsStringSync();
     final older = File('../docs/PRIVACY_POLICY.md').readAsStringSync();
     final inApp = File('lib/domain/surface_copy.dart').readAsStringSync();
-    expect(privacy, contains('2.25.0'));
+    expect(privacy, contains('2.33.0'));
     expect(privacy.contains('2.11 app'), isFalse);
     expect(privacy, contains('snapfast.db'));
     expect(privacy, contains('meal photos'));
-    expect(policy, contains('2.25.0'));
+    expect(policy, contains('2.33.0'));
     expect(policy.contains('v1.3.0'), isFalse);
     expect(policy, contains('Android automatic backup is off'));
-    expect(older, contains('2.25.0'));
+    expect(older, contains('2.33.0'));
     expect(older, contains('local database and meal photos'));
     expect(inApp, contains('automatic backup does not copy the log or meal photos'));
   });

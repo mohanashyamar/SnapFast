@@ -1,6 +1,6 @@
 # SnapFast privacy
 
-This page is the honest description of the 2.25.0 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
+This page is the honest description of the 2.33.0 app. It is a draft for a lawyer before you publish it. It replaces the older line that said meal analysis stayed on the device.
 
 ## What stays on the phone
 
