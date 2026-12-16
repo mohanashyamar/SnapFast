@@ -2,8 +2,8 @@
 class AppRelease {
   const AppRelease._();
 
-  static const name = '2.27.1';
-  static const code = 62;
+  static const name = '2.34.1';
+  static const code = 76;
   static const label = '$name+$code';
 }
 

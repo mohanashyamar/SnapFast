@@ -3,7 +3,8 @@
 class DayKey {
   const DayKey._();
 
-  static int of(DateTime time) => time.year * 10000 + time.month * 100 + time.day;
+  static int of(DateTime time) =>
+      time.year * 10000 + time.month * 100 + time.day;
 
   static int fromMs(int ms) => of(DateTime.fromMillisecondsSinceEpoch(ms));
 
@@ -30,9 +31,13 @@ class DayKey {
     return DateTime(moved.year, moved.month, moved.day);
   }
 
-  static List<int> sum(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
+  static List<int> sum(
+    Iterable<({int ms, int value})> rows,
+    DateTime clock,
+    int days,
+  ) {
     if (days <= 0) return const [];
-    final start = shiftDate(clock, 1 - days);
+    final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
@@ -42,9 +47,13 @@ class DayKey {
   }
 
   /// Latest value on each day. Later timestamps win.
-  static List<int> latest(Iterable<({int ms, int value})> rows, DateTime clock, int days) {
+  static List<int> latest(
+    Iterable<({int ms, int value})> rows,
+    DateTime clock,
+    int days,
+  ) {
     if (days <= 0) return const [];
-    final start = shiftDate(clock, 1 - days);
+    final start = shift(DateTime(clock.year, clock.month, clock.day), 1 - days);
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {
@@ -59,7 +68,10 @@ class DayKey {
   }
 
   /// Totals on the given days, in that order. A day with no rows is 0.
-  static List<int> sumOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+  static List<int> sumOn(
+    Iterable<({int ms, int value})> rows,
+    List<DateTime> days,
+  ) {
     final totals = <int, int>{};
     for (final row in rows) {
       final key = fromMs(row.ms);
@@ -69,7 +81,10 @@ class DayKey {
   }
 
   /// Latest value on each given day. Later timestamps win. A quiet day is 0.
-  static List<int> latestOn(Iterable<({int ms, int value})> rows, List<DateTime> days) {
+  static List<int> latestOn(
+    Iterable<({int ms, int value})> rows,
+    List<DateTime> days,
+  ) {
     final at = <int, int>{};
     final value = <int, int>{};
     for (final row in rows) {
