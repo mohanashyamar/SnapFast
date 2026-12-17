@@ -181,9 +181,9 @@ void main() {
     expect(onboarding, isNot(contains('health-share')));
     expect(onboarding, isNot(contains('HealthSharePage')));
     expect(onboarding, isNot(contains('connectHealth')));
-    expect(AppRelease.name, '2.36.1');
-    expect(AppRelease.code, 78);
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 2.36.1+78'));
+    expect(AppRelease.name, '2.37.1');
+    expect(AppRelease.code, 79);
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 2.37.1+79'));
   });
 
   test('connect stays off when permission is denied or Health Connect is missing', () async {

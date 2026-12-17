@@ -1,4 +1,7 @@
+import 'package:timezone/timezone.dart' as tz;
+
 import '../domain/day.dart';
+import '../domain/widget_board.dart';
 
 /// Local notification copy and schedule. Channel id matches the Kotlin app.
 class PlannedNotice {
@@ -21,6 +24,7 @@ class ReminderPlanner {
   static const suhoor = 15;
   static const iftar = 16;
   static const testId = 17;
+  static const weeklyNote = 18;
   static const hydrationBase = 20;
 
   static const testTitle = 'SnapFast';
@@ -42,6 +46,9 @@ class ReminderPlanner {
     int quietEndMinute = 7 * 60,
     int leadMinutes = 0,
     bool restMode = false,
+    bool fastStart = true,
+    bool fastEnd = true,
+    bool weekly = false,
   }) {
     if (!remindersOn || restMode) return const [];
     final eat = fastHours.clamp(0, 23);
@@ -56,10 +63,10 @@ class ReminderPlanner {
         ? 'The eating window closes soon. The fast can continue quietly.'
         : 'The eating window has closed. The fast can continue quietly.';
     final items = <PlannedNotice>[
-      PlannedNotice(id: windowOpen, title: 'SnapFast', body: openBody, when: open),
-      PlannedNotice(id: windowClose, title: 'SnapFast', body: closeBody, when: close),
+      if (fastEnd) PlannedNotice(id: windowOpen, title: 'SnapFast', body: openBody, when: open),
+      if (fastStart) PlannedNotice(id: windowClose, title: 'SnapFast', body: closeBody, when: close),
     ];
-    if (activeFastStartMs > 0 && targetHours > 0) {
+    if (fastEnd && activeFastStartMs > 0 && targetHours > 0) {
       final reached = DateTime.fromMillisecondsSinceEpoch(activeFastStartMs).add(Duration(hours: targetHours));
       if (reached.isAfter(now)) {
         items.add(PlannedNotice(
@@ -95,11 +102,34 @@ class ReminderPlanner {
         when: _ahead(now, iftarAt),
       ));
     }
+    if (weekly) {
+      var when = nextWeekly(now);
+      if (quietHours && inQuiet(when, quietStartMinute, quietEndMinute)) {
+        when = afterQuiet(when, quietEndMinute);
+      }
+      items.add(PlannedNotice(id: weeklyNote, title: 'SnapFast', body: WidgetBoard.weeklyNotice, when: when));
+    }
     if (!quietHours) return items;
     return [
       for (final item in items)
         if (item.id == suhoor || item.id == iftar || !inQuiet(item.when, quietStartMinute, quietEndMinute)) item,
     ];
+  }
+
+  /// Next Sunday at 17:00, or later the same Sunday when that hour is still ahead.
+  static DateTime nextWeekly(DateTime now) {
+    final days = (DateTime.sunday - now.weekday) % 7;
+    var at = _onClock(now, now.year, now.month, now.day + days, 17, 0);
+    if (!at.isAfter(now)) at = _calendarDaysAfter(at, 7);
+    return at;
+  }
+
+  /// First quiet-end after [when]. Used so a chosen weekly note still arrives.
+  static DateTime afterQuiet(DateTime when, int endMinute) {
+    final end = endMinute % 1440;
+    var at = _onClock(when, when.year, when.month, when.day, end ~/ 60, end % 60);
+    if (!at.isAfter(when)) at = _calendarDaysAfter(at, 1);
+    return at;
   }
 
   /// True when [when] falls inside a window that may wrap past midnight.
@@ -114,13 +144,43 @@ class ReminderPlanner {
 
   static DateTime _next(DateTime now, int minuteOfDay) {
     final minute = minuteOfDay % 1440;
-    var at = DateTime(now.year, now.month, now.day, minute ~/ 60, minute % 60);
-    if (!at.isAfter(now)) at = DayKey.shift(at, 1);
+    var at = _onClock(now, now.year, now.month, now.day, minute ~/ 60, minute % 60);
+    if (!at.isAfter(now)) at = _calendarDaysAfter(at, 1);
     return at;
   }
 
   static DateTime _ahead(DateTime now, DateTime at) {
     if (at.isAfter(now)) return at;
-    return DayKey.shift(at, 1);
+    return _calendarDaysAfter(at, 1);
+  }
+
+  /// Wall time in the same zone as [basis]. A [tz.TZDateTime] keeps its location,
+  /// so autumn fall-back and spring-forward follow that zone's rules.
+  /// A plain [DateTime] uses [DayKey.atMinute], the civil wall clock.
+  static DateTime _onClock(DateTime basis, int year, int month, int day, int hour, int minute) {
+    if (basis is tz.TZDateTime) {
+      return tz.TZDateTime(basis.location, year, month, day, hour, minute);
+    }
+    return DayKey.atMinute(DateTime(year, month, day), hour * 60 + minute);
+  }
+
+  /// The same clock time [days] calendar days later. Not 24 hours times [days]:
+  /// on the autumn fall-back, 24 hours after 00:30 is 23:30 the same night.
+  /// Plain values go through [DayKey.shift]. A zoned value stays in that location.
+  static DateTime _calendarDaysAfter(DateTime at, int days) {
+    if (at is tz.TZDateTime) {
+      return tz.TZDateTime(
+        at.location,
+        at.year,
+        at.month,
+        at.day + days,
+        at.hour,
+        at.minute,
+        at.second,
+        at.millisecond,
+        at.microsecond,
+      );
+    }
+    return DayKey.shift(at, days);
   }
 }

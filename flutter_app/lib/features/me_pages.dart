@@ -36,16 +36,17 @@ import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
 
 class MePage extends StatelessWidget {
-  const MePage({super.key, required this.title, required this.children});
+  const MePage({super.key, required this.title, required this.children, this.titleStyle});
 
   final String title;
   final List<Widget> children;
+  final TextStyle? titleStyle;
 
   @override
   Widget build(BuildContext context) {
     return FScaffold(
       header: FHeader.nested(
-        title: Text(title),
+        title: Text(title, style: titleStyle),
         prefixes: [FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'), onPress: () => context.pop())],
       ),
       child: ListView(
