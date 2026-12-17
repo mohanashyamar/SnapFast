@@ -14,7 +14,7 @@
 - **Release:** version 2.5.0 (30). Camera is optional in the manifest. A calm error fallback replaces the red error screen. Schema stays at 4.
 
 ## Unreleased
-- **Companion:** an online-only fasting companion. Questions go through a callable function that reads only the signed-in user's log. With no connection, the chat asks the person to connect. Version 2.38.0 (80), on top of 2.37.1.
+- **Companion:** an online-only fasting companion. Questions go through a callable function that reads only the signed-in user's log. With no connection, the chat asks the person to connect. Version 2.39.0 (81), on top of 2.38.0.
 - **Staging builds:** a `staging` build (`com.snapfast.app.staging`, launcher name SnapFast Staging, mock billing) can target the `snapfast-staging` Firebase project and be uploaded with Firebase App Distribution. Credentials stay in `local.properties`. See docs/STAGING_AND_DISTRIBUTION.md.
 - **Grok meal photos:** online analysis is the default, through a SnapFast proxy. The xAI key is not in the app. Gemini is an optional alternate. A photo that is not food is rejected, including the blanket case that used to become Mixed meal. Offline, quota, and provider failures show an error instead of invented macros.
 

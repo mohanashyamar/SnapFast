@@ -34,10 +34,10 @@ class MeScreen extends ConsumerWidget {
       listenable: hub,
       builder: (context, _) => FScaffold(
         header: const FHeader(title: Text('Me')),
-        child: ListView(
+        child: PageWash(child: ListView(
           physics: SnapScroll.physics,
           scrollCacheExtent: const ScrollCacheExtent.pixels(700),
-          padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
+          padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.scrollBottom(context)),
           children: [
             MeNotice(hub.notice),
             HairlineCard(
@@ -46,8 +46,8 @@ class MeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
-                    style: calm ? SnapType.body : SnapType.figures(SnapType.body),
+                    calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.fasting.eatingStartMinute)}',
+                    style: calm ? SnapType.body : SnapType.figures(SnapType.sectionTitle),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -59,7 +59,7 @@ class MeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Account', key: Key('me-account')),
             SnapNavRow(
               icon: FLucideIcons.user,
@@ -73,11 +73,12 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Body', key: Key('me-body')),
             SnapNavRow(
               icon: FLucideIcons.timer,
               title: 'Fasting & Eating Window',
-              subtitle: calm ? 'Window and rest days' : '$protocol · window at ${meClock(settings.eatingStartMinute)}',
+              subtitle: calm ? 'Window and rest days' : '$protocol · window at ${meClock(settings.fasting.eatingStartMinute)}',
               onTap: () => context.go('/me/fasting'),
             ),
             SnapNavRow(
@@ -111,6 +112,18 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/devices'),
             ),
             SnapNavRow(
+              icon: FLucideIcons.calendar,
+              title: 'Fasting calendar',
+              subtitle: settings.observances.isEmpty ? 'Off until you choose a pattern' : 'Patterns you chose',
+              onTap: () => context.go('/me/calendar'),
+            ),
+            SnapNavRow(
+              icon: FLucideIcons.pencil,
+              title: 'Body details',
+              subtitle: settings.hasBody ? 'A guide is saved' : 'Nothing stored yet',
+              onTap: () => context.go('/me/body'),
+            ),
+            SnapNavRow(
               icon: FLucideIcons.cupSoda,
               title: SurfaceCopy.drinksTitle,
               subtitle: SurfaceCopy.drinksBreak,
@@ -122,6 +135,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: MeasureCopy.hub,
               onTap: () => context.go('/me/measures'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Extras', key: Key('me-extras')),
             SnapNavRow(
               icon: FLucideIcons.messageCircle,
@@ -191,7 +205,7 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/credits'),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

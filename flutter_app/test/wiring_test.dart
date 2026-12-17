@@ -90,8 +90,8 @@ void main() {
     await _reveal(tester, find.text('Fasting & Eating Window'));
     await tester.tap(find.text('Fasting & Eating Window'));
     await tester.pumpAndSettle();
-    await _reveal(tester, find.text('+1 h'));
-    await tester.tap(find.text('+1 h'));
+    await _reveal(tester, find.byKey(const Key('window-later')));
+    await tester.tap(find.byKey(const Key('window-later')));
     await tester.pumpAndSettle();
     expect(harness.store.saved?.eatingStartMinute, 13 * 60);
     await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
@@ -216,7 +216,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
   });
 
-  testWidgets('onboarding writes the computed targets', (tester) async {
+  testWidgets('onboarding stores no placeholder body', (tester) async {
     final harness = _Harness(const Settings());
     await tester.pumpWidget(harness.app);
     await tester.pumpAndSettle();
@@ -225,22 +225,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ob-ack')));
     await tester.pump();
-    for (var i = 0; i < 4; i++) {
-      if (find.text('Start').hitTestable().evaluate().isNotEmpty) break;
-      await tester.tap(find.byKey(const Key('ob-next')));
+    await tester.tap(find.byKey(const Key('ob-next')));
+    await tester.pumpAndSettle();
+    if (find.byKey(const Key('journey-guide')).evaluate().isNotEmpty) {
+      tester.state<NavigatorState>(find.byType(Navigator).last).pop();
       await tester.pumpAndSettle();
     }
-    await _reveal(tester, find.text('Start'));
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('fast-center')),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _reveal(tester, find.byKey(const Key('fast-center')));
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.calorieTarget, greaterThan(1200));
+    expect(harness.store.saved?.bodyKnown, isFalse);
+    expect(harness.store.saved?.weightKg, null);
+    expect(harness.store.saved?.heightCm, null);
+    expect(harness.store.saved?.age, null);
+    expect(harness.store.saved?.toJson().containsKey('wKg'), isFalse);
+    expect(harness.store.saved?.calorieTarget, 2000);
     await tester.pump(const Duration(milliseconds: 200));
     await _finish(tester);
   });
@@ -253,11 +253,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ob-ack')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('ob-next')));
-    await tester.pumpAndSettle();
-    await _reveal(tester, find.text('Skip'));
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
     await _reveal(tester, find.text('Start'));
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();

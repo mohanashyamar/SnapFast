@@ -33,8 +33,8 @@ class PlatformGuidance {
   static const remindersHint = 'If notifications are blocked, reminders stay off and SnapFast still runs quietly.';
 
   static const onboardingHealth = 'This is an acknowledgement, not a diagnosis. You can continue once it is checked.';
-  static const onboardingSkipBody = 'Body details can wait. Calm defaults stay in place, and you can add them later.';
-  static const onboardingUnclearBody = 'Those details did not read clearly, so calm defaults stay in place.';
+  static const onboardingSkipBody = 'Body details can wait. Nothing is stored until you add them.';
+  static const onboardingUnclearBody = 'Those details did not read clearly. Nothing was stored.';
   static const onboardingSignInMissing = 'Sign-in is not set up in this build. You can keep using SnapFast on this phone.';
 
   static String healthEmptyFor({required bool gentle, required bool faith}) => gentle || faith ? healthEmptyQuiet : healthEmpty;

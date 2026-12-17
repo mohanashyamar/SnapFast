@@ -14,7 +14,6 @@ import 'package:snapfast/state/providers.dart';
 import 'package:snapfast/theme/tokens.dart';
 import 'package:snapfast/widgets/day_glyph.dart';
 import 'package:snapfast/widgets/snap_curve.dart';
-import 'package:snapfast/widgets/stage_dial.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -98,16 +97,31 @@ void main() {
     expect(journalDayLine(kcal: 420, ml: 0, meals: 1), isNot(contains('1 meals')));
   });
 
-  testWidgets('the welcome ring sits under the sentence at 360 and 412', (tester) async {
+  testWidgets('the welcome ring sits above the title at 360 and 412', (tester) async {
     for (final size in const [Size(360, 800), Size(412, 915)]) {
       await _surface(tester, size);
       await tester.pumpWidget(_app(const Settings()));
       await tester.pumpAndSettle();
-      final sentence = tester.getRect(find.text('A quiet fasting timer and a meal camera.'));
-      final ring = tester.getRect(find.byType(StageDial));
-      final gap = ring.top - sentence.bottom;
-      expect(gap, greaterThanOrEqualTo(0), reason: 'the ring overlaps the sentence at ${size.width}');
-      expect(gap, lessThan(40), reason: 'an empty band sits between the sentence and the ring at ${size.width}');
+      expect(find.text('6:00'), findsNothing);
+      expect(find.text('Settling in'), findsNothing);
+      final title = tester.getRect(find.text('A quiet fasting timer and a meal camera.'));
+      final ring = tester.getRect(find.byKey(const Key('ob-hero')));
+      final line = tester.getRect(find.byKey(const Key('ob-welcome-line')));
+      final next = tester.getRect(find.byKey(const Key('ob-next')));
+      final just = tester.getRect(find.byKey(const Key('ob-just-start')));
+      final sign = tester.getRect(find.byKey(const Key('ob-sign-in')));
+      final steps = tester.getRect(find.byKey(const Key('ob-steps')));
+      expect(title.top, greaterThanOrEqualTo(ring.bottom), reason: 'the title overlaps the ring at ${size.width}');
+      expect(title.top - ring.bottom, lessThan(48), reason: 'an empty band sits under the ring at ${size.width}');
+      expect(next.top, greaterThanOrEqualTo(line.bottom), reason: 'Continue sits above the line at ${size.width}');
+      expect(next.top - line.bottom, lessThan(40), reason: 'Continue is detached from the line at ${size.width}');
+      expect(just.top, greaterThanOrEqualTo(next.bottom));
+      expect(just.top - next.bottom, lessThan(24));
+      expect(sign.top, greaterThanOrEqualTo(just.bottom));
+      expect(sign.top - just.bottom, lessThan(16));
+      final above = ring.top - steps.bottom;
+      final below = size.height - sign.bottom;
+      expect((above - below).abs(), lessThan(72), reason: 'welcome is not balanced at ${size.width}');
       await _drop(tester);
     }
   });
@@ -184,14 +198,20 @@ void main() {
     expect(find.byKey(const Key('me-body')), findsOneWidget);
     await _until(tester, find.byKey(const Key('me-extras')));
     expect(find.byKey(const Key('me-extras')), findsOneWidget);
+    final list = find.byType(ListView).last;
+    tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable))).position.jumpTo(0);
+    await tester.pumpAndSettle();
     const titles = [
       'Account & Backup',
       'SnapFast Pro',
       'Fasting & Eating Window',
       'Food & Cuisines',
       'Reminders',
+      'Home & reminders',
       'Gentle & Safety',
       'Health & Wear OS',
+      'Fasting calendar',
+      'Body details',
       'Drinks',
       'Measurements',
       'Coach',

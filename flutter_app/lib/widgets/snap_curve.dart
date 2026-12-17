@@ -159,12 +159,18 @@ class _CurvePainter extends CustomPainter {
       logged.add(i);
       final y = chart.bottom - chart.height * height;
       if (plan.bars) {
+        final bar = RRect.fromRectAndRadius(
+          Rect.fromLTRB(x - column * 0.22, y, x + column * 0.22, chart.bottom),
+          const Radius.circular(6),
+        );
         canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTRB(x - column * 0.22, y, x + column * 0.22, chart.bottom),
-            const Radius.circular(5),
-          ),
-          Paint()..color = color.withValues(alpha: 0.88),
+          bar,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(color, const Color(0xFFFFFFFF), 0.28)!, color.withValues(alpha: 0.92)],
+            ).createShader(bar.outerRect),
         );
       } else {
         final point = Offset(x, y);

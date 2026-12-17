@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'cuisine.dart';
+import 'food_match.dart';
 
 class MealItem {
   const MealItem({
@@ -317,7 +318,7 @@ class VisionMealParser {
       final name = (it['name'] as String?)?.trim();
       final shown = (name == null || name.isEmpty) ? 'Food' : name;
       final grams = _positiveInt(it, 'grams');
-      final dish = dishes?.exactMatch(shown, cuisine);
+      final dish = dishes == null ? null : FoodMatch.best(dishes, shown, cuisine: cuisine, minScore: 100);
       if (dish != null && grams > 0) {
         dbHits++;
         final k = grams / dish.grams;

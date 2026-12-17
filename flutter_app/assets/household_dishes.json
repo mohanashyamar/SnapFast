@@ -1,0 +1,16 @@
+[
+  {
+    "c": "in_n",
+    "k": "boiledrice",
+    "n": {"en": "Rice", "hi": "चावल"},
+    "g": 300,
+    "kcal": 352,
+    "p": 7.8,
+    "cb": 77.2,
+    "f": 0.6,
+    "cc": "IN",
+    "src": "INDB Boiled rice (Uble chawal), one serving. Vijayakumar et al. 2024. https://www.anuvaad.org.in/nutrition-fact/boiled-rice-uble-chawal/",
+    "note": "Published INDB serving, 351.57 kcal at 117.19 kcal per 100 g, about 300 g. Not a US database lookalike. A small katori is a separate 155 ml household measure.",
+    "t": ["veg", "vegan"]
+  }
+]

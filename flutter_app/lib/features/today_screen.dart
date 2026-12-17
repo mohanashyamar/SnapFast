@@ -96,7 +96,6 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       _toast = message;
       _undo = undo;
     });
-    if (!HapticsService.motionAllowed(context)) return;
     _toastTimer = Timer(duration, () {
       if (!mounted) return;
       setState(() {
@@ -248,23 +247,25 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           ],
         ),
       ),
-      child: LayoutBuilder(builder: (context, box) {
+      child: PageWash(child: LayoutBuilder(builder: (context, box) {
         final phone = box.maxWidth < 480;
-        final ring = phone ? (box.maxWidth >= 360 ? 300.0 : 248.0) : 220.0;
+        final inner = box.maxWidth - SnapSpace.s4 * 2;
+        // Outer stroke lands near 60% of the screen. The painter insets the arc by 18.
+        final ring = (box.maxWidth * 0.60 + 20).clamp(232.0, inner);
         final hero = <Widget>[
           if (!settings.faith) ...[
-            const SizedBox(height: 8),
             SizedBox(
               height: _stoneBand(context),
               child: _stones(context, ref, settings, clock, stamps, weekStart, weekMarks),
             ),
           ],
-          const SizedBox(height: 4),
-          Center(
+          const SizedBox(height: 2),
+          HeroWash(
+            child: Center(
             child: StageAura(
               color: status.inEatingWindow || status.fastingOff || settings.restMode
                   ? SnapColors.of(context).label
-                  : Color(DialFinish.of(settings.dialFinish).bead),
+                  : SnapPalette.of(context).fasting,
               animate: animate,
               child: ClockBuilder(
                 builder: (context, now) {
@@ -299,7 +300,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          ),
+          const SizedBox(height: 2),
           Center(
             child: Text(
               settings.restMode ? 'The day can wait.' : RhythmPlan.endsLine(input: settings.fasting, now: clock, gentle: settings.gentle, faith: settings.faith),
@@ -307,36 +309,23 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               style: SnapType.label.copyWith(color: SnapColors.of(context).label),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SnapSpace.s2),
           _cta(context, ref, settings, status, clock),
-          Center(
-            child: Semantics(
-              button: true,
-              label: 'Open timer',
-              excludeSemantics: true,
-              child: TapTarget(
-                onTap: () => context.push('/timer'),
-                child: const Padding(padding: EdgeInsets.only(top: 8), child: Text('Open timer', style: SnapType.label)),
-              ),
-            ),
-          ),
-          if (!settings.restMode)
-            Center(
-              child: TapTarget(
-                key: const Key('rest-start'),
-                onTap: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(restMode: true)),
-                child: const Padding(padding: EdgeInsets.only(top: 4), child: Text(SurfaceCopy.restStart, style: SnapType.label)),
-              ),
-            ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SnapSpace.s2),
+          _secondaryActions(context, ref, settings),
+          const SizedBox(height: SnapSpace.s2),
         ];
-        return ListView(
+        final list = ListView(
         key: PageStorageKey<String>('today-${settings.faith}-${settings.gentle}'),
         controller: _scroll,
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
+          if (_toast != null) ...[
+            SnapToast(message: _toast!, onUndo: _undo),
+            const SizedBox(height: SnapSpace.s1),
+          ],
           const CheckInBanner(),
           if (settings.restMode)
             Padding(
@@ -358,10 +347,6 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 ),
               ),
             ),
-          if (_toast != null) ...[
-            const SizedBox(height: 8),
-            SnapToast(message: _toast!, onUndo: _undo),
-          ],
           _heroHead(context, settings, stage, clock),
           if (phone) ...hero,
           const RhythmPlanCard(),
@@ -425,7 +410,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
                 feels: RhythmShare.feelsFor(fasts, weekDays),
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SnapSpace.s8),
           WaterVessel(
             fill: settings.waterTarget == 0 ? 0 : drunk / settings.waterTarget,
             label: drunk >= settings.waterTarget && settings.waterTarget > 0 ? 'Water goal met' : (settings.hideScores || settings.restMode ? 'Water' : '$drunk ml'),
@@ -487,7 +472,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
               child: GestureDetector(
                 onTap: () => _editMeal(context, ref, meal, settings.gentle),
                 child: HairlineCard(
-                  wash: meal.withinWindow ? SnapTokens.meal.withValues(alpha: 0.08) : null,
+                  wash: meal.withinWindow ? SnapPalette.of(context).fasting.withValues(alpha: 0.08) : null,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
@@ -502,7 +487,61 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             ),
         ],
       );
-      }),
+        return list;
+      })),
+    );
+  }
+
+  Widget _secondaryActions(BuildContext context, WidgetRef ref, Settings settings) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    Widget button(String label, VoidCallback onTap, {Key? key}) {
+      return TapTarget(
+        key: key,
+        onTap: () {
+          SnapHaptics.selection(context, enabled: true);
+          onTap();
+        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.fasting.withValues(alpha: colors.dark ? 0.28 : 0.16),
+            borderRadius: BorderRadius.circular(SnapRadius.recess),
+            border: Border.all(color: palette.fasting.withValues(alpha: 0.7), width: 1.5),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s3, vertical: SnapSpace.s3),
+            child: Center(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: SnapType.body.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final open = button('Open timer', () => context.push('/timer'));
+    if (settings.restMode) return open;
+    final rest = button(
+      SurfaceCopy.restStart,
+      () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(restMode: true)),
+      key: const Key('rest-start'),
+    );
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    if (scale > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          open,
+          const SizedBox(height: SnapSpace.s2),
+          rest,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: open),
+        const SizedBox(width: SnapSpace.s2),
+        Expanded(child: rest),
+      ],
     );
   }
 
@@ -619,9 +658,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
   }
 
   double _stoneBand(BuildContext context) {
-    final line = MediaQuery.textScalerOf(context).scale(SnapType.micro.fontSize!);
-    final band = line * 2 + 28;
-    return band < 48 ? 48 : band;
+    final line = MediaQuery.textScalerOf(context).scale(SnapType.micro.fontSize ?? 12);
+    final band = line * 1.25 + 36;
+    return band < 52 ? 52 : band;
   }
 
   Widget _stones(BuildContext context, WidgetRef ref, Settings settings, DateTime clock, List<MealStamp> stamps, DateTime weekStart, List<DayMark> marks) {
@@ -644,13 +683,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
             }
           : null,
     );
+    final colors = SnapColors.of(context);
     return Semantics(
       label: settings.gentle || settings.faith ? 'Weekly rhythm. ${HeatStrip.calmSummary}' : 'Weekly rhythm. ${HeatStrip.counted(good, 'day', 'days')} with rhythm.',
-      child: Row(
-        key: const Key('week-dots'),
-        children: [
-          for (var i = 0; i < 7; i++) Expanded(child: stone(i)),
-        ],
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.recess,
+          borderRadius: BorderRadius.circular(SnapRadius.recess),
+        ),
+        child: Row(
+          key: const Key('week-dots'),
+          children: [
+            for (var i = 0; i < 7; i++) Expanded(child: stone(i)),
+          ],
+        ),
       ),
     );
   }
@@ -688,12 +734,20 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         ),
       );
     }
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(greet, style: SnapType.sectionTitle),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(greet, style: SnapType.stageTitle),
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        Wrap(
+          spacing: SnapSpace.s2,
+          runSpacing: SnapSpace.s2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
         chip(
           settings.hideScores || settings.restMode ? 'Plan' : Protocol.of(settings.protocolId).label,
           key: const Key('protocol-open'),
@@ -701,6 +755,8 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
         ),
         chip('Ask', key: const Key('companion-open'), onTap: () => context.push('/companion'), filled: true),
         if (!calm) chip(stage.mark, onTap: () => _guide(context, settings), filled: true),
+          ],
+        ),
       ],
     );
   }
@@ -711,9 +767,9 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(letter, style: SnapType.micro.copyWith(color: quiet.label)),
-        const SizedBox(height: 4),
-        DayGlyph(key: today ? const Key('week-today') : null, mark: mark, today: today),
+        Text(letter, style: SnapType.micro.copyWith(color: today ? SnapPalette.of(context).fasting : quiet.text, fontWeight: today ? FontWeight.w700 : FontWeight.w600)),
+        const SizedBox(height: 6),
+        DayGlyph(key: today ? const Key('week-today') : null, mark: mark, today: today, size: 22),
         if (onMend != null) const Text('Mend', key: Key('repair-yesterday'), style: SnapType.micro),
       ],
     );

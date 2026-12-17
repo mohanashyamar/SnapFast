@@ -36,6 +36,13 @@ class DayKey {
     return DateTime(day.year, day.month, day.day, normalized ~/ 60, normalized % 60);
   }
 
+  /// Civil days from [from] to [to]. Positive when [to] is later.
+  static int between(DateTime from, DateTime to) {
+    final start = DateTime.utc(from.year, from.month, from.day);
+    final end = DateTime.utc(to.year, to.month, to.day);
+    return end.difference(start).inDays;
+  }
+
   /// Adds [minutes] on the wall clock, rolling into the next calendar day.
   static DateTime addMinutes(DateTime time, int minutes) => DateTime(
         time.year,

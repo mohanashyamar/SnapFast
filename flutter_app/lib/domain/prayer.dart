@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
 class CalcMethod {
   const CalcMethod(this.fajrAngle, {this.maghribExtraMinutes = 1});
   final double fajrAngle;
@@ -168,36 +171,24 @@ class PrayerCalc {
     return DateTime(date.year, date.month, date.day, 0, 0, seconds);
   }
 
-  /// Civil offsets for the bundled city list. Dubai is UTC+4 all year.
-  static int _offsetMinutes(String zone, DateTime date) {
-    const fixed = {
-      'Asia/Dubai': 240,
-      'Asia/Riyadh': 180,
-      'Asia/Qatar': 180,
-      'Asia/Kuwait': 180,
-      'Asia/Bahrain': 180,
-      'Asia/Muscat': 240,
-      'Asia/Jakarta': 420,
-      'Asia/Karachi': 300,
-      'Asia/Kolkata': 330,
-      'Asia/Tokyo': 540,
-      'America/Sao_Paulo': -180,
-    };
-    final known = fixed[zone];
-    if (known != null) return known;
-    final summer = date.month > 3 && date.month < 11;
-    return switch (zone) {
-      'Africa/Cairo' => date.month >= 4 && date.month <= 10 ? 180 : 120,
-      'Europe/Istanbul' => 180,
-      'Europe/London' => summer && date.month != 10 ? 60 : 0,
-      'Europe/Berlin' ||
-      'Europe/Paris' ||
-      'Europe/Madrid' => summer && date.month != 10 ? 120 : 60,
-      'America/New_York' || 'America/Toronto' => summer ? -240 : -300,
-      'America/Mexico_City' => summer ? -300 : -360,
-      _ => 0,
-    };
+  static var _zonesReady = false;
+
+  /// Wall-clock offset from IANA rules, read at noon so a transition hour is not ambiguous.
+  static int zoneOffsetMinutes(String zone, DateTime date) {
+    if (!_zonesReady) {
+      tzdata.initializeTimeZones();
+      _zonesReady = true;
+    }
+    try {
+      final location = tz.getLocation(zone);
+      final noon = tz.TZDateTime(location, date.year, date.month, date.day, 12);
+      return noon.timeZoneOffset.inMinutes;
+    } catch (_) {
+      return 0;
+    }
   }
+
+  static int _offsetMinutes(String zone, DateTime date) => zoneOffsetMinutes(zone, date);
 }
 
 /// Civil Hijri month, Kuwaiti algorithm. Month 9 is Ramadan.

@@ -76,13 +76,13 @@ Future<void> _onboarding(WidgetTester tester, {required bool dark, required Stri
   await tester.pumpWidget(_app(settings, SnapFastDb.memory()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 40));
-  for (var step = 0; step < 6; step++) {
+  for (var step = 0; step < 3; step++) {
     await _shoot(tester, dir, 'onboarding-$step-$tone');
     if (find.byKey(const Key('ob-ack')).evaluate().isNotEmpty) {
       await tester.tap(find.byKey(const Key('ob-ack')));
       await tester.pump();
     }
-    if (step < 5) {
+    if (step < 2) {
       await tester.tap(find.byKey(const Key('ob-next')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));

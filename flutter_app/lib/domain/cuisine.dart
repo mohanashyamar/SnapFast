@@ -76,6 +76,9 @@ class CuisineDb {
     return db;
   }
 
+  /// Adds rows from another file without replacing the parse cache.
+  static CuisineDb merge(CuisineDb base, String extra) => CuisineDb([...base.dishes, ..._rows(extra)]);
+
   static List<Dish> _rows(String raw) {
     final arr = jsonDecode(raw);
     if (arr is! List) return const [];
