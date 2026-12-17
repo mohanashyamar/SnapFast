@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:motor/motor.dart';
 
 import 'features/challenges_page.dart';
+import 'features/companion_screen.dart';
 import 'features/circles_page.dart';
 import 'features/coach_page.dart';
 import 'features/measures_page.dart';
@@ -94,6 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/timer', builder: (context, state) => const TimerScreen()),
+      GoRoute(path: '/companion', builder: (context, state) => const CompanionScreen()),
       GoRoute(path: '/snap', pageBuilder: (context, state) => _fade(state, const SnapScreen())),
     ],
   );

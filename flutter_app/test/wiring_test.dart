@@ -241,6 +241,7 @@ void main() {
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.calorieTarget, greaterThan(1200));
+    await tester.pump(const Duration(milliseconds: 200));
     await _finish(tester);
   });
 

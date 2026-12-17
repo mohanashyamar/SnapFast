@@ -9,6 +9,7 @@ import '../boot.dart';
 import '../config.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
+import '../domain/companion.dart';
 import '../domain/surface_copy.dart';
 import '../platform/google_client.dart';
 import 'vision_client.dart';
@@ -123,6 +124,12 @@ class AccountService {
       await doc.reference.delete();
     }
     await db.collection('users').doc(uid).collection('backup').doc('meta').delete();
+    for (final name in CompanionCollections.clientDelete) {
+      final rows = await db.collection('users').doc(uid).collection(name).get();
+      for (final doc in rows.docs) {
+        await doc.reference.delete();
+      }
+    }
     await u.delete();
   }
 

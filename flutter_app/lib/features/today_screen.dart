@@ -699,6 +699,7 @@ class _TodayBodyState extends ConsumerState<_TodayBody> {
           key: const Key('protocol-open'),
           onTap: () => _protocols(context),
         ),
+        chip('Ask', key: const Key('companion-open'), onTap: () => context.push('/companion'), filled: true),
         if (!calm) chip(stage.mark, onTap: () => _guide(context, settings), filled: true),
       ],
     );

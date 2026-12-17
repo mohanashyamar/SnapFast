@@ -62,6 +62,9 @@ class _TimerBody extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
         children: [
           const CheckInBanner(),
+          const SizedBox(height: SnapSpace.s3),
+          SnapButton(key: const Key('companion-open-timer'), label: 'Ask the companion', onPress: () => context.push('/companion')),
+          const SizedBox(height: SnapSpace.s3),
           const _WatchSync(),
           const _TimerLive(),
           const SizedBox(height: 18),

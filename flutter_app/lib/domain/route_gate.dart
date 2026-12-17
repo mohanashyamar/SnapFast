@@ -7,7 +7,7 @@ class RouteGate {
   static const missing = 'That page is not here.';
 
   static bool known(String location) {
-    const exact = {'/onboarding', '/today', '/journal', '/progress', '/timer', '/snap', '/me'};
+    const exact = {'/onboarding', '/today', '/journal', '/progress', '/timer', '/snap', '/me', '/companion'};
     if (exact.contains(location)) return true;
     return location.startsWith('/me/');
   }

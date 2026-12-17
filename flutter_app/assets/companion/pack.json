@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "intents": [
+    {
+      "id": "black_coffee",
+      "keywords": ["black coffee", "coffee", "kaapi", "kapi", "cofee"],
+      "answer": "Black coffee is a common drink during a fast. Milk and sugar belong with a meal."
+    },
+    {
+      "id": "tea",
+      "keywords": ["black tea", "plain tea", "chai", "tea"],
+      "answer": "Plain tea is a common fasting drink. Milk tea belongs with a meal."
+    },
+    {
+      "id": "water",
+      "keywords": ["water", "pani", "paani", "thanneer", "thirsty"],
+      "answer": "Water is welcome during a fast. Sip when you want some."
+    },
+    {
+      "id": "broke_early",
+      "keywords": ["broke my fast", "ended early", "what now", "closed early"],
+      "answer": "The window closed early. The next meal can be calm, and the next fast can wait."
+    },
+    {
+      "id": "hungry",
+      "keywords": ["hungry", "hunger", "why am i hungry"],
+      "answer": "Hunger can speak up during a fast. Water is fine. The window can stay as it is."
+    },
+    {
+      "id": "veg_dinner",
+      "keywords": ["veg dinner", "vegetarian dinner", "suggest a veg", "dal", "daal", "roti", "paneer", "dosa", "dosai", "idli", "sambar", "saadam"],
+      "answer": "A vegetarian plate can be dal, roti, rice, and paneer, or idli and dosa. Eat when your window is open."
+    },
+    {
+      "id": "nonveg_dinner",
+      "keywords": ["suggest a dinner", "chicken", "fish", "egg", "mutton", "kozhi", "meen", "muttai"],
+      "answer": "A simple plate can be chicken or fish with rice and vegetables. Eggs are fine when your window is open."
+    },
+    {
+      "id": "plan_next",
+      "keywords": ["plan my next fast", "next fast", "shorter window", "rough week"],
+      "answer": "A shorter window can follow a rough week. Nothing changes until you confirm.",
+      "suggestion": "14:10"
+    },
+    {
+      "id": "sleep",
+      "keywords": ["slept", "sleep", "slept badly"],
+      "answer": "Rest was light. A calm evening is enough. This is not a reason to push a fast."
+    },
+    {
+      "id": "mood",
+      "keywords": ["mood", "heavy", "feeling low"],
+      "answer": "A heavy mood can sit beside a fast. A quiet meal is allowed. A doctor can help if it stays."
+    },
+    {
+      "id": "drinks",
+      "keywords": ["what can i drink", "drinks while"],
+      "answer": "Water, plain tea, and black coffee are common during a fast. Milk and juice belong with a meal."
+    },
+    {
+      "id": "log_today",
+      "keywords": ["what did i eat", "my log", "what have i logged"],
+      "answer": "From this phone, the recent notes are {foods}."
+    }
+  ]
+}

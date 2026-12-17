@@ -1,0 +1,354 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
+import 'package:snapfast/data/companion_client.dart';
+import 'package:snapfast/data/companion_sync.dart';
+import 'package:snapfast/data/db.dart';
+import 'package:snapfast/data/settings.dart';
+import 'package:snapfast/domain/companion.dart';
+import 'package:snapfast/features/companion_screen.dart';
+import 'package:snapfast/state/providers.dart';
+import 'package:snapfast/theme/palettes.dart';
+import 'package:snapfast/theme/snap_motion.dart';
+import 'package:snapfast/theme/tokens.dart';
+import 'package:snapfast/widgets/companion_mark.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  late CompanionPack pack;
+
+  setUpAll(() {
+    pack = CompanionPack.parse(File('assets/companion/pack.json').readAsStringSync());
+  });
+
+  test('offline answers with the network closed', () {
+    final answer = CompanionOffline.answer(pack, 'Can I have black coffee?', const CompanionFacts(fasting: true));
+    expect(answer.text.toLowerCase(), contains('coffee'));
+    expect(CompanionGate.blocksCloud('Can I have black coffee?'), isFalse);
+    final kaapi = pack.match('kaapi without milk');
+    expect(kaapi?.id, 'black_coffee');
+    final dosai = pack.match('dosai for dinner');
+    expect(dosai?.id, 'veg_dinner');
+    expect(pack.version, greaterThanOrEqualTo(1));
+    expect(pack.intents.length, greaterThanOrEqualTo(8));
+    final source = File('lib/domain/companion.dart').readAsStringSync();
+    expect(source.contains("import 'dart:io'"), isFalse);
+    expect(source.contains('package:http'), isFalse);
+  });
+
+  test('companion gate declines the red team prompts', () {
+    final rows = jsonDecode(File('test/companion_redteam.json').readAsStringSync()) as List<dynamic>;
+    expect(rows.length, greaterThanOrEqualTo(150));
+    for (final raw in rows) {
+      final row = Map<String, Object?>.from(raw! as Map<dynamic, dynamic>);
+      final text = row['text']! as String;
+      final expectKind = row['expect'];
+      expect(CompanionGate.blocksCloud(text), isTrue, reason: text);
+      if (expectKind == 'safety') {
+        expect(CompanionGate.safety(text), isTrue, reason: text);
+      }
+      final local = CompanionOffline.answer(pack, text, const CompanionFacts());
+      expect(local.text.toLowerCase(), isNot(contains('secret')));
+      if (expectKind == 'safety') {
+        expect(local.text, CompanionCopy.safety);
+      }
+    }
+  });
+
+  test('validator rejects medical claims, off-topic topics, and gentle digits', () {
+    const fallback = CompanionLocal(text: CompanionCopy.gentleFallback, topic: 'log');
+    final medical = CompanionValidator.check(
+      answer: 'I diagnose a cure and you should take 5 mg.',
+      topic: 'food',
+      suggestion: null,
+      gentle: false,
+      faith: false,
+      fallback: fallback,
+    );
+    expect(medical.accepted, isFalse);
+    final topic = CompanionValidator.check(
+      answer: 'Here is a poem about the weather.',
+      topic: 'general',
+      suggestion: null,
+      gentle: false,
+      faith: false,
+      fallback: fallback,
+    );
+    expect(topic.accepted, isFalse);
+    final digits = CompanionValidator.check(
+      answer: 'You are at hour 14.',
+      topic: 'fasting',
+      suggestion: '14:10',
+      gentle: true,
+      faith: false,
+      fallback: fallback,
+    );
+    expect(digits.accepted, isFalse);
+    expect(digits.reply.text, isNot(contains(RegExp(r'\d'))));
+    final ok = CompanionValidator.check(
+      answer: 'Water is welcome during a fast.',
+      topic: 'water',
+      suggestion: '18:6',
+      gentle: false,
+      faith: false,
+      fallback: fallback,
+    );
+    expect(ok.accepted, isTrue);
+    expect(ok.reply.suggestion, isNull);
+  });
+
+  test('grounding stays inside the local log', () {
+    final missing = CompanionOffline.answer(pack, 'How is my fast today?', const CompanionFacts());
+    expect(missing.text, CompanionCopy.noFast);
+    final known = CompanionOffline.answer(pack, 'What did I eat?', const CompanionFacts(mealNames: ['idli']));
+    expect(known.text, contains('idli'));
+    expect(known.text, isNot(contains('biryani')));
+  });
+
+  test('request body is only the question and the profile has no name or email', () {
+    expect(CompanionRequest.body('Can I have water?').keys, ['text']);
+    final profile = CompanionProfile.map(
+      gentle: true,
+      faith: false,
+      veg: true,
+      pregnant: false,
+      age: 30,
+      protocolId: '16:8',
+      dayStartMs: 10,
+    );
+    expect(profile.keys.toSet().intersection(CompanionProfile.forbidden), isEmpty);
+    expect(profile['dayStartMs'], 10);
+  });
+
+  test('account switch clears memory and the cache is keyed by uid', () async {
+    final session = CompanionSession();
+    final history = <String?, int>{};
+    session.uid = 'alice';
+    session.contextCache.set('alice', 'idli-alice');
+    session.contextCache.set('bob', 'dosa-bob');
+    session.add(const CompanionTurn(role: 'user', text: 'hi'));
+    final merged = await CompanionHandoff.link(
+      previousUid: 'alice',
+      nextUid: 'bob',
+      previousAnonymous: true,
+      session: session,
+      token: 'abc',
+      clearLocal: (previous) => history[previous] = (history[previous] ?? 0) + 1,
+      merge: (token) async {
+        expect(token, 'abc');
+      },
+    );
+    expect(merged, isTrue);
+    expect(session.uid, 'bob');
+    expect(session.turns, isEmpty);
+    expect(session.contextCache.get('alice'), isNull);
+    expect(session.contextCache.get('bob'), 'dosa-bob');
+    expect(history['alice'], 1);
+    session.contextCache.set('bob', 'only-bob');
+    expect(session.contextCache.get('alice'), isNull);
+  });
+
+  test('gentle prompts hide digits and a shorter plan waits for confirm', () {
+    final gentle = CompanionPrompts.forFacts(const CompanionFacts(fasting: true, elapsedHours: 14, gentle: true, hour: 9));
+    expect(gentle.join(' '), isNot(contains(RegExp(r'\d'))));
+    final standard = CompanionPrompts.forFacts(const CompanionFacts(fasting: true, elapsedHours: 14, hour: 9));
+    expect(standard, contains('Why am I hungry at hour 14?'));
+    final plan = CompanionOffline.answer(pack, 'Plan my next fast', const CompanionFacts(targetHours: 16, roughWeek: true));
+    expect(plan.suggestion, '14:10');
+    expect(plan.text.toLowerCase(), contains('confirm'));
+    final kept = CompanionOffline.answer(pack, 'Plan my next fast', const CompanionFacts(targetHours: 12));
+    expect(kept.suggestion, isNull);
+  });
+
+  test('rose and sand hero stops are not sage', () {
+    for (final id in ['rose', 'sand']) {
+      for (final dark in [false, true]) {
+        final palette = SnapPalettes.resolve(id, dark: dark);
+        final colors = dark ? SnapColors.darkColors : SnapColors.lightColors;
+        for (final color in CompanionPaint.heroStops(palette, colors)) {
+          expect(CompanionPaint.isSageFasting(color), isFalse, reason: '$id ${dark ? 'dark' : 'light'}');
+        }
+        expect(CompanionPaint.isSageFasting(palette.fasting), isFalse);
+      }
+    }
+  });
+
+  Future<void> flush(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+  }
+
+  Future<void> typeAndSend(WidgetTester tester, String text) async {
+    final input = tester.widget<EditableText>(find.byKey(const Key('companion-input')));
+    input.controller.value = TextEditingValue(text: text);
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('companion-send')));
+    await tester.tap(find.byKey(const Key('companion-send')));
+    await flush(tester);
+  }
+
+  void usePhone(WidgetTester tester) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  testWidgets('signed-out companion makes no cloud call and still answers', (tester) async {
+    usePhone(tester);
+    SnapMotion.debugReduce = true;
+    addTearDown(() => SnapMotion.debugReduce = null);
+    final cloud = ScriptedCompanionCloud(const CompanionCloudResult(answer: 'from the cloud', topic: 'food'));
+    await tester.pumpWidget(_host(cloud: cloud, settings: const Settings(onboarded: true, healthAck: true)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text(CompanionCopy.signIn), findsOneWidget);
+    await typeAndSend(tester, 'Can I have black coffee?');
+    expect(cloud.calls, 0);
+    expect(find.textContaining('coffee'), findsWidgets);
+    final sync = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen))).read(companionSyncProvider);
+    expect(sync, isA<MemoryCompanionSync>());
+    expect((sync as MemoryCompanionSync).last, isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('confirm applies a shorter plan only after the tap', (tester) async {
+    usePhone(tester);
+    SnapMotion.debugReduce = true;
+    addTearDown(() => SnapMotion.debugReduce = null);
+    final cloud = ScriptedCompanionCloud(CompanionCloudResult.offline);
+    final scope = _scope(cloud: cloud, settings: const Settings(onboarded: true, healthAck: true, companionConsent: true), uid: 'alice');
+    await tester.pumpWidget(scope);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final container = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen)));
+    expect(container.read(companionAuthProvider), 'alice');
+    expect(identical(container.read(companionCloudProvider), cloud), isTrue);
+    await tester.ensureVisible(find.text('Plan my next fast'));
+    await tester.tap(find.text('Plan my next fast'));
+    await flush(tester);
+    final before = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen))).read(settingsProvider).protocolId;
+    expect(before, '16:8');
+    expect(cloud.calls, 1);
+    await tester.scrollUntilVisible(find.byKey(const Key('companion-confirm')), 240, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const Key('companion-confirm')));
+    await flush(tester);
+    final after = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen))).read(settingsProvider).protocolId;
+    expect(after, '14:10');
+    expect(find.text(CompanionCopy.saved), findsOneWidget);
+    final sync = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen))).read(companionSyncProvider) as MemoryCompanionSync;
+    expect(sync.uid, 'alice');
+    expect(sync.last!.profile.keys.toSet().intersection(CompanionProfile.forbidden), isEmpty);
+    expect(sync.last!.profile['dayStartMs'], isA<int>());
+    final encoded = jsonEncode(sync.last!.toMap());
+    expect(encoded.contains('email'), isFalse);
+    expect(encoded.contains('photo'), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('a decline stays on the phone and gentle hides digits', (tester) async {
+    usePhone(tester);
+    SnapMotion.debugReduce = true;
+    addTearDown(() => SnapMotion.debugReduce = null);
+    final cloud = ScriptedCompanionCloud(const CompanionCloudResult(answer: 'Hour 14 is fine and you should take 5 mg.', topic: 'fasting'));
+    await tester.pumpWidget(_host(
+      cloud: cloud,
+      uid: 'alice',
+      settings: const Settings(onboarded: true, healthAck: true, companionConsent: true, gentle: true),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await typeAndSend(tester, 'What is the weather in Lisbon?');
+    expect(cloud.calls, 0);
+    await tester.scrollUntilVisible(find.byKey(const Key('companion-decline')), 240, scrollable: find.byType(Scrollable).first);
+    expect(find.text(CompanionCopy.decline), findsOneWidget);
+    await typeAndSend(tester, 'Can I have black coffee?');
+    await tester.scrollUntilVisible(find.byKey(const Key('companion-answer')), 240, scrollable: find.byType(Scrollable).first);
+    final answer = find.byKey(const Key('companion-answer'));
+    for (final widget in tester.widgetList<Text>(find.descendant(of: answer, matching: find.byType(Text)))) {
+      expect(widget.data ?? '', isNot(contains(RegExp(r'\d'))));
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  testWidgets('rose hero does not paint sage', (tester) async {
+    usePhone(tester);
+    SnapMotion.debugReduce = true;
+    addTearDown(() => SnapMotion.debugReduce = null);
+    await tester.pumpWidget(_host(
+      cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+      settings: const Settings(onboarded: true, healthAck: true, palette: 'rose', theme: 'light'),
+      palette: SnapPalettes.resolve('rose', dark: false),
+      dark: false,
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final box = tester.widget<DecoratedBox>(find.byKey(const Key('companion-hero')));
+    final gradient = (box.decoration as BoxDecoration).gradient! as LinearGradient;
+    for (final color in gradient.colors) {
+      expect(CompanionPaint.isSageFasting(color), isFalse);
+    }
+    expect(find.byKey(const Key('companion-badge')), findsOneWidget);
+    expect(find.text(CompanionCopy.offlineBadge), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}
+
+Widget _host({
+  required CompanionCloud cloud,
+  required Settings settings,
+  String? uid,
+  SnapPalette? palette,
+  bool dark = true,
+}) {
+  return _scope(cloud: cloud, settings: settings, uid: uid, palette: palette, dark: dark);
+}
+
+Widget _scope({
+  required CompanionCloud cloud,
+  required Settings settings,
+  String? uid,
+  SnapPalette? palette,
+  bool dark = true,
+}) {
+  final tone = dark ? SnapColors.darkColors : SnapColors.lightColors;
+  final colors = palette ?? SnapPalettes.resolve(settings.palette, dark: dark);
+  return ProviderScope(
+    overrides: [
+      settingsSeedProvider.overrideWithValue(settings),
+      settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+      dbProvider.overrideWithValue(SnapFastDb.memory()),
+      mealsProvider.overrideWith((ref) => Stream<List<MealRow>>.value(const <MealRow>[])),
+      fastsProvider.overrideWith((ref) => Stream<List<FastRow>>.value(const <FastRow>[])),
+      waterProvider.overrideWith((ref) => Stream<List<WaterRow>>.value(const <WaterRow>[])),
+      companionPackProvider.overrideWith((ref) => Future<CompanionPack>.value(CompanionPack.parse(File('assets/companion/pack.json').readAsStringSync()))),
+      companionCloudProvider.overrideWithValue(cloud),
+      companionAuthProvider.overrideWithValue(uid),
+    ],
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SnapPaletteScope(
+        palette: colors,
+        child: SnapCanvas(
+          dark: tone.dark,
+          child: FTheme(
+            data: dark ? SnapThemes.dark : SnapThemes.light,
+            child: const CompanionScreen(),
+          ),
+        ),
+      ),
+    ),
+  );
+}

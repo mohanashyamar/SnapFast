@@ -256,3 +256,28 @@ test('a short code cannot be created, and deletion removes both cheers', async (
   await assertFails(getDoc(doc(alice, 'circles/c1/cheers/in')));
   await assertFails(getDoc(doc(alice, 'circles/c1/members/alice')));
 });
+
+test('a user cannot read another uid companion data', async () => {
+  const alice = context('alice', 'password').firestore();
+  const profile = { gentle: false, faith: false, veg: true, pregnant: false, age: 30, protocolId: '16:8' };
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/profile/self'), profile));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/meals/m1'), { name: 'idli', timestamp: 1 }));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/plan/current'), { protocolId: '16:8' }));
+  const bob = context('bob', 'password').firestore();
+  await assertFails(getDoc(doc(bob, 'users/alice')));
+  await assertFails(getDoc(doc(bob, 'users/alice/profile/self')));
+  await assertFails(getDoc(doc(bob, 'users/alice/meals/m1')));
+  await assertFails(getDoc(doc(bob, 'users/alice/companion/t1')));
+  await assertFails(getDoc(doc(bob, 'users/alice/quota/companion')));
+  await assertFails(setDoc(doc(bob, 'users/alice/meals/m2'), { name: 'dosa', timestamp: 2 }));
+  await assertFails(setDoc(doc(alice, 'users/alice/profile/self'), { ...profile, name: 'Ada', email: 'a@b.c' }));
+  await assertFails(setDoc(doc(alice, 'users/alice/quota/companion'), { day: '2026-12-16', count: 0, units: 0 }));
+  await assertSucceeds(getDoc(doc(alice, 'users/alice/meals/m1')));
+});
+
+test('an anonymous user can write only their own log', async () => {
+  const anon = context('anon1', 'anonymous').firestore();
+  await assertSucceeds(setDoc(doc(anon, 'users/anon1/meals/m1'), { name: 'poha', timestamp: 1 }));
+  await assertFails(getDoc(doc(anon, 'users/alice/meals/m1')));
+  await assertFails(getDoc(doc(anon, 'users/anon1/backup/meta')));
+});
