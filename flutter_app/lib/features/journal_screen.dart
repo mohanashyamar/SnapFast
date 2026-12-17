@@ -8,6 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/db.dart';
+import '../data/meal_photos.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../domain/vision.dart';
@@ -297,9 +298,20 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   }
 
   Future<void> _removeMeal(MealRow meal) async {
-    await ref.read(dbProvider).deleteMeal(meal.id);
+    final previous = _removed;
+    await ref.read(dbProvider).deleteMeal(meal.id, keepPhoto: true);
+    if (previous != null && previous.id != meal.id) {
+      await MealPhotos.deleteIfOwned(previous.photoPath);
+    }
     if (!mounted) return;
     setState(() => _removed = meal);
+  }
+
+  @override
+  void dispose() {
+    final pending = _removed;
+    if (pending != null) unawaited(MealPhotos.deleteIfOwned(pending.photoPath));
+    super.dispose();
   }
 
   Future<void> _undoRemove() async {

@@ -128,7 +128,7 @@ class ProxyCoachGateway implements CoachGateway {
   Future<VisionHeaders> headersOrAccount() {
     final service = account;
     if (service == null) return Future<VisionHeaders>.value(headers);
-    return service.visionHeaders();
+    return service.visionHeaders(allowAnonymous: true);
   }
 
   static String _error(String body) {

@@ -11,6 +11,7 @@ import '../config.dart';
 import '../credits.dart';
 import '../data/settings.dart';
 import '../domain/cuisine.dart';
+import '../domain/diet.dart';
 import '../domain/nutrients.dart';
 import '../data/db.dart';
 import '../domain/fasting.dart';
@@ -28,6 +29,7 @@ import '../state/providers.dart';
 import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/diet_picker.dart';
 import '../widgets/fast_import_sheet.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
@@ -739,6 +741,12 @@ class FoodPage extends ConsumerWidget {
                 child: Text(_countryName(country)),
               ),
           ],
+        ),
+        const SizedBox(height: 12),
+        DietPicker(
+          selected: DietKindCodec.parse(settings.diet),
+          onChanged: (kind) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(diet: DietKindCodec.id(kind))),
+          caption: 'Suggestions and the snap screen follow this. Allergy chips still apply.',
         ),
         const SizedBox(height: 12),
         Text('Diet and allergies', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
