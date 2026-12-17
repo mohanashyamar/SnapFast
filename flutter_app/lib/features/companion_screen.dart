@@ -13,6 +13,7 @@ import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
 import '../theme/palettes.dart';
+import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/companion_mark.dart';
@@ -165,6 +166,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     final text = raw.trim();
     if (text.isEmpty || _busy) return;
     final settings = ref.read(settingsProvider);
+    final session = ref.read(companionSessionProvider);
+    session.add(CompanionTurn(role: 'user', text: text, topic: 'log'));
+    _input.clear();
     setState(() => _busy = true);
     final uid = ref.read(companionAuthProvider);
     if (uid != null && settings.companionConsent && _maySend(text, settings)) {
@@ -187,8 +191,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       cloud: ref.read(companionCloudProvider),
     );
     if (!mounted) return;
-    final session = ref.read(companionSessionProvider);
-    session.add(CompanionTurn(role: 'user', text: text, topic: 'log'));
     session.add(CompanionTurn(
       role: 'companion',
       text: outcome.reply.text,
@@ -209,6 +211,11 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     await ref.read(settingsProvider.notifier).patch((current) => current.copyWith(protocolId: protocolId));
     if (!mounted) return;
     ref.read(companionSessionProvider).add(const CompanionTurn(role: 'companion', text: CompanionCopy.saved, topic: 'fasting'));
+    setState(() {});
+  }
+
+  void _keep() {
+    ref.read(companionSessionProvider).add(const CompanionTurn(role: 'companion', text: CompanionCopy.kept, topic: 'fasting'));
     setState(() {});
   }
 
@@ -251,7 +258,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     final uid = ref.watch(companionAuthProvider);
     _bind(uid);
     final colors = SnapColors.of(context);
-    final palette = SnapPalette.of(context);
     final facts = _facts(
       settings,
       ref.watch(mealsProvider).asData?.value ?? const <MealRow>[],
@@ -259,9 +265,9 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       ref.watch(waterProvider).asData?.value ?? const <WaterRow>[],
     );
     final session = ref.watch(companionSessionProvider);
-    const badge = CompanionCopy.privateBadge;
     final signedOut = uid == null;
     final canClear = !signedOut && settings.companionConsent;
+    final talking = session.turns.isNotEmpty;
     return FScaffold(
       header: FHeader.nested(
         title: Text(CompanionCopy.title, style: SnapType.sectionTitle.copyWith(color: colors.text)),
@@ -284,64 +290,54 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s4),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapSpace.s4 + MediaQuery.paddingOf(context).bottom),
         child: Column(
           children: [
             Expanded(
-              child: ListView(
-                physics: SnapScroll.physics,
-                children: [
-                  const _Hero(badge: badge),
-                  if (facts.waterLow) ...[
-                    const SizedBox(height: SnapSpace.s2),
-                    Text(CompanionCopy.quietWater, key: const Key('companion-quiet'), style: SnapType.caption.copyWith(color: const Color(0xFF6B7785))),
-                  ],
-                  const SizedBox(height: SnapSpace.s4),
-                  if (signedOut) ...[
-                    Text(CompanionCopy.signIn, key: const Key('companion-signin'), style: SnapType.body.copyWith(color: colors.text)),
-                    const SizedBox(height: SnapSpace.s3),
-                  ] else if (!settings.companionConsent) ...[
-                    _Consent(
-                      onYes: () {
-                        unawaited(ref.read(settingsProvider.notifier).patch((current) => current.copyWith(companionConsent: true)));
-                      },
-                      onNo: () {},
-                    ),
-                    const SizedBox(height: SnapSpace.s3),
-                  ],
-                  if (session.turns.isEmpty) ...[
-                    Text(CompanionCopy.empty, style: SnapType.body.copyWith(color: colors.text)),
-                    const SizedBox(height: SnapSpace.s3),
-                    Wrap(
-                      spacing: SnapSpace.s2,
-                      runSpacing: SnapSpace.s2,
+              child: talking
+                  ? ListView(
+                      physics: SnapScroll.physics,
+                      padding: const EdgeInsets.only(top: SnapSpace.s4, bottom: SnapSpace.s4),
                       children: [
-                        for (var i = 0; i < CompanionCopy.suggestions.length; i++)
-                          _Pill(
-                            key: Key('companion-chip-$i'),
-                            label: CompanionCopy.suggestions[i],
-                            fill: palette.fasting,
-                            ink: palette.ink,
-                            onTap: _busy ? null : () => _ask(CompanionCopy.suggestions[i]),
+                        for (var i = 0; i < session.turns.length; i++) ...[
+                          CompanionArrive(
+                            child: _Card(
+                              turn: session.turns[i],
+                              gentle: settings.gentle,
+                              marked: i == session.turns.length - 1 && !_busy,
+                              onConfirm: _confirm,
+                              onKeep: _keep,
+                            ),
                           ),
+                          const SizedBox(height: SnapSpace.s4),
+                        ],
+                        if (_busy) const _Typing(),
                       ],
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          physics: SnapScroll.physics,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                            child: Center(
+                              child: _Welcome(
+                                waterLow: facts.waterLow,
+                                signedOut: signedOut,
+                                needsConsent: !signedOut && !settings.companionConsent,
+                                busy: _busy,
+                                onAsk: _ask,
+                                onYes: () {
+                                  unawaited(ref.read(settingsProvider.notifier).patch((current) => current.copyWith(companionConsent: true)));
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ],
-                  for (var i = 0; i < session.turns.length; i++) ...[
-                    CompanionArrive(
-                      child: _Card(
-                        turn: session.turns[i],
-                        gentle: settings.gentle,
-                        marked: i == session.turns.length - 1,
-                        onConfirm: _confirm,
-                      ),
-                    ),
-                    const SizedBox(height: SnapSpace.s2),
-                  ],
-                ],
-              ),
             ),
-            const SizedBox(height: SnapSpace.s2),
+            const SizedBox(height: SnapSpace.s3),
             _Composer(
               input: _input,
               focus: _focus,
@@ -356,52 +352,152 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.badge});
+class _Welcome extends StatelessWidget {
+  const _Welcome({
+    required this.waterLow,
+    required this.signedOut,
+    required this.needsConsent,
+    required this.busy,
+    required this.onAsk,
+    required this.onYes,
+  });
 
-  final String badge;
+  final bool waterLow;
+  final bool signedOut;
+  final bool needsConsent;
+  final bool busy;
+  final Future<void> Function(String text) onAsk;
+  final VoidCallback onYes;
+
+  static const _icons = <IconData>[FLucideIcons.sun, FLucideIcons.calendar, FLucideIcons.bookOpen];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const _Emblem(),
+        const SizedBox(height: SnapSpace.s5),
+        Text(
+          CompanionCopy.greeting,
+          textAlign: TextAlign.center,
+          style: SnapType.stageTitle.copyWith(color: colors.text, height: 1.2),
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(FLucideIcons.lock, size: SnapIcon.row, color: colors.label),
+            const SizedBox(width: SnapSpace.s2),
+            Text(CompanionCopy.privateBadge, key: const Key('companion-badge'), style: SnapType.caption.copyWith(color: colors.label)),
+          ],
+        ),
+        if (waterLow) ...[
+          const SizedBox(height: SnapSpace.s2),
+          Text(CompanionCopy.quietWater, key: const Key('companion-quiet'), style: SnapType.caption.copyWith(color: const Color(0xFF6B7785))),
+        ],
+        if (signedOut) ...[
+          const SizedBox(height: SnapSpace.s4),
+          Text(CompanionCopy.signIn, key: const Key('companion-signin'), textAlign: TextAlign.center, style: SnapType.body.copyWith(color: colors.text, height: 1.45)),
+        ] else if (needsConsent) ...[
+          const SizedBox(height: SnapSpace.s4),
+          _Consent(onYes: onYes, onNo: () {}),
+        ],
+        const SizedBox(height: SnapSpace.s6),
+        for (var i = 0; i < CompanionCopy.suggestions.length; i++) ...[
+          _Suggest(
+            key: Key('companion-chip-$i'),
+            icon: _icons[i],
+            title: CompanionCopy.suggestions[i],
+            hint: CompanionCopy.suggestionHints[i],
+            onTap: busy ? null : () => onAsk(CompanionCopy.suggestions[i]),
+          ),
+          if (i != CompanionCopy.suggestions.length - 1) const SizedBox(height: SnapSpace.s2),
+        ],
+      ],
+    );
+  }
+}
+
+class _Emblem extends StatelessWidget {
+  const _Emblem();
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = SnapPalette.of(context).fasting;
+    return RepaintBoundary(
+      key: const Key('companion-hero-shot'),
+      child: DecoratedBox(
+        key: const Key('companion-hero'),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [glow.withValues(alpha: 0.34), glow.withValues(alpha: 0.12)],
+          ),
+          border: Border.all(color: glow.withValues(alpha: 0.45), width: 1.5),
+        ),
+        child: const SizedBox(
+          width: 104,
+          height: 104,
+          child: Center(child: CompanionMark(key: Key('companion-mark'), size: 64)),
+        ),
+      ),
+    );
+  }
+}
+
+class _Suggest extends StatelessWidget {
+  const _Suggest({super.key, required this.icon, required this.title, required this.hint, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
-    final stops = CompanionPaint.heroStops(palette, colors);
-    final title = CompanionPaint.titleOn(palette, colors);
-    return RepaintBoundary(
-      key: const Key('companion-hero-shot'),
-      child: DecoratedBox(
-      key: const Key('companion-hero'),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(SnapRadius.card),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: stops),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(SnapSpace.s4),
-        child: Row(
-          children: [
-            const CompanionMark(),
-            const SizedBox(width: SnapSpace.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: title,
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 300, minHeight: 48),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.sheet,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: colors.hairline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),
+              child: Row(
                 children: [
-                  Text(CompanionCopy.title, style: SnapType.stageTitle.copyWith(color: title)),
-                  const SizedBox(height: SnapSpace.s2),
-                  DecoratedBox(
-                    key: const Key('companion-badge'),
-                    decoration: BoxDecoration(color: palette.fasting, borderRadius: BorderRadius.circular(SnapRadius.pill)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s3, vertical: SnapSpace.s2),
-                      child: Text(badge, style: SnapType.label.copyWith(color: palette.ink)),
+                  Icon(icon, size: SnapIcon.row, color: palette.fasting),
+                  const SizedBox(width: SnapSpace.s3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: SnapType.body.copyWith(color: colors.text, fontWeight: FontWeight.w600, height: 1.3)),
+                        const SizedBox(height: SnapSpace.s1),
+                        Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: SnapType.caption.copyWith(color: colors.label)),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -421,20 +517,21 @@ class _Composer extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final enabled = hasText && !busy;
     final pair = CompanionPaint.sendPair(enabled: enabled, palette: palette, colors: colors);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card,
-              borderRadius: BorderRadius.circular(SnapRadius.pill),
-              border: Border.all(color: colors.hairline),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: colors.hairline),
+        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s2, SnapSpace.s2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
@@ -453,10 +550,11 @@ class _Composer extends StatelessWidget {
                         key: const Key('companion-input'),
                         controller: input,
                         focusNode: focus,
-                        style: SnapType.body.copyWith(color: colors.text),
+                        style: SnapType.body.copyWith(color: colors.text, height: 1.4),
                         cursorColor: palette.fasting,
                         backgroundCursorColor: colors.card,
-                        maxLines: 1,
+                        minLines: 1,
+                        maxLines: 4,
                         onSubmitted: enabled ? (_) => onSend() : null,
                       ),
                     ),
@@ -464,55 +562,26 @@ class _Composer extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: SnapSpace.s2),
-        Semantics(
-          button: true,
-          enabled: enabled,
-          label: CompanionCopy.send,
-          excludeSemantics: true,
-          child: TapTarget(
-            key: const Key('companion-send'),
-            onTap: enabled ? onSend : null,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: pair.fill, shape: BoxShape.circle),
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Icon(FLucideIcons.send, size: SnapIcon.row, color: pair.icon, semanticLabel: CompanionCopy.send),
+            const SizedBox(width: SnapSpace.s2),
+            Semantics(
+              button: true,
+              enabled: enabled,
+              label: CompanionCopy.send,
+              excludeSemantics: true,
+              child: TapTarget(
+                key: const Key('companion-send'),
+                onTap: enabled ? onSend : null,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: pair.fill, shape: BoxShape.circle),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(Icons.arrow_upward_rounded, size: SnapIcon.header, color: pair.icon, semanticLabel: CompanionCopy.send),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.label, required this.fill, required this.ink, required this.onTap});
-
-  final String label;
-  final Color fill;
-  final Color ink;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: TapTarget(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(SnapRadius.pill)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),
-            child: Text(label, style: SnapType.label.copyWith(color: ink)),
-          ),
+          ],
         ),
       ),
     );
@@ -533,7 +602,7 @@ class _Consent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(CompanionCopy.consentBody, style: SnapType.body.copyWith(color: colors.text)),
+          Text(CompanionCopy.consentBody, style: SnapType.body.copyWith(color: colors.text, height: 1.45)),
           const SizedBox(height: SnapSpace.s3),
           _Chip(key: const Key('companion-consent-yes'), label: CompanionCopy.consentYes, fill: palette.fasting, ink: palette.ink, onTap: onYes),
           const SizedBox(height: SnapSpace.s2),
@@ -545,12 +614,15 @@ class _Consent extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.turn, required this.gentle, required this.marked, required this.onConfirm});
+  const _Card({required this.turn, required this.gentle, required this.marked, required this.onConfirm, required this.onKeep});
 
   final CompanionTurn turn;
   final bool gentle;
   final bool marked;
   final Future<void> Function(String protocolId) onConfirm;
+  final VoidCallback onKeep;
+
+  static const _grounded = {'fasting', 'food', 'water', 'sleep', 'mood', 'log'};
 
   @override
   Widget build(BuildContext context) {
@@ -558,38 +630,186 @@ class _Card extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final user = turn.role == 'user';
     final decline = turn.topic == 'decline';
-    return Align(
-      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.92),
-        child: DecoratedBox(
-          key: !marked || user ? null : (decline ? const Key('companion-decline') : const Key('companion-answer')),
-          decoration: BoxDecoration(
-            color: user ? palette.fasting : colors.card,
-            borderRadius: BorderRadius.circular(SnapRadius.card),
-            border: Border.all(color: user ? palette.fasting : colors.hairline),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(SnapSpace.s3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(turn.text, style: SnapType.body.copyWith(color: user ? palette.ink : colors.text)),
-                if (!user && turn.suggestion != null) ...[
-                  const SizedBox(height: SnapSpace.s3),
-                  _Chip(
-                    key: const Key('companion-confirm'),
-                    label: gentle ? CompanionCopy.confirmGentle : CompanionCopy.confirm,
-                    fill: palette.fasting,
-                    ink: palette.ink,
-                    onTap: () {
-                      unawaited(onConfirm(turn.suggestion!));
-                    },
-                  ),
-                ],
-              ],
+    final key = !marked || user ? null : (decline ? const Key('companion-decline') : const Key('companion-answer'));
+    if (user) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(palette.fasting.withValues(alpha: 0.16), colors.card),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(22),
+                topRight: Radius.circular(22),
+                bottomLeft: Radius.circular(22),
+                bottomRight: Radius.circular(8),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),
+              child: Text(turn.text, style: SnapType.body.copyWith(color: colors.text, height: 1.45)),
             ),
           ),
+        ),
+      );
+    }
+    final grounded = turn.fromCloud && _grounded.contains(turn.topic);
+    return Row(
+      key: key,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(padding: EdgeInsets.only(top: SnapSpace.s1), child: CompanionMark(size: 28)),
+        const SizedBox(width: SnapSpace.s3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(turn.text, style: SnapType.body.copyWith(color: colors.text, height: 1.55)),
+              if (grounded) ...[
+                const SizedBox(height: SnapSpace.s2),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(SnapRadius.pill),
+                    border: Border.all(color: colors.hairline),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s2, vertical: SnapSpace.s1),
+                    child: Text(CompanionCopy.fromLog, style: SnapType.caption.copyWith(color: colors.label)),
+                  ),
+                ),
+              ],
+              if (turn.suggestion != null) ...[
+                const SizedBox(height: SnapSpace.s3),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.sheet,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: colors.hairline),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(SnapSpace.s3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          gentle ? CompanionCopy.shorterWindow : turn.suggestion!,
+                          style: SnapType.sectionTitle.copyWith(color: colors.text),
+                        ),
+                        const SizedBox(height: SnapSpace.s1),
+                        Text(CompanionCopy.proposalHint, style: SnapType.caption.copyWith(color: colors.label)),
+                        const SizedBox(height: SnapSpace.s3),
+                        _Chip(
+                          key: const Key('companion-confirm'),
+                          label: gentle ? CompanionCopy.confirmGentle : CompanionCopy.confirm,
+                          fill: palette.fasting,
+                          ink: palette.ink,
+                          onTap: () {
+                            unawaited(onConfirm(turn.suggestion!));
+                          },
+                        ),
+                        const SizedBox(height: SnapSpace.s2),
+                        _Quiet(key: const Key('companion-keep'), label: CompanionCopy.keepCurrent, onTap: onKeep),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Typing extends StatelessWidget {
+  const _Typing();
+
+  @override
+  Widget build(BuildContext context) {
+    if (SnapMotion.reduced(context)) return const _Dots(phase: 0, still: true);
+    return const _TypingMotion();
+  }
+}
+
+class _TypingMotion extends StatefulWidget {
+  const _TypingMotion();
+
+  @override
+  State<_TypingMotion> createState() => _TypingMotionState();
+}
+
+class _TypingMotionState extends State<_TypingMotion> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => _Dots(phase: _controller.value, still: false),
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  const _Dots({required this.phase, required this.still});
+
+  final double phase;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = SnapColors.of(context).label;
+    return Row(
+      key: const Key('companion-typing'),
+      children: [
+        const SizedBox(width: 40),
+        for (var i = 0; i < 3; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: Opacity(
+              opacity: still ? 1 : 0.35 + 0.65 * _wave(phase, i),
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: const SizedBox(width: 7, height: 7),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static double _wave(double phase, int index) {
+    final shifted = (phase + index / 3) % 1;
+    return shifted < 0.5 ? shifted * 2 : (1 - shifted) * 2;
+  }
+}
+
+class _Quiet extends StatelessWidget {
+  const _Quiet({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(child: Text(label, style: SnapType.body.copyWith(color: colors.label))),
         ),
       ),
     );

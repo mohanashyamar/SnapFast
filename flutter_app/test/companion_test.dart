@@ -323,6 +323,7 @@ void main() {
     expect(cloud.calls, 0);
     await tester.scrollUntilVisible(find.byKey(const Key('companion-decline')), 240, scrollable: find.byType(Scrollable).first);
     expect(find.text(CompanionCopy.decline), findsOneWidget);
+    expect(find.byKey(const Key('companion-hero')), findsNothing);
     await typeAndSend(tester, 'Can I have black coffee?');
     await tester.scrollUntilVisible(find.byKey(const Key('companion-answer')), 240, scrollable: find.byType(Scrollable).first);
     final answer = find.byKey(const Key('companion-answer'));
@@ -351,6 +352,7 @@ void main() {
       expect(CompanionPaint.isSageFasting(color), isFalse);
     }
     expect(find.byKey(const Key('companion-badge')), findsOneWidget);
+    expect(find.text(CompanionCopy.greeting), findsOneWidget);
     expect(find.text(CompanionCopy.privateBadge), findsOneWidget);
     expect(find.text('Works offline'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -394,10 +396,9 @@ void main() {
           if (CompanionPaint.isSageAccent(color)) sagePixels += 1;
         }
         expect(sagePixels, 0, reason: '$id ${dark ? 'dark' : 'light'}');
-        final title = tester.widget<Text>(find.descendant(of: find.byKey(const Key('companion-hero')), matching: find.text(CompanionCopy.title)));
-        for (final stop in CompanionPaint.heroStops(palette, dark ? SnapColors.darkColors : SnapColors.lightColors)) {
-          expect(CompanionPaint.contrast(title.style!.color!, stop), greaterThanOrEqualTo(4.5));
-        }
+        final greeting = tester.widget<Text>(find.text(CompanionCopy.greeting));
+        final canvas = (dark ? SnapColors.darkColors : SnapColors.lightColors).canvas;
+        expect(CompanionPaint.contrast(greeting.style!.color!, canvas), greaterThanOrEqualTo(4.5));
       }
     }
     await tester.tap(find.byKey(const Key('companion-clear')));

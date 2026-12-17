@@ -15,7 +15,7 @@ The companion is a free chat for fasting, food and meals, water, sleep, mood, an
 5. The reply is JSON `{answer, topic, suggestion?}`. The phone validates it. Medical claims, off-topic topics, digits in Gentle mode, and religious wording in Faith mode are replaced with a safe line. They are not replaced with a canned meal answer.
 6. A plan id of `12:12` or `14:10` is only a suggestion. It is saved when the person taps Confirm, and only if that protocol is allowed. `14:10` is not offered when the current plan is already `12:12`.
 
-There is no offline pack. If the phone has no connection, or the callable fails because it is offline, the chat shows "Connect to the internet to ask your companion." The person can send again. The badge stays "Private to you".
+There is no offline pack. If the phone has no connection, or the callable fails because it is offline, the chat shows "Connect to the internet to ask your companion." The person can send again. The empty state says "Private to your log".
 
 ## Privacy
 

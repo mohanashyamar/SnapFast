@@ -4,6 +4,7 @@ class CompanionCopy {
   const CompanionCopy._();
 
   static const title = 'Companion';
+  static const greeting = 'How can I help with your fast?';
   static const decline = 'I can help with fasting, food, water, sleep, mood, and your own log.';
   static const safety = 'A doctor is the right person for this. A longer fast is not the next step.';
   static const noFast = "I don't see a fast logged today.";
@@ -20,15 +21,25 @@ class CompanionCopy {
   static const clearNo = 'Keep it';
   static const confirm = 'Confirm';
   static const confirmGentle = 'Confirm a shorter window';
+  static const keepCurrent = 'Keep current';
+  static const kept = 'This window stays.';
+  static const shorterWindow = 'A shorter window';
+  static const proposalHint = 'Nothing changes until you confirm.';
   static const saved = 'Saved on this phone.';
-  static const privateBadge = 'Private to you';
+  static const privateBadge = 'Private to your log';
+  static const fromLog = 'From your log';
   static const connect = 'Connect to the internet to ask your companion.';
   static const quietWater = 'Water is quiet today';
   static const inputLabel = 'Question';
-  static const hint = 'Ask about your fast or log…';
+  static const hint = 'Ask about your fast, meals, or log…';
   static const send = 'Send';
   static const empty = 'Ask about a fast, a meal, water, sleep, or mood.';
   static const suggestions = ['How is my fast going?', 'Plan my next fast', 'Summary of my week'];
+  static const suggestionHints = [
+    "A quiet read of today's window",
+    'A shorter window, only if you confirm',
+    'Sleep, mood, and the windows you kept',
+  ];
   static const quota = "That's enough for today. Tomorrow is fine.";
   static const deleted = 'This chat has been cleared.';
   static const gentleFallback = 'A quiet window is enough. I can stay with what is already in your log.';

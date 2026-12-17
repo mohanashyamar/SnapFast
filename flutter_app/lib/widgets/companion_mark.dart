@@ -90,7 +90,6 @@ class CompanionMark extends StatelessWidget {
     final palette = SnapPalette.of(context);
     final colors = CompanionPaint.markColors(palette);
     return SizedBox(
-      key: const Key('companion-mark'),
       width: size,
       height: size,
       child: CustomPaint(painter: _MarkPainter(fasting: colors[0], highlight: colors[1], ink: colors[2])),

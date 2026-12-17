@@ -78,8 +78,10 @@ void main() {
         final card = find.byKey(Key(cardKey));
         await tester.scrollUntilVisible(card, 240, scrollable: find.byType(Scrollable).first);
         expect(card, findsOneWidget);
+        expect(find.byKey(const Key('companion-hero')), findsNothing);
+      } else {
+        expect(find.byKey(const Key('companion-hero')), findsOneWidget);
       }
-      expect(find.byKey(const Key('companion-hero')), findsOneWidget);
       expect(tester.takeException(), isNull);
       if (dir == null || dir.isEmpty) return;
       final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const Key('companion-shot')));
@@ -195,14 +197,14 @@ void main() {
     if (dir != null && dir.isNotEmpty && shots.length >= 9) {
       final names = [
         'sage-light-home',
-        'sage-dark-home',
         'rose-light-home',
-        'rose-dark-home',
         'sand-light-home',
+        'sage-dark-home',
+        'rose-dark-home',
         'sand-dark-answer',
-        'sage-dark-gentle',
         'sage-dark-offline',
         'sage-dark-confirm',
+        'sage-dark-gentle',
       ];
       const cellW = 390;
       const cellH = 844;
@@ -216,7 +218,8 @@ void main() {
       File('$dir/grid.png').writeAsBytesSync(img.encodePng(grid));
     }
 
-    expect(find.byKey(const Key('companion-hero')), findsOneWidget);
+    expect(find.byKey(const Key('companion-answer')), findsOneWidget);
+    expect(find.byKey(const Key('companion-hero')), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
