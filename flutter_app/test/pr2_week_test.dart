@@ -106,8 +106,22 @@ void main() {
       expect(find.text('Settling in'), findsNothing);
       final title = tester.getRect(find.text('A quiet fasting timer and a meal camera.'));
       final ring = tester.getRect(find.byKey(const Key('ob-hero')));
+      final line = tester.getRect(find.byKey(const Key('ob-welcome-line')));
+      final next = tester.getRect(find.byKey(const Key('ob-next')));
+      final just = tester.getRect(find.byKey(const Key('ob-just-start')));
+      final sign = tester.getRect(find.byKey(const Key('ob-sign-in')));
+      final steps = tester.getRect(find.byKey(const Key('ob-steps')));
       expect(title.top, greaterThanOrEqualTo(ring.bottom), reason: 'the title overlaps the ring at ${size.width}');
       expect(title.top - ring.bottom, lessThan(48), reason: 'an empty band sits under the ring at ${size.width}');
+      expect(next.top, greaterThanOrEqualTo(line.bottom), reason: 'Continue sits above the line at ${size.width}');
+      expect(next.top - line.bottom, lessThan(40), reason: 'Continue is detached from the line at ${size.width}');
+      expect(just.top, greaterThanOrEqualTo(next.bottom));
+      expect(just.top - next.bottom, lessThan(24));
+      expect(sign.top, greaterThanOrEqualTo(just.bottom));
+      expect(sign.top - just.bottom, lessThan(16));
+      final above = ring.top - steps.bottom;
+      final below = size.height - sign.bottom;
+      expect((above - below).abs(), lessThan(72), reason: 'welcome is not balanced at ${size.width}');
       await _drop(tester);
     }
   });

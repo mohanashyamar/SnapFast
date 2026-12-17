@@ -161,30 +161,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s2, SnapSpace.s5, SnapSpace.s4),
-            child: Row(
-              children: [
-                if (step > 0) ...[
+          if (step > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s2, SnapSpace.s5, SnapSpace.s4),
+              child: Row(
+                children: [
                   Expanded(child: SnapButton(variant: .outline, onPress: () => _go(step - 1), label: 'Back')),
                   const SizedBox(width: SnapSpace.s2),
-                ],
-                if (step == 1) ...[
+                  if (step == 1) ...[
+                    Expanded(
+                      child: SnapButton(key: const Key('ob-skip'), variant: .outline, onPress: () => _go(2), label: 'Skip'),
+                    ),
+                    const SizedBox(width: SnapSpace.s2),
+                  ],
                   Expanded(
-                    child: SnapButton(key: const Key('ob-skip'), variant: .outline, onPress: () => _go(2), label: 'Skip'),
+                    child: SnapButton(
+                      key: const Key('ob-next'),
+                      onPress: blocked ? null : _next,
+                      label: step == 2 ? 'Start' : 'Continue',
+                    ),
                   ),
-                  const SizedBox(width: SnapSpace.s2),
                 ],
-                Expanded(
-                  child: SnapButton(
-                    key: const Key('ob-next'),
-                    onPress: blocked ? null : _next,
-                    label: step == 2 ? 'Start' : 'Continue',
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -205,40 +204,47 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _welcome() {
     final colors = SnapColors.of(context);
-    final palette = SnapPalette.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final ring = (constraints.maxHeight * 0.34).clamp(140.0, 240.0);
-        final body = Padding(
-          padding: const EdgeInsets.fromLTRB(SnapSpace.s6, SnapSpace.s4, SnapSpace.s6, SnapSpace.s2),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              WelcomeRing(size: ring),
-              const SizedBox(height: SnapSpace.s6),
-              const Text('A quiet fasting timer and a meal camera.', style: SnapType.stageTitle, textAlign: TextAlign.center),
-              const SizedBox(height: SnapSpace.s3),
-              Text(
-                'The window, a fixed meal, and body details can wait.',
-                style: SnapType.body.copyWith(color: colors.label),
-                textAlign: TextAlign.center,
+        final ring = (constraints.maxHeight * 0.28).clamp(112.0, 200.0);
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(SnapSpace.s5, SnapSpace.s4, SnapSpace.s5, SnapSpace.s4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  WelcomeRing(size: ring),
+                  const SizedBox(height: SnapSpace.s6),
+                  const Text('A quiet fasting timer and a meal camera.', style: SnapType.stageTitle, textAlign: TextAlign.center),
+                  const SizedBox(height: SnapSpace.s3),
+                  Text(
+                    'The window, a fixed meal, and body details can wait.',
+                    style: SnapType.body.copyWith(color: colors.label),
+                    textAlign: TextAlign.center,
+                    key: const Key('ob-welcome-line'),
+                  ),
+                  const SizedBox(height: SnapSpace.s5),
+                  if (step == 0) ...[
+                    SnapButton(key: const Key('ob-next'), onPress: _next, label: 'Continue'),
+                    const SizedBox(height: SnapSpace.s2),
+                    TapTarget(
+                      key: const Key('ob-just-start'),
+                      onTap: () => _go(2),
+                      child: Center(child: Text('Just start', style: SnapType.body.copyWith(color: colors.label))),
+                    ),
+                    TapTarget(
+                      key: const Key('ob-sign-in'),
+                      onTap: _signIn,
+                      child: Center(child: Text('Sign in', style: SnapType.body.copyWith(color: colors.label))),
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(height: SnapSpace.s4),
-              TapTarget(
-                key: const Key('ob-just-start'),
-                onTap: () => _go(2),
-                child: Center(child: Text('Just start', style: SnapType.body.copyWith(color: palette.fasting, fontWeight: FontWeight.w600))),
-              ),
-              TapTarget(
-                key: const Key('ob-sign-in'),
-                onTap: _signIn,
-                child: Center(child: Text('Sign in', style: SnapType.body.copyWith(color: colors.label))),
-              ),
-            ],
+            ),
           ),
         );
-        if (constraints.maxHeight < 520) return SingleChildScrollView(child: body);
-        return SizedBox(height: constraints.maxHeight, child: body);
       },
     );
   }
@@ -284,7 +290,7 @@ class WelcomeRing extends StatelessWidget {
       height: size,
       child: CustomPaint(
         key: const Key('ob-hero'),
-        painter: _WelcomeRingPainter(fasting: palette.fasting, meal: palette.meal),
+        painter: _WelcomeRingPainter(fasting: palette.fasting, meal: palette.companion),
       ),
     );
   }

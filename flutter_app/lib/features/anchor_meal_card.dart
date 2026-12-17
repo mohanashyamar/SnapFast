@@ -230,7 +230,7 @@ class WindowTimeline extends StatelessWidget {
                     eat: eatMinutes,
                     pin: pin,
                     fasting: palette.fasting,
-                    meal: palette.meal,
+                    meal: palette.companion,
                     ink: palette.ink,
                     card: colors.card,
                   ),

@@ -253,7 +253,14 @@ class HairlineCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
-        boxShadow: [BoxShadow(color: colors.lift, blurRadius: 24, offset: soft ? Offset.zero : const Offset(0, 12))],
+        boxShadow: [
+          BoxShadow(
+            color: colors.lift,
+            blurRadius: soft ? 16 : 24,
+            spreadRadius: soft ? -8 : 0,
+            offset: soft ? Offset.zero : const Offset(0, 12),
+          ),
+        ],
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(

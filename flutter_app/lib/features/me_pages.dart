@@ -626,16 +626,10 @@ class FastingSettingsPage extends ConsumerWidget {
         const SizedBox(height: 72),
         const SizedBox(height: 8),
         Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final mode in ['auto', 'on', 'off'])
-              FButton(
-                variant: settings.ramadanMode == mode ? .primary : .outline,
-                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
-                child: Text(switch (mode) { 'on' => 'On', 'off' => 'Off', _ => 'Auto' }),
-              ),
-          ],
+        const SizedBox(height: 8),
+        _FaithTimes(
+          value: settings.ramadanMode,
+          onChanged: (mode) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
         ),
         const SizedBox(height: 8),
         FButton(
@@ -835,6 +829,64 @@ class AppearancePage extends ConsumerWidget {
           const SizedBox(height: 8),
           _finishes(ref, settings),
         ],
+      ),
+    );
+  }
+}
+
+/// Auto, On, and Off in one 48 dp control. Same shape as the theme segment.
+class _FaithTimes extends StatelessWidget {
+  const _FaithTimes({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const _modes = [('auto', 'Auto'), ('on', 'On'), ('off', 'Off')];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    return DecoratedBox(
+      key: const Key('faith-times'),
+      decoration: BoxDecoration(
+        color: colors.recess,
+        borderRadius: BorderRadius.circular(SnapRadius.pill),
+      ),
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            for (final mode in _modes)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == mode.$1,
+                  label: mode.$2,
+                  child: GestureDetector(
+                    key: Key('faith-${mode.$1}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(mode.$1),
+                    child: Padding(
+                      padding: const EdgeInsets.all(SnapSpace.s1),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: value == mode.$1 ? palette.fasting : const Color(0x00000000),
+                          borderRadius: BorderRadius.circular(SnapRadius.pill),
+                        ),
+                        child: Center(
+                          child: Text(
+                            mode.$2,
+                            style: SnapType.body.copyWith(color: value == mode.$1 ? palette.ink : colors.text, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

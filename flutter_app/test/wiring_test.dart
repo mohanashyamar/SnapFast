@@ -225,20 +225,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('ob-ack')));
     await tester.pump();
-    for (var i = 0; i < 4; i++) {
-      if (find.text('Start').hitTestable().evaluate().isNotEmpty) break;
-      await tester.tap(find.byKey(const Key('ob-next')));
+    await tester.tap(find.byKey(const Key('ob-next')));
+    await tester.pumpAndSettle();
+    if (find.byKey(const Key('journey-guide')).evaluate().isNotEmpty) {
+      tester.state<NavigatorState>(find.byType(Navigator).last).pop();
       await tester.pumpAndSettle();
     }
-    await _reveal(tester, find.text('Start'));
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('fast-center')),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.byKey(const Key('fast-center')), findsOneWidget);
+    await _reveal(tester, find.byKey(const Key('fast-center')));
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.bodyKnown, isFalse);
     expect(harness.store.saved?.weightKg, null);
