@@ -60,7 +60,7 @@ Release build: create a keystore and add a `signingConfigs` block (not included)
 
 ## Known limitations
 - Online meal estimates are approximate. If the photo is not food, or the phone is offline, the app shows an error instead of invented macros.
-- The vision proxy is deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev` (health check 200 on 1 Dec 2026; App Check staged and not verified; zero-data retention off). This repo does not bake that URL in. Set `NUTRITION_API_URL` for a release build, and redeploy the Worker after this branch so the 8-item prompt and success-only quota are live. Release builds do not embed the xAI key or the dev proxy header.
+- The vision proxy is deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. Production fails closed until App Check and Auth tokens verify and the quota Durable Object is bound. Zero-data retention stays off until the xAI account enables it. This repo does not bake that URL in. Set `NUTRITION_API_URL` for a release build, and redeploy the Worker from `proxy/vision` after setting `FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_NUMBER`. Release builds do not embed the xAI key, a Gemini key, or the dev proxy header.
 - The eating window follows the chosen protocol. The app also has a start and end control for the current fast.
 - Real billing has not been tested. It needs a Play Console app and subscription product, and there is no server-side receipt verification.
 - There is no ad SDK. Onboarding, a local backup, and optional account sign-in (off until Firebase is configured) are in the v1.3 app. English is the supported UI language.

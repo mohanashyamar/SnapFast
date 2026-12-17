@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'config.dart';
@@ -35,6 +36,10 @@ class AppBoot {
   /// Signed-in account UI waits until Firebase is up. A build with no project stays signed out.
   static bool accountReady({required bool configured, required bool firebaseReady}) => !configured || firebaseReady;
 
+  /// A debug App Check provider is only for a debug run or the staging flavor.
+  static bool useDebugProvider({required bool requested, required bool debugMode, required bool staging}) =>
+      requested && (debugMode || staging);
+
   static void boundImageCache() {
     final cache = PaintingBinding.instance.imageCache;
     cache.maximumSize = PhotoBudget.images;
@@ -64,9 +69,14 @@ class AppBoot {
       }
       if (firebaseReady) {
         try {
+          final debugProvider = useDebugProvider(
+            requested: AppConfig.appCheckDebug,
+            debugMode: kDebugMode,
+            staging: AppConfig.staging,
+          );
           await FirebaseAppCheck.instance.activate(
-            providerAndroid: AppConfig.appCheckDebug ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
-            providerApple: AppConfig.appCheckDebug ? const AppleDebugProvider() : const AppleAppAttestProvider(),
+            providerAndroid: debugProvider ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+            providerApple: debugProvider ? const AppleDebugProvider() : const AppleAppAttestProvider(),
           );
         } catch (error) {
           debugNote('app-check', error);

@@ -140,6 +140,13 @@ class _CoachPageState extends ConsumerState<CoachPage> {
       });
       return;
     }
+    if (result.status == 'unavailable') {
+      setState(() {
+        _sending = false;
+        _banner = CoachCopy.unavailable;
+      });
+      return;
+    }
     if (result.status != 'ok') {
       setState(() {
         _sending = false;

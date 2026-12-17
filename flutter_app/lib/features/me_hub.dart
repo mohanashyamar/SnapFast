@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../config.dart';
 import '../data/db.dart';
+import '../data/local_wipe.dart';
+import '../domain/entitlement.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../domain/circles.dart';
@@ -46,6 +48,7 @@ class MeHub extends ChangeNotifier {
   List<StorePlan> plans = const [];
   WearStatus wear = const WearStatus(paired: false, nodes: 0);
   var healthCanInstall = false;
+  var handoffConfirmed = false;
   var _alive = true;
 
   void boot() {
@@ -58,10 +61,9 @@ class MeHub extends ChangeNotifier {
       if (!_alive) return;
       notice = outcome.message;
       notifyListeners();
-      if (outcome.premium) {
-        unawaited(ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store')));
-      }
+      unawaited(_applyPurchase(outcome));
     });
+    unawaited(_refreshEntitlement());
     unawaited(ref.read(wearGatewayProvider).status().then((value) {
       if (!_alive) return;
       wear = value;
@@ -155,23 +157,64 @@ class MeHub extends ChangeNotifier {
       return;
     }
     await ref.read(dbProvider).clearLocal();
+    await _wipePhoneFiles();
     _note(SurfaceCopy.accountDeleted);
+  }
+
+  Future<void> signOut() async {
+    final owner = ref.read(settingsProvider).ownerUid;
+    await ref.read(accountProvider).signOut();
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(localLocked: true));
+    await ref.read(companionHistoryProvider).clear(owner.isEmpty ? null : owner);
+    await ref.read(coachStoreProvider).save(const []);
+  }
+
+  Future<void> confirmHandoff(String uid) async {
+    handoffConfirmed = true;
+    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ownerUid: uid, localLocked: false));
+    notifyListeners();
+  }
+
+  Future<void> _refreshEntitlement() async {
+    final decision = await ref.read(entitlementProvider).refresh();
+    if (!_alive) return;
+    final settings = ref.read(settingsProvider);
+    final next = EntitlementGate.applyLaunch(settings, decision, DateTime.now().millisecondsSinceEpoch);
+    if (next.premium == settings.premium && next.premiumSource == settings.premiumSource && next.premiumExpiresAt == settings.premiumExpiresAt) {
+      return;
+    }
+    await ref.read(settingsProvider.notifier).patch((_) => next);
+  }
+
+  Future<void> _applyPurchase(BillingOutcome outcome) async {
+    if (!outcome.premium) return;
+    final decision = await ref.read(entitlementProvider).confirm(outcome);
+    if (!_alive || !decision.active) return;
+    await ref.read(settingsProvider.notifier).patch(
+          (s) => s.copyWith(premium: true, premiumSource: 'server', premiumExpiresAt: decision.expiresAtMs),
+        );
+  }
+
+  Future<void> _wipePhoneFiles() async {
+    try {
+      final photos = Directory('${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}meal-photos');
+      final support = await getApplicationSupportDirectory();
+      await LocalWipe.files(mealDir: photos, supportDir: support, ownerUid: ref.read(settingsProvider).ownerUid);
+    } catch (error) {
+      debugNote('wipe', error);
+    }
   }
 
   Future<void> buy(String basePlanId) async {
     final outcome = await ref.read(billingGatewayProvider).buy(basePlanId);
     _note(outcome.message);
-    if (outcome.premium) {
-      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store'));
-    }
+    await _applyPurchase(outcome);
   }
 
   Future<void> restore() async {
     final outcome = await ref.read(billingGatewayProvider).restore();
     _note(outcome.message);
-    if (outcome.premium) {
-      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(premium: true, premiumSource: 'store'));
-    }
+    await _applyPurchase(outcome);
   }
 
   /// Opens the consent screen only when Health Connect or Apple Health can be used.
@@ -310,6 +353,15 @@ class MeHub extends ChangeNotifier {
     if (backupPassword.text.length < 8) {
       _note(PlatformGuidance.backupPassword);
       return;
+    }
+    final uid = account.user?.uid;
+    final settings = ref.read(settingsProvider);
+    if (AccountHandoff.blocks(ownerUid: settings.ownerUid, locked: settings.localLocked, nextUid: uid, confirmed: handoffConfirmed)) {
+      _note(SurfaceCopy.accountHandoff);
+      return;
+    }
+    if (uid != null && uid.isNotEmpty && settings.ownerUid.isEmpty) {
+      await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ownerUid: uid, localLocked: false));
     }
     try {
       final bytes = await _export();

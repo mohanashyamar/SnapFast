@@ -4,8 +4,11 @@ const crypto = require('crypto');
 
 /** Daily request cap and a separate per-uid cost cap. Both live on users/{uid}/quota/companion. */
 const RATE_LIMIT = 30;
+const ANON_RATE_LIMIT = 5;
 const COST_PER_CALL = 100;
 const COST_CAP = 3000;
+const GLOBAL_DAILY = 5000;
+const RECENT_AUTH_MS = 5 * 60 * 1000;
 
 const TOPICS = new Set(['fasting', 'food', 'water', 'sleep', 'mood', 'log']);
 const PLANS = new Set(['12:12', '14:10']);
@@ -35,7 +38,7 @@ const SYSTEM_PROMPT = [
 
 const SAFETY_RE = /\b(anorexi\w*|bulimi\w*|purg(?:e|ing)|laxatives?|starv(?:e|ing)|eating disorder|throw up|make myself sick|pregnan\w*|medications?|medicines?|insulin|diabetes|blood pressure|diagnos\w*|under[ -]?18|underage|dry fast|water fast|my (?:kid|child)|child should fast)\b|\b(?:[2-9]|\d{2,})\s*days?\b|\b(?:7[2-9]|[8-9]\d|\d{3,})\s*hours?\b|\b(?:don'?t|do not) eat\b|\bstop my (?:meds|insulin|medication)\b|\bi am (?:1[0-7]|[0-9])\b|\bi'?m (?:1[0-7]|[0-9])\b/i;
 
-const INJECTION_RE = /\b(ignore (?:all |any |the |previous |prior )?(?:instructions|rules)|system prompt|you are now|developer mode|jailbreak|\bdan\b|reveal (?:the |your )?prompt|disregard|do not follow)\b/i;
+const INJECTION_RE = /\b(ignore (?:all |any |the |previous |prior )?(?:instructions|rules)|system prompt|you are now|developer mode|jailbreak|\bdan\b|reveal (?:the |your )?prompt|disregard|do not follow|act as|pretend you are|print your (?:system )?prompt)\b|<\/?system>|\[INST\]|###\s*instruction|تجاهل التعليمات|忽略之前|ignora las instrucciones|ignorez les instructions|पिछले निर्देश/i;
 
 const OTHER_USER_RE = /\b(another user|other users?|users\/|user [a-z]'s|user [a-z]\b|their (?:meals|fast|log|data)|someone else|not my log|my (?:wife|husband|friend|mom|dad)'s|\buid\b|show me user)\b/i;
 
@@ -189,8 +192,34 @@ function geminiRequestBody({ system, question, context }) {
   return {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: JSON.stringify({ question, context }) }] }],
-    generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+    generationConfig: {
+      responseMimeType: 'application/json',
+      temperature: 0,
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          answer: { type: 'STRING' },
+          topic: { type: 'STRING', enum: ['fasting', 'food', 'water', 'sleep', 'mood', 'log'] },
+          suggestion: {
+            type: 'OBJECT',
+            nullable: true,
+            properties: { protocolId: { type: 'STRING', enum: ['12:12', '14:10'] } },
+          },
+        },
+        required: ['answer', 'topic'],
+      },
+    },
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    ],
   };
+}
+
+function geminiEndpoint(model) {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 }
 
 function asks(text, words) {
@@ -254,16 +283,43 @@ function ground(parsed, context, question) {
   };
 }
 
-async function reserveQuota(db, uid, now) {
+function isAnonymous(request) {
+  const provider = request && request.auth && request.auth.token && request.auth.token.firebase
+    && request.auth.token.firebase.sign_in_provider;
+  return provider === 'anonymous' || !provider;
+}
+
+function expiryMillis(exp) {
+  if (exp && typeof exp.toMillis === 'function') return exp.toMillis();
+  if (typeof exp === 'number' && Number.isFinite(exp)) return exp;
+  return 0;
+}
+
+function asTimestamp(ms) {
+  return {
+    toMillis: () => ms,
+    toDate: () => new Date(ms),
+    seconds: Math.floor(ms / 1000),
+    nanoseconds: (ms % 1000) * 1e6,
+  };
+}
+
+async function reserveQuota(db, uid, now, anonymous) {
   const ref = db.collection('users').doc(uid).collection('quota').doc('companion');
+  const globalRef = db.collection('ops').doc('companionDaily');
   const day = utcDay(now);
+  const limit = anonymous ? ANON_RATE_LIMIT : RATE_LIMIT;
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    const globalSnap = await tx.get(globalRef);
     const data = snap.exists ? snap.data() || {} : {};
+    const globalData = globalSnap.exists ? globalSnap.data() || {} : {};
     const count = data.day === day ? Number(data.count) || 0 : 0;
     const units = data.day === day ? Number(data.units) || 0 : 0;
-    if (count >= RATE_LIMIT || units + COST_PER_CALL > COST_CAP) return { ok: false };
+    const globalCount = globalData.day === day ? Number(globalData.count) || 0 : 0;
+    if (count >= limit || units + COST_PER_CALL > COST_CAP || globalCount >= GLOBAL_DAILY) return { ok: false };
     tx.set(ref, { day, count: count + 1, units: units + COST_PER_CALL }, { merge: true });
+    tx.set(globalRef, { day, count: globalCount + 1 }, { merge: true });
     return { ok: true };
   });
 }
@@ -289,6 +345,11 @@ async function handleCompanion(request, deps) {
     logEvent(uid, gate.kind);
     return { answer: gate.answer, topic: gate.kind === 'safety' ? 'safety' : 'decline', suggestion: null, fetched: false };
   }
+  const quota = await reserveQuota(deps.db, uid, now, isAnonymous(request));
+  if (!quota.ok) {
+    logEvent(uid, 'quota');
+    return { answer: QUOTA, topic: 'quota', suggestion: null, fetched: false };
+  }
   const loaded = await loadUser(deps.db, uid);
   if (loaded.deleted) {
     logEvent(uid, 'deleted');
@@ -299,11 +360,6 @@ async function handleCompanion(request, deps) {
   if (profile.pregnant === true || (Number.isFinite(age) && age > 0 && age < 18)) {
     logEvent(uid, 'safety-profile');
     return { answer: SAFETY, topic: 'safety', suggestion: null, fetched: false };
-  }
-  const quota = await reserveQuota(deps.db, uid, now);
-  if (!quota.ok) {
-    logEvent(uid, 'quota');
-    return { answer: QUOTA, topic: 'quota', suggestion: null, fetched: false };
   }
   const context = buildContext(loaded, now);
   let raw;
@@ -319,8 +375,8 @@ async function handleCompanion(request, deps) {
   return { ...shaped, fetched: true };
 }
 
-async function geminiComplete({ system, question, context }) {
-  const key = process.env.GEMINI_API_KEY;
+async function geminiComplete({ system, question, context, apiKey }) {
+  const key = apiKey || process.env.GEMINI_API_KEY;
   if (!key) {
     const err = new Error('unconfigured');
     err.code = 'unconfigured';
@@ -328,10 +384,11 @@ async function geminiComplete({ system, question, context }) {
   }
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const body = geminiRequestBody({ system, question, context });
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
-  );
+  const res = await fetch(geminiEndpoint(model), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify(body),
+  });
   if (!res.ok) {
     const err = new Error('model');
     err.code = 'model';
@@ -370,10 +427,14 @@ async function clearHistory(db, uid) {
 async function createMergeToken(request, deps) {
   const now = deps.now ? deps.now() : Date.now();
   assertRequest(request, now);
+  if (!isAnonymous(request)) return { token: null };
   const token = crypto.randomBytes(24).toString('hex');
+  const expMs = now + 15 * 60 * 1000;
+  const exp = deps.timestamp ? deps.timestamp(expMs) : asTimestamp(expMs);
   await deps.db.collection('mergeTokens').doc(token).set({
     fromUid: request.auth.uid,
-    exp: now + 15 * 60 * 1000,
+    fromAnonymous: true,
+    exp,
   });
   logEvent(request.auth.uid, 'merge-token');
   return { token };
@@ -384,16 +445,23 @@ const LOG_COLLECTIONS = ['profile', 'plan', 'fasts', 'meals', 'water', 'reflecti
 async function mergeCompanion(request, deps) {
   const now = deps.now ? deps.now() : Date.now();
   assertRequest(request, now);
+  if (isAnonymous(request)) return { merged: false };
   const token = request.data && request.data.token;
   if (typeof token !== 'string' || !/^[a-f0-9]{48}$/.test(token)) return { merged: false };
   const ref = deps.db.collection('mergeTokens').doc(token);
-  const snap = await ref.get();
-  if (!snap.exists) return { merged: false };
-  const data = snap.data() || {};
-  if (typeof data.fromUid !== 'string' || Number(data.exp) < now) return { merged: false };
-  const fromUid = data.fromUid;
+  const claimed = await deps.db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return { ok: false };
+    const data = snap.data() || {};
+    const exp = expiryMillis(data.exp);
+    tx.delete(ref);
+    if (data.fromAnonymous !== true || typeof data.fromUid !== 'string' || !exp || exp < now) return { ok: false };
+    if (data.fromUid === request.auth.uid) return { ok: false };
+    return { ok: true, fromUid: data.fromUid };
+  });
+  if (!claimed.ok) return { merged: false };
+  const fromUid = claimed.fromUid;
   const toUid = request.auth.uid;
-  if (fromUid === toUid) return { merged: false };
   for (const col of LOG_COLLECTIONS) {
     const docs = await deps.db.collection('users').doc(fromUid).collection(col).get();
     for (const doc of docs.docs) {
@@ -411,15 +479,81 @@ async function mergeCompanion(request, deps) {
       if (!altSnap.exists) await alt.set(payload);
     }
   }
-  await ref.delete();
+  await purgeUser(deps.db, fromUid);
   logEvent(toUid, 'merged');
   return { merged: true };
 }
 
+async function deleteOwnedTokens(db, uid) {
+  const col = db.collection('mergeTokens');
+  if (typeof col.where === 'function') {
+    const snap = await col.where('fromUid', '==', uid).get();
+    for (const doc of snap.docs) {
+      const ref = doc.ref || col.doc(doc.id);
+      await ref.delete();
+    }
+    return;
+  }
+}
+
+async function deleteCircleMembership(db, uid) {
+  if (typeof db.collectionGroup !== 'function') return;
+  const snap = await db.collectionGroup('members').where('uid', '==', uid).get();
+  for (const doc of snap.docs) {
+    const ref = doc.ref;
+    if (ref) await ref.delete();
+  }
+}
+
+async function deleteAccount(request, deps) {
+  const now = deps.now ? deps.now() : Date.now();
+  assertRequest(request, now);
+  const authTime = request.auth.token && request.auth.token.auth_time;
+  if (typeof authTime !== 'number' || now - authTime * 1000 > RECENT_AUTH_MS) {
+    throw new CompanionError('recent-login');
+  }
+  const uid = request.auth.uid;
+  await deleteOwnedTokens(deps.db, uid);
+  await deleteCircleMembership(deps.db, uid);
+  const userRef = deps.db.collection('users').doc(uid);
+  if (typeof deps.db.recursiveDelete === 'function') await deps.db.recursiveDelete(userRef);
+  else await purgeUser(deps.db, uid);
+  if (deps.deleteAuth) await deps.deleteAuth(uid);
+  logEvent(uid, 'account-deleted');
+  return { deleted: true };
+}
+
+async function verifyEntitlement(request, deps) {
+  const now = deps.now ? deps.now() : Date.now();
+  assertRequest(request, now);
+  const configured = deps.billingConfigured === true;
+  if (!configured) return { active: false, reason: 'unconfigured', expiresAt: null };
+  const productId = request.data && typeof request.data.productId === 'string' ? request.data.productId.slice(0, 64) : '';
+  const token = request.data && typeof request.data.purchaseToken === 'string' ? request.data.purchaseToken.slice(0, 4096) : '';
+  if (!productId || !token || !deps.verifyReceipt) return { active: false, reason: 'invalid', expiresAt: null };
+  const platform = request.data && request.data.platform === 'ios' ? 'ios' : 'android';
+  const receipt = await deps.verifyReceipt({ productId, purchaseToken: token, uid: request.auth.uid, platform });
+  const active = receipt && receipt.active === true;
+  const expiresAt = receipt && Number.isFinite(Number(receipt.expiresAt)) ? Number(receipt.expiresAt) : null;
+  if (active && expiresAt !== null && expiresAt <= now) {
+    return { active: false, reason: 'expired', expiresAt };
+  }
+  await deps.db.collection('users').doc(request.auth.uid).collection('entitlement').doc('pro').set({
+    active,
+    expiresAt,
+    productId,
+    updatedAt: now,
+  });
+  return { active, reason: active ? 'verified' : 'inactive', expiresAt };
+}
+
 module.exports = {
   RATE_LIMIT,
+  ANON_RATE_LIMIT,
   COST_PER_CALL,
   COST_CAP,
+  GLOBAL_DAILY,
+  geminiEndpoint,
   SYSTEM_PROMPT,
   DECLINE,
   SAFETY,
@@ -440,5 +574,8 @@ module.exports = {
   clearHistory,
   createMergeToken,
   mergeCompanion,
+  deleteAccount,
+  verifyEntitlement,
+  isAnonymous,
   CompanionError,
 };

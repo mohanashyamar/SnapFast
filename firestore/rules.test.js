@@ -124,16 +124,27 @@ test('a full circle refuses another person and a long report is refused', async 
   batch.set(doc(next, 'circles/c1/pulses/zoe'), { share: 'off', status: 'quiet' });
   batch.set(doc(next, 'memberships/zoe'), { circleId: 'c1' });
   await assertFails(batch.commit());
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'circles/c1/members/erin'), { uid: 'erin', name: 'Erin' });
+  });
   await assertFails(setDoc(doc(alice, 'circles/c1/reports/long'), {
     fromUid: 'alice',
     targetUid: 'erin',
     note: 'x'.repeat(141),
   }));
-  await assertSucceeds(setDoc(doc(alice, 'circles/c1/reports/ok'), {
+  await assertFails(setDoc(doc(alice, 'circles/c1/reports/stranger'), {
+    fromUid: 'alice',
+    targetUid: 'zoe',
+    note: 'Not a member',
+  }));
+  const report = writeBatch(alice);
+  report.set(doc(alice, 'circles/c1/reports/ok'), {
     fromUid: 'alice',
     targetUid: 'erin',
     note: 'A short report',
-  }));
+  });
+  report.set(doc(alice, 'circles/c1/rates/alice'), { count: 1, window: serverTimestamp() });
+  await assertSucceeds(report.commit());
   await assertFails(getDoc(doc(next, 'circles/c1/reports/ok')));
 });
 
@@ -256,6 +267,53 @@ test('a short code cannot be created, and deletion removes both cheers', async (
   await assertFails(getDoc(doc(alice, 'circles/c1/cheers/out')));
   await assertFails(getDoc(doc(alice, 'circles/c1/cheers/in')));
   await assertFails(getDoc(doc(alice, 'circles/c1/members/alice')));
+});
+
+test('a cheer is visible only to the people in it, and a rate cannot be reset while you stay', async () => {
+  const alice = await openCircle('alice');
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'circles/c1/members/erin'), { uid: 'erin', name: 'Erin' });
+    await setDoc(doc(db, 'circles/c1/members/sam'), { uid: 'sam', name: 'Sam' });
+    await updateDoc(doc(db, 'circles/c1'), { memberCount: 3 });
+  });
+  await assertSucceeds(cheerBatch(alice, 'hello'));
+  await assertSucceeds(getDoc(doc(alice, 'circles/c1/cheers/hello')));
+  const erin = context('erin', 'anonymous').firestore();
+  await assertSucceeds(getDoc(doc(erin, 'circles/c1/cheers/hello')));
+  const sam = context('sam', 'anonymous').firestore();
+  await assertFails(getDoc(doc(sam, 'circles/c1/cheers/hello')));
+  await assertFails(deleteDoc(doc(alice, 'circles/c1/rates/alice')));
+  await assertFails(deleteDoc(doc(alice, 'inviteHolds/alice')));
+  const leave = writeBatch(alice);
+  leave.update(doc(alice, 'circles/c1'), { memberCount: 2 });
+  leave.delete(doc(alice, 'circles/c1/members/alice'));
+  leave.delete(doc(alice, 'circles/c1/rates/alice'));
+  await assertSucceeds(leave.commit());
+});
+
+test('a fast needs a real window and leaving decrements the count', async () => {
+  const alice = context('alice', 'password').firestore();
+  await assertFails(setDoc(doc(alice, 'users/alice/fasts/bad'), {
+    startMs: 1_700_000_000_000,
+    endMs: 1_600_000_000_000,
+    targetHours: 16,
+    protocolId: '16:8',
+  }));
+  await assertFails(setDoc(doc(alice, 'users/alice/fasts/long'), {
+    startMs: 1_700_000_000_000,
+    endMs: 1_700_000_000_000 + 3600000,
+    targetHours: 200,
+    protocolId: '16:8',
+  }));
+  await assertSucceeds(setDoc(doc(alice, 'users/alice/fasts/ok'), {
+    startMs: 1_700_000_000_000,
+    endMs: 1_700_000_000_000 + 16 * 3600000,
+    targetHours: 16,
+    protocolId: '16:8',
+  }));
+  const circle = await openCircle('alice');
+  await assertFails(deleteDoc(doc(circle, 'circles/c1/members/alice')));
 });
 
 test('a user cannot read another uid companion data', async () => {

@@ -17,7 +17,7 @@ No xAI key is compiled into the APK. `NUTRITION_API_KEY` in `local.properties` i
 
 ## Proxy
 
-A Worker has been deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. On 1 Dec 2026, `GET /health` and `GET /health?ready=1` returned HTTP 200 with `ready: true`, model `grok-4.3`, `app_check: staged`, `app_check_verified: false`, `quota: kv`, and `zdr: false`. This repository does not bake that URL into the app. A release build needs `NUTRITION_API_URL` set at build time. The entry module exports only `default.fetch`.
+A Worker has been deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. Production now requires verified App Check and Auth tokens and a Durable Object quota. `XAI_ZDR` stays false until the xAI account enables zero-data retention, so the provider may keep a meal photo for about 30 days. This repository does not bake that URL into the app. A release build needs `NUTRITION_API_URL` set at build time. The entry module exports `default.fetch` and `VisionQuota`.
 
 The 8-item prompt and success-only daily quota in this tree take effect after the Worker is redeployed. Until then the live host still runs the previous script. Deploy steps, secrets, and the App Check gap are in [proxy/vision/README.md](../proxy/vision/README.md). Unit tests mock HTTP. CI does not call xAI.
 

@@ -489,6 +489,8 @@ class PluginBillingGateway implements BillingGateway {
           premium: BillingLogic.grantsPremium(phase),
           phase: phase,
           message: phase == 'error' ? (purchase.error?.message ?? 'The purchase did not finish.') : 'Purchase $phase.',
+          productId: purchase.productID,
+          purchaseToken: purchase.verificationData.serverVerificationData,
         ));
       }
     });

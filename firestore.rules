@@ -34,8 +34,14 @@ service cloud.firestore {
     function fastLogOk() {
       return request.resource.data.keys().hasOnly(['startMs', 'endMs', 'targetHours', 'protocolId'])
         && request.resource.data.startMs is int
+        && request.resource.data.startMs > 0
+        && request.resource.data.startMs < 4102444800000
         && request.resource.data.endMs is int
+        && request.resource.data.endMs >= request.resource.data.startMs
+        && request.resource.data.endMs < 4102444800000
         && request.resource.data.targetHours is int
+        && request.resource.data.targetHours >= 1
+        && request.resource.data.targetHours <= 72
         && request.resource.data.protocolId is string
         && request.resource.data.protocolId.size() <= 16;
     }
@@ -164,6 +170,10 @@ service cloud.firestore {
         allow read: if isSelf(uid);
         allow write: if false;
       }
+      match /entitlement/{docId} {
+        allow read: if isSelf(uid);
+        allow write: if false;
+      }
     }
 
     match /circles/{circleId} {
@@ -218,7 +228,9 @@ service cloud.firestore {
             )
           );
         allow update: if false;
-        allow delete: if signedIn() && request.auth.uid == memberId;
+        allow delete: if signedIn() && request.auth.uid == memberId
+          && getAfter(/databases/$(database)/documents/circles/$(circleId)).data.memberCount
+            == get(/databases/$(database)/documents/circles/$(circleId)).data.memberCount - 1;
       }
 
       match /pulses/{pulseId} {
@@ -274,7 +286,10 @@ service cloud.firestore {
       }
 
       match /cheers/{cheerId} {
-        allow get, list: if isMember(circleId);
+        allow get, list: if isMember(circleId)
+          && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid)
+          && !exists(/databases/$(database)/documents/blocks/$(resource.data.fromUid)/targets/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/blocks/$(resource.data.toUid)/targets/$(request.auth.uid));
         allow create: if isMember(circleId)
           && cheerOk()
           && rateOk()
@@ -289,7 +304,8 @@ service cloud.firestore {
         allow get: if isMember(circleId) && request.auth.uid == uid;
         allow list: if false;
         allow create, update: if isMember(circleId) && request.auth.uid == uid && rateOk();
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && request.auth.uid == uid
+          && !existsAfter(/databases/$(database)/documents/circles/$(circleId)/members/$(request.auth.uid));
       }
 
       match /reports/{reportId} {
@@ -297,6 +313,9 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['fromUid', 'targetUid', 'note'])
           && request.resource.data.fromUid == request.auth.uid
           && request.resource.data.targetUid is string
+          && request.resource.data.targetUid != request.auth.uid
+          && exists(/databases/$(database)/documents/circles/$(circleId)/members/$(request.resource.data.targetUid))
+          && rateOk()
           && request.resource.data.note is string
           && request.resource.data.note.size() > 0
           && request.resource.data.note.size() <= 140;
@@ -337,7 +356,7 @@ service cloud.firestore {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow create, update: if signedIn() && request.auth.uid == uid && holdOk();
-      allow delete: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
     }
 
     match /memberships/{uid} {

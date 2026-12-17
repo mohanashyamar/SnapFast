@@ -97,6 +97,9 @@ class Settings {
     this.healthLastSyncMs = 0,
     this.wearLastSyncMs = 0,
     this.premiumSource = '',
+    this.premiumExpiresAt = 0,
+    this.ownerUid = '',
+    this.localLocked = false,
     this.haptics = true,
     this.dialFinish = 'obsidian',
     this.rhythmSeen = 0,
@@ -185,6 +188,9 @@ class Settings {
   final int healthLastSyncMs;
   final int wearLastSyncMs;
   final String premiumSource;
+  final int premiumExpiresAt;
+  final String ownerUid;
+  final bool localLocked;
   final bool haptics;
   final String dialFinish;
   final int rhythmSeen;
@@ -340,6 +346,9 @@ class Settings {
     int? healthLastSyncMs,
     int? wearLastSyncMs,
     String? premiumSource,
+    int? premiumExpiresAt,
+    String? ownerUid,
+    bool? localLocked,
     bool? haptics,
     String? dialFinish,
     int? rhythmSeen,
@@ -429,6 +438,9 @@ class Settings {
       healthLastSyncMs: healthLastSyncMs ?? this.healthLastSyncMs,
       wearLastSyncMs: wearLastSyncMs ?? this.wearLastSyncMs,
       premiumSource: premiumSource ?? this.premiumSource,
+      premiumExpiresAt: premiumExpiresAt ?? this.premiumExpiresAt,
+      ownerUid: ownerUid ?? this.ownerUid,
+      localLocked: localLocked ?? this.localLocked,
       haptics: haptics ?? this.haptics,
       dialFinish: dialFinish ?? this.dialFinish,
       rhythmSeen: rhythmSeen ?? this.rhythmSeen,
@@ -520,6 +532,9 @@ class Settings {
         'healthLastSyncMs': healthLastSyncMs,
         'wearLastSyncMs': wearLastSyncMs,
         'premiumSource': premiumSource,
+        'premiumExpiresAt': premiumExpiresAt,
+        'ownerUid': ownerUid,
+        'localLocked': localLocked,
         'haptics': haptics,
         'dialFinish': dialFinish,
         'rhythmSeen': rhythmSeen,
@@ -616,6 +631,9 @@ class Settings {
       healthLastSyncMs: _asInt(o['healthLastSyncMs']) ?? 0,
       wearLastSyncMs: _asInt(o['wearLastSyncMs']) ?? 0,
       premiumSource: _asText(o['premiumSource'], ''),
+      premiumExpiresAt: _asInt(o['premiumExpiresAt']) ?? 0,
+      ownerUid: _asText(o['ownerUid'], ''),
+      localLocked: o['localLocked'] == true,
       haptics: o['haptics'] != false,
       dialFinish: _asText(o['dialFinish'], 'obsidian'),
       rhythmSeen: _asInt(o['rhythmSeen']) ?? 0,

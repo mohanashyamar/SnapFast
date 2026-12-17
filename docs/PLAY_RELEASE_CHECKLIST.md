@@ -92,7 +92,7 @@ https://support.google.com/googleplay/android-developer/answer/9866151
 3. Authentication: enable the **Anonymous** provider.
 4. Put `FIREBASE_APP_ID`, `FIREBASE_API_KEY` and `FIREBASE_PROJECT_ID` in `local.properties` (never commit them). Then rebuild. With these blank, Firebase stays off.
 5. Debug builds print an App Check debug token in logcat. Add it under App Check → Manage debug tokens.
-6. Staging server: use `server/appcheck.js` with `firebase-admin` (`appCheck().verifyToken`, `auth().verifyIdToken`). Requests without valid tokens get a 401 (tested in `server/appcheck.test.js`). That helper is not connected to the vision Worker. See section 12. Do not turn on `APP_CHECK_MODE=enforce` and describe it as Play Integrity verification.
+6. The vision Worker verifies Firebase App Check and Auth ID tokens itself. Production wrangler is `APP_CHECK_MODE=enforce` and `APP_CHECK_VERIFY=true`. Set `FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_NUMBER`, then redeploy. See section 12.
 
 ## 11. Before you invite testers
 - [ ] Clinician to confirm the gentle-mode fast cap (placeholder: 14 h; see docs/SAFETY.md).
@@ -111,4 +111,4 @@ The Worker in `proxy/vision/` is production-shaped and is not live. No hostname 
 - [ ] `npm run deploy` from `proxy/vision` (`wrangler deploy --env production`). Copy the hostname Wrangler prints.
 - [ ] `curl -sS "https://<that-hostname>/health?ready=1"` shows `"ready": true`. `app_check_verified` will still be false.
 - [ ] Set `NUTRITION_API_URL` to `https://<that-hostname>` for the release build. Leave `NUTRITION_API_KEY` unset. The release build clears it anyway. A blank URL fails closed: the app says analysis is unavailable and does not invent a meal.
-- [ ] **App Check is not verified.** Firebase is still unset (section 10: no cloud resources were created). `APP_CHECK_MODE=staged` is the correct production setting until then: the Worker does not require a token and does not check Play Integrity. `server/appcheck.js` is the intended verifier and is not wired to the Worker. `APP_CHECK_MODE=enforce` only checks that a header is present. Do not tell Play that App Check is on.
+- [ ] **App Check is enforced in the Worker** after `FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_NUMBER` are set and `GET /health` reports `app_check_verified: true`. Do not deploy with `APP_CHECK_MODE=staged`.

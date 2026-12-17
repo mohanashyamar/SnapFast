@@ -27,3 +27,9 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Obfuscated staging release
+        run: flutter build apk --flavor staging --release --obfuscate --split-debug-info=build/app/outputs/symbols
