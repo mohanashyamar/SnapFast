@@ -186,10 +186,16 @@ class _SmoothArcState extends State<_SmoothArc> {
 
   _DialPainter _dialPainter(BuildContext context, double hours) {
     final colors = SnapColors.of(context);
-    final accent = SnapPalette.of(context).fasting;
+    final palette = SnapPalette.of(context);
+    // Obsidian follows the active palette. An earned finish may still tint the bead.
+    final earned = widget.finish.id != 'obsidian';
+    final accent = earned ? Color(widget.finish.bead) : palette.fasting;
     final progress = widget.eating ? widget.arc : accent;
-    final bead = widget.eating ? widget.arc : Color(widget.finish.bead);
-    final ring = widget.eating ? Color.alphaBlend(widget.arc.withValues(alpha: 0.28), colors.card) : Color(widget.finish.track);
+    final bead = widget.eating ? widget.arc : accent;
+    final track = Color.alphaBlend(
+      progress.withValues(alpha: colors.dark ? 0.40 : 0.52),
+      colors.dark ? colors.card : const Color(0xFFFFFFFF),
+    );
     return _DialPainter(
       hours: hours,
       stages: widget.stages,
@@ -198,7 +204,7 @@ class _SmoothArcState extends State<_SmoothArc> {
       arc: progress,
       bead: bead,
       disc: colors.card,
-      track: ring,
+      track: track,
       marker: colors.dark ? colors.label : const Color(0xFF1C2430),
     );
   }
@@ -267,33 +273,43 @@ class _DialPainter extends CustomPainter {
       center,
       well,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color.alphaBlend(bead.withValues(alpha: 0.22), disc), disc],
+        ..shader = RadialGradient(
+          colors: [
+            Color.alphaBlend(bead.withValues(alpha: 0.62), disc),
+            Color.alphaBlend(bead.withValues(alpha: 0.28), disc),
+          ],
         ).createShader(Rect.fromCircle(center: center, radius: well)),
     );
-    canvas.drawCircle(center, well * 0.72, Paint()..color = bead.withValues(alpha: 0.08));
+    canvas.drawCircle(center, well * 0.72, Paint()..color = bead.withValues(alpha: 0.16));
+    canvas.drawCircle(
+      center,
+      radius + 12,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 16
+        ..color = arc.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
     final total = stages.fold<int>(0, (sum, stage) => sum + spanOf(stage));
     final trackPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round
-      ..color = eating ? arc.withValues(alpha: 0.16) : track;
+      ..color = track;
     final glow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 22
+      ..strokeWidth = 26
       ..strokeCap = StrokeCap.round
-      ..color = arc.withValues(alpha: 0.16)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      ..color = arc.withValues(alpha: 0.28)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
     final lit = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
+      ..strokeWidth = 18
       ..strokeCap = StrokeCap.round
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color.lerp(arc, SnapTokens.text, 0.45)!, arc],
+        colors: [Color.lerp(arc, const Color(0xFFFFFFFF), 0.42)!, arc, Color.lerp(arc, const Color(0xFF000000), 0.18)!],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     final rect = Rect.fromCircle(center: center, radius: radius);
     canvas.drawArc(rect, 0, math.pi * 2, false, trackPaint);
@@ -308,7 +324,15 @@ class _DialPainter extends CustomPainter {
     for (final stage in stages) {
       final spot = Offset(center.dx + math.cos(cursor) * radius, center.dy + math.sin(cursor) * radius);
       canvas.drawCircle(spot, 5, Paint()..color = disc);
-      canvas.drawCircle(spot, 2.4, Paint()..color = marker);
+      canvas.drawCircle(
+        spot,
+        5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = marker.withValues(alpha: 0.55),
+      );
+      canvas.drawCircle(spot, 2.2, Paint()..color = marker);
       cursor += (spanOf(stage) / total) * math.pi * 2;
     }
     final angle = -math.pi / 2 + sweep;

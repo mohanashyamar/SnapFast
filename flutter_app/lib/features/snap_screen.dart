@@ -609,7 +609,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       fit: StackFit.expand,
       children: [
         if (camera != null && camera.value.isInitialized) CameraPreview(camera) else const ColoredBox(color: SnapTokens.canvas),
-        if (camera == null || !camera.value.isInitialized) const IgnorePointer(child: Center(child: SnapMark(size: 168))),
+        if (camera == null || !camera.value.isInitialized) const IgnorePointer(child: Center(child: ShutterMark(size: 168))),
         const IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -810,7 +810,9 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
 }
 
 bool snapNoticeIsCalm(String message) {
-  return message == 'Free scans are used for today.' ||
+  return message == 'Logged.' ||
+      message.endsWith('ready to log.') ||
+      message == 'Free scans are used for today.' ||
       message == 'Allow meal analysis in Me before snapping.' ||
       message == 'No product for that barcode.' ||
       message == 'Nothing matched.' ||

@@ -113,16 +113,15 @@ class _PulsePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.shortestSide * 0.3;
-    
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [color, color.withValues(alpha: 0)],
-        stops: const [0.5, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-    
-    canvas.drawCircle(center, radius, paint);
+    final paint = Paint()..color = color;
+    final width = size.width;
+    for (var i = 0; i < 3; i++) {
+      final bar = RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, i * (size.height / 3), width * (1 - i * 0.18), size.height / 4.2),
+        const Radius.circular(8),
+      );
+      canvas.drawRRect(bar, paint);
+    }
   }
 
   @override

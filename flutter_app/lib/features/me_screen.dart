@@ -34,10 +34,10 @@ class MeScreen extends ConsumerWidget {
       listenable: hub,
       builder: (context, _) => FScaffold(
         header: const FHeader(title: Text('Me')),
-        child: ListView(
+        child: PageWash(child: ListView(
           physics: SnapScroll.physics,
           scrollCacheExtent: const ScrollCacheExtent.pixels(700),
-          padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.bottom),
+          padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapInsets.scrollBottom(context)),
           children: [
             MeNotice(hub.notice),
             HairlineCard(
@@ -47,7 +47,7 @@ class MeScreen extends ConsumerWidget {
                 children: [
                   Text(
                     calm ? 'SnapFast · a quiet rhythm' : 'SnapFast · $protocol · ${meClock(settings.eatingStartMinute)}',
-                    style: calm ? SnapType.body : SnapType.figures(SnapType.body),
+                    style: calm ? SnapType.body : SnapType.figures(SnapType.sectionTitle),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -59,7 +59,7 @@ class MeScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Account', key: Key('me-account')),
             SnapNavRow(
               icon: FLucideIcons.user,
@@ -73,6 +73,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: settings.premium ? 'Pro is on' : 'Monthly and yearly plans',
               onTap: () => context.go('/me/pro'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Body', key: Key('me-body')),
             SnapNavRow(
               icon: FLucideIcons.timer,
@@ -122,6 +123,7 @@ class MeScreen extends ConsumerWidget {
               subtitle: MeasureCopy.hub,
               onTap: () => context.go('/me/measures'),
             ),
+            const SizedBox(height: SnapSpace.s8),
             const MicroLabel('Extras', key: Key('me-extras')),
             SnapNavRow(
               icon: FLucideIcons.messageCircle,
@@ -191,7 +193,7 @@ class MeScreen extends ConsumerWidget {
               onTap: () => context.go('/me/credits'),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

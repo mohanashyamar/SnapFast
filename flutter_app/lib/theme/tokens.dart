@@ -119,9 +119,9 @@ class SnapType {
   static const bodyFace = 'Outfit';
   static const fallback = [bodyFace, 'packages/forui/Inter'];
 
-  static const displayTimer = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 52, fontWeight: FontWeight.w600, height: 1.02, fontFeatures: [FontFeature.tabularFigures()]);
-  static const stageTitle = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 26, fontWeight: FontWeight.w600, height: 1.15);
-  static const sectionTitle = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 18, fontWeight: FontWeight.w600);
+  static const displayTimer = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 64, fontWeight: FontWeight.w600, height: 1.02, letterSpacing: -1.4, fontFeatures: [FontFeature.tabularFigures()]);
+  static const stageTitle = TextStyle(fontFamily: displayFace, fontFamilyFallback: fallback, fontSize: 26, fontWeight: FontWeight.w600, height: 1.15, letterSpacing: -0.4);
+  static const sectionTitle = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.3, height: 1.25);
   static const body = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 15, height: 1.35);
   static const value = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 16, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()]);
   static const label = TextStyle(fontFamily: bodyFace, fontFamilyFallback: fallback, fontSize: 12, height: 1.3);
@@ -162,8 +162,18 @@ class SnapIcon {
 class SnapInsets {
   const SnapInsets._();
 
+  /// Raised camera overlap (22) plus the tab row (64).
+  static const nav = 86.0;
+
   /// Clears the raised Snap control and the tab bar on every main tab.
-  static const bottom = 120.0;
+  static const bottom = 128.0;
+
+  /// Nav height plus the system gesture inset, so the last card can scroll clear.
+  static double scrollBottom(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context).bottom;
+    final pad = nav + safe + SnapSpace.s6;
+    return pad > bottom ? pad : bottom.toDouble();
+  }
 }
 
 class SnapScroll {

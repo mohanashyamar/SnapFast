@@ -238,6 +238,8 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    // A drag that ends on a button leaves Forui's short press timer.
+    await tester.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.calorieTarget, greaterThan(1200));

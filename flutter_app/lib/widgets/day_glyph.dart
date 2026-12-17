@@ -36,7 +36,7 @@ class DayGlyph extends StatelessWidget {
         today: today,
         fasted: SnapPalette.of(context).fasting,
         slate: slate,
-        quiet: SnapColors.of(context).hairline,
+        quiet: SnapColors.of(context).label,
         todayInk: SnapColors.of(context).text,
       ),
     );
@@ -70,8 +70,8 @@ class DayMarkPainter extends CustomPainter {
         radius - 0.8,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = todayInk,
+        ..strokeWidth = 2.2
+        ..color = fasted,
       );
     }
     final inner = radius - (today ? 3.4 : 1.2);
@@ -110,7 +110,7 @@ class DayMarkPainter extends CustomPainter {
       ),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
+        ..strokeWidth = 1.8
         ..color = ink,
     );
   }

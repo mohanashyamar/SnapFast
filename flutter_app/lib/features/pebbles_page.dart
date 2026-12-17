@@ -31,7 +31,7 @@ class PebblesPage extends ConsumerWidget {
           Text(
             earned.isEmpty ? 'Pebbles wait here. They stay once earned.' : (calm ? 'A few are yours.' : '${earned.where((id) => PebbleBook.byId(id) != null).length} of ${PebbleBook.all.length}'),
             key: const Key('pebble-count'),
-            style: calm ? SnapType.caption.copyWith(color: colors.label) : SnapType.figures(SnapType.caption.copyWith(color: colors.label)),
+            style: calm ? SnapType.caption.copyWith(color: colors.label) : SnapType.figures(SnapType.sectionTitle.copyWith(color: colors.text)),
           ),
           const SizedBox(height: SnapSpace.s4),
           BadgeShelf(earned: earned, calm: calm, haptics: settings.haptics),
