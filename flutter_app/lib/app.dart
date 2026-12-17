@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'debug_log.dart';
+import 'platform/health_sync_service.dart';
 import 'platform/host.dart';
 import 'platform/ios_surface.dart';
 import 'platform/wallpaper.dart';
@@ -19,6 +20,7 @@ class SnapFastApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(healthLogBindingProvider);
     final router = ref.watch(routerProvider);
     final themeName = ref.watch(settingsProvider.select((s) => s.theme));
     final paletteId = ref.watch(settingsProvider.select((s) => s.palette));

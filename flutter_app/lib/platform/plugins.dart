@@ -12,11 +12,11 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../debug_log.dart';
 import '../domain/alarm_policy.dart';
-import '../domain/day.dart';
 import '../domain/platform_guidance.dart';
 import '../domain/surface_copy.dart';
 import 'billing.dart';
 import 'health_sync.dart';
+import 'health_window.dart';
 import 'notification_gateway.dart';
 import 'reminders.dart';
 import 'wear.dart';
@@ -132,8 +132,9 @@ class PluginNotificationGateway implements NotificationGateway {
 class PluginHealthGateway implements HealthGateway {
   final Health _health = Health();
   var _ready = false;
+  var _zoneReady = false;
 
-  static const _types = [HealthDataType.NUTRITION, HealthDataType.WATER, HealthDataType.WEIGHT];
+  static const _shareKinds = {'meal', 'water', 'weightWrite', 'weightRead'};
 
   Future<void> _ensure() async {
     if (_ready) return;
@@ -152,16 +153,67 @@ class PluginHealthGateway implements HealthGateway {
       return const HealthAvailability(ready: true, installed: true, note: 'Health Connect is ready.');
     }
     if (status == HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired) {
-      return const HealthAvailability(ready: false, installed: false, note: PlatformGuidance.healthNeedsUpdate);
+      return const HealthAvailability(ready: false, installed: false, canInstall: true, note: PlatformGuidance.healthNeedsUpdate);
     }
     return const HealthAvailability(ready: false, installed: false, note: PlatformGuidance.healthMissing);
   }
 
   @override
-  Future<bool> connect() async {
+  Future<bool> connect() => connectKinds(_shareKinds);
+
+  @override
+  Future<bool> connectKinds(Set<String> kinds) async {
     await _ensure();
-    final access = List<HealthDataAccess>.filled(_types.length, HealthDataAccess.READ_WRITE);
-    return _health.requestAuthorization(_types, permissions: access);
+    final types = <HealthDataType>[];
+    final access = <HealthDataAccess>[];
+    if (kinds.contains('meal')) {
+      types.add(HealthDataType.NUTRITION);
+      access.add(HealthDataAccess.WRITE);
+    }
+    if (kinds.contains('water')) {
+      types.add(HealthDataType.WATER);
+      access.add(HealthDataAccess.WRITE);
+    }
+    if (kinds.contains('weightWrite') && kinds.contains('weightRead')) {
+      types.add(HealthDataType.WEIGHT);
+      access.add(HealthDataAccess.READ_WRITE);
+    } else if (kinds.contains('weightWrite')) {
+      types.add(HealthDataType.WEIGHT);
+      access.add(HealthDataAccess.WRITE);
+    } else if (kinds.contains('weightRead')) {
+      types.add(HealthDataType.WEIGHT);
+      access.add(HealthDataAccess.READ);
+    }
+    if (types.isEmpty) return false;
+    try {
+      final asked = await _health.requestAuthorization(types, permissions: access);
+      if (!asked) return false;
+    } on PlatformException {
+      return false;
+    }
+    final held = await accessFor(kinds);
+    return held.missing.length < kinds.length;
+  }
+
+  @override
+  Future<HealthAccess> accessFor(Set<String> kinds) async {
+    await _ensure();
+    final missing = <String>{};
+    Future<void> check(String kind, HealthDataType type, HealthDataAccess perm) async {
+      if (!kinds.contains(kind)) return;
+      try {
+        final held = await _health.hasPermissions([type], permissions: [perm]);
+        if (held == false) missing.add(kind);
+      } on PlatformException {
+        missing.add(kind);
+      }
+    }
+
+    await check('meal', HealthDataType.NUTRITION, HealthDataAccess.WRITE);
+    await check('water', HealthDataType.WATER, HealthDataAccess.WRITE);
+    await check('weightWrite', HealthDataType.WEIGHT, HealthDataAccess.WRITE);
+    await check('weightRead', HealthDataType.WEIGHT, HealthDataAccess.READ);
+    return HealthAccess(missing: missing);
   }
 
   @override
@@ -171,22 +223,43 @@ class PluginHealthGateway implements HealthGateway {
   }
 
   @override
+  Future<void> install() async {
+    if (!Platform.isAndroid) return;
+    await _ensure();
+    await _health.installHealthConnect();
+  }
+
+  @override
   Future<int> push(List<HealthRecord> rows) async {
     await _ensure();
     var wrote = 0;
     for (final row in rows) {
-      final start = DateTime.fromMillisecondsSinceEpoch(row.atMs);
-      final end = start.add(const Duration(minutes: 1));
-      final ok = switch (row.kind) {
+      if (await _write(row)) wrote++;
+    }
+    return wrote;
+  }
+
+  Future<bool> _write(HealthRecord row) async {
+    final start = DateTime.fromMillisecondsSinceEpoch(row.atMs);
+    final end = start.add(const Duration(minutes: 1));
+    final clientId = row.clientId.isEmpty ? null : row.clientId;
+    final version = clientId == null ? null : row.version.toDouble();
+    try {
+      return switch (row.kind) {
         'meal' => await _health.writeMeal(
             mealType: MealType.UNKNOWN,
             startTime: start,
             endTime: end,
             name: row.name,
             caloriesConsumed: row.kcal,
-            carbohydrates: row.carbs,
-            protein: row.protein,
-            fatTotal: row.fat,
+            carbohydrates: row.carbs > 0 ? row.carbs : null,
+            protein: row.protein > 0 ? row.protein : null,
+            fatTotal: row.fat > 0 ? row.fat : null,
+            fiber: row.fiber > 0 ? row.fiber : null,
+            sugar: row.sugar > 0 ? row.sugar : null,
+            sodium: row.sodiumMg > 0 ? row.sodiumMg / 1000 : null,
+            clientRecordId: clientId,
+            clientRecordVersion: version,
             recordingMethod: RecordingMethod.manual,
           ),
         'water' => await _health.writeHealthData(
@@ -194,35 +267,131 @@ class PluginHealthGateway implements HealthGateway {
             type: HealthDataType.WATER,
             startTime: start,
             endTime: end,
+            clientRecordId: clientId,
+            clientRecordVersion: version,
             recordingMethod: RecordingMethod.manual,
           ),
         'weight' => await _health.writeHealthData(
             value: row.kg,
             type: HealthDataType.WEIGHT,
             startTime: start,
+            clientRecordId: clientId,
+            clientRecordVersion: version,
             recordingMethod: RecordingMethod.manual,
           ),
         _ => false,
       };
-      if (ok) wrote++;
+    } on HealthPlatformException catch (error) {
+      throw HealthWriteException(retryable: error.isRetryable);
+    } on PlatformException catch (error) {
+      final code = error.code.toUpperCase();
+      final retry = code.contains('UNAVAILABLE') || code.contains('RATE') || code.contains('LOCKED');
+      throw HealthWriteException(retryable: retry);
     }
-    return wrote;
   }
 
   @override
   Future<List<HealthRecord>> pull() async {
     await _ensure();
-    final now = DateTime.now();
-    final points = await _health.getHealthDataFromTypes(
-      types: _types,
-      startTime: DayKey.shift(now, -30),
-      endTime: now,
-    );
+    final points = await _read([HealthDataType.WEIGHT], 30);
     return [for (final point in points) ?_record(point)];
+  }
+
+  @override
+  Future<List<HealthRecord>> ownWrites() async {
+    await _ensure();
+    const types = [HealthDataType.NUTRITION, HealthDataType.WATER, HealthDataType.WEIGHT];
+    try {
+      final points = await _read(types, 365);
+      return [for (final point in points) ?_record(point)];
+    } on HealthPlatformException {
+      try {
+        final points = await _read(types, 30);
+        return [for (final point in points) ?_record(point)];
+      } catch (_) {
+        throw const HealthWriteException(retryable: true);
+      }
+    } on PlatformException {
+      throw const HealthWriteException(retryable: true);
+    }
+  }
+
+  Future<List<HealthDataPoint>> _read(List<HealthDataType> types, int days) async {
+    final zone = await _deviceZone();
+    final now = DateTime.now();
+    return _health.getHealthDataFromTypes(
+      types: types,
+      startTime: healthReadStart(zone, now, days: days),
+      endTime: now.add(const Duration(minutes: 1)),
+    );
+  }
+
+  Future<tz.Location> _deviceZone() async {
+    if (_zoneReady) return tz.local;
+    tzdata.initializeTimeZones();
+    try {
+      final info = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(info.identifier));
+    } catch (error) {
+      debugNote('health zone', error);
+    }
+    _zoneReady = true;
+    return tz.local;
+  }
+
+  @override
+  Future<int> deleteShared() async {
+    await _ensure();
+    final start = DateTime(2020);
+    final end = DateTime.now().add(const Duration(days: 1));
+    var removed = 0;
+    for (final type in [HealthDataType.NUTRITION, HealthDataType.WATER, HealthDataType.WEIGHT]) {
+      try {
+        if (await _health.delete(type: type, startTime: start, endTime: end)) removed++;
+      } on PlatformException {
+        continue;
+      }
+    }
+    return removed;
+  }
+
+  @override
+  Future<bool> deleteClient({required String kind, required String clientId, String uuid = '', int atMs = 0}) async {
+    await _ensure();
+    final type = switch (kind) {
+      'meal' => HealthDataType.NUTRITION,
+      'water' => HealthDataType.WATER,
+      'weight' => HealthDataType.WEIGHT,
+      _ => null,
+    };
+    if (type == null) return false;
+    if (uuid.isNotEmpty) {
+      try {
+        if (await _health.deleteByUUID(uuid: uuid, type: type)) return true;
+      } on PlatformException {
+        // The time range below still removes this app's row.
+      }
+    }
+    if (clientId.isNotEmpty) {
+      try {
+        if (await _health.deleteByClientRecordId(dataTypeKey: type, clientRecordId: clientId)) return true;
+      } on PlatformException {
+        // HealthKit meals ignore client ids. The time range is the fallback.
+      }
+    }
+    if (atMs <= 0) return false;
+    final start = DateTime.fromMillisecondsSinceEpoch(atMs);
+    try {
+      return await _health.delete(type: type, startTime: start, endTime: start.add(const Duration(minutes: 1)));
+    } on PlatformException {
+      return false;
+    }
   }
 
   HealthRecord? _record(HealthDataPoint point) {
     final at = point.dateFrom.millisecondsSinceEpoch;
+    final origin = point.sourceId.isNotEmpty ? point.sourceId : point.sourceName;
+    final clientId = _clientId(point);
     if (point.type == HealthDataType.NUTRITION && point.value is NutritionHealthValue) {
       final value = point.value as NutritionHealthValue;
       return HealthRecord(
@@ -233,18 +402,30 @@ class PluginHealthGateway implements HealthGateway {
         protein: value.protein ?? 0,
         carbs: value.carbs ?? 0,
         fat: value.fat ?? 0,
-        origin: point.sourceId,
+        fiber: value.fiber ?? 0,
+        sugar: value.sugar ?? 0,
+        sodiumMg: (value.sodium ?? 0) * 1000,
+        origin: origin,
+        clientId: clientId,
+        uuid: point.uuid,
       );
     }
     if (point.value is! NumericHealthValue) return null;
     final number = (point.value as NumericHealthValue).numericValue.toDouble();
     if (point.type == HealthDataType.WATER) {
-      return HealthRecord(kind: 'water', atMs: at, ml: (number * 1000).round(), origin: point.sourceId);
+      return HealthRecord(kind: 'water', atMs: at, ml: (number * 1000).round(), origin: origin, clientId: clientId, uuid: point.uuid);
     }
     if (point.type == HealthDataType.WEIGHT) {
-      return HealthRecord(kind: 'weight', atMs: at, kg: number, origin: point.sourceId);
+      return HealthRecord(kind: 'weight', atMs: at, kg: number, origin: origin, clientId: clientId, uuid: point.uuid);
     }
     return null;
+  }
+
+  String _clientId(HealthDataPoint point) {
+    final meta = point.metadata;
+    if (meta == null) return '';
+    final raw = meta['clientRecordId'] ?? meta['HKMetadataKeySyncIdentifier'];
+    return raw is String ? raw : '';
   }
 }
 

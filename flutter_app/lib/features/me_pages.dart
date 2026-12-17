@@ -31,6 +31,7 @@ import '../widgets/chrome.dart';
 import '../widgets/fast_import_sheet.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
+import 'health_devices_body.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
 
@@ -1206,35 +1207,17 @@ class DevicesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hub = ref.watch(meHubProvider);
-    final settings = ref.watch(settingsProvider);
     return ListenableBuilder(
       listenable: hub,
-      builder: (context, _) => MePage(
-        title: 'Health & Wear OS',
-        children: [
-          MeNotice(hub.notice),
-          Text(settings.healthSync ? PlatformGuidance.healthReady : PlatformGuidance.healthDisconnected, style: SnapType.body),
-          if (settings.healthLastSyncMs > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('Last synced ${meClockMs(settings.healthLastSyncMs)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-            ),
-          const SizedBox(height: 8),
-          FButton(key: const Key('health-connect'), variant: .outline, onPress: hub.connectHealth, child: const Text('Connect')),
-          const SizedBox(height: 8),
-          FButton(key: const Key('health-disconnect'), variant: .outline, onPress: hub.disconnectHealth, child: const Text('Disconnect')),
-          const SizedBox(height: 8),
-          FButton(key: const Key('health-sync'), onPress: hub.syncHealth, child: const Text('Sync now')),
-          const SizedBox(height: 16),
-          Text(hub.wear.label, style: const TextStyle(fontSize: 14)),
-          if (settings.wearLastSyncMs > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('Last synced ${meClockMs(settings.wearLastSyncMs)}', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-            ),
-          const SizedBox(height: 8),
-          FButton(key: const Key('wear-sync'), variant: .outline, onPress: hub.syncWear, child: const Text('Sync watch now')),
-        ],
+      builder: (context, _) => RepaintBoundary(
+        key: const Key('health-settings-shot'),
+        child: MePage(
+          title: 'Health & Wear OS',
+          children: [
+            MeNotice(hub.notice),
+            const HealthDevicesBody(),
+          ],
+        ),
       ),
     );
   }

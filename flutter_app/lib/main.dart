@@ -9,6 +9,7 @@ import 'boot.dart';
 import 'data/db.dart';
 import 'data/settings.dart';
 import 'debug_log.dart';
+import 'platform/health_share_store.dart';
 import 'state/providers.dart';
 import 'widgets/log_gate.dart';
 import 'widgets/snap_guard.dart';
@@ -34,7 +35,10 @@ void main() {
         opening: opening,
         onFrame: () => unawaited(AppBoot.deferred(settings)),
         ready: (db) => ProviderScope(
-          overrides: [dbProvider.overrideWithValue(db)],
+          overrides: [
+            dbProvider.overrideWithValue(db),
+            healthShareStoreProvider.overrideWithValue(PrefsHealthShareStore(prefs)),
+          ],
           child: const SnapFastApp(),
         ),
       ),
