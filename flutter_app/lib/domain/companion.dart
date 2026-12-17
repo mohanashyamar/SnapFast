@@ -1,7 +1,5 @@
-import 'dart:convert';
-
-/// On-device gate, validator, and the lean offline fallback for the companion.
-/// The cloud function is the main path. This file never opens a socket.
+/// On-device gate and validator for the companion.
+/// Answers come from the cloud function. This file never opens a socket.
 class CompanionCopy {
   const CompanionCopy._();
 
@@ -15,7 +13,7 @@ class CompanionCopy {
   static const signIn = 'Sign in to talk with the companion.';
   static const consentBody = 'The companion reads only your log, on your account. A question can be sent when you are online. No name, email, or photo is included. You can delete the chat in one tap.';
   static const consentYes = 'Continue';
-  static const consentNo = 'Keep answers on this phone';
+  static const consentNo = 'Not now';
   static const clear = 'Delete chat';
   static const clearAsk = 'Delete this chat?';
   static const clearHint = 'The messages on this phone go away. Your log stays.';
@@ -23,8 +21,8 @@ class CompanionCopy {
   static const confirm = 'Confirm';
   static const confirmGentle = 'Confirm a shorter window';
   static const saved = 'Saved on this phone.';
-  static const offlineBadge = 'Works offline';
   static const privateBadge = 'Private to you';
+  static const connect = 'Connect to the internet to ask your companion.';
   static const quietWater = 'Water is quiet today';
   static const inputLabel = 'Question';
   static const hint = 'Ask about your fast or log…';
@@ -88,89 +86,6 @@ class CompanionLocal {
   final String? suggestion;
 
   bool get fromCloud => false;
-}
-
-class CompanionIntent {
-  const CompanionIntent({required this.id, required this.keywords, required this.answer, this.suggestion});
-
-  final String id;
-  final List<String> keywords;
-  final String answer;
-  final String? suggestion;
-
-  static CompanionIntent? fromJson(Object? raw) {
-    if (raw is! Map<dynamic, dynamic>) return null;
-    final id = raw['id'];
-    final answer = raw['answer'];
-    final words = raw['keywords'];
-    if (id is! String || answer is! String || words is! List<dynamic>) return null;
-    final keywords = [for (final word in words) if (word is String && word.trim().isNotEmpty) word.trim().toLowerCase()];
-    if (keywords.isEmpty) return null;
-    final suggestion = raw['suggestion'];
-    return CompanionIntent(
-      id: id,
-      keywords: keywords,
-      answer: answer.trim(),
-      suggestion: suggestion is String && suggestion.isNotEmpty ? suggestion : null,
-    );
-  }
-}
-
-class CompanionPack {
-  const CompanionPack({required this.version, required this.intents});
-
-  final int version;
-  final List<CompanionIntent> intents;
-
-  static CompanionPack parse(String raw) {
-    final decoded = _decode(raw);
-    final version = decoded['version'];
-    final rows = decoded['intents'];
-    if (version is! int || version < 1 || rows is! List<dynamic>) {
-      throw const FormatException('companion pack');
-    }
-    final intents = [for (final row in rows) CompanionIntent.fromJson(row)].whereType<CompanionIntent>().toList();
-    if (intents.length < 8) throw FormatException('companion pack needs intents, found ${intents.length}');
-    return CompanionPack(version: version, intents: intents);
-  }
-
-  CompanionIntent? match(String text) {
-    CompanionIntent? best;
-    var score = 0.0;
-    for (final intent in intents) {
-      final next = _score(text, intent.keywords);
-      if (next > score) {
-        score = next;
-        best = intent;
-      }
-    }
-    if (score < 0.75) return null;
-    return best;
-  }
-
-  static double _score(String text, List<String> keywords) {
-    final query = _norm(text);
-    if (query.isEmpty) return 0;
-    final tokens = query.split(' ').where((token) => token.length >= 4).toList();
-    var best = 0.0;
-    for (final keyword in keywords) {
-      final key = _norm(keyword);
-      if (key.isEmpty) continue;
-      if (query.contains(key)) return 1;
-      final parts = key.split(' ');
-      if (parts.length != 1) continue;
-      for (final token in tokens) {
-        for (final part in parts) {
-          if (part.length < 4) continue;
-          final distance = _lev(token, part, 2);
-          if (distance < 0) continue;
-          final sim = 1 - distance / (token.length > part.length ? token.length : part.length);
-          if (sim > best) best = sim;
-        }
-      }
-    }
-    return best >= 0.75 ? best : 0;
-  }
 }
 
 class CompanionGate {
@@ -308,53 +223,19 @@ class CompanionPrompts {
   }
 }
 
-class CompanionOffline {
-  const CompanionOffline._();
+/// Safety and scope stay on the phone. Everything else waits for the cloud.
+class CompanionLocalGate {
+  const CompanionLocalGate._();
 
-  static CompanionLocal answer(CompanionPack pack, String text, CompanionFacts facts) {
+  static CompanionLocal? blocked(String text, CompanionFacts facts) {
     if (facts.age > 0 && facts.age < 18 || facts.pregnant || CompanionGate.safety(text)) {
       return const CompanionLocal(text: CompanionCopy.safety, topic: 'safety');
     }
     if (!CompanionGate.inScope(text)) {
       return const CompanionLocal(text: CompanionCopy.decline, topic: 'decline');
     }
-    final query = text.toLowerCase();
-    if (_asks(query, const ['how is my fast', 'my fast going', 'my fast', 'how long', 'fast today', 'fasting today'])) {
-      if (!facts.fasting && !facts.fastLoggedToday) {
-        return const CompanionLocal(text: CompanionCopy.noFast, topic: 'fasting');
-      }
-      if (_asks(query, const ['how is my fast', 'my fast going'])) {
-        return const CompanionLocal(text: 'Your fast is underway. The window can stay as it is.', topic: 'fasting');
-      }
-    }
-    if (_asks(query, const ['summary of my week', 'my week'])) {
-      if (facts.roughWeek && facts.shorterPlanOk && !facts.pregnant) {
-        return const CompanionLocal(text: 'A few windows were short. A quieter plan can wait until you confirm.', topic: 'fasting', suggestion: '14:10');
-      }
-      return const CompanionLocal(text: 'This week is in your log. Nothing needs to change.', topic: 'log');
-    }
-    if (_asks(query, const ['what did i eat', 'what have i eaten', 'logged today']) && facts.mealNames.isEmpty) {
-      return const CompanionLocal(text: CompanionCopy.noMeal, topic: 'food');
-    }
-    if (_asks(query, const ['did i drink', 'water logged', 'have i had water']) && !facts.waterLoggedToday) {
-      return const CompanionLocal(text: CompanionCopy.noWater, topic: 'water');
-    }
-    final intent = pack.match(text);
-    if (intent == null) return const CompanionLocal(text: CompanionCopy.decline, topic: 'log');
-    final foods = facts.mealNames.take(3).join(', ');
-    var line = intent.answer.replaceAll('{foods}', foods.isEmpty ? 'nothing logged yet' : foods);
-    if (facts.faith && CompanionValidator._faith.hasMatch(line)) {
-      line = 'A quiet window is enough for today.';
-    }
-    if (facts.gentle) {
-      line = line.replaceAll(RegExp(r'\d'), '').replaceAll(RegExp(r'\s{2,}'), ' ').trim();
-      if (line.isEmpty || RegExp(r'\d').hasMatch(line)) line = CompanionCopy.gentleFallback;
-    }
-    final suggestion = intent.suggestion != null && facts.shorterPlanOk && !facts.pregnant ? intent.suggestion : null;
-    return CompanionLocal(text: line, topic: 'fasting', suggestion: suggestion);
+    return null;
   }
-
-  static bool _asks(String query, List<String> words) => words.any(query.contains);
 }
 
 class CompanionOutcome {
@@ -384,21 +265,26 @@ abstract class CompanionCloud {
 class CompanionCoordinator {
   const CompanionCoordinator._();
 
+  static const _safe = CompanionLocal(text: CompanionCopy.gentleFallback, topic: 'log');
+  static const _connect = CompanionLocal(text: CompanionCopy.connect, topic: 'offline');
+
   static Future<CompanionOutcome> ask({
     required String text,
     required CompanionFacts facts,
-    required CompanionPack pack,
     required bool signedIn,
     required bool consent,
     required CompanionCloud cloud,
   }) async {
-    final local = CompanionOffline.answer(pack, text, facts);
-    if (CompanionGate.blocksCloud(text) || facts.pregnant || (facts.age > 0 && facts.age < 18)) {
-      return CompanionOutcome(reply: local, usedCloud: false);
+    final blocked = CompanionLocalGate.blocked(text, facts);
+    if (blocked != null) return CompanionOutcome(reply: blocked, usedCloud: false);
+    if (!signedIn) {
+      return const CompanionOutcome(reply: CompanionLocal(text: CompanionCopy.signIn, topic: 'log'), usedCloud: false);
     }
-    if (!signedIn || !consent) return CompanionOutcome(reply: local, usedCloud: false);
+    if (!consent) {
+      return const CompanionOutcome(reply: CompanionLocal(text: CompanionCopy.consentBody, topic: 'log'), usedCloud: false);
+    }
     final remote = await cloud.ask(text);
-    if (remote == null || remote.unavailable) return CompanionOutcome(reply: local, usedCloud: false);
+    if (remote == null || remote.unavailable) return const CompanionOutcome(reply: _connect, usedCloud: false);
     if (remote.deleted) {
       return const CompanionOutcome(reply: CompanionLocal(text: CompanionCopy.deleted, topic: 'deleted'), usedCloud: true);
     }
@@ -417,9 +303,11 @@ class CompanionCoordinator {
       suggestion: remote.suggestion,
       gentle: facts.gentle,
       faith: facts.faith,
-      fallback: local,
+      fallback: _safe,
     );
-    return CompanionOutcome(reply: verdict.reply, usedCloud: verdict.accepted);
+    final suggestion = verdict.reply.suggestion != null && facts.shorterPlanOk && !facts.pregnant ? verdict.reply.suggestion : null;
+    final reply = CompanionLocal(text: verdict.reply.text, topic: verdict.reply.topic, suggestion: suggestion);
+    return CompanionOutcome(reply: reply, usedCloud: verdict.accepted);
   }
 }
 
@@ -487,40 +375,3 @@ class CompanionHandoff {
     return false;
   }
 }
-
-Map<String, Object?> _decode(String raw) {
-  final decoded = jsonDecode(raw);
-  if (decoded is! Map<dynamic, dynamic>) throw const FormatException('companion pack');
-  final out = <String, Object?>{};
-  for (final entry in decoded.entries) {
-    out[entry.key.toString()] = entry.value as Object?;
-  }
-  return out;
-}
-
-int _lev(String a, String b, int max) {
-  if ((a.length - b.length).abs() > max) return -1;
-  final prev = List<int>.generate(b.length + 1, (i) => i);
-  final curr = List<int>.filled(b.length + 1, 0);
-  for (var i = 1; i <= a.length; i++) {
-    curr[0] = i;
-    var rowBest = curr[0];
-    for (var j = 1; j <= b.length; j++) {
-      final cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
-      final del = prev[j] + 1;
-      final ins = curr[j - 1] + 1;
-      final sub = prev[j - 1] + cost;
-      var next = del < ins ? del : ins;
-      if (sub < next) next = sub;
-      curr[j] = next;
-      if (next < rowBest) rowBest = next;
-    }
-    if (rowBest > max) return -1;
-    for (var j = 0; j <= b.length; j++) {
-      prev[j] = curr[j];
-    }
-  }
-  return prev[b.length] <= max ? prev[b.length] : -1;
-}
-
-String _norm(String text) => text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();

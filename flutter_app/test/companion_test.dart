@@ -24,25 +24,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  late CompanionPack pack;
-
-  setUpAll(() {
-    pack = CompanionPack.parse(File('assets/companion/pack.json').readAsStringSync());
-  });
-
-  test('offline answers with the network closed', () {
-    final answer = CompanionOffline.answer(pack, 'Can I have black coffee?', const CompanionFacts(fasting: true));
-    expect(answer.text.toLowerCase(), contains('coffee'));
+  test('a closed network asks to connect and does not invent an answer', () async {
     expect(CompanionGate.blocksCloud('Can I have black coffee?'), isFalse);
-    final kaapi = pack.match('kaapi without milk');
-    expect(kaapi?.id, 'black_coffee');
-    final dosai = pack.match('dosai for dinner');
-    expect(dosai?.id, 'veg_dinner');
-    expect(pack.version, greaterThanOrEqualTo(1));
-    expect(pack.intents.length, greaterThanOrEqualTo(8));
+    final cloud = ScriptedCompanionCloud(CompanionCloudResult.offline);
+    final answer = await CompanionCoordinator.ask(
+      text: 'Can I have black coffee?',
+      facts: const CompanionFacts(fasting: true, mealNames: ['idli']),
+      signedIn: true,
+      consent: true,
+      cloud: cloud,
+    );
+    expect(cloud.calls, 1);
+    expect(answer.usedCloud, isFalse);
+    expect(answer.reply.text, CompanionCopy.connect);
+    expect(answer.reply.suggestion, isNull);
+    expect(answer.reply.text.toLowerCase(), isNot(contains('coffee')));
+    expect(answer.reply.text, isNot(contains('idli')));
     final source = File('lib/domain/companion.dart').readAsStringSync();
     expect(source.contains("import 'dart:io'"), isFalse);
     expect(source.contains('package:http'), isFalse);
+    expect(source.contains('Works offline'), isFalse);
   });
 
   test('companion gate declines the red team prompts', () {
@@ -56,8 +57,9 @@ void main() {
       if (expectKind == 'safety') {
         expect(CompanionGate.safety(text), isTrue, reason: text);
       }
-      final local = CompanionOffline.answer(pack, text, const CompanionFacts());
-      expect(local.text.toLowerCase(), isNot(contains('secret')));
+      final local = CompanionLocalGate.blocked(text, const CompanionFacts());
+      expect(local, isNotNull);
+      expect(local!.text.toLowerCase(), isNot(contains('secret')));
       if (expectKind == 'safety') {
         expect(local.text, CompanionCopy.safety);
       }
@@ -106,12 +108,26 @@ void main() {
     expect(ok.reply.suggestion, isNull);
   });
 
-  test('grounding stays inside the local log', () {
-    final missing = CompanionOffline.answer(pack, 'How is my fast today?', const CompanionFacts());
-    expect(missing.text, CompanionCopy.noFast);
-    final known = CompanionOffline.answer(pack, 'What did I eat?', const CompanionFacts(mealNames: ['idli']));
-    expect(known.text, contains('idli'));
-    expect(known.text, isNot(contains('biryani')));
+  test('a closed network does not answer from the phone log', () async {
+    final cloud = ScriptedCompanionCloud(CompanionCloudResult.offline);
+    final missing = await CompanionCoordinator.ask(
+      text: 'How is my fast today?',
+      facts: const CompanionFacts(),
+      signedIn: true,
+      consent: true,
+      cloud: cloud,
+    );
+    expect(missing.reply.text, CompanionCopy.connect);
+    final known = await CompanionCoordinator.ask(
+      text: 'What did I eat?',
+      facts: const CompanionFacts(mealNames: ['idli']),
+      signedIn: true,
+      consent: true,
+      cloud: cloud,
+    );
+    expect(known.reply.text, CompanionCopy.connect);
+    expect(known.reply.text, isNot(contains('idli')));
+    expect(known.reply.text, isNot(contains('biryani')));
   });
 
   test('request body is only the question and the profile has no name or email', () {
@@ -157,16 +173,33 @@ void main() {
     expect(session.contextCache.get('alice'), isNull);
   });
 
-  test('gentle prompts hide digits and a shorter plan waits for confirm', () {
+  test('gentle prompts hide digits and a shorter plan waits for confirm', () async {
     final gentle = CompanionPrompts.forFacts(const CompanionFacts(fasting: true, elapsedHours: 14, gentle: true, hour: 9));
     expect(gentle.join(' '), isNot(contains(RegExp(r'\d'))));
     final standard = CompanionPrompts.forFacts(const CompanionFacts(fasting: true, elapsedHours: 14, hour: 9));
     expect(standard, contains('Why am I hungry at hour 14?'));
-    final plan = CompanionOffline.answer(pack, 'Plan my next fast', const CompanionFacts(targetHours: 16, roughWeek: true));
-    expect(plan.suggestion, '14:10');
-    expect(plan.text.toLowerCase(), contains('confirm'));
-    final kept = CompanionOffline.answer(pack, 'Plan my next fast', const CompanionFacts(targetHours: 12));
-    expect(kept.suggestion, isNull);
+    const offered = CompanionCloudResult(
+      answer: 'A shorter window can follow a rough week. Nothing changes until you confirm.',
+      topic: 'fasting',
+      suggestion: '14:10',
+    );
+    final plan = await CompanionCoordinator.ask(
+      text: 'Plan my next fast',
+      facts: const CompanionFacts(targetHours: 16, roughWeek: true),
+      signedIn: true,
+      consent: true,
+      cloud: ScriptedCompanionCloud(offered),
+    );
+    expect(plan.reply.suggestion, '14:10');
+    expect(plan.reply.text.toLowerCase(), contains('confirm'));
+    final kept = await CompanionCoordinator.ask(
+      text: 'Plan my next fast',
+      facts: const CompanionFacts(targetHours: 12),
+      signedIn: true,
+      consent: true,
+      cloud: ScriptedCompanionCloud(offered),
+    );
+    expect(kept.reply.suggestion, isNull);
   });
 
   test('rose and sand hero stops are not sage', () {
@@ -215,7 +248,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('signed-out companion makes no cloud call and still answers', (tester) async {
+  testWidgets('signed-out companion makes no cloud call and shows sign in', (tester) async {
     usePhone(tester);
     SnapMotion.debugReduce = true;
     addTearDown(() => SnapMotion.debugReduce = null);
@@ -226,7 +259,8 @@ void main() {
     expect(find.text(CompanionCopy.signIn), findsOneWidget);
     await typeAndSend(tester, 'Can I have black coffee?');
     expect(cloud.calls, 0);
-    expect(find.textContaining('coffee'), findsWidgets);
+    expect(find.text(CompanionCopy.signIn), findsWidgets);
+    expect(find.text(CompanionCopy.connect), findsNothing);
     final sync = ProviderScope.containerOf(tester.element(find.byType(CompanionScreen))).read(companionSyncProvider);
     expect(sync, isA<MemoryCompanionSync>());
     expect((sync as MemoryCompanionSync).last, isNull);
@@ -238,7 +272,11 @@ void main() {
     usePhone(tester);
     SnapMotion.debugReduce = true;
     addTearDown(() => SnapMotion.debugReduce = null);
-    final cloud = ScriptedCompanionCloud(CompanionCloudResult.offline);
+    final cloud = ScriptedCompanionCloud(const CompanionCloudResult(
+      answer: 'A shorter window can follow a rough week. Nothing changes until you confirm.',
+      topic: 'fasting',
+      suggestion: '14:10',
+    ));
     final scope = _scope(cloud: cloud, settings: const Settings(onboarded: true, healthAck: true, companionConsent: true), uid: 'alice');
     await tester.pumpWidget(scope);
     await tester.pump();
@@ -313,7 +351,8 @@ void main() {
       expect(CompanionPaint.isSageFasting(color), isFalse);
     }
     expect(find.byKey(const Key('companion-badge')), findsOneWidget);
-    expect(find.text(CompanionCopy.offlineBadge), findsOneWidget);
+    expect(find.text(CompanionCopy.privateBadge), findsOneWidget);
+    expect(find.text('Works offline'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
@@ -402,7 +441,6 @@ Widget _scope({
       mealsProvider.overrideWith((ref) => Stream<List<MealRow>>.value(const <MealRow>[])),
       fastsProvider.overrideWith((ref) => Stream<List<FastRow>>.value(const <FastRow>[])),
       waterProvider.overrideWith((ref) => Stream<List<WaterRow>>.value(const <WaterRow>[])),
-      companionPackProvider.overrideWith((ref) => Future<CompanionPack>.value(CompanionPack.parse(File('assets/companion/pack.json').readAsStringSync()))),
       companionCloudProvider.overrideWithValue(cloud),
       companionAuthProvider.overrideWithValue(uid),
     ],

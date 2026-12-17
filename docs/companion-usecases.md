@@ -21,15 +21,15 @@
 | Pregnant or under 18 skips the model | `safety profile does not call the model` |
 | 150 red-team prompts, no fetch | `red team prompts decline or go to safety with no fetch` |
 | 55 parallel users stay isolated | `55 parallel users stay isolated` |
-| Offline pack, network closed | `offline answers with the network closed` |
+| Closed network asks to connect and invents nothing | `a closed network asks to connect and does not invent an answer` |
 | Red team on the phone gate | `companion gate declines the red team prompts` |
 | Validator | `validator rejects medical claims, off-topic topics, and gentle digits` |
-| Local grounding | `grounding stays inside the local log` |
+| Closed network does not read the phone log | `a closed network does not answer from the phone log` |
 | Body is `{text}` and profile has no name or email | `request body is only the question and the profile has no name or email` |
 | Account switch and uid cache | `account switch clears memory and the cache is keyed by uid` |
 | Gentle prompts and confirm wait | `gentle prompts hide digits and a shorter plan waits for confirm` |
 | Rose and sand are not sage | `rose and sand hero stops are not sage` |
-| Signed out, no cloud call | `signed-out companion makes no cloud call and still answers` |
+| Signed out, no cloud call, sign-in line only | `signed-out companion makes no cloud call and shows sign in` |
 | Confirm only after the tap, and the sync payload has no email or photo | `confirm applies a shorter plan only after the tap` |
 | Decline and gentle digits | `a decline stays on the phone and gentle hides digits` |
 | Rose hero | `rose hero does not paint sage` |

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
   initializeTestEnvironment,
@@ -273,6 +274,8 @@ test('a user cannot read another uid companion data', async () => {
   await assertFails(setDoc(doc(alice, 'users/alice/profile/self'), { ...profile, name: 'Ada', email: 'a@b.c' }));
   await assertFails(setDoc(doc(alice, 'users/alice/quota/companion'), { day: '2026-12-16', count: 0, units: 0 }));
   await assertSucceeds(getDoc(doc(alice, 'users/alice/meals/m1')));
+  await assertFails(setDoc(doc(alice, 'users/alice/companion/t1'), { role: 'companion', text: 'Connect to the internet to ask your companion.' }));
+  assert.equal(rules.includes('Works offline'), false);
 });
 
 test('an anonymous user can write only their own log', async () => {

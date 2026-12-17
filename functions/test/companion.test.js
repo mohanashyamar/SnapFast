@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const companion = require('../companion');
 const { MemDb, requestFor } = require('./memory_db');
@@ -309,4 +311,10 @@ test('safety profile does not call the model', async () => {
   assert.equal(called, 0);
   assert.match(result.answer, /doctor/i);
   assert.equal(/longer fast is the next/.test(result.answer), false);
+});
+
+test('answers come from the model, not a bundled pack', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'companion.js'), 'utf8');
+  assert.equal(source.includes('pack.json'), false);
+  assert.equal(source.includes('Works offline'), false);
 });

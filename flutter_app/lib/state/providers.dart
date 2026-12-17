@@ -143,11 +143,6 @@ class CheckInOffer extends Notifier<String?> {
 
 final checkInOfferProvider = NotifierProvider<CheckInOffer, String?>(CheckInOffer.new);
 
-final companionPackProvider = FutureProvider<CompanionPack>((ref) async {
-  final raw = await rootBundle.loadString('assets/companion/pack.json');
-  return CompanionPack.parse(raw);
-});
-
 final companionSessionProvider = Provider<CompanionSession>((ref) => CompanionSession());
 
 final companionHistoryProvider = Provider<CompanionHistoryStore>((ref) {

@@ -29,7 +29,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   late final FocusNode _focus;
   var _busy = false;
   var _hasText = false;
-  var _cloudBadge = false;
   String? _boundUid;
 
   @override
@@ -160,15 +159,12 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     final history = ref.read(companionHistoryProvider);
     session.switchTo(uid, clearLocal: (previous) => unawaited(history.clear(previous)));
     _boundUid = uid;
-    _cloudBadge = false;
   }
 
   Future<void> _ask(String raw) async {
     final text = raw.trim();
     if (text.isEmpty || _busy) return;
     final settings = ref.read(settingsProvider);
-    final pack = await ref.read(companionPackProvider.future);
-    if (!mounted) return;
     setState(() => _busy = true);
     final uid = ref.read(companionAuthProvider);
     if (uid != null && settings.companionConsent && _maySend(text, settings)) {
@@ -186,7 +182,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
         ref.read(fastsProvider).asData?.value ?? const <FastRow>[],
         ref.read(waterProvider).asData?.value ?? const <WaterRow>[],
       ),
-      pack: pack,
       signedIn: ref.read(companionAuthProvider) != null,
       consent: settings.companionConsent,
       cloud: ref.read(companionCloudProvider),
@@ -203,7 +198,6 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     ));
     setState(() {
       _busy = false;
-      _cloudBadge = outcome.usedCloud;
       _input.clear();
     });
   }
@@ -248,7 +242,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     ref.read(companionSessionProvider).clearTurns();
     await ref.read(companionHistoryProvider).clear(uid);
     if (!mounted) return;
-    setState(() => _cloudBadge = false);
+    setState(() {});
   }
 
   @override
@@ -265,7 +259,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       ref.watch(waterProvider).asData?.value ?? const <WaterRow>[],
     );
     final session = ref.watch(companionSessionProvider);
-    final badge = _cloudBadge ? CompanionCopy.privateBadge : CompanionCopy.offlineBadge;
+    const badge = CompanionCopy.privateBadge;
     final signedOut = uid == null;
     final canClear = !signedOut && settings.companionConsent;
     return FScaffold(
@@ -297,7 +291,7 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
               child: ListView(
                 physics: SnapScroll.physics,
                 children: [
-                  _Hero(badge: badge),
+                  const _Hero(badge: badge),
                   if (facts.waterLow) ...[
                     const SizedBox(height: SnapSpace.s2),
                     Text(CompanionCopy.quietWater, key: const Key('companion-quiet'), style: SnapType.caption.copyWith(color: const Color(0xFF6B7785))),

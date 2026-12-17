@@ -12,10 +12,10 @@ The companion is a free chat for fasting, food and meals, water, sleep, mood, an
 2. When the person is signed in, has opted in, and the question is in scope, the app calls the `companion` Cloud Function with `{text}` only.
 3. The function checks the Firebase ID token and App Check. The uid comes from `context.auth.uid`. A uid in the body is ignored.
 4. The function reads that uid's Firestore log (`users/{uid}/profile`, `plan`, `fasts`, `meals`, `water`, `reflections`), builds a context object inside the request, and calls Gemini Flash with no tools.
-5. The reply is JSON `{answer, topic, suggestion?}`. The phone validates it. Medical claims, off-topic topics, digits in Gentle mode, and religious wording in Faith mode are replaced with a safe offline answer.
+5. The reply is JSON `{answer, topic, suggestion?}`. The phone validates it. Medical claims, off-topic topics, digits in Gentle mode, and religious wording in Faith mode are replaced with a safe line. They are not replaced with a canned meal answer.
 6. A plan id of `12:12` or `14:10` is only a suggestion. It is saved when the person taps Confirm, and only if that protocol is allowed. `14:10` is not offered when the current plan is already `12:12`.
 
-If the function is unreachable, the phone uses the lean offline pack (about twelve intents, including Hindi and Tamil food words in Latin script). The badge says "Works offline". A cloud answer says "Private to you".
+There is no offline pack. If the phone has no connection, or the callable fails because it is offline, the chat shows "Connect to the internet to ask your companion." The person can send again. The badge stays "Private to you".
 
 ## Privacy
 
@@ -28,7 +28,7 @@ If the function is unreachable, the phone uses the lean offline pack (about twel
 
 ## Scope and safety
 
-In scope: fasting, food and meals, water, sleep, mood, and the user's own log. Indian vegetarian and non-vegetarian food is in the offline pack.
+In scope: fasting, food and meals, water, sleep, mood, and the user's own log. Indian vegetarian and non-vegetarian food is understood by the model, from the signed-in log.
 
 Safety (diabetes, pregnancy, under 18, medication, eating disorder, long or dry fasts) returns a doctor note and does not call the model. A profile that is pregnant or under 18 skips the model. The companion never encourages a longer fast.
 

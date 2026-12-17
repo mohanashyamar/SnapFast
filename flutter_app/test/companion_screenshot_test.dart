@@ -132,7 +132,11 @@ void main() {
         paletteId: 'sage',
         dark: dark,
         settings: base,
-        cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+        cloud: ScriptedCompanionCloud(const CompanionCloudResult(
+          answer: 'A shorter window can follow a rough week. Nothing changes until you confirm.',
+          topic: 'fasting',
+          suggestion: '14:10',
+        )),
         uid: 'alice',
         ask: 'Plan my next fast',
       );
@@ -141,7 +145,11 @@ void main() {
         paletteId: 'sage',
         dark: dark,
         settings: base.copyWith(gentle: true),
-        cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+        cloud: ScriptedCompanionCloud(const CompanionCloudResult(
+          answer: 'A shorter window can follow a rough week. Nothing changes until you confirm.',
+          topic: 'fasting',
+          suggestion: '14:10',
+        )),
         uid: 'alice',
         ask: 'Plan my next fast',
       );
@@ -231,7 +239,6 @@ Widget _frame({
       mealsProvider.overrideWith((ref) => Stream<List<MealRow>>.value(const <MealRow>[])),
       fastsProvider.overrideWith((ref) => Stream<List<FastRow>>.value(const <FastRow>[])),
       waterProvider.overrideWith((ref) => Stream<List<WaterRow>>.value(const <WaterRow>[])),
-      companionPackProvider.overrideWith((ref) => Future<CompanionPack>.value(CompanionPack.parse(File('assets/companion/pack.json').readAsStringSync()))),
       companionCloudProvider.overrideWithValue(cloud),
       companionAuthProvider.overrideWithValue(uid),
     ],

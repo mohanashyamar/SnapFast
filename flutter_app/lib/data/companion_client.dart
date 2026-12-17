@@ -3,7 +3,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../domain/companion.dart';
 
 /// Calls the companion function with the question only.
-/// A missing sign-in or a network failure returns null so the screen can fall back.
+/// A missing sign-in returns null. A network failure returns unavailable.
 class CallableCompanionCloud implements CompanionCloud {
   CallableCompanionCloud({this.uid, this.invoke});
 
