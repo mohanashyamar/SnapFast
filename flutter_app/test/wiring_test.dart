@@ -335,6 +335,9 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
 }
 
 Future<void> _finish(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 200));
   await tester.pumpWidget(const SizedBox());
-  await tester.pump(const Duration(milliseconds: 1));
+  // A drag can leave Forui's press timer (100 ms) pending. One millisecond
+  // does not fire it, and the binding then fails the test.
+  await tester.pump(const Duration(milliseconds: 250));
 }

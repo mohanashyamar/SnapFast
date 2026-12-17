@@ -4,7 +4,7 @@ The companion is a free chat for fasting, food and meals, water, sleep, mood, an
 
 ## Version
 
-2.37.0 (78). The latest `v1.3-wip` base is 2.36.0 (77). The companion version sits on top of that base.
+2.38.0 (80). The latest `v1.3-wip` base is 2.37.1 (79), which added opt-in Health Connect and HealthKit sharing plus Android home widgets. The companion version sits on top of that base. 2.32 and 2.37.0 were overtaken by that base.
 
 ## Data flow
 
