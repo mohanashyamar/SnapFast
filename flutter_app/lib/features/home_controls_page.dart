@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialTapTargetSize, MaterialType, Switch, Theme, ThemeData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
@@ -6,6 +7,7 @@ import '../data/settings.dart';
 import '../domain/fasting.dart';
 import '../domain/widget_board.dart';
 import '../state/providers.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import '../widgets/home_widget_card.dart';
 import 'me_pages.dart';
@@ -166,13 +168,50 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    final dark = SnapCanvas.darkOf(context);
+    final offTrack = dark ? const Color(0xFF2A313A) : const Color(0xFFD7DEE6);
+    final offThumb = dark ? const Color(0xFFF2F5F7) : const Color(0xFFFFFFFF);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
-      child: FSwitch(
-        value: value,
-        label: Text(label, style: SnapType.body.copyWith(color: labelColor, fontWeight: FontWeight.w600, decoration: TextDecoration.none)),
-        description: Text(help, style: SnapType.body.copyWith(color: helpColor, fontSize: 14, height: 1.35, decoration: TextDecoration.none)),
-        onChange: onChange,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChange(!value),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Theme(
+              data: ThemeData(brightness: dark ? Brightness.dark : Brightness.light, useMaterial3: true),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Switch(
+                  value: value,
+                  onChanged: onChange,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  activeTrackColor: palette.fasting,
+                  activeThumbColor: palette.ink,
+                  inactiveTrackColor: offTrack,
+                  inactiveThumbColor: offThumb,
+                  trackOutlineColor: WidgetStateProperty.all(const Color(0x00000000)),
+                  trackOutlineWidth: WidgetStateProperty.all(0),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: SnapType.body.copyWith(color: labelColor, fontWeight: FontWeight.w600, decoration: TextDecoration.none)),
+                    Text(help, style: SnapType.body.copyWith(color: helpColor, fontSize: 14, height: 1.35, decoration: TextDecoration.none)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

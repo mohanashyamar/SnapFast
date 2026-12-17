@@ -207,7 +207,7 @@ Future<void> _settings(WidgetTester tester, {required bool dark, required SnapPa
   final db = SnapFastDb.memory();
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      settingsSeedProvider.overrideWithValue(Settings(onboarded: true, healthAck: true, theme: dark ? 'dark' : 'light', palette: id, quietHoursOn: true)),
+      settingsSeedProvider.overrideWithValue(Settings(onboarded: true, healthAck: true, theme: dark ? 'dark' : 'light', palette: id, remindersOn: true, quietHoursOn: true)),
       settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
       dbProvider.overrideWithValue(db),
     ],

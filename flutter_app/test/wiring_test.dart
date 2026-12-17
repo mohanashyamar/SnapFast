@@ -334,6 +334,7 @@ Future<void> _reveal(WidgetTester tester, Finder target) async {
 }
 
 Future<void> _finish(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 200));
   await tester.pumpWidget(const SizedBox());
-  await tester.pump(const Duration(milliseconds: 1));
+  await tester.pump(const Duration(milliseconds: 200));
 }

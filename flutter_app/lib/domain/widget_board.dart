@@ -60,8 +60,7 @@ class WidgetBoard {
   static const weeklyBody = 'Once a week, a note to look back if you want to. Nothing is owed.';
   static const weeklyNotice = 'A week is here if you want to look back. A short note is enough.';
   static const quietBody = 'Routine notes wait outside these hours.';
-  static const widgetBody =
-      'A small card and a wider card can sit on the home screen. They show Fasting or Eating window, the time, and a stage word. Start and End open SnapFast so you can confirm. Gentle mode shows only the stage word. Faith mode stays free of religious imagery. A missed or paused day stays slate, and the cards follow the phone light or dark appearance.';
+  static const widgetBody = 'Your fast at a glance on the home screen.';
 
   /// Elapsed-realtime base for an Android chronometer. Count-down uses a future anchor.
   static int chronometerBase({

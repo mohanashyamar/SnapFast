@@ -253,7 +253,8 @@ void main() {
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Weekly reflection'), findsOneWidget);
     expect(find.text('Quiet hours'), findsOneWidget);
-    expect(find.textContaining('Gentle mode shows only the stage word'), findsOneWidget);
+    expect(find.text(WidgetBoard.widgetBody), findsOneWidget);
+    expect(find.byType(Switch), findsNWidgets(5));
     for (final key in const [
       Key('notice-fast-start'),
       Key('notice-fast-end'),
