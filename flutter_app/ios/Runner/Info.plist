@@ -58,9 +58,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SnapFast reads a photo you choose so it can estimate the meal.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>SnapFast reads weight, water, and meals you already keep in Apple Health so the log can stay in one place.</string>
+	<string>SnapFast reads weight you already keep in Apple Health, and only when you turn that on. Meals, water, steps, and fasting sessions are not read.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>SnapFast writes meals, water, and weight you log here into Apple Health.</string>
+	<string>SnapFast writes meals, water, and weight you log here into Apple Health, and only the kinds you leave on. Fasting sessions stay on this iPhone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

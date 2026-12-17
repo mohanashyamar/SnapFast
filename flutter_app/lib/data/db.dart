@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../debug_log.dart';
 import '../domain/backup.dart';
+import '../platform/health_log_hook.dart';
 import 'meal_photos.dart';
 
 part 'db.g.dart';
@@ -270,32 +271,64 @@ class SnapFastDb extends _$SnapFastDb {
 
   Stream<List<MealRow>> watchMeals() => (select(mealRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
-  Future<int> insertMeal(MealRowsCompanion row) => into(mealRows).insert(row);
+  Future<int> insertMeal(MealRowsCompanion row) async {
+    final id = await into(mealRows).insert(row);
+    if (row.timestamp.present) noteHealthLog(HealthLogEvent(kind: 'meal', atMs: row.timestamp.value));
+    return id;
+  }
 
-  Future<bool> replaceMeal(MealRow row) => update(mealRows).replace(row);
+  Future<bool> replaceMeal(MealRow row) async {
+    final ok = await update(mealRows).replace(row);
+    if (ok) noteHealthLog(HealthLogEvent(kind: 'meal', atMs: row.timestamp));
+    return ok;
+  }
 
   /// Deletes the row. The photo file goes with it unless [keepPhoto] is set
   /// so an undo can put the same path back.
   Future<int> deleteMeal(int id, {bool keepPhoto = false}) async {
-    final row = keepPhoto ? null : await (select(mealRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final row = await (select(mealRows)..where((t) => t.id.equals(id))).getSingleOrNull();
     final removed = await (delete(mealRows)..where((t) => t.id.equals(id))).go();
     if (!keepPhoto) await MealPhotos.deleteIfOwned(row?.photoPath);
+    if (row != null) noteHealthLog(HealthLogEvent(kind: 'meal', atMs: row.timestamp, removed: true));
     return removed;
   }
 
-  Future<bool> replaceFast(FastRow row) => update(fastRows).replace(row);
+  Future<bool> replaceFast(FastRow row) async {
+    final ok = await update(fastRows).replace(row);
+    if (ok) noteHealthLog(HealthLogEvent(kind: 'fast', atMs: row.startMs));
+    return ok;
+  }
 
   Future<List<FastRow>> allFasts() => (select(fastRows)..orderBy([(t) => OrderingTerm.desc(t.startMs)])).get();
 
   Stream<List<FastRow>> watchFasts() => (select(fastRows)..orderBy([(t) => OrderingTerm.desc(t.startMs)])).watch();
 
-  Future<int> insertFast(FastRowsCompanion row) => into(fastRows).insert(row);
+  Future<int> insertFast(FastRowsCompanion row) async {
+    final id = await into(fastRows).insert(row);
+    if (row.startMs.present) noteHealthLog(HealthLogEvent(kind: 'fast', atMs: row.startMs.value));
+    return id;
+  }
 
-  Future<int> deleteFast(int id) => (delete(fastRows)..where((t) => t.id.equals(id))).go();
+  Future<int> deleteFast(int id) async {
+    final existing = await (select(fastRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final removed = await (delete(fastRows)..where((t) => t.id.equals(id))).go();
+    if (existing != null) noteHealthLog(HealthLogEvent(kind: 'fast', atMs: existing.startMs, removed: true));
+    return removed;
+  }
 
-  Future<int> deleteWater(int id) => (delete(waterRows)..where((t) => t.id.equals(id))).go();
+  Future<int> deleteWater(int id) async {
+    final existing = await (select(waterRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final removed = await (delete(waterRows)..where((t) => t.id.equals(id))).go();
+    if (existing != null) noteHealthLog(HealthLogEvent(kind: 'water', atMs: existing.timestamp, removed: true));
+    return removed;
+  }
 
-  Future<int> deleteWeight(int id) => (delete(weightRows)..where((t) => t.id.equals(id))).go();
+  Future<int> deleteWeight(int id) async {
+    final existing = await (select(weightRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+    final removed = await (delete(weightRows)..where((t) => t.id.equals(id))).go();
+    if (existing != null) noteHealthLog(HealthLogEvent(kind: 'weight', atMs: existing.timestamp, removed: true));
+    return removed;
+  }
 
   /// Removes every row. Settings outside this database are left alone.
   Future<void> clearLocal() {
@@ -308,16 +341,31 @@ class SnapFastDb extends _$SnapFastDb {
 
   Stream<List<WeightRow>> watchWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
-  Future<int> insertWater(int timestamp, int ml) => into(waterRows).insert(WaterRowsCompanion.insert(timestamp: timestamp, ml: ml));
+  Future<int> insertWater(int timestamp, int ml) async {
+    final id = await into(waterRows).insert(WaterRowsCompanion.insert(timestamp: timestamp, ml: ml));
+    noteHealthLog(HealthLogEvent(kind: 'water', atMs: timestamp));
+    return id;
+  }
 
   Future<List<WaterRow>> allWater() => (select(waterRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
 
   Stream<List<WaterRow>> watchWater() => (select(waterRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).watch();
 
-  Future<int> insertWeight(int timestamp, double kg) =>
-      into(weightRows).insert(WeightRowsCompanion.insert(timestamp: timestamp, kg: kg));
+  Future<int> insertWeight(int timestamp, double kg, {String source = 'manual'}) async {
+    final id = await into(weightRows).insert(WeightRowsCompanion.insert(
+      timestamp: timestamp,
+      kg: kg,
+      source: source == 'manual' ? const Value.absent() : Value(source),
+    ));
+    noteHealthLog(HealthLogEvent(kind: 'weight', atMs: timestamp));
+    return id;
+  }
 
-  Future<bool> replaceWeight(WeightRow row) => update(weightRows).replace(row);
+  Future<bool> replaceWeight(WeightRow row) async {
+    final ok = await update(weightRows).replace(row);
+    if (ok) noteHealthLog(HealthLogEvent(kind: 'weight', atMs: row.timestamp));
+    return ok;
+  }
 
   Future<List<WeightRow>> allWeights() => (select(weightRows)..orderBy([(t) => OrderingTerm.desc(t.timestamp)])).get();
 

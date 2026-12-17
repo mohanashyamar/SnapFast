@@ -187,6 +187,9 @@ class BackupDocument {
     'recipePlan',
     'challengePlan',
     'circleShare',
+    'remindFastStart',
+    'remindFastEnd',
+    'remindWeekly',
   };
 
   static const formatVersion = 2;
