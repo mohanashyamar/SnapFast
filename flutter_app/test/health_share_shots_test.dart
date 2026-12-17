@@ -54,14 +54,13 @@ void main() {
     const names = [
       ['health-consent-sage-light', 'health-consent-rose-light', 'health-consent-sand-light'],
       ['health-consent-sage-dark', 'health-consent-rose-dark', 'health-consent-sand-dark'],
-      ['health-consent-sage-gentle-dark', 'health-consent-rose-gentle-dark', 'health-consent-sand-gentle-dark'],
     ];
     const cellW = 280;
     const gap = 16;
     final rows = [
       for (final row in names)
         [
-          for (final name in row) img.copyResize(img.decodePng(File('${_dirs.first}/$name.png').readAsBytesSync())!, width: cellW),
+          for (final name in row) img.copyResize(_trimBottom(img.decodePng(File('${_dirs.first}/$name.png').readAsBytesSync())!), width: cellW),
         ],
     ];
     final heights = [for (final row in rows) row.map((cell) => cell.height).reduce((a, b) => a > b ? a : b)];
@@ -80,12 +79,36 @@ void main() {
     }
     final bytes = img.encodePng(canvas);
     for (final dir in _dirs) {
-      final file = File('$dir/health-grid.png');
-      file.parent.createSync(recursive: true);
-      file.writeAsBytesSync(bytes);
+      for (final name in const ['grid.png', 'health-grid.png']) {
+        final file = File('$dir/$name');
+        file.parent.createSync(recursive: true);
+        file.writeAsBytesSync(bytes);
+      }
     }
-    expect(File('${_dirs.first}/health-grid.png').lengthSync(), greaterThan(1000));
+    expect(File('${_dirs.first}/grid.png').lengthSync(), greaterThan(1000));
   });
+}
+
+/// Drops the empty canvas under the consent card so the grid is the screens, not the viewport.
+img.Image _trimBottom(img.Image source) {
+  final bg = source.getPixel(4, source.height - 4);
+  var last = source.height - 1;
+  for (var y = source.height - 1; y > 0; y--) {
+    var ink = false;
+    for (var x = 0; x < source.width; x += 6) {
+      final pixel = source.getPixel(x, y);
+      if ((pixel.r - bg.r).abs() > 8 || (pixel.g - bg.g).abs() > 8 || (pixel.b - bg.b).abs() > 8) {
+        ink = true;
+        break;
+      }
+    }
+    if (ink) {
+      last = y;
+      break;
+    }
+  }
+  final height = (last + 28).clamp(1, source.height);
+  return img.copyCrop(source, x: 0, y: 0, width: source.width, height: height);
 }
 
 Future<void> _session(WidgetTester tester, {required String palette, required String theme, required bool gentle}) async {
