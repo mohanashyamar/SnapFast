@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +20,8 @@ import '../domain/surface_copy.dart';
 import '../platform/billing.dart';
 import '../platform/device_facts.dart';
 import '../platform/google_client.dart';
-import '../platform/health_sync.dart';
+import '../platform/health_share.dart';
+import '../platform/health_sync_service.dart';
 import '../platform/reminders.dart';
 import '../platform/wear.dart';
 import '../platform/wear_snapshot.dart';
@@ -45,6 +45,7 @@ class MeHub extends ChangeNotifier {
   DeviceFacts facts = const DeviceFacts();
   List<StorePlan> plans = const [];
   WearStatus wear = const WearStatus(paired: false, nodes: 0);
+  var healthCanInstall = false;
   var _alive = true;
 
   void boot() {
@@ -71,6 +72,16 @@ class MeHub extends ChangeNotifier {
       plans = value;
       notifyListeners();
     }));
+    unawaited(refreshHealthAvailability());
+  }
+
+  void announce(String value) => _note(value);
+
+  Future<void> refreshHealthAvailability() async {
+    final status = await ref.read(healthGatewayProvider).availability();
+    if (!_alive) return;
+    healthCanInstall = status.canInstall;
+    notifyListeners();
   }
 
   @override
@@ -163,65 +174,43 @@ class MeHub extends ChangeNotifier {
     }
   }
 
-  Future<void> connectHealth() async {
-    final gateway = ref.read(healthGatewayProvider);
-    final status = await gateway.availability();
+  /// Opens the consent screen only when Health Connect or Apple Health can be used.
+  /// A missing install stays on this page with a calm note, and sharing stays off.
+  Future<bool> openHealthConnect() async {
+    final status = await ref.read(healthGatewayProvider).availability();
+    if (!_alive) return false;
+    healthCanInstall = status.canInstall;
+    notifyListeners();
     if (!status.ready) {
       _note(status.note);
-      return;
+      return false;
     }
-    final granted = await gateway.connect();
-    if (!granted) {
-      _note(PlatformGuidance.healthDenied);
-      return;
-    }
-    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: true));
-    _note(status.note);
+    return true;
+  }
+
+  Future<void> installHealth() async {
+    await ref.read(healthGatewayProvider).install();
+    _note(PlatformGuidance.healthNeedsUpdate);
   }
 
   Future<void> disconnectHealth() async {
-    await ref.read(healthGatewayProvider).disconnect();
-    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthSync: false));
-    _note(PlatformGuidance.healthDisconnected);
+    final report = await ref.read(healthSyncServiceProvider).disconnect();
+    _note(report.note);
+  }
+
+  Future<void> deleteSharedHealth() async {
+    final report = await ref.read(healthSyncServiceProvider).deleteShared();
+    _note(report.note);
   }
 
   Future<void> syncHealth() async {
-    final settings = ref.read(settingsProvider);
-    if (!settings.healthSync) {
-      _note('Connect health sync first.');
-      return;
+    try {
+      final report = await ref.read(healthSyncServiceProvider).sync();
+      _note(report.note);
+    } catch (error) {
+      debugNote('health sync', error);
+      _note(HealthShareCopy.syncPaused);
     }
-    final db = ref.read(dbProvider);
-    final meals = await db.allMeals();
-    final water = await db.allWater();
-    final weights = await db.allWeights();
-    final outgoing = HealthSyncPlan.outgoing(
-      meals: [for (final meal in meals) (at: meal.timestamp, name: meal.name, kcal: meal.calories, p: meal.proteinG, c: meal.carbsG, f: meal.fatG)],
-      water: [for (final row in water) (at: row.timestamp, ml: row.ml)],
-      weights: [for (final row in weights) (at: row.timestamp, kg: row.kg)],
-    );
-    final gateway = ref.read(healthGatewayProvider);
-    final wrote = await gateway.push(outgoing);
-    final remote = await gateway.pull();
-    final incoming = HealthSyncPlan.incoming(
-      remote: remote,
-      mealTimes: meals.map((m) => m.timestamp).toSet(),
-      waterTimes: water.map((w) => w.timestamp).toSet(),
-      weightTimes: weights.map((w) => w.timestamp).toSet(),
-      ownPackage: facts.packageName,
-    );
-    for (final row in incoming) {
-      if (row.kind == 'meal') {
-        await db.insertMeal(MealRowsCompanion.insert(timestamp: row.atMs, name: row.name, calories: row.kcal.round(), proteinG: row.protein, carbsG: row.carbs, fatG: row.fat, source: const Value('health')));
-      } else if (row.kind == 'water') {
-        await db.insertWater(row.atMs, row.ml);
-      } else if (row.kind == 'weight') {
-        await db.insertWeight(row.atMs, row.kg);
-      }
-    }
-    final at = DateTime.now().millisecondsSinceEpoch;
-    await ref.read(settingsProvider.notifier).patch((s) => s.copyWith(healthLastSyncMs: at));
-    _note(PlatformGuidance.healthSynced(count: wrote + incoming.length, gentle: settings.gentle, faith: settings.faith));
   }
 
   Future<void> syncWear() async {

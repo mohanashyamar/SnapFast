@@ -1,4 +1,5 @@
 import 'cuisine.dart';
+import 'food_match.dart';
 import 'vision.dart';
 
 /// A typed or spoken meal description, turned into editable items.
@@ -21,7 +22,7 @@ class DescribedMeal {
     final clean = text.trim();
     final items = <MealItem>[];
     for (final phrase in phrases(clean)) {
-      final dish = dishes?.exactMatch(phrase, cuisine);
+      final dish = FoodMatch.best(dishes, phrase, cuisine: cuisine, minScore: 80);
       if (dish == null) continue;
       items.add(MealItem(name: dish.english, grams: dish.grams, kcal: dish.kcal, p: dish.p, c: dish.c, f: dish.f));
     }

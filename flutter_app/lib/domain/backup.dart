@@ -134,6 +134,8 @@ class BackupDocument {
     'arAddress',
     'foodPrefs',
     'foodPrefsSet',
+    'diet',
+    'dishFixes',
     'regions',
     'customFoods',
     'quizDone',
@@ -190,6 +192,9 @@ class BackupDocument {
     'recipePlan',
     'challengePlan',
     'circleShare',
+    'remindFastStart',
+    'remindFastEnd',
+    'remindWeekly',
   };
 
   static const formatVersion = 2;

@@ -7,11 +7,11 @@ import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var wearChannel: MethodChannel? = null
     private var shortcutChannel: MethodChannel? = null
     private var pendingShortcut: String? = null
@@ -111,12 +111,21 @@ class MainActivity : FlutterActivity() {
     }
 }
 
-private fun shortcutOf(intent: Intent?): String? = when (intent?.action) {
-    "com.snapfast.app.SHORTCUT_START" -> "start"
-    "com.snapfast.app.SHORTCUT_END" -> "end"
-    "com.snapfast.app.SHORTCUT_SNAP" -> "snap"
-    "com.snapfast.app.SHORTCUT_WATER" -> "water"
-    else -> null
+private fun shortcutOf(intent: Intent?): String? {
+    val data = intent?.data
+    if (data != null && data.scheme == "snapfast") {
+        when (data.host) {
+            "confirm" -> return if (data.getQueryParameter("action") == "end") "confirm-end" else "confirm-start"
+            "home" -> return "open-home"
+        }
+    }
+    return when (intent?.action) {
+        "com.snapfast.app.SHORTCUT_START" -> "start"
+        "com.snapfast.app.SHORTCUT_END" -> "end"
+        "com.snapfast.app.SHORTCUT_SNAP" -> "snap"
+        "com.snapfast.app.SHORTCUT_WATER" -> "water"
+        else -> null
+    }
 }
 
 private fun Map<*, *>.long(key: String): Long = when (val value = this[key]) {

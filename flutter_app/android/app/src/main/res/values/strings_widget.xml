@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_desc">Fasting or eating window, with a start or end action.</string>
+    <string name="widget_medium_desc">Fasting or eating window, the stage, and the time.</string>
+    <string name="widget_small_name">SnapFast</string>
+    <string name="widget_medium_name">SnapFast wide</string>
+</resources>

@@ -198,14 +198,20 @@ void main() {
     expect(find.byKey(const Key('me-body')), findsOneWidget);
     await _until(tester, find.byKey(const Key('me-extras')));
     expect(find.byKey(const Key('me-extras')), findsOneWidget);
+    final list = find.byType(ListView).last;
+    tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable))).position.jumpTo(0);
+    await tester.pumpAndSettle();
     const titles = [
       'Account & Backup',
       'SnapFast Pro',
       'Fasting & Eating Window',
       'Food & Cuisines',
       'Reminders',
+      'Home & reminders',
       'Gentle & Safety',
       'Health & Wear OS',
+      'Fasting calendar',
+      'Body details',
       'Drinks',
       'Measurements',
       'Coach',

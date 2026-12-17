@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/diet.dart';
 import '../domain/platform_guidance.dart';
 import '../platform/haptics.dart';
 import '../state/providers.dart';
@@ -12,6 +13,7 @@ import '../theme/palettes.dart';
 import '../theme/snap_motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
+import '../widgets/diet_picker.dart';
 import 'me_hub.dart';
 
 /// First run is welcome, an optional quiet-mode screen, and the acknowledgement.
@@ -32,6 +34,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   var gentleSupport = false;
   var ack = false;
   var pregnant = false;
+  var diet = '';
   final page = PageController();
 
   @override
@@ -82,6 +85,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           pregnant: pregnant,
           clearBody: true,
           bodyKnown: false,
+          diet: diet,
         ));
     if (mounted) context.go('/today');
   }
@@ -257,6 +261,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       FSwitch(value: faith, label: const Text('Faith fasting'), description: const Text('A plain fast. No points, levels, or imagery.'), onChange: (v) => setState(() => faith = v)),
       FSwitch(value: gentleSupport, label: const Text('14 hour cap'), description: const Text('Keeps the fast inside a shorter day.'), onChange: (v) => setState(() => gentleSupport = v)),
       FSwitch(value: pregnant, label: const Text('Pregnancy'), description: const Text('Turns fasting targets off.'), onChange: (v) => setState(() => pregnant = v)),
+      const SizedBox(height: 16),
+      DietPicker(
+        selected: DietKindCodec.parse(diet),
+        onChanged: (kind) => setState(() => diet = DietKindCodec.id(kind)),
+        caption: 'Optional. Suggestions follow it. You can change this in Settings.',
+      ),
     ]);
   }
 
