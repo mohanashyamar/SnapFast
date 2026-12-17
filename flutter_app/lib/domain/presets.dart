@@ -67,8 +67,13 @@ class PresetBook {
   }
 
   static FastPreset capture({required String raw, required int fastHours, required int eatStartMinute}) {
-    final next = saved(raw).length + 1;
-    return FastPreset(id: 's$next', label: 'Saved', fastHours: fastHours.clamp(1, 23), eatStartMinute: eatStartMinute % 1440);
+    var highest = 0;
+    for (final item in saved(raw)) {
+      if (!item.id.startsWith('s')) continue;
+      final suffix = int.tryParse(item.id.substring(1)) ?? 0;
+      if (suffix > highest) highest = suffix;
+    }
+    return FastPreset(id: 's${highest + 1}', label: 'Saved', fastHours: fastHours.clamp(1, 23), eatStartMinute: eatStartMinute % 1440);
   }
 
   static String addSaved(String raw, {required int fastHours, required int eatStartMinute}) {

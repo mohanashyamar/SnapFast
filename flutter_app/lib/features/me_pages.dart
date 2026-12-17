@@ -33,6 +33,7 @@ import '../widgets/diet_picker.dart';
 import '../widgets/fast_import_sheet.dart';
 import '../widgets/snap_scene.dart';
 import '../widgets/stage_dial.dart';
+import 'anchor_meal_card.dart';
 import 'health_devices_body.dart';
 import 'me_hub.dart';
 import 'rhythm_plan_card.dart';
@@ -550,6 +551,9 @@ class FastingSettingsPage extends ConsumerWidget {
                       protocolId: preset.isCustom ? 'custom' : preset.id,
                       customFastHours: preset.fastHours > 0 ? preset.fastHours : s.customFastHours,
                       eatingStartMinute: preset.eatStartMinute >= 0 ? preset.eatStartMinute : s.eatingStartMinute,
+                      anchorMeal: '',
+                      anchorShiftMinutes: 0,
+                      anchorShiftDay: 0,
                     )),
               ),
           ],
@@ -564,7 +568,7 @@ class FastingSettingsPage extends ConsumerWidget {
               variant: .outline,
               mainAxisSize: .max,
               onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(
-                    savedPresets: PresetBook.addSaved(s.savedPresets, fastHours: FastingEngine.fastHours(s.fasting), eatStartMinute: s.eatingStartMinute),
+                    savedPresets: PresetBook.addSaved(s.savedPresets, fastHours: FastingEngine.fastHours(s.fasting), eatStartMinute: s.fasting.eatingStartMinute),
                   )),
               child: SizedBox(width: width, child: const Text('Save this window', textAlign: TextAlign.center, maxLines: 2)),
             );
@@ -611,66 +615,25 @@ class FastingSettingsPage extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute - 60 + 1440) % 1440)),
-              child: Text(calm ? 'Earlier' : '-1 h'),
-            ),
-            Text(calm ? 'Window start' : 'Window starts ${meClock(settings.eatingStartMinute)}', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(eatingStartMinute: (s.eatingStartMinute + 60) % 1440)),
-              child: Text(calm ? 'Later' : '+1 h'),
-            ),
-          ],
-        ),
+        const AnchorMealCard(),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget - 250).clamp(250, 5000))),
-              child: const Text('Goal −'),
-            ),
-            Text(calm ? 'Water goal' : '${settings.waterTarget} ml', style: calm ? SnapType.body : const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
-            FButton(
-              variant: .outline,
-              onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(waterTarget: (s.waterTarget + 250).clamp(250, 5000))),
-              child: const Text('Goal +'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
         Text(
           settings.faith
               ? 'The window follows suhoor and iftar. A pause is not a miss.'
               : settings.gentle
                   ? 'Shift the window gently. Numbers stay tucked away.'
-                  : 'Each step moves the window by an hour, or the water goal by 250 ml.',
+                  : 'The dial is the day. Drag the pin, or nudge it by half an hour.',
           style: SnapType.caption.copyWith(color: SnapColors.of(context).label, height: 1.35),
         ),
         const SizedBox(height: 8),
         const RhythmPlanCard(showShift: false),
+        const SizedBox(height: 72),
         const SizedBox(height: 8),
         Text('Faith fasting times', style: TextStyle(color: SnapColors.of(context).label, fontSize: 12)),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final mode in ['auto', 'on', 'off'])
-              FButton(
-                variant: settings.ramadanMode == mode ? .primary : .outline,
-                onPress: () => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
-                child: Text(switch (mode) { 'on' => 'On', 'off' => 'Off', _ => 'Auto' }),
-              ),
-          ],
+        const SizedBox(height: 8),
+        _FaithTimes(
+          value: settings.ramadanMode,
+          onChanged: (mode) => ref.read(settingsProvider.notifier).patch((s) => s.copyWith(ramadanMode: mode)),
         ),
         const SizedBox(height: 8),
         FButton(
@@ -683,6 +646,8 @@ class FastingSettingsPage extends ConsumerWidget {
           ),
           child: Text(settings.cityId),
         ),
+        const SizedBox(height: 16),
+        const WindowLaterLinks(),
       ],
     );
   }
@@ -874,6 +839,64 @@ class AppearancePage extends ConsumerWidget {
           const SizedBox(height: 8),
           _finishes(ref, settings),
         ],
+      ),
+    );
+  }
+}
+
+/// Auto, On, and Off in one 48 dp control. Same shape as the theme segment.
+class _FaithTimes extends StatelessWidget {
+  const _FaithTimes({required this.value, required this.onChanged});
+
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  static const _modes = [('auto', 'Auto'), ('on', 'On'), ('off', 'Off')];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    return DecoratedBox(
+      key: const Key('faith-times'),
+      decoration: BoxDecoration(
+        color: colors.recess,
+        borderRadius: BorderRadius.circular(SnapRadius.pill),
+      ),
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          children: [
+            for (final mode in _modes)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == mode.$1,
+                  label: mode.$2,
+                  child: GestureDetector(
+                    key: Key('faith-${mode.$1}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(mode.$1),
+                    child: Padding(
+                      padding: const EdgeInsets.all(SnapSpace.s1),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: value == mode.$1 ? palette.fasting : const Color(0x00000000),
+                          borderRadius: BorderRadius.circular(SnapRadius.pill),
+                        ),
+                        child: Center(
+                          child: Text(
+                            mode.$2,
+                            style: SnapType.body.copyWith(color: value == mode.$1 ? palette.ink : colors.text, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

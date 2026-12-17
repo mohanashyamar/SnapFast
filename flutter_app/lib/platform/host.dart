@@ -144,6 +144,11 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
       a.ramadanMode == b.ramadanMode &&
       a.cityId == b.cityId &&
       a.observances.length == b.observances.length &&
+      a.observances.containsAll(b.observances) &&
+      a.anchorMeal == b.anchorMeal &&
+      a.anchorMinute == b.anchorMinute &&
+      a.anchorShiftMinutes == b.anchorShiftMinutes &&
+      a.anchorShiftDay == b.anchorShiftDay &&
       a.eatingStartMinute == b.eatingStartMinute &&
       a.protocolId == b.protocolId &&
       a.customFastHours == b.customFastHours &&
@@ -165,13 +170,14 @@ class _PlatformHostState extends ConsumerState<PlatformHost> {
 
   Future<void> _refresh(Settings settings) async {
     final now = DateTime.now();
-    final ramadan = Hijri.isRamadan(now, settings.ramadanMode) || settings.observances.contains('ramadan');
+    final ramadan = Hijri.isRamadan(now, settings.ramadanMode) ||
+        (settings.ramadanMode != 'off' && settings.observances.contains('ramadan') && Hijri.month(now) == 9);
     final times = ramadan ? PrayerCalc.day(now, City.byId(settings.cityId)) : null;
     final window = ReminderWindow.resolve(
       weekPlanOn: settings.weekPlanOn,
       weekPlan: settings.weekPlan,
       savedPresets: settings.savedPresets,
-      eatingStartMinute: settings.eatingStartMinute,
+      eatingStartMinute: settings.fasting.eatingStartMinute,
       fastHours: FastingEngine.fastHours(settings.fasting),
       now: now,
     );

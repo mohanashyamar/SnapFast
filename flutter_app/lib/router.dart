@@ -16,6 +16,8 @@ import 'features/journal_screen.dart';
 import 'features/learn_pages.dart';
 import 'features/pebbles_page.dart';
 import 'features/privacy_page.dart';
+import 'features/body_later.dart';
+import 'features/fasting_calendar_page.dart';
 import 'features/health_share_page.dart';
 import 'features/home_controls_page.dart';
 import 'features/reflection_pages.dart';
@@ -64,6 +66,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'account', pageBuilder: (context, state) => _slide(state, const AccountPage())),
                 GoRoute(path: 'pro', pageBuilder: (context, state) => _slide(state, const ProPage())),
                 GoRoute(path: 'fasting', pageBuilder: (context, state) => _slide(state, const FastingSettingsPage())),
+                GoRoute(path: 'calendar', pageBuilder: (context, state) => _slide(state, const FastingCalendarPage())),
+                GoRoute(path: 'body', pageBuilder: (context, state) => _slide(state, const BodyLaterPage())),
                 GoRoute(path: 'food', pageBuilder: (context, state) => _slide(state, const FoodPage())),
                 GoRoute(path: 'appearance', pageBuilder: (context, state) => _slide(state, const AppearancePage())),
                 GoRoute(path: 'reminders', pageBuilder: (context, state) => _slide(state, const RemindersPage())),

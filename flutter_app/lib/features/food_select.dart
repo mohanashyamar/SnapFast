@@ -6,6 +6,7 @@ import '../domain/cuisine.dart';
 import '../domain/diet.dart';
 import '../domain/food_match.dart';
 import '../domain/food_recall.dart';
+import '../domain/observance_calendar.dart';
 import '../theme/tokens.dart';
 import '../widgets/chrome.dart';
 import '../widgets/diet_mark.dart';
@@ -33,6 +34,7 @@ class FoodSelectPane extends StatelessWidget {
     required this.onPackagedSearch,
     required this.busy,
     this.leading,
+    this.observances = const {},
   });
 
   final TextEditingController query;
@@ -53,6 +55,7 @@ class FoodSelectPane extends StatelessWidget {
   final VoidCallback onPackagedSearch;
   final bool busy;
   final Widget? leading;
+  final Set<String> observances;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +250,12 @@ class FoodSelectPane extends StatelessWidget {
                               style: SnapType.caption.copyWith(
                                 color: colors.label,
                               ),
+                            ),
+                          if (ObservanceCalendar.fitsMeal(dish.tags, DateTime.now(), observances))
+                            Text(
+                              ObservanceCalendar.fitLabel,
+                              key: Key('pattern-fit-${dish.key}'),
+                              style: SnapType.caption.copyWith(color: colors.label),
                             ),
                         ],
                       ),

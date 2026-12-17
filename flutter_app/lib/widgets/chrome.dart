@@ -420,7 +420,8 @@ class HairlineCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: soft ? colors.lift : palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20),
-            blurRadius: soft ? 24 : 28,
+            blurRadius: soft ? 16 : 28,
+            spreadRadius: soft ? -8 : 0,
           ),
         ],
       ),

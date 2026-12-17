@@ -792,6 +792,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
             onEstimate: _describeMeal,
             onSpeak: _speak,
           ),
+          observances: settings.observances,
         ),
       ),
     );

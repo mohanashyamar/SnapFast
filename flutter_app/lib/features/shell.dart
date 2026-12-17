@@ -44,6 +44,7 @@ class _Bar extends StatelessWidget {
         color: colors.dark ? colors.sheet : colors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
+          BoxShadow(color: colors.lift.withValues(alpha: colors.dark ? 0.28 : 0.14), blurRadius: 22),
           BoxShadow(color: SnapPalette.of(context).fasting.withValues(alpha: colors.dark ? 0.28 : 0.18), blurRadius: 28),
         ],
       ),
