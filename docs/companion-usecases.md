@@ -33,4 +33,5 @@
 | Confirm only after the tap, and the sync payload has no email or photo | `confirm applies a shorter plan only after the tap` |
 | Decline and gentle digits | `a decline stays on the phone and gentle hides digits` |
 | Rose hero | `rose hero does not paint sage` |
+| Rose and sand paint no sage | `rose and sand show no sage colour` |
 | Screens | `companion screens render across sage, rose, and sand` |

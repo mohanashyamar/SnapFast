@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/companion_sync.dart';
 import '../data/db.dart';
@@ -218,6 +218,31 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     setState(() {});
   }
 
+  Future<void> _confirmClear() async {
+    final colors = SnapColors.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: colors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SnapRadius.card)),
+        title: Text(CompanionCopy.clearAsk, style: SnapType.sectionTitle.copyWith(color: colors.text)),
+        content: Text(CompanionCopy.clearHint, style: SnapType.body.copyWith(color: colors.text)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(CompanionCopy.clearNo, style: TextStyle(color: colors.text)),
+          ),
+          TextButton(
+            key: const Key('companion-clear-yes'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(CompanionCopy.clear, style: TextStyle(color: colors.text)),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await _clear();
+  }
+
   Future<void> _clear() async {
     final uid = ref.read(companionAuthProvider);
     ref.read(companionSessionProvider).clearTurns();
@@ -240,14 +265,28 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
       ref.watch(waterProvider).asData?.value ?? const <WaterRow>[],
     );
     final session = ref.watch(companionSessionProvider);
-    final prompts = CompanionPrompts.forFacts(facts);
     final badge = _cloudBadge ? CompanionCopy.privateBadge : CompanionCopy.offlineBadge;
     final signedOut = uid == null;
+    final canClear = !signedOut && settings.companionConsent;
     return FScaffold(
       header: FHeader.nested(
-        title: const Text(CompanionCopy.title),
+        title: Text(CompanionCopy.title, style: SnapType.sectionTitle.copyWith(color: colors.text)),
         prefixes: [
-          FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header), onPress: () => context.pop()),
+          FHeaderAction(
+            icon: const Icon(FLucideIcons.chevronLeft, size: SnapIcon.header, semanticLabel: 'Back'),
+            onPress: () => context.pop(),
+          ),
+        ],
+        suffixes: [
+          if (canClear)
+            FHeaderAction(
+              key: const Key('companion-clear'),
+              icon: const Icon(FLucideIcons.trash2, size: SnapIcon.header),
+              semanticsLabel: CompanionCopy.clear,
+              onPress: () {
+                unawaited(_confirmClear());
+              },
+            ),
         ],
       ),
       child: Padding(
@@ -277,18 +316,22 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                     const SizedBox(height: SnapSpace.s3),
                   ],
                   if (session.turns.isEmpty) ...[
-                    Text(CompanionCopy.empty, style: SnapType.body.copyWith(color: colors.label)),
+                    Text(CompanionCopy.empty, style: SnapType.body.copyWith(color: colors.text)),
                     const SizedBox(height: SnapSpace.s3),
-                    for (var i = 0; i < prompts.length; i++) ...[
-                      _Chip(
-                        key: Key('companion-chip-$i'),
-                        label: prompts[i],
-                        fill: palette.fasting,
-                        ink: palette.ink,
-                        onTap: _busy ? null : () => _ask(prompts[i]),
-                      ),
-                      const SizedBox(height: SnapSpace.s2),
-                    ],
+                    Wrap(
+                      spacing: SnapSpace.s2,
+                      runSpacing: SnapSpace.s2,
+                      children: [
+                        for (var i = 0; i < CompanionCopy.suggestions.length; i++)
+                          _Pill(
+                            key: Key('companion-chip-$i'),
+                            label: CompanionCopy.suggestions[i],
+                            fill: palette.fasting,
+                            ink: palette.ink,
+                            onTap: _busy ? null : () => _ask(CompanionCopy.suggestions[i]),
+                          ),
+                      ],
+                    ),
                   ],
                   for (var i = 0; i < session.turns.length; i++) ...[
                     CompanionArrive(
@@ -301,48 +344,16 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
                     ),
                     const SizedBox(height: SnapSpace.s2),
                   ],
-                  if (!signedOut && settings.companionConsent)
-                    Semantics(
-                      button: true,
-                      label: CompanionCopy.clear,
-                      child: TapTarget(
-                        key: const Key('companion-clear'),
-                        onTap: _clear,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(CompanionCopy.clear, style: SnapType.label.copyWith(color: colors.label)),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
             const SizedBox(height: SnapSpace.s2),
-            Semantics(
-              label: CompanionCopy.inputLabel,
-              textField: true,
-              child: HairlineCard(
-                padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s3, vertical: SnapSpace.s2),
-                child: EditableText(
-                  key: const Key('companion-input'),
-                  controller: _input,
-                  focusNode: _focus,
-                  style: SnapType.body.copyWith(color: colors.text),
-                  cursorColor: palette.fasting,
-                  backgroundCursorColor: colors.card,
-                  maxLines: 3,
-                  minLines: 1,
-                  onSubmitted: _hasText && !_busy ? (_) => _ask(_input.text) : null,
-                ),
-              ),
-            ),
-            const SizedBox(height: SnapSpace.s2),
-            _Chip(
-              key: const Key('companion-send'),
-              label: CompanionCopy.send,
-              fill: palette.fasting,
-              ink: palette.ink,
-              onTap: _hasText && !_busy ? () => _ask(_input.text) : null,
+            _Composer(
+              input: _input,
+              focus: _focus,
+              hasText: _hasText,
+              busy: _busy,
+              onSend: () => _ask(_input.text),
             ),
           ],
         ),
@@ -361,7 +372,10 @@ class _Hero extends StatelessWidget {
     final colors = SnapColors.of(context);
     final palette = SnapPalette.of(context);
     final stops = CompanionPaint.heroStops(palette, colors);
-    return DecoratedBox(
+    final title = CompanionPaint.titleOn(palette, colors);
+    return RepaintBoundary(
+      key: const Key('companion-hero-shot'),
+      child: DecoratedBox(
       key: const Key('companion-hero'),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(SnapRadius.card),
@@ -377,7 +391,7 @@ class _Hero extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(CompanionCopy.title, style: SnapType.stageTitle.copyWith(color: palette.ink)),
+                  Text(CompanionCopy.title, style: SnapType.stageTitle.copyWith(color: title)),
                   const SizedBox(height: SnapSpace.s2),
                   DecoratedBox(
                     key: const Key('companion-badge'),
@@ -391,6 +405,120 @@ class _Hero extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    ),
+    );
+  }
+}
+
+class _Composer extends StatelessWidget {
+  const _Composer({required this.input, required this.focus, required this.hasText, required this.busy, required this.onSend});
+
+  final TextEditingController input;
+  final FocusNode focus;
+  final bool hasText;
+  final bool busy;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final enabled = hasText && !busy;
+    final pair = CompanionPaint.sendPair(enabled: enabled, palette: palette, colors: colors);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: BorderRadius.circular(SnapRadius.pill),
+              border: Border.all(color: colors.hairline),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4),
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    if (!hasText)
+                      Text(
+                        CompanionCopy.hint,
+                        key: const Key('companion-hint'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: SnapType.body.copyWith(color: colors.label),
+                      ),
+                    Semantics(
+                      label: CompanionCopy.inputLabel,
+                      textField: true,
+                      child: EditableText(
+                        key: const Key('companion-input'),
+                        controller: input,
+                        focusNode: focus,
+                        style: SnapType.body.copyWith(color: colors.text),
+                        cursorColor: palette.fasting,
+                        backgroundCursorColor: colors.card,
+                        maxLines: 1,
+                        onSubmitted: enabled ? (_) => onSend() : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: SnapSpace.s2),
+        Semantics(
+          button: true,
+          enabled: enabled,
+          label: CompanionCopy.send,
+          excludeSemantics: true,
+          child: TapTarget(
+            key: const Key('companion-send'),
+            onTap: enabled ? onSend : null,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: pair.fill, shape: BoxShape.circle),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Icon(FLucideIcons.send, size: SnapIcon.row, color: pair.icon, semanticLabel: CompanionCopy.send),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({super.key, required this.label, required this.fill, required this.ink, required this.onTap});
+
+  final String label;
+  final Color fill;
+  final Color ink;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      child: TapTarget(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(SnapRadius.pill)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SnapSpace.s4, vertical: SnapSpace.s3),
+            child: Text(label, style: SnapType.label.copyWith(color: ink)),
+          ),
         ),
       ),
     );

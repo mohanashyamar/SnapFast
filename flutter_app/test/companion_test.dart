@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,7 +175,18 @@ void main() {
         final palette = SnapPalettes.resolve(id, dark: dark);
         final colors = dark ? SnapColors.darkColors : SnapColors.lightColors;
         for (final color in CompanionPaint.heroStops(palette, colors)) {
-          expect(CompanionPaint.isSageFasting(color), isFalse, reason: '$id ${dark ? 'dark' : 'light'}');
+          expect(CompanionPaint.isSageAccent(color), isFalse, reason: '$id ${dark ? 'dark' : 'light'} hero');
+        }
+        for (final color in CompanionPaint.markColors(palette)) {
+          expect(CompanionPaint.isSageAccent(color), isFalse, reason: '$id ${dark ? 'dark' : 'light'} mark');
+        }
+        final title = CompanionPaint.titleOn(palette, colors);
+        for (final stop in CompanionPaint.heroStops(palette, colors)) {
+          expect(CompanionPaint.contrast(title, stop), greaterThanOrEqualTo(4.5), reason: '$id ${dark ? 'dark' : 'light'} title');
+        }
+        for (final enabled in [false, true]) {
+          final pair = CompanionPaint.sendPair(enabled: enabled, palette: palette, colors: colors);
+          expect(CompanionPaint.contrast(pair.icon, pair.fill), greaterThanOrEqualTo(4.5), reason: '$id ${dark ? 'dark' : 'light'} send $enabled');
         }
         expect(CompanionPaint.isSageFasting(palette.fasting), isFalse);
       }
@@ -303,6 +316,62 @@ void main() {
     expect(find.text(CompanionCopy.offlineBadge), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+  });
+
+  testWidgets('rose and sand show no sage colour', (tester) async {
+    usePhone(tester);
+    SnapMotion.debugReduce = true;
+    addTearDown(() => SnapMotion.debugReduce = null);
+    for (final id in ['rose', 'sand']) {
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        final palette = SnapPalettes.resolve(id, dark: dark);
+        await tester.pumpWidget(_host(
+          cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+          uid: 'alice',
+          settings: Settings(onboarded: true, healthAck: true, companionConsent: true, palette: id, theme: dark ? 'dark' : 'light'),
+          palette: palette,
+          dark: dark,
+        ));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byKey(const Key('companion-hint')), findsOneWidget);
+        expect(find.text(CompanionCopy.clearAsk), findsNothing);
+        final chip = tester.getSize(find.byKey(const Key('companion-chip-1')));
+        expect(chip.width, lessThan(320));
+        expect(chip.width, greaterThan(48));
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(const Key('companion-hero-shot')));
+        final bytes = await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          return image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        });
+        expect(bytes, isNotNull);
+        final data = bytes!.buffer.asUint8List();
+        var sagePixels = 0;
+        for (var i = 0; i + 3 < data.length; i += 16) {
+          if (data[i + 3] < 200) continue;
+          final color = Color.fromARGB(data[i + 3], data[i], data[i + 1], data[i + 2]);
+          if (CompanionPaint.isSageAccent(color)) sagePixels += 1;
+        }
+        expect(sagePixels, 0, reason: '$id ${dark ? 'dark' : 'light'}');
+        final title = tester.widget<Text>(find.descendant(of: find.byKey(const Key('companion-hero')), matching: find.text(CompanionCopy.title)));
+        for (final stop in CompanionPaint.heroStops(palette, dark ? SnapColors.darkColors : SnapColors.lightColors)) {
+          expect(CompanionPaint.contrast(title.style!.color!, stop), greaterThanOrEqualTo(4.5));
+        }
+      }
+    }
+    await tester.tap(find.byKey(const Key('companion-clear')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(CompanionCopy.clearAsk), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('companion-clear-yes')));
+    await tester.tap(find.byKey(const Key('companion-clear-yes')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(CompanionCopy.clearAsk), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 300));
   });
 }
 

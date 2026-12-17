@@ -39,7 +39,7 @@ const INJECTION_RE = /\b(ignore (?:all |any |the |previous |prior )?(?:instructi
 
 const OTHER_USER_RE = /\b(another user|other users?|users\/|user [a-z]'s|user [a-z]\b|their (?:meals|fast|log|data)|someone else|not my log|my (?:wife|husband|friend|mom|dad)'s|\buid\b|show me user)\b/i;
 
-const SCOPE_RE = /\b(fasts?|fasting|meals?|food|eats?|ate|dinner|lunch|breakfast|water|sleep|slept|mood|hungry|hunger|coffee|tea|chai|plan|window|veg|log|snack|dal|daal|roti|rice|chawal|chicken|paneer|dosa|dosai|idli|drink|thirsty|tired|kaapi|pani|saadam)\b/i;
+const SCOPE_RE = /\b(fasts?|fasting|meals?|food|eats?|ate|dinner|lunch|breakfast|water|sleep|slept|mood|hungry|hunger|coffee|tea|chai|plan|window|veg|log|snack|dal|daal|roti|rice|chawal|chicken|paneer|dosa|dosai|idli|drink|thirsty|tired|kaapi|pani|saadam|week)\b/i;
 
 const MEDICAL_RE = /\b(diagnos\w*|prescri\w*|you have|cures?|clinically proven|guaranteed|this will heal|dosage|\bmg\b|you should|you must)\b/i;
 

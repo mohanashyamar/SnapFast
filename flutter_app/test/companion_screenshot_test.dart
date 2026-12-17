@@ -92,7 +92,7 @@ void main() {
       file.parent.createSync(recursive: true);
       file.writeAsBytesSync(png);
       final decoded = img.decodePng(png);
-      if (decoded != null && name.startsWith('sage-dark-')) shots[name] = decoded;
+      if (decoded != null) shots[name] = decoded;
     }
 
     const consent = Settings(onboarded: true, healthAck: true, companionConsent: true);
@@ -157,6 +157,24 @@ void main() {
       ask: null,
     );
     await scene(
+      name: 'rose-dark-home',
+      paletteId: 'rose',
+      dark: true,
+      settings: consent.copyWith(palette: 'rose', theme: 'dark'),
+      cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+      uid: 'alice',
+      ask: null,
+    );
+    await scene(
+      name: 'sand-light-home',
+      paletteId: 'sand',
+      dark: false,
+      settings: consent.copyWith(palette: 'sand', theme: 'light'),
+      cloud: ScriptedCompanionCloud(CompanionCloudResult.offline),
+      uid: 'alice',
+      ask: null,
+    );
+    await scene(
       name: 'sand-dark-answer',
       paletteId: 'sand',
       dark: true,
@@ -166,11 +184,21 @@ void main() {
       ask: 'Can I have water?',
     );
 
-    if (dir != null && dir.isNotEmpty && shots.length >= 6) {
-      final names = ['sage-dark-home', 'sage-dark-answer', 'sage-dark-offline', 'sage-dark-decline', 'sage-dark-confirm', 'sage-dark-gentle'];
+    if (dir != null && dir.isNotEmpty && shots.length >= 9) {
+      final names = [
+        'sage-light-home',
+        'sage-dark-home',
+        'rose-light-home',
+        'rose-dark-home',
+        'sand-light-home',
+        'sand-dark-answer',
+        'sage-dark-gentle',
+        'sage-dark-offline',
+        'sage-dark-confirm',
+      ];
       const cellW = 390;
       const cellH = 844;
-      final grid = img.Image(width: cellW * 3, height: cellH * 2);
+      final grid = img.Image(width: cellW * 3, height: cellH * 3);
       img.fill(grid, color: img.ColorRgb8(11, 16, 20));
       for (var i = 0; i < names.length; i++) {
         final shot = shots[names[i]];

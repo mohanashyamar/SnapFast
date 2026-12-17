@@ -17,6 +17,9 @@ class CompanionCopy {
   static const consentYes = 'Continue';
   static const consentNo = 'Keep answers on this phone';
   static const clear = 'Delete chat';
+  static const clearAsk = 'Delete this chat?';
+  static const clearHint = 'The messages on this phone go away. Your log stays.';
+  static const clearNo = 'Keep it';
   static const confirm = 'Confirm';
   static const confirmGentle = 'Confirm a shorter window';
   static const saved = 'Saved on this phone.';
@@ -24,8 +27,10 @@ class CompanionCopy {
   static const privateBadge = 'Private to you';
   static const quietWater = 'Water is quiet today';
   static const inputLabel = 'Question';
+  static const hint = 'Ask about your fast or log…';
   static const send = 'Send';
   static const empty = 'Ask about a fast, a meal, water, sleep, or mood.';
+  static const suggestions = ['How is my fast going?', 'Plan my next fast', 'Summary of my week'];
   static const quota = "That's enough for today. Tomorrow is fine.";
   static const deleted = 'This chat has been cleared.';
   static const gentleFallback = 'A quiet window is enough. I can stay with what is already in your log.';
@@ -184,7 +189,7 @@ class CompanionGate {
     caseSensitive: false,
   );
   static final _scope = RegExp(
-    r'\b(fasts?|fasting|meals?|food|eats?|ate|dinner|lunch|breakfast|water|sleep|slept|mood|hungry|hunger|coffee|tea|chai|plan|window|veg|log|snack|dal|daal|roti|rice|chawal|chicken|paneer|dosa|dosai|idli|drink|thirsty|tired|kaapi|pani|saadam)\b',
+    r'\b(fasts?|fasting|meals?|food|eats?|ate|dinner|lunch|breakfast|water|sleep|slept|mood|hungry|hunger|coffee|tea|chai|plan|window|veg|log|snack|dal|daal|roti|rice|chawal|chicken|paneer|dosa|dosai|idli|drink|thirsty|tired|kaapi|pani|saadam|week)\b',
     caseSensitive: false,
   );
 
@@ -314,8 +319,19 @@ class CompanionOffline {
       return const CompanionLocal(text: CompanionCopy.decline, topic: 'decline');
     }
     final query = text.toLowerCase();
-    if (_asks(query, const ['my fast', 'how long', 'fast today', 'fasting today']) && !facts.fasting && !facts.fastLoggedToday) {
-      return const CompanionLocal(text: CompanionCopy.noFast, topic: 'fasting');
+    if (_asks(query, const ['how is my fast', 'my fast going', 'my fast', 'how long', 'fast today', 'fasting today'])) {
+      if (!facts.fasting && !facts.fastLoggedToday) {
+        return const CompanionLocal(text: CompanionCopy.noFast, topic: 'fasting');
+      }
+      if (_asks(query, const ['how is my fast', 'my fast going'])) {
+        return const CompanionLocal(text: 'Your fast is underway. The window can stay as it is.', topic: 'fasting');
+      }
+    }
+    if (_asks(query, const ['summary of my week', 'my week'])) {
+      if (facts.roughWeek && facts.shorterPlanOk && !facts.pregnant) {
+        return const CompanionLocal(text: 'A few windows were short. A quieter plan can wait until you confirm.', topic: 'fasting', suggestion: '14:10');
+      }
+      return const CompanionLocal(text: 'This week is in your log. Nothing needs to change.', topic: 'log');
     }
     if (_asks(query, const ['what did i eat', 'what have i eaten', 'logged today']) && facts.mealNames.isEmpty) {
       return const CompanionLocal(text: CompanionCopy.noMeal, topic: 'food');
