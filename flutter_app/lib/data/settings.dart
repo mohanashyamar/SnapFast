@@ -114,6 +114,9 @@ class Settings {
     this.circleShare = 'off',
     this.restMode = false,
     this.crashReports = false,
+    this.remindFastStart = true,
+    this.remindFastEnd = true,
+    this.remindWeekly = false,
   });
 
   final bool onboarded;
@@ -191,6 +194,9 @@ class Settings {
   final String circleShare;
   final bool restMode;
   final bool crashReports;
+  final bool remindFastStart;
+  final bool remindFastEnd;
+  final bool remindWeekly;
 
   bool get hideNumbers => gentle;
   bool get hideScores => faith || gentle;
@@ -316,6 +322,9 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    bool? remindFastStart,
+    bool? remindFastEnd,
+    bool? remindWeekly,
     bool clearBody = false,
   }) {
     return Settings(
@@ -394,6 +403,9 @@ class Settings {
       circleShare: circleShare ?? this.circleShare,
       restMode: restMode ?? this.restMode,
       crashReports: crashReports ?? this.crashReports,
+      remindFastStart: remindFastStart ?? this.remindFastStart,
+      remindFastEnd: remindFastEnd ?? this.remindFastEnd,
+      remindWeekly: remindWeekly ?? this.remindWeekly,
     );
   }
 
@@ -474,6 +486,9 @@ class Settings {
         'circleShare': circleShare,
         'restMode': restMode,
         'crashReports': crashReports,
+        'remindFastStart': remindFastStart,
+        'remindFastEnd': remindFastEnd,
+        'remindWeekly': remindWeekly,
       };
     if (weightKg == null) map.remove('wKg');
     if (heightCm == null) map.remove('hCm');
@@ -559,6 +574,9 @@ class Settings {
       circleShare: share is String && const {'off', 'fasting', 'finished', 'both'}.contains(share) ? share : 'off',
       restMode: o['restMode'] == true,
       crashReports: o['crashReports'] == true,
+      remindFastStart: o['remindFastStart'] != false,
+      remindFastEnd: o['remindFastEnd'] != false,
+      remindWeekly: o['remindWeekly'] == true,
     );
   }
 }

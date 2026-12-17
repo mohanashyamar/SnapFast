@@ -399,11 +399,14 @@ class MicroLabel extends StatelessWidget {
 }
 
 class HairlineCard extends StatelessWidget {
-  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.wash});
+  const HairlineCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.wash, this.soft = false});
 
   final Widget child;
   final EdgeInsets padding;
   final Color? wash;
+
+  /// Neutral lift for a quieter card. The default glow stays on the palette, and neither shadow is offset.
+  final bool soft;
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +418,10 @@ class HairlineCard extends StatelessWidget {
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
         boxShadow: [
-          BoxShadow(color: palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20), blurRadius: 28),
+          BoxShadow(
+            color: soft ? colors.lift : palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20),
+            blurRadius: soft ? 24 : 28,
+          ),
         ],
       ),
       child: ClipRRect(
