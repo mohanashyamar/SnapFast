@@ -13,6 +13,10 @@ import '../data/settings.dart';
 import '../domain/sync_outbox.dart';
 import '../data/coach_client.dart';
 import '../data/coach_store.dart';
+import '../data/companion_client.dart';
+import '../data/companion_store.dart';
+import '../data/companion_sync.dart';
+import '../domain/companion.dart';
 import '../data/db.dart';
 import '../platform/billing.dart';
 import '../platform/health_sync.dart';
@@ -139,3 +143,26 @@ class CheckInOffer extends Notifier<String?> {
 }
 
 final checkInOfferProvider = NotifierProvider<CheckInOffer, String?>(CheckInOffer.new);
+
+final companionSessionProvider = Provider<CompanionSession>((ref) => CompanionSession());
+
+final companionHistoryProvider = Provider<CompanionHistoryStore>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryCompanionHistory();
+  return FileCompanionHistory();
+});
+
+final companionAuthProvider = Provider<String?>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return null;
+  return ref.watch(accountProvider).user?.uid;
+});
+
+final companionSyncProvider = Provider<CompanionSync>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryCompanionSync();
+  return FirestoreCompanionSync();
+});
+
+final companionCloudProvider = Provider<CompanionCloud>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return ScriptedCompanionCloud(CompanionCloudResult.offline);
+  final account = ref.watch(accountProvider);
+  return CallableCompanionCloud(uid: () => account.user?.uid);
+});

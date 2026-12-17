@@ -21,6 +21,7 @@ const packageLicenses = <String, String>{
   'firebase_auth': 'BSD-3-Clause',
   'firebase_app_check': 'BSD-3-Clause',
   'cloud_firestore': 'BSD-3-Clause',
+  'cloud_functions': 'BSD-3-Clause',
   'google_sign_in': 'BSD-3-Clause',
   'shared_preferences': 'BSD-3-Clause',
   'pointycastle': 'MIT',

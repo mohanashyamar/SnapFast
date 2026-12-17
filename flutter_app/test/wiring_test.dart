@@ -234,12 +234,14 @@ void main() {
     await _reveal(tester, find.byKey(const Key('fast-center')));
     expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
+    expect(harness.store.saved?.calorieTarget, greaterThan(1200));
     expect(harness.store.saved?.bodyKnown, isFalse);
     expect(harness.store.saved?.weightKg, null);
     expect(harness.store.saved?.heightCm, null);
     expect(harness.store.saved?.age, null);
     expect(harness.store.saved?.toJson().containsKey('wKg'), isFalse);
     expect(harness.store.saved?.calorieTarget, 2000);
+    await tester.pump(const Duration(milliseconds: 200));
     await _finish(tester);
   });
 

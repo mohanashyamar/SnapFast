@@ -113,6 +113,7 @@ class Settings {
     this.programHoldDay = 0,
     this.programEase = 0,
     this.coachConsent = false,
+    this.companionConsent = false,
     this.showNutrients = true,
     this.measureUnit = 'cm',
     this.recipePlan = '',
@@ -200,6 +201,7 @@ class Settings {
   final int programHoldDay;
   final int programEase;
   final bool coachConsent;
+  final bool companionConsent;
   final bool showNutrients;
   final String measureUnit;
   final String recipePlan;
@@ -354,6 +356,7 @@ class Settings {
     int? programHoldDay,
     int? programEase,
     bool? coachConsent,
+    bool? companionConsent,
     bool? showNutrients,
     String? measureUnit,
     String? recipePlan,
@@ -442,6 +445,7 @@ class Settings {
       programHoldDay: programHoldDay ?? this.programHoldDay,
       programEase: programEase ?? this.programEase,
       coachConsent: coachConsent ?? this.coachConsent,
+      companionConsent: companionConsent ?? this.companionConsent,
       showNutrients: showNutrients ?? this.showNutrients,
       measureUnit: measureUnit ?? this.measureUnit,
       recipePlan: recipePlan ?? this.recipePlan,
@@ -532,6 +536,7 @@ class Settings {
         'programHoldDay': programHoldDay,
         'programEase': programEase,
         'coachConsent': coachConsent,
+        'companionConsent': companionConsent,
         'showNutrients': showNutrients,
         'measureUnit': measureUnit,
         'recipePlan': recipePlan,
@@ -627,6 +632,7 @@ class Settings {
       programHoldDay: _asInt(o['programHoldDay']) ?? 0,
       programEase: _asInt(o['programEase']) ?? 0,
       coachConsent: o['coachConsent'] == true,
+      companionConsent: o['companionConsent'] == true,
       showNutrients: o['showNutrients'] != false,
       measureUnit: o['measureUnit'] == 'in' ? 'in' : 'cm',
       recipePlan: _asText(o['recipePlan'], ''),
