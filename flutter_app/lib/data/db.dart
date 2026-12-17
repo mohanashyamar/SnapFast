@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
 import '../platform/health_log_hook.dart';
+import 'meal_photos.dart';
 
 part 'db.g.dart';
 
@@ -282,10 +283,13 @@ class SnapFastDb extends _$SnapFastDb {
     return ok;
   }
 
-  Future<int> deleteMeal(int id) async {
-    final existing = await (select(mealRows)..where((t) => t.id.equals(id))).getSingleOrNull();
+  /// Deletes the row. The photo file goes with it unless [keepPhoto] is set
+  /// so an undo can put the same path back.
+  Future<int> deleteMeal(int id, {bool keepPhoto = false}) async {
+    final row = await (select(mealRows)..where((t) => t.id.equals(id))).getSingleOrNull();
     final removed = await (delete(mealRows)..where((t) => t.id.equals(id))).go();
-    if (existing != null) noteHealthLog(HealthLogEvent(kind: 'meal', atMs: existing.timestamp, removed: true));
+    if (!keepPhoto) await MealPhotos.deleteIfOwned(row?.photoPath);
+    if (row != null) noteHealthLog(HealthLogEvent(kind: 'meal', atMs: row.timestamp, removed: true));
     return removed;
   }
 

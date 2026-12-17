@@ -114,6 +114,8 @@ class Settings {
     this.circleShare = 'off',
     this.restMode = false,
     this.crashReports = false,
+    this.diet = '',
+    this.dishFixes = '',
     this.remindFastStart = true,
     this.remindFastEnd = true,
     this.remindWeekly = false,
@@ -194,6 +196,8 @@ class Settings {
   final String circleShare;
   final bool restMode;
   final bool crashReports;
+  final String diet;
+  final String dishFixes;
   final bool remindFastStart;
   final bool remindFastEnd;
   final bool remindWeekly;
@@ -322,6 +326,8 @@ class Settings {
     String? circleShare,
     bool? restMode,
     bool? crashReports,
+    String? diet,
+    String? dishFixes,
     bool? remindFastStart,
     bool? remindFastEnd,
     bool? remindWeekly,
@@ -403,6 +409,8 @@ class Settings {
       circleShare: circleShare ?? this.circleShare,
       restMode: restMode ?? this.restMode,
       crashReports: crashReports ?? this.crashReports,
+      diet: diet ?? this.diet,
+      dishFixes: dishFixes ?? this.dishFixes,
       remindFastStart: remindFastStart ?? this.remindFastStart,
       remindFastEnd: remindFastEnd ?? this.remindFastEnd,
       remindWeekly: remindWeekly ?? this.remindWeekly,
@@ -486,6 +494,8 @@ class Settings {
         'circleShare': circleShare,
         'restMode': restMode,
         'crashReports': crashReports,
+        'diet': diet,
+        'dishFixes': dishFixes,
         'remindFastStart': remindFastStart,
         'remindFastEnd': remindFastEnd,
         'remindWeekly': remindWeekly,
@@ -574,6 +584,8 @@ class Settings {
       circleShare: share is String && const {'off', 'fasting', 'finished', 'both'}.contains(share) ? share : 'off',
       restMode: o['restMode'] == true,
       crashReports: o['crashReports'] == true,
+      diet: o['diet'] as String? ?? '',
+      dishFixes: o['dishFixes'] as String? ?? '',
       remindFastStart: o['remindFastStart'] != false,
       remindFastEnd: o['remindFastEnd'] != false,
       remindWeekly: o['remindWeekly'] == true,

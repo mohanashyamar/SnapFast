@@ -1,8 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 
 import '../data/db.dart';
+import '../data/meal_photos.dart';
+import '../debug_log.dart';
 import '../domain/meal_timing.dart';
 import '../domain/vision.dart';
+import '../state/providers.dart';
+import '../widgets/meal_editor.dart';
 
 MealRowsCompanion quickLogCompanion(MealRow meal, {required int timestamp, bool withinWindow = true}) {
   return MealRowsCompanion.insert(
@@ -42,7 +48,14 @@ MealRowsCompanion duplicateForToday(MealRow meal, {required DateTime now, requir
   );
 }
 
-MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, required bool withinWindow, String source = 'snap', String note = ''}) {
+MealRowsCompanion mealCompanion(
+  MealEstimate estimate, {
+  required int timestamp,
+  required bool withinWindow,
+  String source = 'snap',
+  String note = '',
+  String? photoPath,
+}) {
   final items = estimate.forLog();
   return MealRowsCompanion.insert(
     timestamp: timestamp,
@@ -57,7 +70,40 @@ MealRowsCompanion mealCompanion(MealEstimate estimate, {required int timestamp, 
     withinWindow: Value(withinWindow),
     source: Value(source),
     itemsJson: Value(MealItems.encode(items, note: note)),
+    photoPath: photoPath == null || photoPath.isEmpty ? const Value.absent() : Value(photoPath),
   );
+}
+
+/// Writes the downsampled photo, then the meal. A free scan is spent only after that insert.
+Future<void> logMeal({
+  required SnapFastDb db,
+  required SettingsController settings,
+  required MealEdit edit,
+  required bool withinWindow,
+  Uint8List? photo,
+  bool spendScan = false,
+}) async {
+  String? photoPath;
+  if (photo != null) {
+    try {
+      photoPath = await MealPhotos.save(photo);
+    } catch (error) {
+      debugNote('meal photo', error);
+    }
+  }
+  try {
+    await db.insertMeal(mealCompanion(
+      edit.estimate,
+      timestamp: edit.loggedAt.millisecondsSinceEpoch,
+      withinWindow: withinWindow,
+      note: edit.note,
+      photoPath: photoPath,
+    ));
+  } catch (error) {
+    await MealPhotos.deleteIfOwned(photoPath);
+    rethrow;
+  }
+  if (spendScan) await settings.noteScan(edit.estimate, edit.loggedAt);
 }
 
 MealEstimate estimateFromMeal(MealRow row) {
