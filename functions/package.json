@@ -6,7 +6,7 @@
     "node": "22"
   },
   "scripts": {
-    "test": "node --test test/companion.test.js",
+    "test": "node --test test/companion.test.js test/billing.test.js",
     "test:isolation": "node --test test/isolation.integration.test.js"
   },
   "dependencies": {

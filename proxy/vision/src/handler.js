@@ -7,7 +7,7 @@
  */
 
 import { INSTRUCTION, MEAL_SCHEMA, extractModelText, normalizeMeal, userText } from "./meal.js";
-import { verifyFirebaseAppCheck } from "./appcheck.js";
+import { authorizeRequest } from "./auth.js";
 import {
   clampCoachText,
   coachSafety,
@@ -25,6 +25,7 @@ import {
   corsFor,
   dailyCap,
   errorBody,
+  globalDailyCap,
   healthBody,
   logLine,
   quotaIdentity,
@@ -70,8 +71,9 @@ export async function handleRequest(request, env, deps = {}) {
     return respond("unavailable", cors.headers);
   }
 
-  const allowed = await authorized(request, env, deps);
-  if (!allowed) return respond("unauthorized", cors.headers);
+  const auth = await (deps.authorize ? deps.authorize(request, env, deps) : authorizeRequest(request, env, deps));
+  if (!auth || auth.ok !== true) return respond("unauthorized", cors.headers);
+  const uid = typeof auth.uid === "string" ? auth.uid : "";
 
   const read = await readBody(request);
   if (read.error) return respond(read.error, cors.headers);
@@ -84,7 +86,7 @@ export async function handleRequest(request, env, deps = {}) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return respond("bad_request", cors.headers);
   if (url.pathname === "/coach") {
-    return handleCoach(request, env, body, cors, log, started, fetchImpl);
+    return handleCoach(request, env, body, cors, log, started, fetchImpl, uid);
   }
   if (body.provider !== "grok" && body.provider !== "gemini") return respond("bad_provider", cors.headers);
 
@@ -106,19 +108,29 @@ export async function handleRequest(request, env, deps = {}) {
 
   const provider = body.provider;
   const cuisine = clampCuisine(body.cuisine);
-  const uid = request.headers.get("X-SnapFast-Uid") || "";
-  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
+  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"))
+    || (env.VISION_ENV === "production" ? null : "local");
+  if (!identity) return respond("unauthorized", cors.headers);
+  const minuteKey = await counterKey("rl", identity, minuteBucket());
+  const dayKey = await counterKey("q", identity, dayBucket());
+  const globalKey = `g:q:${dayBucket()}`;
 
-  let daily = null;
+  let held = [];
   try {
-    if (await limited(env, identity, "rl", rateLimitPerMinute(env), minuteBucket(), 120)) {
-      return respond("rate_limited", cors.headers);
-    }
-    daily = await quotaPeek(env, identity, "q", dailyCap(env), dayBucket());
-    if (daily.blocked) return respond("quota", cors.headers);
+    const minute = await quotaOp(env, { action: "reserve", slots: [{ key: minuteKey, cap: rateLimitPerMinute(env) }] });
+    if (!minute.ok) return respond("rate_limited", cors.headers);
+    const daily = await quotaOp(env, {
+      action: "reserve",
+      slots: [
+        { key: dayKey, cap: dailyCap(env) },
+        { key: globalKey, cap: globalDailyCap(env) },
+      ],
+    });
+    if (!daily.ok) return respond("quota", cors.headers);
+    held = daily.keys || [];
   } catch {
-    log({ level: "error", message: "quota_kv_error" });
-    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+    log({ level: "error", message: "quota_error" });
+    return respond("unavailable", cors.headers);
   }
 
   try {
@@ -126,11 +138,11 @@ export async function handleRequest(request, env, deps = {}) {
       ? await callGemini(env, image, mime, hint, cuisine, fetchImpl)
       : await callGrok(env, image, mime, hint, cuisine, uid, fetchImpl);
     const meal = result.meal;
-    if (meal.is_food) {
+    if (!meal.is_food) {
       try {
-        await quotaCommit(env, daily, 172800);
+        await quotaOp(env, { action: "release", keys: held });
       } catch {
-        log({ level: "error", message: "quota_kv_error" });
+        log({ level: "error", message: "quota_error" });
       }
     }
     const latency = Date.now() - started;
@@ -156,6 +168,11 @@ export async function handleRequest(request, env, deps = {}) {
       : meal;
     return json(out, 200, cors.headers);
   } catch (err) {
+    try {
+      await quotaOp(env, { action: "release", keys: held });
+    } catch {
+      log({ level: "error", message: "quota_error" });
+    }
     const status = err && err.status === 503 ? 503 : 502;
     log({
       level: "error",
@@ -206,43 +223,6 @@ async function readBody(request) {
   return { bytes };
 }
 
-/**
- * staged accepts the request and does not check a token.
- * enforce without APP_CHECK_VERIFY only checks that a header is present.
- * APP_CHECK_VERIFY=true (default off) verifies the Firebase App Check JWT.
- * A dev key is accepted only outside production, and only when verification is off.
- */
-async function authorized(request, env, deps) {
-  const mode = env.APP_CHECK_MODE || "off";
-  if (mode === "off") return env.VISION_ENV !== "production";
-  if (mode === "staged") return true;
-  if (mode !== "enforce") return false;
-  const token = request.headers.get("X-Firebase-AppCheck") || "";
-  if (env.APP_CHECK_VERIFY === "true") {
-    const verify = deps.verifyAppCheck || verifyFirebaseAppCheck;
-    try {
-      return await verify(token, env, deps.fetch || fetch);
-    } catch {
-      return false;
-    }
-  }
-  if (token.length >= 20 && token.length <= 4096) return true;
-  if (env.VISION_ENV === "production") return false;
-  const dev = env.PROXY_DEV_KEY || "";
-  const provided = request.headers.get("X-SnapFast-Key") || "";
-  if (!dev || !provided) return false;
-  return timingSafeEqual(provided, dev);
-}
-
-async function timingSafeEqual(provided, expected) {
-  const encoder = new TextEncoder();
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest("SHA-256", encoder.encode(provided)),
-    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
-  ]);
-  return crypto.subtle.timingSafeEqual(a, b);
-}
-
 function minuteBucket() {
   return String(Math.floor(Date.now() / 60000));
 }
@@ -255,29 +235,24 @@ async function counterKey(kind, identity, bucket) {
   return `${kind}:${await sha256(identity)}:${bucket}`;
 }
 
-/**
- * Rate limit: consume a slot before the provider call so a retry loop cannot
- * hammer xAI. Daily quota is separate: [quotaPeek] only reads, and [quotaCommit]
- * runs after a successful food result. Rejects and provider failures do not
- * spend a daily scan.
- */
-async function limited(env, identity, kind, cap, bucket, ttl) {
-  const state = await quotaPeek(env, identity, kind, cap, bucket);
-  if (state.blocked) return true;
-  await quotaCommit(env, state, ttl);
-  return false;
-}
-
-async function quotaPeek(env, identity, kind, cap, bucket) {
-  if (!(cap > 0) || !env.QUOTA_KV) return { blocked: false, key: null, n: 0 };
-  const key = await counterKey(kind, identity, bucket);
-  const n = Number(await env.QUOTA_KV.get(key) || "0");
-  return { blocked: n >= cap, key, n };
-}
-
-async function quotaCommit(env, state, ttl) {
-  if (!state || !state.key || !env.QUOTA_KV) return;
-  await env.QUOTA_KV.put(state.key, String(state.n + 1), { expirationTtl: ttl });
+async function quotaOp(env, op) {
+  const ns = env.QUOTA;
+  if (!ns) {
+    if (env.VISION_ENV === "production" && env.QUOTA_DISABLED !== "true") {
+      const err = new Error("quota");
+      err.status = 503;
+      throw err;
+    }
+    return { ok: true, keys: [] };
+  }
+  const stub = ns.get(ns.idFromName("snapfast-vision"));
+  const res = await stub.fetch("https://quota.internal/op", { method: "POST", body: JSON.stringify(op) });
+  if (!res.ok) {
+    const err = new Error("quota");
+    err.status = 503;
+    throw err;
+  }
+  return res.json();
 }
 
 async function sha256(text) {
@@ -352,22 +327,25 @@ async function callGemini(env, image, mime, hint, cuisine, fetchImpl) {
   return { meal: normalizeMeal(text), usage: readUsage(data), model };
 }
 
-async function handleCoach(request, env, body, cors, log, started, fetchImpl) {
+async function handleCoach(request, env, body, cors, log, started, fetchImpl, uid) {
   const text = clampCoachText(body.text);
   if (!text) return respond("bad_request", cors.headers);
   const gentle = body.gentle === true;
   const faith = body.faith === true;
   const context = safeContext(body.context, { gentle, faith });
-  const uid = request.headers.get("X-SnapFast-Uid") || "";
-  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"));
+  const identity = quotaIdentity(uid, request.headers.get("CF-Connecting-IP"))
+    || (env.VISION_ENV === "production" ? null : "local");
+  if (!identity) return respond("unauthorized", cors.headers);
+  const minuteKey = await counterKey("rl", identity, minuteBucket());
+  const dayKey = await counterKey("coach", identity, dayBucket());
+  const globalKey = `g:q:${dayBucket()}`;
 
   try {
-    if (await limited(env, identity, "rl", rateLimitPerMinute(env), minuteBucket(), 120)) {
-      return respond("coach_rate", cors.headers);
-    }
+    const minute = await quotaOp(env, { action: "reserve", slots: [{ key: minuteKey, cap: rateLimitPerMinute(env) }] });
+    if (!minute.ok) return respond("coach_rate", cors.headers);
   } catch {
-    log({ level: "error", message: "quota_kv_error" });
-    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+    log({ level: "error", message: "quota_error" });
+    return respond("unavailable", cors.headers);
   }
 
   const safety = coachSafety(text);
@@ -376,26 +354,33 @@ async function handleCoach(request, env, body, cors, log, started, fetchImpl) {
     return json({ support: true, text: supportText(safety) }, 200, cors.headers);
   }
 
-  let daily = null;
+  let held = [];
   try {
-    daily = await quotaPeek(env, identity, "coach", coachDailyCap(env), dayBucket());
-    if (daily.blocked) return respond("coach_cap", cors.headers);
+    const daily = await quotaOp(env, {
+      action: "reserve",
+      slots: [
+        { key: dayKey, cap: coachDailyCap(env) },
+        { key: globalKey, cap: globalDailyCap(env) },
+      ],
+    });
+    if (!daily.ok) return respond("coach_cap", cors.headers);
+    held = daily.keys || [];
   } catch {
-    log({ level: "error", message: "quota_kv_error" });
-    if (env.VISION_ENV === "production") return respond("unavailable", cors.headers);
+    log({ level: "error", message: "quota_error" });
+    return respond("unavailable", cors.headers);
   }
 
   try {
     const reply = await callCoach(env, text, context, gentle, faith, uid, fetchImpl);
     const shaped = shapeReply(reply, { gentle, faith });
-    try {
-      await quotaCommit(env, daily, 172800);
-    } catch {
-      log({ level: "error", message: "quota_kv_error" });
-    }
     log({ message: "coach_done", support: false, status: 200, latency_ms: Date.now() - started });
     return json({ support: false, text: shaped }, 200, cors.headers);
   } catch (err) {
+    try {
+      await quotaOp(env, { action: "release", keys: held });
+    } catch {
+      log({ level: "error", message: "quota_error" });
+    }
     const status = err && err.status === 503 ? 503 : 502;
     log({ level: "error", message: "coach_failed", status, latency_ms: Date.now() - started });
     return respond(status === 503 ? "unavailable" : "failed", cors.headers);

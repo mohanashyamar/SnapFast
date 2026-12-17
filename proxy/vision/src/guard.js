@@ -3,6 +3,9 @@
  * without a Workers runtime. Secrets are never copied into return values.
  */
 
+import { projectNumberOk } from "./appcheck.js";
+import { projectIdOk } from "./idtoken.js";
+
 export const GROK_MODELS = new Set(["grok-4.3", "grok-4.7"]);
 
 export const CUISINES = new Set([
@@ -37,23 +40,38 @@ export function validateEnv(env) {
   if (production) {
     if (!env.XAI_API_KEY) missing.push("XAI_API_KEY");
     if (!GROK_MODELS.has(env.GROK_MODEL || "")) missing.push("GROK_MODEL");
-    if (mode === "off") missing.push("APP_CHECK_MODE");
+    if (mode !== "enforce") missing.push("APP_CHECK_MODE");
+    if (env.APP_CHECK_VERIFY !== "true") missing.push("APP_CHECK_VERIFY");
+    if (!projectNumberOk(env)) missing.push("FIREBASE_PROJECT_NUMBER");
+    if (!projectIdOk(env)) missing.push("FIREBASE_PROJECT_ID");
     if (env.XAI_ZDR !== "true" && env.XAI_ZDR !== "false") missing.push("XAI_ZDR");
     if (env.XAI_BASE_URL && !String(env.XAI_BASE_URL).startsWith("https://api.x.ai")) missing.push("XAI_BASE_URL");
     const origins = String(env.ALLOWED_ORIGINS || "");
     if (origins.split(",").some((s) => s.trim() === "*")) missing.push("ALLOWED_ORIGINS");
     if (env.QUOTA_DISABLED !== "true") {
-      if (!env.QUOTA_KV) missing.push("QUOTA_KV");
+      if (!env.QUOTA) missing.push("QUOTA");
       if (!(Number(env.DAILY_QUOTA) > 0)) missing.push("DAILY_QUOTA");
+      if (!(Number(env.GLOBAL_DAILY) > 0)) missing.push("GLOBAL_DAILY");
     }
   }
   return { ok: missing.length === 0, missing, production };
+}
+
+function appCheckNote(env, mode) {
+  const verified = mode === "enforce"
+    && env.APP_CHECK_VERIFY === "true"
+    && projectNumberOk(env)
+    && projectIdOk(env);
+  if (verified) return "jwt";
+  if (mode === "off" && env.VISION_ENV !== "production") return "off";
+  return "rejected";
 }
 
 export function healthBody(env) {
   const v = validateEnv(env);
   const enabled = env.VISION_ENABLED !== "false";
   const mode = ["off", "staged", "enforce"].includes(env.APP_CHECK_MODE) ? env.APP_CHECK_MODE : "off";
+  const note = appCheckNote(env, mode);
   return {
     ok: true,
     provider: "grok",
@@ -62,14 +80,14 @@ export function healthBody(env) {
     enabled,
     app_check: mode || "off",
     app_check_verify: env.APP_CHECK_VERIFY === "true",
-    app_check_verified: env.APP_CHECK_VERIFY === "true",
-    // Default off. staged does not require a token. enforce without APP_CHECK_VERIFY
-    // only checks that a header is present. APP_CHECK_VERIFY=true checks the JWT.
-    app_check_note: env.APP_CHECK_VERIFY === "true" ? "jwt" : mode === "enforce" ? "header_only" : mode === "staged" ? "not_required" : "off",
-    quota: env.QUOTA_DISABLED === "true" ? "disabled" : env.QUOTA_KV ? "kv" : "off",
+    app_check_verified: note === "jwt",
+    // Production is jwt only. staged and header-length checks are rejected.
+    app_check_note: note,
+    quota: env.QUOTA_DISABLED === "true" ? "disabled" : env.QUOTA ? "do" : "off",
     zdr: env.XAI_ZDR === "true",
     token_cap: tokenCap(env),
     coach_daily: coachDailyCap(env),
+    global_daily: globalDailyCap(env),
   };
 }
 
@@ -133,12 +151,25 @@ export function coachDailyCap(env) {
   return 12;
 }
 
-export function quotaIdentity(uid, ip) {
-  const u = String(uid || "").trim();
-  if (u.length >= 8 && u.length <= 128 && /^[A-Za-z0-9_-]+$/.test(u)) return `u:${u}`;
+/** Shared ceiling for billable vision and coach calls. Production requires this. */
+export function globalDailyCap(env) {
+  if (env?.GLOBAL_QUOTA_DISABLED === "true") return 0;
+  const n = Number(env?.GLOBAL_DAILY);
+  if (Number.isFinite(n) && n > 0) return Math.min(100000, Math.floor(n));
+  return 0;
+}
+
+/**
+ * Quota key. `verifiedSub` must be the uid from a verified Firebase ID token.
+ * A client-supplied header is never accepted. Outside production, an address
+ * set by the platform (CF-Connecting-IP) is the only fallback.
+ */
+export function quotaIdentity(verifiedSub, ip) {
+  const u = String(verifiedSub || "").trim();
+  if (u.length >= 1 && u.length <= 128 && /^[A-Za-z0-9_-]+$/.test(u)) return `u:${u}`;
   const addr = String(ip || "").trim();
-  if (addr) return `ip:${addr}`;
-  return "anon";
+  if (addr && /^[0-9a-fA-F:.]+$/.test(addr) && addr.length <= 64) return `ip:${addr}`;
+  return null;
 }
 
 export function cleanImage(raw) {

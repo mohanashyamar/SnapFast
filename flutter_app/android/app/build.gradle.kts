@@ -3,7 +3,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keystorePath = System.getenv("SNAPFAST_KEYSTORE")
+val keystorePath = System.getenv("SNAPFAST_KEYSTORE") ?: project.findProperty("SNAPFAST_KEYSTORE") as String?
+val stagingKeystorePath = System.getenv("SNAPFAST_STAGING_KEYSTORE") ?: project.findProperty("SNAPFAST_STAGING_KEYSTORE") as String?
+
+fun envOrProperty(env: String, property: String): String? =
+    System.getenv(env) ?: project.findProperty(property) as String?
 
 android {
     namespace = "com.snapfast.app"
@@ -46,9 +50,17 @@ android {
         if (!keystorePath.isNullOrBlank()) {
             create("release") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("SNAPFAST_STORE_PASSWORD")
-                keyAlias = System.getenv("SNAPFAST_KEY_ALIAS")
-                keyPassword = System.getenv("SNAPFAST_KEY_PASSWORD")
+                storePassword = envOrProperty("SNAPFAST_STORE_PASSWORD", "SNAPFAST_STORE_PASSWORD")
+                keyAlias = envOrProperty("SNAPFAST_KEY_ALIAS", "SNAPFAST_KEY_ALIAS")
+                keyPassword = envOrProperty("SNAPFAST_KEY_PASSWORD", "SNAPFAST_KEY_PASSWORD")
+            }
+        }
+        if (!stagingKeystorePath.isNullOrBlank()) {
+            create("staging") {
+                storeFile = file(stagingKeystorePath)
+                storePassword = envOrProperty("SNAPFAST_STAGING_STORE_PASSWORD", "SNAPFAST_STAGING_STORE_PASSWORD")
+                keyAlias = envOrProperty("SNAPFAST_STAGING_KEY_ALIAS", "SNAPFAST_STAGING_KEY_ALIAS")
+                keyPassword = envOrProperty("SNAPFAST_STAGING_KEY_PASSWORD", "SNAPFAST_STAGING_KEY_PASSWORD")
             }
         }
     }
@@ -61,13 +73,20 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = if (!keystorePath.isNullOrBlank()) {
-                signingConfigs.getByName("release")
-            } else {
-                // Staging may ship with the debug key. Prod must not.
-                signingConfigs.getByName("debug")
-            }
+            // Staging uses its own keystore when one is configured. Otherwise the debug key,
+            // so a local or CI staging build still runs. Prod release refuses the debug key below.
+            signingConfig = signingConfigs.getByName("debug")
         }
+    }
+}
+
+android.applicationVariants.configureEach {
+    if (buildType.name != "release") return@configureEach
+    if (flavorName == "staging" && !stagingKeystorePath.isNullOrBlank()) {
+        signingConfig = signingConfigs.getByName("staging")
+    }
+    if (flavorName == "prod" && !keystorePath.isNullOrBlank()) {
+        signingConfig = signingConfigs.getByName("release")
     }
 }
 

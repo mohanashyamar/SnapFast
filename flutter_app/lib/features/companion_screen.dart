@@ -9,6 +9,8 @@ import '../data/companion_sync.dart';
 import '../data/db.dart';
 import '../data/settings.dart';
 import '../domain/companion.dart';
+import '../domain/entitlement.dart';
+import '../domain/surface_copy.dart';
 import '../domain/day.dart';
 import '../domain/fasting.dart';
 import '../state/providers.dart';
@@ -28,6 +30,7 @@ class CompanionScreen extends ConsumerStatefulWidget {
 class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   late final TextEditingController _input;
   late final FocusNode _focus;
+  var _handoffConfirmed = false;
   var _busy = false;
   var _hasText = false;
   String? _boundUid;
@@ -171,6 +174,18 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
     _input.clear();
     setState(() => _busy = true);
     final uid = ref.read(companionAuthProvider);
+    if (AccountHandoff.blocks(ownerUid: settings.ownerUid, locked: settings.localLocked, nextUid: uid, confirmed: _handoffConfirmed)) {
+      final yes = await _confirmHandoff();
+      if (!mounted) return;
+      if (yes != true || uid == null) {
+        setState(() => _busy = false);
+        return;
+      }
+      _handoffConfirmed = true;
+      await ref.read(settingsProvider.notifier).patch((current) => current.copyWith(ownerUid: uid, localLocked: false));
+    } else if (uid != null && uid.isNotEmpty && settings.ownerUid.isEmpty) {
+      await ref.read(settingsProvider.notifier).patch((current) => current.copyWith(ownerUid: uid, localLocked: false));
+    }
     if (uid != null && settings.companionConsent && _maySend(text, settings)) {
       try {
         await ref.read(companionSyncProvider).push(uid, _payload(settings));
@@ -217,6 +232,27 @@ class _CompanionScreenState extends ConsumerState<CompanionScreen> {
   void _keep() {
     ref.read(companionSessionProvider).add(const CompanionTurn(role: 'companion', text: CompanionCopy.kept, topic: 'fasting'));
     setState(() {});
+  }
+
+  Future<bool?> _confirmHandoff() {
+    final colors = SnapColors.of(context);
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: colors.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SnapRadius.card)),
+        title: Text('Use this account', style: SnapType.sectionTitle.copyWith(color: colors.text)),
+        content: Text(SurfaceCopy.accountHandoff, style: SnapType.body.copyWith(color: colors.text)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('Not now', style: TextStyle(color: colors.text))),
+          TextButton(
+            key: const Key('companion-handoff-yes'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('Send with this account', style: TextStyle(color: colors.text)),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmClear() async {

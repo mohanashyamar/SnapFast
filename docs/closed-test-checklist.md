@@ -8,7 +8,7 @@ A new personal Play Console account has to run a closed test before production. 
 - [ ] Ramadan times stay available without Pro. Confirm that on a tester phone.
 - [ ] Add a license-test account so you can buy without a real charge.
 - [ ] Publish `docs/privacy.md` and fill Data safety from `docs/play-data-safety.md`.
-- [ ] Leave `APP_CHECK_VERIFY` off until debug tokens work. See `docs/app-check.md`.
+- [ ] Production Worker uses `APP_CHECK_VERIFY=true`. Register a debug token before a staging build calls it. See `docs/app-check.md`.
 - [ ] Upload an app bundle built from the release you want testers to use. A staging APK is not the Play artifact.
 
 ## Testers

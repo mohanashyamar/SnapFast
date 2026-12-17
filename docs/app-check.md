@@ -1,11 +1,11 @@
 # App Check
 
-SnapFast sends a Firebase App Check token on every vision-proxy call when the build has Firebase configured. Verification on the proxy is optional and off by default, so a deploy does not start rejecting requests until you flip the flag.
+SnapFast sends a Firebase App Check token and a Firebase Auth ID token on every vision-proxy call when the build has Firebase configured. Production verifies both. A debug App Check provider is used only for a debug run or the staging flavor.
 
 ## In the app
 
-- Release Android uses Play Integrity. Debug and staging builds use the debug provider when `APP_CHECK_DEBUG` is true.
-- Release iOS uses App Attest. Debug builds use the Apple debug provider.
+- Release Android uses Play Integrity. The debug provider is used only when `APP_CHECK_DEBUG` is true and the build is a debug run or the staging flavor.
+- Release iOS uses App Attest. The same debug-run or staging rule applies to the Apple debug provider.
 - `AccountService.visionHeaders` puts the token in `X-Firebase-AppCheck`. A missing token does not block the call on the phone. The proxy decides.
 
 ## What you do in Firebase
@@ -17,14 +17,6 @@ SnapFast sends a Firebase App Check token on every vision-proxy call when the bu
 
 ## On the vision proxy
 
-The Worker accepts requests today with `APP_CHECK_MODE=staged`. That mode does not require a token.
+Production wrangler sets `APP_CHECK_MODE=enforce` and `APP_CHECK_VERIFY=true`. `staged` and a header-length check are rejected. Fill `FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_NUMBER` before deploy. Both tokens are verified (RS256, issuer, audience, expiry). Quota uses the Auth token `sub`, never `X-SnapFast-Uid`.
 
-| Variable | Default | Effect |
-| --- | --- | --- |
-| `APP_CHECK_MODE` | `staged` in production wrangler vars | `enforce` requires a token header. Without the verify flag it only checks that the header looks non-empty. |
-| `APP_CHECK_VERIFY` | unset, treated as off | `true` verifies the JWT against Google's App Check JWKS. Bad or missing tokens get HTTP 401. |
-| `FIREBASE_PROJECT_NUMBER` | unset | Required only when `APP_CHECK_VERIFY=true`. This is the numeric project id, not the project slug. |
-
-Leave `APP_CHECK_VERIFY` unset until Play Integrity and the debug tokens work. Then set both `APP_CHECK_VERIFY=true` and `FIREBASE_PROJECT_NUMBER` and redeploy. `GET /health` reports `app_check_verify` and `app_check_note: "jwt"` when the flag is on.
-
-The phone already sends the header. Flipping the flag does not need an app update, as long as the installed build was configured with Firebase.
+`GET /health` reports `app_check_note: "jwt"` and `quota: "do"` when the production env is ready. An empty project id keeps `ready` false.

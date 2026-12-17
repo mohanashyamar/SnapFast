@@ -15,6 +15,7 @@ class CoachCopy {
   static const typing = 'Coach is writing';
   static const offline = 'You are offline. The message stayed on this phone.';
   static const error = 'The coach could not answer. You can try again.';
+  static const unavailable = 'The coach needs a signed-in session. Sign in, then try again.';
   static const rate = 'Too many messages. Wait a moment.';
   static const capGentle = "That's enough for today. Tomorrow is fine.";
   static const capStandard = "12 messages is today's limit. Tomorrow is fine.";

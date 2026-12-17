@@ -72,7 +72,7 @@ open class SnapFastApp : Application() {
         )
         grok = GrokVisionAnalyzer(proxy)
         gemini = GeminiVisionAnalyzer(
-            keyProvider = { settings.state.value.geminiKey.ifBlank { BuildConfig.GEMINI_API_KEY } },
+            keyProvider = { settings.state.value.geminiKey },
             model = BuildConfig.GEMINI_MODEL,
             cuisine = { com.snapfast.app.ai.FoodDb.cuisine },
             proxy = proxy,

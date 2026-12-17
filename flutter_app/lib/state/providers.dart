@@ -18,6 +18,7 @@ import '../data/companion_store.dart';
 import '../data/companion_sync.dart';
 import '../domain/companion.dart';
 import '../data/db.dart';
+import '../data/entitlement_client.dart';
 import '../platform/billing.dart';
 import '../platform/health_sync.dart';
 import '../platform/notification_gateway.dart';
@@ -81,6 +82,11 @@ final billingGatewayProvider = Provider<BillingGateway>((ref) {
   final gateway = PluginBillingGateway();
   ref.onDispose(gateway.dispose);
   return gateway;
+});
+
+final entitlementProvider = Provider<EntitlementClient>((ref) {
+  if (Platform.environment['FLUTTER_TEST'] == 'true') return MemoryEntitlement();
+  return CallableEntitlement();
 });
 
 final mealsProvider = StreamProvider<List<MealRow>>((ref) => ref.watch(dbProvider).watchMeals());

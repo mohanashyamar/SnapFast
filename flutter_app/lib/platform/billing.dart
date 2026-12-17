@@ -21,11 +21,19 @@ class StorePlan {
 }
 
 class BillingOutcome {
-  const BillingOutcome({required this.premium, required this.phase, required this.message});
+  const BillingOutcome({
+    required this.premium,
+    required this.phase,
+    required this.message,
+    this.productId = '',
+    this.purchaseToken = '',
+  });
 
   final bool premium;
   final String phase;
   final String message;
+  final String productId;
+  final String purchaseToken;
 }
 
 class BillingLogic {

@@ -12,6 +12,18 @@ enum IosSurfaceBridge {
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "com.snapfast.app/ios_surface", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
+      if call.method == "excludeFromBackup" {
+        guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {
+          result(FlutterError(code: "path", message: "Missing path", details: nil))
+          return
+        }
+        var url = URL(fileURLWithPath: path)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+        result(nil)
+        return
+      }
       guard call.method == "sync", let args = call.arguments as? [String: Any] else {
         result(FlutterMethodNotImplemented)
         return

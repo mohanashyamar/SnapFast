@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
@@ -35,6 +36,23 @@ class DbFile {
       opened.closeSync();
     }
     return false;
+  }
+
+  /// Moves an existing database into the new location when the new file is absent.
+  static Future<void> migrate(File legacy, File next) async {
+    if (legacy.path == next.path || !legacy.existsSync() || next.existsSync()) return;
+    await next.parent.create(recursive: true);
+    try {
+      await legacy.rename(next.path);
+    } catch (error) {
+      debugNote('database', error);
+      await legacy.copy(next.path);
+      await legacy.delete();
+    }
+  }
+
+  static File databaseFile({required bool ios, required Directory documents, required Directory support}) {
+    return File(p.join((ios ? support : documents).path, 'snapfast.db'));
   }
 
   static Future<void> moveAside(File file) async {
@@ -242,8 +260,19 @@ class SnapFastDb extends _$SnapFastDb {
   }
 
   static Future<SnapFastDb> open() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'snapfast.db'));
+    final documents = await getApplicationDocumentsDirectory();
+    final ios = Platform.isIOS;
+    final support = ios ? await getApplicationSupportDirectory() : documents;
+    final file = DbFile.databaseFile(ios: ios, documents: documents, support: support);
+    if (ios) {
+      await DbFile.migrate(File(p.join(documents.path, 'snapfast.db')), file);
+      try {
+        const channel = MethodChannel('com.snapfast.app/ios_surface');
+        await channel.invokeMethod<void>('excludeFromBackup', {'path': file.path});
+      } catch (error) {
+        debugNote('backup-exclude', error);
+      }
+    }
     await DbFile.quarantineIfCorrupt(file);
     try {
       final db = SnapFastDb(NativeDatabase(file));

@@ -42,7 +42,7 @@ class SurfaceCopy {
   static const privacyStaysTitle = 'What stays on this phone';
   static const privacyStaysBody = 'Meals, fasts, water, weight, lessons, and settings stay on this phone. This phone\'s automatic backup does not copy the log or meal photos. An encrypted backup leaves only if you choose it. SnapFast cannot read that backup.';
   static const privacyLeavesTitle = 'What can leave';
-  static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s nutrition proxy and then to a cloud model (Grok, from xAI) for an estimate. A saved photo stays on this phone for the journal and is removed when you delete the meal. The proxy does not keep the photo or the transcript. If this build has Firebase, agreeing can create an anonymous id on this phone so the free-scan quota can be counted. Coach messages go to the same proxy and are not stored there. A short note about today\'s fast and meal names is included only if you agree. The chat stays on this phone. The model may keep a request for a limited time under its own policy. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price.';
+  static const privacyLeavesBody = 'If you agree, a meal photo, typed description, voice transcript, or nutrition-label photo is sent to SnapFast\'s nutrition proxy and then to a cloud model (Grok, from xAI) for an estimate. A saved photo stays on this phone for the journal and is removed when you delete the meal. The proxy does not store the photo or the transcript. The request asks the provider not to keep the photo, and that zero-data retention stays off until it is enabled on the SnapFast xAI account. Until then the provider may keep a meal photo for about 30 days. If this build has Firebase, agreeing can create an anonymous id on this phone so the free-scan quota can be counted. Coach messages go to the same proxy and are not stored there. A short note about today\'s fast and meal names is included only if you agree. The chat stays on this phone. Barcode lookup uses a food database. Purchases are handled by the store, which shows its own price. SnapFast Pro is stored only after the server verifies the receipt.';
   static const privacyCrashTitle = 'Crash reports';
   static const privacyCrashBody = 'Crash reports stay off until you turn them on in Appearance. A report can leave this phone. It does not include your name, email, meals, or photos. This build sends nothing when no reporting address is set.';
   static const privacyNotTitle = 'What is not collected';
@@ -68,6 +68,8 @@ class SurfaceCopy {
   static const accountMissing = 'There is no account to delete.';
   static const accountFailed = 'The account could not be deleted. Nothing on this phone was cleared.';
   static const accountDeleted = 'The account is deleted, and the log on this phone is cleared.';
+  static const accountRecent = 'Sign in again, then delete the account. The last sign-in has to be from the past five minutes.';
+  static const accountHandoff = 'This phone\'s log belongs to another account. Confirm before sending it with this sign-in.';
   static const restBanner = 'Resting. Reminders are paused.';
   static const restResume = 'Resume';
   static const restStart = 'Rest';

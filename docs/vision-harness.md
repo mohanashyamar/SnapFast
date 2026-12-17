@@ -30,7 +30,7 @@ export VISION_PROXY_TOKEN="the dev key"
 node tools/vision-harness/run.mjs --out tools/vision-harness/out/report.md
 ```
 
-The token is sent as `X-SnapFast-Key`. An optional `VISION_PROXY_UID` is sent as `X-SnapFast-Uid` so the quota is counted for that identity. The script adds `X-SnapFast-Harness: 1`, which asks the proxy to include token usage on that response. The normal app response does not include usage.
+The token is sent as `X-SnapFast-Key` for a local Worker with `APP_CHECK_MODE=off`. Production ignores that header and `X-SnapFast-Uid`. Quota follows the verified Firebase uid. The script adds `X-SnapFast-Harness: 1`, which asks the proxy to include token usage on that response. The normal app response does not include usage.
 
 If either variable is missing, or the URL is not `https`, the script writes a report that says no calls were sent and exits 0. Reports under `tools/vision-harness/out/` are gitignored.
 

@@ -20,6 +20,7 @@ class CoachResult {
   static const failed = CoachResult(text: '', status: 'error');
   static const capped = CoachResult(text: '', status: 'cap');
   static const limited = CoachResult(text: '', status: 'rate');
+  static const unavailable = CoachResult(text: '', status: 'unavailable');
 }
 
 abstract class CoachGateway {
@@ -102,6 +103,7 @@ class ProxyCoachGateway implements CoachGateway {
       final res = await _http
           .post(Uri.parse('$base/coach'), headers: auth.toMap(), body: jsonEncode(body))
           .timeout(timeout);
+      if (res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 503) return CoachResult.unavailable;
       if (res.statusCode == 429) {
         final code = _error(res.body);
         return code == 'coach_cap' ? CoachResult.capped : CoachResult.limited;

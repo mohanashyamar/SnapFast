@@ -11,6 +11,9 @@
  */
 
 import { handleRequest } from "./handler.js";
+import { VisionQuota } from "./quota.js";
+
+export { VisionQuota };
 
 export default {
   async fetch(request, env) {

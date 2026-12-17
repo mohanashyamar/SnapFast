@@ -106,6 +106,7 @@ class VisionClient {
         return VisionMealParser.parse(res.body, dishes: dishes, cuisine: cuisine, source: 'text');
       }
       if (res.statusCode == 429) return MealEstimate.problem('quota', 'text');
+      if (res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 503) return MealEstimate.problem('unavailable', 'text');
     } on SocketException {
       return MealEstimate.problem('offline', 'text');
     } on TimeoutException {
@@ -127,6 +128,7 @@ class VisionClient {
     });
     try {
       final res = await _http.post(Uri.parse(url), headers: headers.toMap(), body: body).timeout(timeout);
+      if (res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 503) return null;
       if (res.statusCode >= 200 && res.statusCode < 300) return LabelFood.parse(res.body);
     } catch (error) {
       debugNote('label scan', error);

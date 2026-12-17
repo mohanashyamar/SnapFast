@@ -2,9 +2,9 @@
 
 Cloudflare Worker that accepts a meal photo from the Android app and calls xAI. The product xAI key stays in the Worker secret `XAI_API_KEY`. It is never put in the app.
 
-A production Worker is already deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. On 1 Dec 2026, `GET /health` returned HTTP 200 with `ready: true`, model `grok-4.3`, App Check `staged` (not verified), quota on KV, and `zdr: false`. This repository does not store that URL or the xAI key. CI does not call xAI. A release build still needs `NUTRITION_API_URL` or the app says meal analysis is unavailable. It does not invent a Mixed meal.
+A production Worker is already deployed at `https://snapfast-vision.snapfast-mohanashyam.workers.dev`. The production env now fails closed until Firebase project ids are set and both tokens verify. This repository does not store the xAI key. CI does not call xAI. A release build still needs `NUTRITION_API_URL` or the app says meal analysis is unavailable. It does not invent a Mixed meal.
 
-Redeploy after pulling this branch so the live script matches it: up to 8 items, nutrition-label instructions, and a daily quota that increments only after `is_food: true`. The per-minute rate limit still counts every attempt. The entry file exports only `default.fetch`.
+Redeploy after pulling this branch. The entry module exports `default.fetch` and the `VisionQuota` Durable Object.
 
 ## What you must set
 
@@ -12,11 +12,15 @@ Redeploy after pulling this branch so the live script matches it: up to 8 items,
 |---|---|---|
 | `XAI_API_KEY` | `wrangler secret put XAI_API_KEY --env production` | Yes. This is the only xAI key. |
 | `GROK_MODEL` | `wrangler.jsonc` `env.production.vars` | Yes. Pinned to `grok-4.3` (or `grok-4.7`). Other model ids are rejected. |
-| `QUOTA_KV` | KV binding, see below | Yes, unless you set `QUOTA_DISABLED=true`. |
-| `DAILY_QUOTA` | var, default `30` | Yes with KV. Counts successful food analyses per uid, or per IP when the app has no Firebase uid. Rejects and provider failures do not count. The app still caps free users at 3 successful scans. |
-| `RATE_PER_MINUTE` | var, default `6` | Uses the same KV namespace. |
+| `QUOTA` | Durable Object binding `VisionQuota` | Yes, unless you set `QUOTA_DISABLED=true`. |
+| `DAILY_QUOTA` | var, default `30` | Per verified Firebase uid. Rejects and provider failures release the daily count. |
+| `GLOBAL_DAILY` | var, default `2000` | Shared cap across every uid for one UTC day. |
+| `RATE_PER_MINUTE` | var, default `6` | Same Durable Object. A failed call still uses the minute slot. |
 | `VISION_ENV` | var `production` | Yes for the production env. |
-| `APP_CHECK_MODE` | var, default `staged` | `staged` does not require a token. `enforce` only checks that `X-Firebase-AppCheck` is present. Neither mode verifies the JWT. |
+| `APP_CHECK_MODE` | production `enforce` | Production also requires `APP_CHECK_VERIFY=true`. `staged` and a length-only header are rejected. |
+| `APP_CHECK_VERIFY` | production `true` | Verifies the App Check JWT (RS256, issuer, audience, expiry). |
+| `FIREBASE_PROJECT_ID` | production var | Firebase project id. Public. Empty keeps production not ready. |
+| `FIREBASE_PROJECT_NUMBER` | production var | Numeric project number. Public. Empty keeps production not ready. |
 | `XAI_ZDR` | var `true` or `false` | `true` sends `x-zero-data-retention: true`. Leave `false` until the xAI team setting is on, or the call can fail. |
 | `NUTRITION_API_URL` | Android `local.properties` or the release build environment | The `https://` host Wrangler prints after deploy. Not an xAI URL. |
 | `GEMINI_API_KEY` | optional secret | Only if Settings offers Gemini through this proxy. |
@@ -44,7 +48,7 @@ A request with `X-SnapFast-Harness: 1` adds a `usage` object (model, tokens, lat
 }
 ```
 
-`provider` must be `grok` or `gemini`. The Android client sends `X-Firebase-AppCheck`, `Authorization: Bearer <Firebase ID token>`, and `X-SnapFast-Uid` when Firebase is configured. The uid is hashed before it is sent to xAI as `safety_identifier`.
+`provider` must be `grok` or `gemini`. The app sends `X-Firebase-AppCheck` and `Authorization: Bearer <Firebase ID token>` when Firebase is configured. Production quota and the xAI `safety_identifier` use the uid from that verified ID token. `X-SnapFast-Uid` is ignored.
 
 A food response is the meal schema. `is_food: false` always has `items: []`. The exact Mixed meal fallback (350 g, 500 kcal, P25/C55/F18) is removed.
 
@@ -53,7 +57,7 @@ Errors are `{ "error", "message" }` and never include the upstream body:
 | Status | `error` |
 |---|---|
 | 400 | `bad_request` or `bad_provider` |
-| 401 | `unauthorized` (`APP_CHECK_MODE=enforce` and no header) |
+| 401 | `unauthorized` (missing, forged, expired, or wrong-project App Check or ID token) |
 | 403 | `cors` (browser `Origin` not in `ALLOWED_ORIGINS`) |
 | 413 | `too_large` |
 | 429 | `quota`, `rate_limited`, `coach_cap`, or `coach_rate` |
@@ -70,15 +74,15 @@ The native app sends no `Origin`. CORS is an allowlist (`ALLOWED_ORIGINS`, comma
   "provider": "grok",
   "model": "grok-4.3",
   "ready": false,
-  "app_check": "staged",
-  "app_check_verified": false,
-  "app_check_note": "not_required",
-  "quota": "off",
+  "app_check": "enforce",
+  "app_check_verified": true,
+  "app_check_note": "jwt",
+  "quota": "do",
   "zdr": false
 }
 ```
 
-`ready` is true only when production env checks pass, the kill switch is on, and `XAI_API_KEY` is set. The key itself is not returned. `GET /health?ready=1` returns 503 when `ready` is false. `app_check_verified` stays false until a Firebase project exists and `server/appcheck.js` is actually connected. Do not read `enforce` as Play Integrity verification.
+`ready` is true only when production env checks pass, the kill switch is on, and `XAI_API_KEY` is set. The key itself is not returned. `GET /health?ready=1` returns 503 when `ready` is false. Production checks include `APP_CHECK_MODE=enforce`, `APP_CHECK_VERIFY=true`, both Firebase project ids, and the `QUOTA` Durable Object.
 
 xAI is called at `POST https://api.x.ai/v1/responses` with `store: false`, no `previous_response_id`, and `max_output_tokens` capped. Logs are structured codes (provider, status, `is_food`, latency). They do not include the photo, the dish name, the hint, or the key.
 
@@ -115,14 +119,9 @@ You need a Cloudflare account you can log into. Nothing in this repo logs in for
 cd proxy/vision
 npm install -D wrangler
 npx wrangler login
-npx wrangler kv namespace create SNAPFAST_VISION_QUOTA
 ```
 
-Copy the printed namespace id into `wrangler.jsonc` under `env.production`, next to `vars`:
-
-```jsonc
-"kv_namespaces": [{ "binding": "QUOTA_KV", "id": "<id printed by that command>" }]
-```
+Set the public Firebase ids in `env.production.vars` (`FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER`). The `QUOTA` Durable Object binding and its migration are already in `wrangler.jsonc`. The first production deploy creates the class.
 
 Then:
 
@@ -144,11 +143,11 @@ Check it:
 curl -sS "https://<hostname-wrangler-printed>/health?ready=1"
 ```
 
-`ready` must be true before you ship the app. `app_check_verified` will still be false.
+`ready` must be true before you ship the app. Health should report `app_check_verified: true`, `app_check_note: "jwt"`, and `quota: "do"`. Set `FIREBASE_PROJECT_ID` and `FIREBASE_PROJECT_NUMBER` in `env.production.vars` before that deploy. They are public project ids, not secrets.
 
 ### Android release build
 
-Release `BuildConfig` keeps `NUTRITION_API_URL` from `local.properties` or the environment, and forces `NUTRITION_API_KEY` and `GEMINI_API_KEY` to empty. A blank URL does not fail Gradle. At runtime the client treats a missing or non-`https` URL as unavailable.
+Release `BuildConfig` keeps `NUTRITION_API_URL` from `local.properties` or the environment, and forces `NUTRITION_API_KEY` to empty. There is no `GEMINI_API_KEY` BuildConfig field. A personal Gemini key, if someone types one in Settings, stays on the device. A blank URL does not fail Gradle. At runtime the client treats a missing or non-`https` URL as unavailable.
 
 ```properties
 NUTRITION_API_URL=https://<hostname-wrangler-printed>
@@ -156,14 +155,15 @@ NUTRITION_API_URL=https://<hostname-wrangler-printed>
 
 Do not set `XAI_API_KEY` anywhere in the Android project. There is no BuildConfig field for it.
 
-### App Check blocker
+### App Check
 
-Firebase is not configured in this repo (no `FIREBASE_APP_ID`, `FIREBASE_API_KEY`, or `FIREBASE_PROJECT_ID`). Until you create a Firebase project and add the Play app-signing SHA-256:
+Production `wrangler.jsonc` sets `APP_CHECK_MODE=enforce` and `APP_CHECK_VERIFY=true`. A request needs a Firebase App Check JWT and a Firebase Auth ID token. Both are checked as RS256 against Google's key sets (`iss`, `aud`, `exp`, and `sub`). A missing Durable Object binding, an empty project id, or `APP_CHECK_VERIFY` other than `true` makes `/health` not ready and `POST` returns 503 before xAI is called.
 
-- Leave `APP_CHECK_MODE=staged`. Requests are accepted. Health reports `app_check_verified: false` and `app_check_note: "not_required"`.
-- The app does not send `X-Firebase-AppCheck` while those values are blank. Quota is then per IP (`CF-Connecting-IP`), not per user.
-- `APP_CHECK_MODE=enforce` only checks that the header is non-trivial, unless `APP_CHECK_VERIFY=true`. That flag is off by default and is documented in [docs/app-check.md](../../docs/app-check.md). When it is on, the Worker verifies the App Check JWT. Leave it off until you mean to enforce.
-- Do not tell Play or users that App Check is enforced.
+`wrangler dev` keeps `APP_CHECK_MODE=off` so a local tunnel still runs. `PROXY_DEV_KEY` is ignored when `VISION_ENV=production`.
+
+`XAI_ZDR` stays `false` until the xAI account has zero-data retention turned on. Until then the provider may keep a meal photo for about 30 days. The in-app privacy card says so. Do not set `XAI_ZDR` to `true` before that account setting, or calls fail.
+
+See [docs/app-check.md](../../docs/app-check.md).
 
 ## Tests
 

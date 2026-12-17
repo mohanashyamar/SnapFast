@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -9,7 +10,6 @@ import '../boot.dart';
 import '../config.dart';
 import '../debug_log.dart';
 import '../domain/backup.dart';
-import '../domain/companion.dart';
 import '../domain/surface_copy.dart';
 import '../platform/google_client.dart';
 import 'vision_client.dart';
@@ -32,16 +32,21 @@ class AccountService {
     return u != null && !u.isAnonymous;
   }
 
-  Future<UserCredential> signInEmail(String email, String password) async {
-    final auth = FirebaseAuth.instance;
-    try {
-      return await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
-        return auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
-      }
-      rethrow;
-    }
+  Future<UserCredential> signInEmail(String email, String password) {
+    return FirebaseAuth.instance.signInWithEmailAndPassword(email: email.trim(), password: password);
+  }
+
+  Future<UserCredential> createAccount(String email, String password) async {
+    final created = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email.trim(), password: password);
+    await created.user?.sendEmailVerification();
+    return created;
+  }
+
+  /// Account deletion asks for a sign-in from the last five minutes.
+  static bool recentSignIn({DateTime? last, required DateTime now}) {
+    if (last == null) return false;
+    final age = now.difference(last);
+    return !age.isNegative && age <= const Duration(minutes: 5);
   }
 
   Future<UserCredential> signInGoogle({String? resourceClientId}) async {
@@ -60,7 +65,7 @@ class AccountService {
   /// An estimate must not create an anonymous id before that consent.
   static bool shouldSignInAnonymously({required bool allowAnonymous, required bool hasUser}) => allowAnonymous && !hasUser;
 
-  /// App Check token, Firebase id token, and uid. The vision Worker keys quota off the uid.
+  /// App Check token, Firebase id token, and uid. The vision Worker keys quota off the verified token uid.
   /// SnapFast does not copy these tokens into preferences. The Firebase SDK keeps them.
   /// [allowAnonymous] is set only after the person has agreed to an estimate or a coach send.
   Future<VisionHeaders> visionHeaders({bool allowAnonymous = false}) async {
@@ -125,20 +130,10 @@ class AccountService {
     if (!configured) throw StateError(SurfaceCopy.accountOffline);
     final u = user;
     if (u == null || u.isAnonymous) throw StateError(SurfaceCopy.accountMissing);
-    final uid = u.uid;
-    final db = FirebaseFirestore.instance;
-    final chunks = await db.collection('users').doc(uid).collection('chunks').get();
-    for (final doc in chunks.docs) {
-      await doc.reference.delete();
+    if (!recentSignIn(last: u.metadata.lastSignInTime, now: DateTime.now())) {
+      throw StateError(SurfaceCopy.accountRecent);
     }
-    await db.collection('users').doc(uid).collection('backup').doc('meta').delete();
-    for (final name in CompanionCollections.clientDelete) {
-      final rows = await db.collection('users').doc(uid).collection(name).get();
-      for (final doc in rows.docs) {
-        await doc.reference.delete();
-      }
-    }
-    await u.delete();
+    await FirebaseFunctions.instance.httpsCallable('deleteAccount').call<void>();
   }
 
   /// Email-link sign-in for a circle. Returns false until a continue URL is set.
