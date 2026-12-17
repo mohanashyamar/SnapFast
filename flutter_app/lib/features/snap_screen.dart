@@ -526,7 +526,7 @@ class _SnapScreenState extends ConsumerState<SnapScreen> {
       fit: StackFit.expand,
       children: [
         if (camera != null && camera.value.isInitialized) CameraPreview(camera) else const ColoredBox(color: SnapTokens.canvas),
-        if (camera == null || !camera.value.isInitialized) const IgnorePointer(child: Center(child: SnapMark(size: 168))),
+        if (camera == null || !camera.value.isInitialized) const IgnorePointer(child: Center(child: ShutterMark(size: 168))),
         const IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(

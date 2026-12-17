@@ -8,7 +8,7 @@ Use these rules on every screen. Later work, and any new app that borrows this s
 - Data color comes from the active palette (`SnapPalette`): fasting, glow, depth, and meal. Sage, Rose, and Sand, and the premium faces, must all stay readable in Light and Dark. The default Obsidian dial follows the palette. An earned finish may tint its own bead. Wallpaper color on Android 12 only replaces the accent (`WallpaperAccent.adapt`). Surfaces stay on these tokens. A ring, a glow, a progress dot, a card stripe, and the current week mark never borrow a Sage token while another palette is active.
 - A missed day, a locked pebble, and a stage not yet crossed use slate `#6B7785` (`SnapTokens.pause`). Never red.
 - Red (`SnapTokens.error`) is only for a real failure, and even then the sentence stays calm.
-- Brand purple stays on the mark. Do not recolor the logo.
+- Brand purple stays on the mark. Do not recolor the logo. The Snap viewfinder is a palette-tinted shutter (fasting, glow, depth), not that mark, and it shows no digits in Gentle.
 
 ## Space
 
