@@ -26,6 +26,7 @@ class SnapScene extends StatelessWidget {
 }
 
 /// The SnapFast mark: a rounded plate, an open aperture, and an arrow on the right.
+/// Brand purple stays here. The Snap viewfinder uses [ShutterMark] instead.
 class SnapMark extends StatelessWidget {
   const SnapMark({super.key, this.size = 96});
 
@@ -40,6 +41,30 @@ class SnapMark extends StatelessWidget {
         painter: _MarkPainter(
           ink: SnapColors.of(context).brandPurple,
           paper: SnapColors.of(context).card,
+        ),
+      ),
+    );
+  }
+}
+
+/// Palette-tinted camera shutter for the Snap viewfinder.
+/// Closed rings and blades, so it does not read as a letter, and no digits, so Gentle stays quiet.
+class ShutterMark extends StatelessWidget {
+  const ShutterMark({super.key, this.size = 168});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    return Semantics(
+      label: 'Camera',
+      image: true,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _ShutterPainter(ink: palette.fasting, glow: palette.glow, depth: palette.depth),
         ),
       ),
     );
@@ -172,6 +197,62 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MarkPainter oldDelegate) => oldDelegate.ink != ink || oldDelegate.paper != paper;
+}
+
+class _ShutterPainter extends CustomPainter {
+  const _ShutterPainter({required this.ink, required this.glow, required this.depth});
+
+  final Color ink;
+  final Color glow;
+  final Color depth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final bodyCenter = Offset(size.width / 2, size.height / 2 + s * 0.03);
+    final body = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: bodyCenter, width: s * 0.78, height: s * 0.60),
+      Radius.circular(s * 0.16),
+    );
+    canvas.drawRRect(body, Paint()..color = ink.withValues(alpha: 0.22));
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.04
+        ..color = ink,
+    );
+    final bump = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(bodyCenter.dx - s * 0.18, bodyCenter.dy - s * 0.34), width: s * 0.24, height: s * 0.11),
+      Radius.circular(s * 0.04),
+    );
+    canvas.drawRRect(bump, Paint()..color = depth);
+    final lens = bodyCenter;
+    canvas.drawCircle(lens, s * 0.22, Paint()..color = depth);
+    canvas.drawCircle(
+      lens,
+      s * 0.22,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.03
+        ..color = ink,
+    );
+    canvas.drawCircle(lens, s * 0.15, Paint()..color = glow);
+    final blade = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.02
+      ..strokeCap = StrokeCap.round
+      ..color = ink;
+    for (var i = 0; i < 6; i++) {
+      final angle = i * math.pi / 3;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(lens + dir * (s * 0.05), lens + dir * (s * 0.14), blade);
+    }
+    canvas.drawCircle(lens, s * 0.035, Paint()..color = ink);
+  }
+
+  @override
+  bool shouldRepaint(_ShutterPainter oldDelegate) => oldDelegate.ink != ink || oldDelegate.glow != glow || oldDelegate.depth != depth;
 }
 
 class _MealPainter extends CustomPainter {

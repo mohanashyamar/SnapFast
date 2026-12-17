@@ -168,7 +168,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       child: _chart(
         chartSeries,
         calm,
-        days == 7 ? weekDays : [for (var i = days - 1; i >= 0; i--) DayKey.shiftDate(today, -i)],
+        days == 7 ? weekDays : markDays,
         metric == 3,
         metric == 3 ? weightUnit.name : '',
         days == 7 ? ahead : const [],
@@ -176,10 +176,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     );
     return FScaffold(
       header: const FHeader(title: Text('Progress')),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
           if (looking)
             Padding(
@@ -206,7 +206,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
           if (!calm) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: SnapSpace.s8),
             MonthCalendar(
               key: const Key('month-calendar'),
               now: clock,
@@ -217,7 +217,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               repairedDays: repaired,
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: SnapSpace.s8),
           HairlineCard(
             key: const Key('steady-days'),
             child: SteadyDaysStrip(
@@ -343,10 +343,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 HeatStrip(
                   marks: marks,
                   hideCounts: calm,
-                  days: [for (var i = days - 1; i >= 0; i--) DayKey.shiftDate(clock, -i)],
+                  days: markDays,
                   mended: repaired,
                   onDay: (index) {
-                    final day = DayKey.shiftDate(clock, -(days - 1 - index));
+                    final day = markDays[index];
                     final mark = marks[index];
                     final ymd = day.year * 10000 + day.month * 100 + day.day;
                     final line = repaired.contains(ymd)
@@ -394,7 +394,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -435,12 +435,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final values = [for (var i = 0; i < series.length; i++) hideNumbers ? (series[i] > 0 ? 1.0 : 0.0) : series[i].toDouble()];
     final smoothed = TrendLine.ema(series);
     final trend = weight ? [for (final point in smoothed) point == null ? null : (hideNumbers ? 1.35 : point)] : const <double?>[];
-    final meal = weight ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal;
+    final accent = SnapPalette.of(context).fasting;
     return SnapCurve(
       values: values,
       trend: trend,
-      color: meal,
-      trendColor: suffix.isEmpty ? SnapPalette.of(context).fasting : SnapPalette.of(context).meal,
+      color: accent,
+      trendColor: accent,
       quiet: hideNumbers,
       ahead: ahead,
     );

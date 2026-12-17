@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 
 import '../domain/diet.dart';
 import '../theme/diet_palette.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
 /// Food screens take their foreground, fields, and primary actions from SnapColors.
@@ -18,9 +19,18 @@ class FoodChrome extends StatelessWidget {
 
   static final Map<String, FThemeData> _themes = {};
 
-  static FThemeData _theme(bool dark, DietKind diet) {
+  static FThemeData _theme(bool dark, DietKind diet, SnapPalette palette) {
     if (diet == DietKind.unset) {
-      return dark ? SnapThemes.dark : SnapThemes.light;
+      final key = '${dark ? 'd' : 'l'}-palette-${palette.id}-${palette.fasting.toARGB32()}';
+      return _themes.putIfAbsent(key, () {
+        final base = dark ? SnapThemes.dark : SnapThemes.light;
+        return FThemeData(
+          touch: true,
+          debugLabel: base.debugLabel,
+          typography: base.typography,
+          colors: base.colors.copyWith(primary: palette.fasting, primaryForeground: palette.ink),
+        );
+      });
     }
     final key = '${dark ? 'd' : 'l'}-${diet.name}';
     return _themes.putIfAbsent(key, () {
@@ -42,7 +52,7 @@ class FoodChrome extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = SnapCanvas.darkOf(context);
     final colors = SnapColors.of(context);
-    final data = _theme(dark, diet);
+    final data = _theme(dark, diet, SnapPalette.of(context));
     return FBasicTheme(
       data: data,
       child: DefaultTextStyle(

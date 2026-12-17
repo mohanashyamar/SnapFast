@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 
 class FastRing extends StatelessWidget {
@@ -37,6 +38,12 @@ class FastRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final track = trackColor ??
+        Color.alphaBlend(
+          color.withValues(alpha: colors.dark ? 0.40 : 0.50),
+          colors.dark ? colors.card : const Color(0xFFFFFFFF),
+        );
     final goal = goalHours <= 0 ? 16 : goalHours;
     return Semantics(
       container: true,
@@ -53,7 +60,9 @@ class FastRing extends StatelessWidget {
             elapsedHours: elapsedHours,
             goalHours: goalHours <= 0 ? 16 : goalHours,
             color: color,
-            track: trackColor ?? color.withValues(alpha: 0.16),
+            glow: palette.glow,
+            depth: palette.depth,
+            track: track,
             marks: marks,
             tick: colors.label,
           ),
@@ -63,7 +72,11 @@ class FastRing extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(center, key: centerKey, style: SnapType.figures(TextStyle(color: color, fontSize: centerSize, fontWeight: FontWeight.w500))),
+                  Text(
+                    center,
+                    key: centerKey,
+                    style: SnapType.figures(SnapType.displayTimer.copyWith(color: color, fontSize: centerSize, height: 1, letterSpacing: -0.6)),
+                  ),
                   const SizedBox(height: 4),
                   Text(subtitle, style: SnapType.caption.copyWith(color: colors.label)),
                 ],
@@ -86,12 +99,14 @@ String fastRingLabel({required String center, required String subtitle, required
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.track, required this.marks, required this.tick});
+  _RingPainter({required this.progress, required this.elapsedHours, required this.goalHours, required this.color, required this.glow, required this.depth, required this.track, required this.marks, required this.tick});
 
   final double progress;
   final double elapsedHours;
   final int goalHours;
   final Color color;
+  final Color glow;
+  final Color depth;
   final Color track;
   final List<int> marks;
   final Color tick;
@@ -99,24 +114,53 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 12;
+    final radius = size.width / 2 - 18;
+    final rect = Rect.fromCircle(center: c, radius: radius);
+    canvas.drawCircle(
+      c,
+      radius * 0.72,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color.withValues(alpha: 0.42), color.withValues(alpha: 0.08)],
+        ).createShader(Rect.fromCircle(center: c, radius: radius * 0.9)),
+    );
     final stroke = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
-      ).createShader(Rect.fromCircle(center: c, radius: radius));
-    canvas.drawCircle(c, radius * 0.78, glow);
     canvas.drawCircle(c, radius, stroke..color = track);
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: radius),
-      -math.pi / 2,
-      2 * math.pi * progress.clamp(0, 1),
-      false,
-      stroke..color = color,
-    );
+    final sweep = 2 * math.pi * progress.clamp(0, 1);
+    if (sweep > 0.02) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 26
+          ..strokeCap = StrokeCap.round
+          ..color = color.withValues(alpha: 0.32)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        stroke
+          ..strokeWidth = 18
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [glow, color, depth],
+          ).createShader(rect),
+      );
+      final angle = -math.pi / 2 + sweep;
+      final spot = Offset(c.dx + math.cos(angle) * radius, c.dy + math.sin(angle) * radius);
+      canvas.drawCircle(spot, 8, Paint()..color = color.withValues(alpha: 0.22));
+      canvas.drawCircle(spot, 4.5, Paint()..color = color);
+    }
     final mark = Paint()
       ..color = tick
       ..strokeWidth = 2;
@@ -131,5 +175,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.track != track || old.marks != marks;
+      old.progress != progress || old.elapsedHours != elapsedHours || old.goalHours != goalHours || old.color != color || old.glow != glow || old.depth != depth || old.track != track || old.marks != marks;
 }

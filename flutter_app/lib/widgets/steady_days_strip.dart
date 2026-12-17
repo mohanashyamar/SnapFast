@@ -50,7 +50,7 @@ class SteadyDaysStrip extends StatelessWidget {
                         child: Text(
                           '$total',
                           key: ValueKey<int>(total),
-                          style: SnapType.figures(SnapType.sectionTitle.copyWith(color: colors.text)),
+                          style: SnapType.figures(SnapType.stageTitle.copyWith(color: colors.text)),
                         ),
                       ),
                     ),

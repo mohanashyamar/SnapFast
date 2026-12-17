@@ -30,7 +30,10 @@ import 'journal_enhancements.dart';
 import 'persist.dart';
 
 class JournalScreen extends ConsumerStatefulWidget {
-  const JournalScreen({super.key});
+  const JournalScreen({super.key, this.now});
+
+  /// Test clock. The screen uses [DateTime.now] when this is null.
+  final DateTime? now;
 
   @override
   ConsumerState<JournalScreen> createState() => _JournalScreenState();
@@ -53,7 +56,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final fasts = ref.watch(fastsProvider).value ?? const <FastRow>[];
     final water = ref.watch(waterProvider).value ?? const <WaterRow>[];
     final foods = ref.watch(customFoodsProvider).value ?? const <CustomFoodRow>[];
-    final day = DayKey.shift(DateTime.now(), -offset);
+    final day = _civil(offset);
     final dayMeals = meals.where((m) => DayKey.same(m.timestamp, day)).toList();
     final visibleMeals = filterJournalMeals(
       dayMeals,
@@ -67,10 +70,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final ml = dayWater.fold<int>(0, (a, w) => a + w.ml);
     return FScaffold(
       header: const FHeader(title: Text('Journal')),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(900),
-        padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.bottom),
+        padding: EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s2, SnapSpace.s4, SnapInsets.scrollBottom(context)),
         children: [
           const CheckInBanner(),
           Row(
@@ -78,6 +81,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               for (var i = 0; i < 7; i++)
                 Expanded(
                   child: GestureDetector(
+                    key: Key('journal-day-$i'),
                     onTap: () => setState(() => offset = i),
                     behavior: HitTestBehavior.opaque,
                     child: Column(
@@ -92,10 +96,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                         ),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text('${DayKey.shift(DateTime.now(), -i).day}', style: SnapType.figures(SnapType.caption)),
+                          child: Text('${_civil(i).day}', style: SnapType.figures(SnapType.caption)),
                         ),
                         if (_logged(i, meals, fasts, water))
-                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: SnapTokens.fasting, shape: BoxShape.circle)),
+                          Container(width: 6, height: 6, decoration: BoxDecoration(color: SnapPalette.of(context).fasting, shape: BoxShape.circle)),
                       ],
                     ),
                   ),
@@ -169,7 +173,10 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
             for (final meal in visibleMeals) _mealCard(context, meal, gentle, tone.faith),
             for (final fast in dayFasts) _fastCard(fast, tone.gentle, tone.faith),
             const SizedBox(height: SnapSpace.s2),
-            SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SnapButton(key: const Key('log-past-fast'), variant: .outline, onPress: () => _logPast(day, tone), label: 'Log a past fast'),
+            ),
             for (final drop in dayWater)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -218,7 +225,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
           if (segment == 1) _album(meals),
           if (segment == 2) const _ReflectionCard(),
         ],
-      ),
+      )),
     );
   }
 
@@ -239,7 +246,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final entry in groups.entries) ...[
-          Text(entry.key == DayKey.of(DateTime.now()) ? 'Today' : '${entry.key % 100}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
+          Text(entry.key == DayKey.of(_clock) ? 'Today' : '${entry.key % 100}', style: SnapType.caption.copyWith(color: SnapColors.of(context).label)),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
@@ -326,8 +333,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     if (mounted) setState(() => _removed = null);
   }
 
+  DateTime get _clock => widget.now ?? DateTime.now();
+
+  DateTime _civil(int daysBack) => DayKey.shiftDate(_clock, -daysBack);
+
   bool _logged(int offset, List<MealRow> meals, List<FastRow> fasts, List<WaterRow> water) {
-    final day = DayKey.shift(DateTime.now(), -offset);
+    final day = _civil(offset);
     return meals.any((row) => DayKey.same(row.timestamp, day)) || fasts.any((row) => DayKey.same(row.startMs, day)) || water.any((row) => DayKey.same(row.timestamp, day));
   }
 
@@ -347,7 +358,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   String _dayLabel(int i) {
     if (i == 0) return 'Today';
     if (i == 1) return 'Yesterday';
-    final day = DayKey.shift(DateTime.now(), -i);
+    final day = _civil(i);
     const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return names[day.weekday - 1];
   }
@@ -356,7 +367,7 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
     final hideNumbers = gentle || faith;
     final items = MealItems.decode(meal.itemsJson);
     final note = MealItems.noteOf(meal.itemsJson);
-    final past = DayKey.fromMs(meal.timestamp) != DayKey.of(DateTime.now());
+    final past = DayKey.fromMs(meal.timestamp) != DayKey.of(_clock);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Dismissible(
@@ -394,17 +405,19 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
               spacing: SnapSpace.s2,
               runSpacing: SnapSpace.s2,
               children: [
-                FButton(variant: .outline, onPress: () => _edit(context, ref, meal, gentle, faith), child: const Text('Edit items')),
+                FButton(variant: .outline, mainAxisSize: .min, onPress: () => _edit(context, ref, meal, gentle, faith), child: const Text('Edit items')),
                 if (past)
                   FButton(
                     key: Key('log-today-${meal.id}'),
                     variant: .outline,
+                    mainAxisSize: .min,
                     onPress: () => _logToday(meal),
                     child: const Text('Log for today'),
                   ),
                 FButton(
                   key: Key('pin-${meal.id}'),
                   variant: meal.pinned ? .primary : .outline,
+                  mainAxisSize: .min,
                   onPress: () => _pin(meal),
                   child: Text(meal.pinned ? 'Pinned' : 'Pin'),
                 ),
@@ -457,8 +470,8 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                 runSpacing: SnapSpace.s2,
                 children: [
                   if (fast.endMs != null)
-                    FButton(key: Key('fast-adjust-${fast.id}'), variant: .outline, onPress: () => _adjust(fast), child: const Text('Adjust')),
-                  FButton(variant: .ghost, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
+                    FButton(key: Key('fast-adjust-${fast.id}'), variant: .outline, mainAxisSize: .min, onPress: () => _adjust(fast), child: const Text('Adjust')),
+                  FButton(variant: .ghost, mainAxisSize: .min, onPress: () => ref.read(dbProvider).deleteFast(fast.id), child: const Text('Delete')),
                 ],
               ),
             ],

@@ -56,20 +56,21 @@ class _TimerBody extends ConsumerWidget {
           FHeaderAction(icon: const Icon(FLucideIcons.chevronLeft, semanticLabel: 'Back'), onPress: () => context.pop()),
         ],
       ),
-      child: ListView(
+      child: PageWash(child: ListView(
         physics: SnapScroll.physics,
         scrollCacheExtent: const ScrollCacheExtent.pixels(700),
         padding: const EdgeInsets.fromLTRB(SnapSpace.s4, SnapSpace.s1, SnapSpace.s4, SnapSpace.s8),
         children: [
           const CheckInBanner(),
           const _WatchSync(),
+          const SizedBox(height: SnapSpace.s6),
           const _TimerLive(),
-          const SizedBox(height: 18),
+          const SizedBox(height: SnapSpace.s8),
           const MicroLabel('Protocol'),
-          const SizedBox(height: 10),
+          const SizedBox(height: SnapSpace.s4),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: SnapSpace.s3,
+            runSpacing: SnapSpace.s3,
             children: [
               for (final protocol in Protocol.all)
                 PillButton(
@@ -103,9 +104,9 @@ class _TimerBody extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: 22),
+          const SizedBox(height: SnapSpace.s8),
           const MicroLabel('History'),
-          const SizedBox(height: 8),
+          const SizedBox(height: SnapSpace.s3),
           if (fasts.isEmpty) const Text('Ended fasts show up here.'),
           for (final fast in fasts.take(8))
             Padding(
@@ -125,7 +126,7 @@ class _TimerBody extends ConsumerWidget {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -184,7 +185,7 @@ class _TimerLive extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId, dialFinish: s.dialFinish)));
+    final settings = ref.watch(settingsProvider.select((s) => (fasting: s.fasting, gentle: s.gentle, faith: s.faith, cap: s.gentleSupport, pregnant: s.pregnant, activeFastStartMs: s.activeFastStartMs, protocolId: s.protocolId)));
     return ClockBuilder(builder: (context, clock) {
     final status = FastingEngine.status(settings.fasting, clock);
     final elapsed = FastingEngine.elapsedHours(status, clock);
@@ -194,23 +195,33 @@ class _TimerLive extends ConsumerWidget {
         ? (status.inEatingWindow ? 'Eating' : 'Fasting')
         : (status.nextChange == null ? '—' : FastingEngine.clock(status.nextChange!.difference(clock)));
     final shown = _visibleStage(stage, gentle: settings.gentle, cap: settings.cap, faith: settings.faith);
+    final box = MediaQuery.sizeOf(context);
+    final floor = box.height < 700 ? 240.0 : 280.0;
+    final share = box.width * 0.64;
+    final ring = share > floor ? share : floor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
+        HeroWash(
+          child: Center(
           child: FastRing(
-            size: MediaQuery.sizeOf(context).height < 700 ? 168 : 220,
+            size: ring,
+            centerSize: MediaQuery.sizeOf(context).height < 700 ? 56 : 76,
             progress: status.inEatingWindow ? 0 : status.progress,
             elapsedHours: elapsed,
             goalHours: status.targetHours,
             color: SnapPalette.of(context).fasting,
-            trackColor: Color(DialFinish.of(settings.dialFinish).track),
             center: center,
             subtitle: quiet ? (status.inEatingWindow ? 'Eating window' : 'Fasting') : shown.label,
             marks: settings.faith ? const [] : [4, 12, if (!settings.cap && !settings.gentle) ...const [18, 24]],
           ),
         ),
-        const SizedBox(height: 12),
+        ),
+        const SizedBox(height: SnapSpace.s2),
+        if (!settings.faith) ...[
+          StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle, gentle: settings.gentle, cap: settings.cap, faith: settings.faith),
+          const SizedBox(height: SnapSpace.s6),
+        ],
         if (settings.pregnant)
           const Text('Fasting targets are off while pregnancy mode is on.')
         else if (status.manualFast) ...[
@@ -276,9 +287,7 @@ class _TimerLive extends ConsumerWidget {
             label: 'Start fast',
           ),
         if (!settings.faith) ...[
-          const SizedBox(height: SnapSpace.s4),
-          StageTrack(elapsed: status.inEatingWindow ? 0 : elapsed, hideNumbers: settings.gentle, gentle: settings.gentle, cap: settings.cap, faith: settings.faith),
-          const SizedBox(height: SnapSpace.s4),
+          const SizedBox(height: SnapSpace.s6),
           HairlineCard(
             key: const Key('journey-card'),
             child: Column(

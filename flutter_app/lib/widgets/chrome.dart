@@ -36,15 +36,172 @@ class SnapButton extends StatelessWidget {
         final raw = constraints.maxWidth;
         var max = raw.isFinite ? raw - 36 : 320.0;
         if (max < 48) max = 48;
+        final inner = raw.isFinite ? (raw - 120).clamp(48.0, raw) : 240.0;
         final button = FButton(
           variant: variant,
           mainAxisSize: expand ? .max : .min,
           onPress: onPress,
-          child: expand ? Text(label, textAlign: TextAlign.center) : ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
+          child: expand
+              ? SizedBox(width: inner, child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, textAlign: TextAlign.center, maxLines: 1)))
+              : ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: Text(label, textAlign: TextAlign.center)),
         );
         if (variant != .primary) return button;
-        return SnapPress(enabled: onPress != null, child: button);
+        final palette = SnapPalette.of(context);
+        return SnapPress(
+          enabled: onPress != null,
+          child: _VividPress(
+            enabled: onPress != null,
+            glow: palette.fasting,
+            child: button,
+          ),
+        );
       },
+    );
+  }
+}
+
+/// Coloured glow and a rounder clip while a primary button is held.
+class _VividPress extends StatefulWidget {
+  const _VividPress({required this.child, required this.glow, required this.enabled});
+
+  final Widget child;
+  final Color glow;
+  final bool enabled;
+
+  @override
+  State<_VividPress> createState() => _VividPressState();
+}
+
+class _VividPressState extends State<_VividPress> {
+  var _down = false;
+
+  void _set(bool down) {
+    if (!widget.enabled || SnapMotion.reduced(context) || _down == down) return;
+    setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedContainer(
+        duration: SnapMotion.span(context, SnapMotion.short),
+        curve: SnapMotion.enter,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(_down ? 28 : 16),
+          boxShadow: [
+            BoxShadow(color: widget.glow.withValues(alpha: 0.42), blurRadius: _down ? 8 : 20),
+          ],
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Soft palette wash behind a hero. Still when motion is reduced.
+class HeroWash extends StatefulWidget {
+  const HeroWash({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<HeroWash> createState() => _HeroWashState();
+}
+
+class _HeroWashState extends State<HeroWash> with SingleTickerProviderStateMixin {
+  AnimationController? _drift;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = SnapMotion.reduced(context);
+    if (reduce) {
+      _drift?.dispose();
+      _drift = null;
+      return;
+    }
+    _drift ??= AnimationController(vsync: this, duration: const Duration(seconds: 10))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _drift?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = SnapPalette.of(context);
+    final drift = _drift;
+    if (drift == null) {
+      return CustomPaint(painter: _WashPainter(fasting: palette.fasting, glow: palette.glow, t: 0.35), child: widget.child);
+    }
+    return AnimatedBuilder(
+      animation: drift,
+      builder: (context, child) => CustomPaint(painter: _WashPainter(fasting: palette.fasting, glow: palette.glow, t: drift.value), child: child),
+      child: widget.child,
+    );
+  }
+}
+
+class _WashPainter extends CustomPainter {
+  const _WashPainter({required this.fasting, required this.glow, required this.t});
+
+  final Color fasting;
+  final Color glow;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Locked on the ring. The child is centered, so the box center is the dial.
+    final c = Offset(size.width / 2, size.height / 2);
+    final pulse = 0.94 + 0.06 * t;
+    canvas.drawCircle(
+      c,
+      size.shortestSide * 0.46 * pulse,
+      Paint()
+        ..color = fasting.withValues(alpha: 0.26)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36),
+    );
+    canvas.drawCircle(
+      c,
+      size.shortestSide * 0.28 * pulse,
+      Paint()
+        ..color = glow.withValues(alpha: 0.30)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WashPainter oldDelegate) => oldDelegate.t != t || oldDelegate.fasting != fasting || oldDelegate.glow != glow;
+}
+
+/// A quiet palette wash on the page. Strongest at the top, canvas by the fold.
+class PageWash extends StatelessWidget {
+  const PageWash({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final top = Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.12 : 0.16), colors.canvas);
+    final mid = Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.05 : 0.07), colors.canvas);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, mid, colors.canvas],
+          stops: const [0, 0.45, 1],
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -231,7 +388,12 @@ class MicroLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text.toUpperCase(),
-      style: SnapType.micro.copyWith(color: color ?? SnapColors.of(context).label),
+      style: SnapType.caption.copyWith(
+        color: color ?? SnapColors.of(context).label,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.6,
+      ),
     );
   }
 }
@@ -243,44 +405,54 @@ class HairlineCard extends StatelessWidget {
   final EdgeInsets padding;
   final Color? wash;
 
-  /// Soft SnapColors lift with no downward slab. The default keeps the card offset.
+  /// Neutral lift for a quieter card. The default glow stays on the palette, and neither shadow is offset.
   final bool soft;
 
   @override
   Widget build(BuildContext context) {
     final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
+    final tint = palette.fasting.withValues(alpha: colors.dark ? 0.18 : 0.10);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(SnapRadius.card),
         boxShadow: [
           BoxShadow(
-            color: colors.lift,
-            blurRadius: soft ? 16 : 24,
+            color: soft ? colors.lift : palette.fasting.withValues(alpha: colors.dark ? 0.34 : 0.20),
+            blurRadius: soft ? 16 : 28,
             spreadRadius: soft ? -8 : 0,
-            offset: soft ? Offset.zero : const Offset(0, 12),
           ),
         ],
       ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(SnapRadius.card),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color.alphaBlend(colors.litEdge.withValues(alpha: colors.dark ? 0.22 : 0.8), colors.card), colors.card],
-          ),
-        ),
-        child: ClipRRect(
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(SnapRadius.card),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
-            ColoredBox(color: colors.litEdge, child: const SizedBox(height: 1)),
-            ColoredBox(color: wash ?? const Color(0x00000000), child: Padding(padding: padding, child: child)),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [tint, wash ?? const Color(0x00000000)],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 3,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [palette.glow, palette.fasting, palette.depth]),
+                ),
+              ),
+            ),
+            Padding(padding: padding, child: child),
           ],
-        ),
         ),
       ),
     );
@@ -337,9 +509,9 @@ class PillButton extends StatelessWidget {
             height: pill,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: on ? palette.fasting : colors.sheet,
+              color: on ? palette.fasting : colors.card,
               borderRadius: BorderRadius.circular(SnapRadius.pill),
-              border: Border.all(color: on ? palette.fasting : colors.hairline),
+              border: Border.all(color: on ? palette.fasting : colors.label.withValues(alpha: colors.dark ? 0.7 : 0.45), width: on ? 1 : 1.5),
             ),
             child: Center(
               widthFactor: 1,
@@ -544,19 +716,35 @@ class SnapToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = SnapColors.of(context);
+    final palette = SnapPalette.of(context);
     return Semantics(
       liveRegion: true,
-      child: HairlineCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            Expanded(child: Text(message, style: SnapType.body)),
-            if (onUndo != null)
-              TapTarget(
-                onTap: onUndo,
-                child: Text('Undo', style: SnapType.body.copyWith(color: SnapPalette.of(context).fasting)),
-              ),
-          ],
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(palette.fasting.withValues(alpha: colors.dark ? 0.28 : 0.16), colors.card),
+            borderRadius: BorderRadius.circular(SnapRadius.pill),
+            border: Border.all(color: palette.fasting.withValues(alpha: 0.55)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(left: 14, right: onUndo == null ? 14 : 4, top: 4, bottom: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: Text(message, style: SnapType.body.copyWith(color: colors.text))),
+                if (onUndo != null)
+                  TapTarget(
+                    onTap: onUndo,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text('Undo', style: SnapType.body.copyWith(color: palette.fasting, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

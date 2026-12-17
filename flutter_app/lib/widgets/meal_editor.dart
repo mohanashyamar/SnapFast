@@ -12,6 +12,7 @@ import '../domain/meal_timing.dart';
 import '../domain/portion.dart';
 import '../domain/vision.dart';
 import '../platform/haptics.dart';
+import '../theme/palettes.dart';
 import '../theme/tokens.dart';
 import 'chrome.dart';
 import 'diet_mark.dart';
@@ -262,6 +263,7 @@ class _MealEditorState extends State<MealEditor> {
     );
     final reject = status == MealVisionStatus.reject;
     final ink = SnapColors.of(context).text;
+    final accent = SnapPalette.of(context).fasting;
     return FoodChrome(
       diet: widget.diet,
       child: Column(
@@ -316,9 +318,7 @@ class _MealEditorState extends State<MealEditor> {
                               decoration: BoxDecoration(
                                 color: status == MealVisionStatus.review
                                     ? SnapTokens.fat.withValues(alpha: 0.16)
-                                    : SnapTokens.fasting.withValues(
-                                        alpha: 0.16,
-                                      ),
+                                    : accent.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: Text(
@@ -328,7 +328,7 @@ class _MealEditorState extends State<MealEditor> {
                                 style: TextStyle(
                                   color: status == MealVisionStatus.review
                                       ? SnapTokens.fat
-                                      : SnapTokens.fasting,
+                                      : accent,
                                   fontSize: 12,
                                 ),
                               ),
@@ -397,11 +397,8 @@ class _MealEditorState extends State<MealEditor> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _pill('${range.low}–${range.high}', SnapTokens.meal),
-                        _pill(
-                          'P ${estimate.proteinG.round()}',
-                          SnapTokens.meal,
-                        ),
+                        _pill('${range.low}–${range.high}', accent),
+                        _pill('P ${estimate.proteinG.round()}', accent),
                         _pill(
                           'C ${estimate.carbsG.round()}',
                           SnapColors.of(context).text,

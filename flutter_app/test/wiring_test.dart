@@ -232,6 +232,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     await _reveal(tester, find.byKey(const Key('fast-center')));
+    expect(find.byKey(const Key('fast-center')), findsOneWidget);
     expect(harness.store.saved?.onboarded, isTrue);
     expect(harness.store.saved?.bodyKnown, isFalse);
     expect(harness.store.saved?.weightKg, null);
